@@ -1,477 +1,909 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>BTCUSDT Perpetual - Smart Money Concepts (SMC) Chart</title>
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Trebuchet MS", Roboto, Ubuntu, sans-serif; }
-  body { background-color: #ffffff; color: #131722; display: flex; flex-direction: column; height: 100vh; overflow: hidden; user-select: none; }
-  
-  /* Top Header */
-  .tv-header {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 8px 12px; border-bottom: 1px solid #e0e3eb; background: #fff;
-    flex-wrap: wrap; gap: 6px;
-  }
-  .symbol-info { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; }
-  .btc-badge {
-    width: 22px; height: 22px; border-radius: 50%; background: #f7931a; color: #fff;
-    display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: bold;
-  }
-  .tf-pill {
-    background: #f0f3fa; padding: 3px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; color: #2962ff;
-  }
-  .controls { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
-  .toggle-btn {
-    border: 1px solid #d1d4dc; background: #f8f9fd; color: #131722;
-    padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; cursor: pointer;
-    transition: all 0.15s;
-  }
-  .toggle-btn.active { background: #2962ff; color: #fff; border-color: #2962ff; }
-  .toggle-btn.reset { background: #fff; color: #ef5350; border-color: #ef5350; }
-
-  /* Canvas Wrapper */
-  .chart-container { position: relative; flex: 1; width: 100%; overflow: hidden; cursor: crosshair; }
-  canvas { display: block; width: 100%; height: 100%; }
-
-  /* Bottom Bar */
-  .tv-footer {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 6px 14px; border-top: 1px solid #e0e3eb; background: #fff; font-size: 12px; color: #787b86;
-  }
-  .tv-logo { font-weight: 900; font-size: 15px; color: #131722; letter-spacing: -1px; }
-  .live-dot { display: inline-block; width: 7px; height: 7px; background: #089981; border-radius: 50%; margin-right: 4px; }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Money Concepts (SMC) — Live Pro Chart</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #0b0e11;
+            color: #eaecef;
+            overflow: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
 </head>
-<body>
+<body class="flex flex-col h-screen w-screen bg-[#0b0e11] text-[#eaecef]">
 
-<div class="tv-header">
-  <div class="symbol-info">
-    <div class="btc-badge">₿</div>
-    <span>Bitcoin / TetherUS PERPETUAL</span>
-    <span class="tf-pill">5m</span>
-  </div>
-  <div class="controls">
-    <button class="toggle-btn active" data-layer="structure">BOS / CHoCH</button>
-    <button class="toggle-btn active" data-layer="swings">LH / HL / LL</button>
-    <button class="toggle-btn active" data-layer="liquidity">EQH / EQL / PDL</button>
-    <button class="toggle-btn active" data-layer="zones">Order Blocks</button>
-    <button class="toggle-btn reset" id="resetView">Reset View</button>
-  </div>
-</div>
+    <!-- Top Header -->
+    <header class="flex items-center justify-between px-3 py-2 border-b border-gray-800 bg-[#131722] z-10 shrink-0">
+        <div class="flex items-center space-x-2 overflow-hidden">
+            <div class="w-7 h-7 rounded-full bg-[#f7931a] flex items-center justify-center text-white font-bold text-sm shrink-0">
+                ₿
+            </div>
+            <select id="symbolSelect" class="bg-[#1e222d] text-white text-xs sm:text-sm font-bold px-2 py-1 rounded border border-gray-700 focus:outline-none">
+                <option value="BTCUSDT">BTCUSDT</option>
+                <option value="ETHUSDT">ETHUSDT</option>
+                <option value="SOLUSDT">SOLUSDT</option>
+                <option value="BNBUSDT">BNBUSDT</option>
+            </select>
+            <select id="tfSelect" class="bg-[#1e222d] text-blue-400 text-xs sm:text-sm font-semibold px-2 py-1 rounded border border-gray-700 focus:outline-none">
+                <option value="5m">5m</option>
+                <option value="15m" selected>15m</option>
+                <option value="1h">1h</option>
+                <option value="4h">4h</option>
+            </select>
+            <span id="ohlcReadout" class="hidden lg:inline font-mono text-[11px] text-gray-400 pl-2">
+                Loading live market data...
+            </span>
+        </div>
 
-<div class="chart-container" id="chartContainer">
-  <canvas id="smcCanvas"></canvas>
-</div>
+        <div class="flex items-center space-x-1.5 shrink-0">
+            <span id="statusBadge" class="flex items-center space-x-1 px-2 py-1 rounded text-[11px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span>LIVE</span>
+            </span>
+            <button id="resetViewBtn" class="px-2.5 py-1 rounded text-xs font-medium bg-[#1e222d] text-gray-300 hover:bg-gray-700 border border-gray-700">
+                Reset
+            </button>
+        </div>
+    </header>
 
-<div class="tv-footer">
-  <div><span class="tv-logo">TV</span> &nbsp; BTCUSDT.P · 5m · Smart Money Concepts</div>
-  <div><span class="live-dot"></span>44,530.6 USDT</div>
-</div>
+    <!-- SMC Layer Toggles -->
+    <div class="flex items-center space-x-1.5 px-3 py-1.5 bg-[#131722]/90 border-b border-gray-800 overflow-x-auto no-scrollbar shrink-0 text-xs">
+        <span class="text-[11px] font-semibold uppercase tracking-wider text-gray-500 mr-1 shrink-0">SMC Layers:</span>
+        <button data-layer="structure" class="smc-toggle active px-2.5 py-1 rounded font-medium border transition shrink-0 bg-blue-600 text-white border-blue-500">
+            BOS / CHoCH
+        </button>
+        <button data-layer="ob" class="smc-toggle active px-2.5 py-1 rounded font-medium border transition shrink-0 bg-rose-600 text-white border-rose-500">
+            Order Blocks
+        </button>
+        <button data-layer="fvg" class="smc-toggle active px-2.5 py-1 rounded font-medium border transition shrink-0 bg-purple-600 text-white border-purple-500">
+            FVG (Active)
+        </button>
+        <button data-layer="swings" class="smc-toggle active px-2.5 py-1 rounded font-medium border transition shrink-0 bg-slate-700 text-white border-slate-600">
+            Swings (HH/HL/LH/LL)
+        </button>
+        <button data-layer="liquidity" class="smc-toggle active px-2.5 py-1 rounded font-medium border transition shrink-0 bg-amber-600 text-white border-amber-500">
+            EQH / EQL
+        </button>
+    </div>
 
-<script>
-const canvas = document.getElementById('smcCanvas');
-const ctx = canvas.getContext('2d');
-const container = document.getElementById('chartContainer');
+    <!-- Main Chart Canvas -->
+    <main id="chartContainer" class="relative flex-1 w-full h-full overflow-hidden bg-[#0b0e11] cursor-crosshair">
+        <canvas id="smcCanvas"></canvas>
 
-const layers = {
-  structure: true,
-  swings: true,
-  liquidity: true,
-  zones: true
-};
+        <!-- Zoom Controls -->
+        <div class="absolute top-2.5 left-3 flex items-center space-x-1 bg-[#131722]/90 backdrop-blur border border-gray-800 rounded-lg px-2 py-1 text-xs text-gray-300">
+            <button id="zoomInBtn" class="px-1.5 py-0.5 hover:bg-gray-800 rounded font-bold">+</button>
+            <span class="text-gray-700">|</span>
+            <button id="zoomOutBtn" class="px-1.5 py-0.5 hover:bg-gray-800 rounded font-bold">−</button>
+            <span class="hidden sm:inline text-gray-500 pl-1 text-[11px]">Drag to Pan • Scroll/Pinch to Zoom</span>
+        </div>
+    </main>
 
-document.querySelectorAll('.toggle-btn[data-layer]').forEach(btn => {
-  btn.addEventListener('click', () => {
-    const l = btn.dataset.layer;
-    layers[l] = !layers[l];
-    btn.classList.toggle('active', layers[l]);
-    draw();
-  });
-});
+    <!-- Live SMC Summary Bar (Synced Directly with Chart Engine) -->
+    <footer class="grid grid-cols-4 gap-2 px-3 py-2 border-t border-gray-800 bg-[#131722] text-xs shrink-0">
+        <div class="bg-[#1e222d] px-2.5 py-1.5 rounded border border-gray-800">
+            <div class="text-[10px] text-gray-400">Market Structure</div>
+            <div id="cardTrend" class="font-bold text-gray-200 truncate">--</div>
+        </div>
+        <div class="bg-[#1e222d] px-2.5 py-1.5 rounded border border-gray-800">
+            <div class="text-[10px] text-gray-400">Last BOS / CHoCH</div>
+            <div id="cardLastBreak" class="font-bold text-gray-200 truncate">--</div>
+        </div>
+        <div class="bg-[#1e222d] px-2.5 py-1.5 rounded border border-gray-800">
+            <div class="text-[10px] text-gray-400">Active OBs / FVGs</div>
+            <div id="cardZones" class="font-bold text-gray-200 truncate">--</div>
+        </div>
+        <div class="bg-[#1e222d] px-2.5 py-1.5 rounded border border-gray-800">
+            <div class="text-[10px] text-gray-400">Nearest Liquidity</div>
+            <div id="cardLiquidity" class="font-bold text-amber-400 truncate">--</div>
+        </div>
+    </footer>
 
-// Key price waypoints matching the screenshot structure (49,000 down to 40,750, bouncing to 44,530)
-const anchors = [
-  { idx: 0,   p: 48650, label: 'Start' },
-  { idx: 6,   p: 48850 },
-  { idx: 12,  p: 47800 }, // First BOS drop
-  { idx: 16,  p: 46200 }, // LH area
-  { idx: 20,  p: 45200 },
-  { idx: 24,  p: 43800 }, // BOS
-  { idx: 29,  p: 43000 }, // HL / Strong Bounce
-  { idx: 35,  p: 44100 }, // CHoCH up
-  { idx: 39,  p: 43600 }, // EQL
-  { idx: 44,  p: 44800 }, // BOS up
-  { idx: 48,  p: 43900 }, // CHoCH down
-  { idx: 54,  p: 45100 }, // BOS
-  { idx: 59,  p: 44500 },
-  { idx: 65,  p: 45420 }, // LH / Strong High Supply
-  { idx: 72,  p: 44950 }, // EQH
-  { idx: 78,  p: 44450 }, // EQH 2
-  { idx: 84,  p: 43500 }, // BOS down
-  { idx: 91,  p: 40780 }, // Deep Liquidity Sweep LL
-  { idx: 97,  p: 43700 }, // Sharp V-Recovery
-  { idx: 103, p: 42150 }, // Retest Demand OB / BOS
-  { idx: 112, p: 44950 }, // Rally up
-  { idx: 116, p: 44530.6 } // Current price
-];
+    <script>
+        const canvas = document.getElementById('smcCanvas');
+        const ctx = canvas.getContext('2d');
+        const container = document.getElementById('chartContainer');
+        const ohlcReadout = document.getElementById('ohlcReadout');
 
-// Deterministic pseudo-random generator for clean, reproducible candles
-let seed = 42;
-function rand() {
-  seed = (seed * 1664525 + 1013904223) % 4294967296;
-  return seed / 4294967296;
-}
+        let symbol = 'BTCUSDT';
+        let interval = '15m';
+        let candles = [];
+        let ws = null;
 
-const candles = [];
-for (let a = 0; a < anchors.length - 1; a++) {
-  const start = anchors[a];
-  const end = anchors[a + 1];
-  const steps = end.idx - start.idx;
-  for (let s = 0; s < steps; s++) {
-    const t = s / steps;
-    const baseOpen = start.p + (end.p - start.p) * t;
-    const nextT = (s + 1) / steps;
-    const baseClose = start.p + (end.p - start.p) * nextT;
-    const jitter = (rand() - 0.5) * 320;
-    const open = s === 0 && candles.length > 0 ? candles[candles.length - 1].close : baseOpen + jitter * 0.4;
-    const close = s === steps - 1 ? end.p : baseClose + (rand() - 0.5) * 280;
-    const high = Math.max(open, close) + rand() * 240;
-    const low = Math.min(open, close) - rand() * 240;
-    candles.push({ open, high, low, close });
-  }
-}
+        // Layer toggles
+        const layers = {
+            structure: true,
+            ob: true,
+            fvg: true,
+            swings: true,
+            liquidity: true
+        };
 
-// Viewport state (pan & zoom)
-let view = {
-  offsetX: 0,
-  scaleX: 1,
-  minPrice: 40300,
-  maxPrice: 49300
-};
+        // Computed SMC state
+        let smc = {
+            swings: [],
+            structures: [],
+            orderBlocks: [],
+            fvgs: [],
+            liquidity: [],
+            trend: 'Neutral',
+            lastBreak: null,
+            nearestLiq: null
+        };
 
-document.getElementById('resetView').addEventListener('click', () => {
-  view = { offsetX: 0, scaleX: 1, minPrice: 40300, maxPrice: 49300 };
-  draw();
-});
+        // Viewport state
+        let dpr = window.devicePixelRatio || 1;
+        let width = 0, height = 0;
+        const RIGHT_AXIS_WIDTH = 74;
+        const BOTTOM_AXIS_HEIGHT = 24;
+        let candleWidth = 7;
+        let candleSpacing = 2.2;
+        let panOffsetX = 0;
+        let priceOffset = 0;
+        let priceScaleZoom = 1.0;
 
-let mouse = { x: -1, y: -1, active: false };
-let dragging = false;
-let dragStart = { x: 0, offsetX: 0 };
+        // Interaction state
+        let mouseX = null, mouseY = null;
+        let isDragging = false;
+        let dragStartX = 0, dragStartY = 0;
+        let initialPanX = 0, initialPriceOffset = 0;
+        let initialPinchDist = null, initialCandleWidth = candleWidth;
 
-function resize() {
-  const dpr = window.devicePixelRatio || 1;
-  const rect = container.getBoundingClientRect();
-  canvas.width = rect.width * dpr;
-  canvas.height = rect.height * dpr;
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  draw();
-}
-window.addEventListener('resize', resize);
+        /**
+         * ==========================================
+         * 1. REAL SMART MONEY CONCEPTS (SMC) ENGINE
+         * ==========================================
+         */
+        function calculateSMC(data) {
+            const result = {
+                swings: [],
+                structures: [],
+                orderBlocks: [],
+                fvgs: [],
+                liquidity: [],
+                trend: 'Ranging',
+                lastBreak: null,
+                nearestLiq: null
+            };
+            if (data.length < 30) return result;
 
-function priceToY(p, h) {
-  const padTop = 24, padBot = 28;
-  const usableH = h - padTop - padBot;
-  return padTop + ((view.maxPrice - p) / (view.maxPrice - view.minPrice)) * usableH;
-}
+            // Calculate ATR(14) to filter out tiny noise candles
+            let atrSum = 0;
+            for (let i = 1; i < Math.min(15, data.length); i++) {
+                const tr = Math.max(
+                    data[i].high - data[i].low,
+                    Math.abs(data[i].high - data[i - 1].close),
+                    Math.abs(data[i].low - data[i - 1].close)
+                );
+                atrSum += tr;
+            }
+            const atr = atrSum / 14;
 
-function yToPrice(y, h) {
-  const padTop = 24, padBot = 28;
-  const usableH = h - padTop - padBot;
-  return view.maxPrice - ((y - padTop) / usableH) * (view.maxPrice - view.minPrice);
-}
+            // A. Detect Swing Highs & Swing Lows (Pivot Left=4, Right=4)
+            const left = 4, right = 4;
+            let lastHigh = null, lastLow = null;
 
-function idxToX(i, w) {
-  const rightAxisW = 72;
-  const usableW = w - rightAxisW - 20;
-  const baseStep = usableW / (candles.length + 8);
-  return 14 + i * baseStep * view.scaleX + view.offsetX;
-}
+            for (let i = left; i < data.length - right; i++) {
+                let isPivotHigh = true;
+                let isPivotLow = true;
 
-function drawDashedLine(x1, y1, x2, y2, color, dash = [3, 3], width = 1) {
-  ctx.save();
-  ctx.strokeStyle = color;
-  ctx.lineWidth = width;
-  ctx.setLineDash(dash);
-  ctx.beginPath();
-  ctx.moveTo(x1, y1);
-  ctx.lineTo(x2, y2);
-  ctx.stroke();
-  ctx.restore();
-}
+                for (let j = i - left; j <= i + right; j++) {
+                    if (j === i) continue;
+                    if (data[j].high >= data[i].high) isPivotHigh = false;
+                    if (data[j].low <= data[i].low) isPivotLow = false;
+                }
 
-function drawSolidLine(x1, y1, x2, y2, color, width = 1.2) {
-  ctx.save();
-  ctx.strokeStyle = color;
-  ctx.lineWidth = width;
-  ctx.beginPath();
-  ctx.moveTo(x1, y1);
-  ctx.lineTo(x2, y2);
-  ctx.stroke();
-  ctx.restore();
-}
+                if (isPivotHigh) {
+                    const label = !lastHigh ? 'SH' : (data[i].high > lastHigh.price ? 'HH' : 'LH');
+                    const sw = { idx: i, price: data[i].high, type: 'high', label, broken: false };
+                    result.swings.push(sw);
+                    lastHigh = sw;
+                }
+                if (isPivotLow) {
+                    const label = !lastLow ? 'SL' : (data[i].low < lastLow.price ? 'LL' : 'HL');
+                    const sw = { idx: i, price: data[i].low, type: 'low', label, broken: false };
+                    result.swings.push(sw);
+                    lastLow = sw;
+                }
+            }
 
-function drawLabel(text, x, y, color, align = 'center', font = '600 10px sans-serif') {
-  ctx.save();
-  ctx.font = font;
-  ctx.fillStyle = color;
-  ctx.textAlign = align;
-  ctx.fillText(text, x, y);
-  ctx.restore();
-}
+            // B. Detect BOS & CHoCH + Order Blocks (when Swing High/Low is broken)
+            let currentTrend = 'neutral'; // 'bullish' | 'bearish'
+            const swingHighs = result.swings.filter(s => s.type === 'high');
+            const swingLows = result.swings.filter(s => s.type === 'low');
 
-function draw() {
-  const rect = container.getBoundingClientRect();
-  const w = rect.width;
-  const h = rect.height;
-  const rightAxisW = 72;
-  const chartW = w - rightAxisW;
+            // Track breaks chronologically
+            for (let i = 10; i < data.length; i++) {
+                const c = data[i];
 
-  ctx.clearRect(0, 0, w, h);
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(0, 0, w, h);
+                // Check un-broken Swing Highs before index i
+                for (let sh of swingHighs) {
+                    if (!sh.broken && sh.idx < i - 2 && c.close > sh.price) {
+                        sh.broken = true;
+                        const isCHoCH = currentTrend === 'bearish';
+                        const label = isCHoCH ? 'CHoCH' : 'BOS';
+                        currentTrend = 'bullish';
 
-  // 1. Grid & Price Axis
-  ctx.strokeStyle = '#f0f3fa';
-  ctx.lineWidth = 1;
-  for (let p = 40500; p <= 49000; p += 500) {
-    const y = priceToY(p, h);
-    if (y < 10 || y > h - 22) continue;
-    ctx.beginPath();
-    ctx.moveTo(0, y);
-    ctx.lineTo(chartW, y);
-    ctx.stroke();
+                        const brk = {
+                            startIdx: sh.idx,
+                            endIdx: i,
+                            price: sh.price,
+                            label,
+                            dir: 'bullish',
+                            color: '#089981'
+                        };
+                        result.structures.push(brk);
+                        result.lastBreak = brk;
 
-    drawLabel(p.toLocaleString('en-US', { minimumFractionDigits: 1 }), chartW + 8, y + 3, '#787b86', 'left', '500 11px sans-serif');
-  }
+                        // Find Bullish Order Block (last bearish candle before the push)
+                        for (let k = i - 1; k >= Math.max(0, sh.idx - 2); k--) {
+                            if (data[k].close < data[k].open) {
+                                result.orderBlocks.push({
+                                    startIdx: k,
+                                    top: data[k].high,
+                                    bottom: data[k].low,
+                                    dir: 'bullish',
+                                    mitigated: false
+                                });
+                                break;
+                            }
+                        }
+                    }
+                }
 
-  // Vertical time grid lines
-  const timeLabels = [
-    { idx: 29, text: '06:00' },
-    { idx: 60, text: '12:00' },
-    { idx: 91, text: '18:00' },
-    { idx: 114, text: '6' }
-  ];
-  timeLabels.forEach(t => {
-    const x = idxToX(t.idx, w);
-    if (x > 0 && x < chartW) {
-      ctx.beginPath();
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x, h - 24);
-      ctx.stroke();
-      drawLabel(t.text, x, h - 8, '#787b86', 'center', '500 11px sans-serif');
-    }
-  });
+                // Check un-broken Swing Lows before index i
+                for (let sl of swingLows) {
+                    if (!sl.broken && sl.idx < i - 2 && c.close < sl.price) {
+                        sl.broken = true;
+                        const isCHoCH = currentTrend === 'bullish';
+                        const label = isCHoCH ? 'CHoCH' : 'BOS';
+                        currentTrend = 'bearish';
 
-  // 2. Order Blocks & Supply/Demand Zones (matching screenshot)
-  if (layers.zones) {
-    // Top Red Supply Zone (48,250 - 48,750)
-    const yTop1 = priceToY(48750, h), yTop2 = priceToY(48250, h);
-    ctx.fillStyle = 'rgba(239, 83, 80, 0.14)';
-    ctx.fillRect(0, yTop1, chartW, yTop2 - yTop1);
+                        const brk = {
+                            startIdx: sl.idx,
+                            endIdx: i,
+                            price: sl.price,
+                            label,
+                            dir: 'bearish',
+                            color: '#f23645'
+                        };
+                        result.structures.push(brk);
+                        result.lastBreak = brk;
 
-    // Mid Red Supply Zone (45,100 - 45,500)
-    const yMid1 = priceToY(45500, h), yMid2 = priceToY(45100, h);
-    ctx.fillStyle = 'rgba(239, 83, 80, 0.12)';
-    ctx.fillRect(idxToX(18, w), yMid1, chartW - idxToX(18, w), yMid2 - yMid1);
+                        // Find Bearish Order Block (last bullish candle before the drop)
+                        for (let k = i - 1; k >= Math.max(0, sl.idx - 2); k--) {
+                            if (data[k].close > data[k].open) {
+                                result.orderBlocks.push({
+                                    startIdx: k,
+                                    top: data[k].high,
+                                    bottom: data[k].low,
+                                    dir: 'bearish',
+                                    mitigated: false
+                                });
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
 
-    // Strong High Darker Red Order Block (45,180 - 45,420)
-    const ySH1 = priceToY(45420, h), ySH2 = priceToY(45180, h);
-    ctx.fillStyle = 'rgba(239, 83, 80, 0.28)';
-    ctx.fillRect(idxToX(65, w), ySH1, chartW - idxToX(65, w), ySH2 - ySH1);
-    drawSolidLine(idxToX(65, w), ySH1, chartW, ySH1, 'rgba(239,83,80,0.65)', 1);
-    drawSolidLine(idxToX(65, w), ySH2, chartW, ySH2, 'rgba(239,83,80,0.65)', 1);
+            result.trend = currentTrend === 'bullish' ? 'Bullish Uptrend' :
+                           currentTrend === 'bearish' ? 'Bearish Downtrend' : 'Range / Consolidation';
 
-    // Teal Support / Demand Zone around 42,950
-    const yTeal1 = priceToY(43020, h), yTeal2 = priceToY(42920, h);
-    ctx.fillStyle = '#089981';
-    ctx.fillRect(idxToX(20, w), yTeal1, chartW - idxToX(20, w), Math.max(4, yTeal2 - yTeal1));
+            // C. Mitigation Check for Order Blocks (Remove filled OBs so chart stays clean!)
+            result.orderBlocks.forEach(ob => {
+                for (let i = ob.startIdx + 2; i < data.length; i++) {
+                    if (ob.dir === 'bullish' && data[i].low <= ob.bottom) {
+                        ob.mitigated = true;
+                        break;
+                    }
+                    if (ob.dir === 'bearish' && data[i].high >= ob.top) {
+                        ob.mitigated = true;
+                        break;
+                    }
+                }
+            });
+            // Keep only unmitigated (active) Order Blocks (max 6 most recent)
+            result.orderBlocks = result.orderBlocks.filter(ob => !ob.mitigated).slice(-6);
 
-    // Blue Demand / FVG Box (41,850 - 42,350)
-    const yBlue1 = priceToY(42350, h), yBlue2 = priceToY(41850, h);
-    ctx.fillStyle = 'rgba(41, 98, 255, 0.18)';
-    ctx.fillRect(idxToX(98, w), yBlue1, chartW - idxToX(98, w), yBlue2 - yBlue1);
-  }
+            // D. Detect Fair Value Gaps (FVG) + Mitigation Filter
+            for (let i = 2; i < data.length; i++) {
+                const c0 = data[i - 2];
+                const c2 = data[i];
 
-  // 3. Candlesticks
-  const rightAxisW2 = 72;
-  const usableW = w - rightAxisW2 - 20;
-  const candleW = Math.max(2, (usableW / (candles.length + 8)) * view.scaleX * 0.68);
+                // Bullish FVG: Candle 1 High < Candle 3 Low
+                if (c2.low > c0.high && (c2.low - c0.high) > atr * 0.35) {
+                    let filled = false;
+                    for (let j = i + 1; j < data.length; j++) {
+                        if (data[j].low <= c0.high) { filled = true; break; }
+                    }
+                    if (!filled) {
+                        result.fvgs.push({ startIdx: i - 1, top: c2.low, bottom: c0.high, dir: 'bullish' });
+                    }
+                }
 
-  candles.forEach((c, i) => {
-    const x = idxToX(i, w);
-    if (x < -10 || x > chartW + 10) return;
-    const isBull = c.close >= c.open;
-    const color = isBull ? '#089981' : '#ef5350';
-    const yOpen = priceToY(c.open, h);
-    const yClose = priceToY(c.close, h);
-    const yHigh = priceToY(c.high, h);
-    const yLow = priceToY(c.low, h);
+                // Bearish FVG: Candle 1 Low > Candle 3 High
+                if (c2.high < c0.low && (c0.low - c2.high) > atr * 0.35) {
+                    let filled = false;
+                    for (let j = i + 1; j < data.length; j++) {
+                        if (data[j].high >= c0.low) { filled = true; break; }
+                    }
+                    if (!filled) {
+                        result.fvgs.push({ startIdx: i - 1, top: c0.low, bottom: c2.high, dir: 'bearish' });
+                    }
+                }
+            }
+            result.fvgs = result.fvgs.slice(-6);
 
-    // Wick
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(x, yHigh);
-    ctx.lineTo(x, yLow);
-    ctx.stroke();
+            // E. Detect Equal Highs (EQH) & Equal Lows (EQL) Liquidity
+            const tolerance = atr * 0.25;
+            for (let i = 1; i < swingHighs.length; i++) {
+                const prev = swingHighs[i - 1];
+                const curr = swingHighs[i];
+                if (!curr.broken && Math.abs(curr.price - prev.price) <= tolerance) {
+                    result.liquidity.push({
+                        startIdx: prev.idx,
+                        endIdx: curr.idx,
+                        price: Math.max(prev.price, curr.price),
+                        label: 'EQH (Buy-side)',
+                        color: '#f59e0b',
+                        pos: 'above'
+                    });
+                }
+            }
+            for (let i = 1; i < swingLows.length; i++) {
+                const prev = swingLows[i - 1];
+                const curr = swingLows[i];
+                if (!curr.broken && Math.abs(curr.price - prev.price) <= tolerance) {
+                    result.liquidity.push({
+                        startIdx: prev.idx,
+                        endIdx: curr.idx,
+                        price: Math.min(prev.price, curr.price),
+                        label: 'EQL (Sell-side)',
+                        color: '#10b981',
+                        pos: 'below'
+                    });
+                }
+            }
+            result.liquidity = result.liquidity.slice(-4);
 
-    // Body
-    ctx.fillStyle = color;
-    const bodyTop = Math.min(yOpen, yClose);
-    const bodyH = Math.max(1.5, Math.abs(yClose - yOpen));
-    ctx.fillRect(x - candleW / 2, bodyTop, candleW, bodyH);
-  });
+            // Nearest Liquidity for Summary Card
+            const lastPrice = data[data.length - 1].close;
+            const unbrokenHighs = swingHighs.filter(s => !s.broken && s.price > lastPrice);
+            const unbrokenLows = swingLows.filter(s => !s.broken && s.price < lastPrice);
 
-  // 4. Liquidity Lines (PDL, EQH, EQL, Dotted High/Low Boundaries)
-  if (layers.liquidity) {
-    // Top dotted boundary (48,950)
-    drawDashedLine(0, priceToY(48950, h), chartW, priceToY(48950, h), '#787b86', [3, 6], 2.5);
-    // Bottom dotted Weak Low boundary (40,780)
-    drawDashedLine(0, priceToY(40780, h), chartW, priceToY(40780, h), '#787b86', [3, 6], 2.5);
+            if (unbrokenHighs.length > 0) {
+                const nearest = unbrokenHighs[unbrokenHighs.length - 1];
+                result.nearestLiq = `Buy-side • ${nearest.price.toFixed(1)}`;
+            } else if (unbrokenLows.length > 0) {
+                const nearest = unbrokenLows[unbrokenLows.length - 1];
+                result.nearestLiq = `Sell-side • ${nearest.price.toFixed(1)}`;
+            } else {
+                result.nearestLiq = 'Swept / None';
+            }
 
-    // PDL Line (41,650)
-    const yPDL = priceToY(41650, h);
-    drawSolidLine(idxToX(16, w), yPDL, chartW, yPDL, '#2962ff', 1);
-    drawLabel('PDL', chartW - 24, yPDL + 13, '#2962ff', 'right', '600 10px sans-serif');
+            // Keep only last 14 BOS/CHoCH lines so chart remains crisp
+            result.structures = result.structures.slice(-14);
 
-    // Bottom Teal Liquidity Line (41,150)
-    const yBotTeal = priceToY(41150, h);
-    drawSolidLine(idxToX(91, w), yBotTeal, chartW, yBotTeal, '#089981', 1);
+            return result;
+        }
 
-    // EQH & EQL
-    drawLabel('EQH', idxToX(73, w), priceToY(45050, h), '#ef5350', 'center', '600 9px sans-serif');
-    drawLabel('EQH', idxToX(79, w), priceToY(44520, h), '#ef5350', 'center', '600 9px sans-serif');
-    drawLabel('EQL', idxToX(40, w), priceToY(43520, h), '#089981', 'center', '600 9px sans-serif');
-  }
+        function updateSummaryCards() {
+            const cardTrend = document.getElementById('cardTrend');
+            const cardLastBreak = document.getElementById('cardLastBreak');
+            const cardZones = document.getElementById('cardZones');
+            const cardLiquidity = document.getElementById('cardLiquidity');
 
-  // 5. Market Structure (BOS & CHoCH)
-  if (layers.structure) {
-    const structures = [
-      { idx1: 6,  idx2: 14, p: 47750, text: 'BOS',   color: '#ef5350', dir: 'down' },
-      { idx1: 18, idx2: 24, p: 44100, text: 'BOS',   color: '#ef5350', dir: 'down' },
-      { idx1: 23, idx2: 28, p: 43550, text: 'BOS',   color: '#ef5350', dir: 'down' },
-      { idx1: 31, idx2: 36, p: 44350, text: 'CHoCH', color: '#089981', dir: 'up' },
-      { idx1: 38, idx2: 44, p: 44850, text: 'BOS',   color: '#089981', dir: 'up' },
-      { idx1: 42, idx2: 48, p: 43950, text: 'CHoCH', color: '#ef5350', dir: 'down' },
-      { idx1: 52, idx2: 58, p: 44550, text: 'BOS',   color: '#ef5350', dir: 'down' },
-      { idx1: 58, idx2: 63, p: 44450, text: 'BOS',   color: '#ef5350', dir: 'down' },
-      { idx1: 68, idx2: 75, p: 44050, text: 'BOS',   color: '#ef5350', dir: 'down' },
-      { idx1: 77, idx2: 83, p: 43500, text: 'BOS',   color: '#ef5350', dir: 'down' },
-      { idx1: 29, idx2: 65, p: 42900, text: 'BOS',   color: '#ef5350', dir: 'down' },
-      { idx1: 95, idx2: 103, p: 43100, text: 'CHoCH', color: '#089981', dir: 'up' },
-      { idx1: 100, idx2: 106, p: 42150, text: 'BOS', color: '#ef5350', dir: 'down' }
-    ];
+            cardTrend.textContent = smc.trend;
+            cardTrend.className = `font-bold truncate ${
+                smc.trend.includes('Bullish') ? 'text-emerald-400' :
+                smc.trend.includes('Bearish') ? 'text-rose-400' : 'text-gray-300'
+            }`;
 
-    structures.forEach(s => {
-      const x1 = idxToX(s.idx1, w);
-      const x2 = idxToX(s.idx2, w);
-      const y = priceToY(s.p, h);
-      drawDashedLine(x1, y, x2, y, s.color, [3, 2], 1);
-      const labelY = s.dir === 'up' ? y - 4 : y + 11;
-      drawLabel(s.text, (x1 + x2) / 2, labelY, s.color, 'center', '600 9px sans-serif');
-    });
-  }
+            if (smc.lastBreak) {
+                cardLastBreak.textContent = `${smc.lastBreak.dir === 'bullish' ? 'Bullish' : 'Bearish'} ${smc.lastBreak.label} @ ${smc.lastBreak.price.toFixed(1)}`;
+                cardLastBreak.className = `font-bold truncate ${smc.lastBreak.dir === 'bullish' ? 'text-emerald-400' : 'text-rose-400'}`;
+            } else {
+                cardLastBreak.textContent = 'No break';
+                cardLastBreak.className = 'font-bold text-gray-400 truncate';
+            }
 
-  // 6. Swing Labels (LH, HL, LL, Strong High, Weak Low)
-  if (layers.swings) {
-    drawLabel('LH', idxToX(17, w), priceToY(46350, h), '#ef5350', 'center', '600 10px sans-serif');
-    drawLabel('LH', idxToX(65, w), priceToY(45620, h), '#ef5350', 'center', '600 10px sans-serif');
-    drawLabel('HL', idxToX(29, w), priceToY(42780, h), '#089981', 'center', '600 10px sans-serif');
-    drawLabel('LL', idxToX(16, w), priceToY(41420, h), '#089981', 'center', '600 10px sans-serif');
-    drawLabel('LL', idxToX(91, w), priceToY(40550, h), '#089981', 'center', '600 10px sans-serif');
+            cardZones.textContent = `${smc.orderBlocks.length} OBs • ${smc.fvgs.length} FVGs`;
+            cardLiquidity.textContent = smc.nearestLiq || '--';
+        }
 
-    drawLabel('Strong High', chartW - 35, priceToY(45560, h), '#ef5350', 'right', '600 10px sans-serif');
-    drawLabel('Weak Low', chartW - 35, priceToY(40580, h), '#089981', 'right', '600 10px sans-serif');
-  }
+        /**
+         * ==========================================
+         * 2. LIVE BINANCE REST + WEBSOCKET DATA FEED
+         * ==========================================
+         */
+        async function loadMarketData() {
+            if (ws) { ws.close(); ws = null; }
+            ohlcReadout.textContent = `Fetching live ${symbol} (${interval})...`;
 
-  // 7. Current Price Line & Green Badge (44,530.6)
-  const currPrice = 44530.6;
-  const yCurr = priceToY(currPrice, h);
-  drawDashedLine(0, yCurr, chartW, yCurr, '#089981', [2, 2], 1);
+            try {
+                const res = await fetch(`https://api.binance.com/api/v3/klines?symbol=${symbol}&interval=${interval}&limit=200`);
+                const raw = await res.json();
 
-  // Right Axis Divider
-  drawSolidLine(chartW, 0, chartW, h, '#e0e3eb', 1);
+                candles = raw.map((k, idx) => ({
+                    idx,
+                    time: new Date(k[0]),
+                    open: parseFloat(k[1]),
+                    high: parseFloat(k[2]),
+                    low: parseFloat(k[3]),
+                    close: parseFloat(k[4])
+                }));
 
-  // Current Price Badge
-  ctx.fillStyle = '#089981';
-  ctx.fillRect(chartW, yCurr - 16, rightAxisW, 32);
-  drawLabel('44,530.6', chartW + 6, yCurr - 3, '#ffffff', 'left', '700 11px sans-serif');
-  drawLabel('04:10', chartW + 6, yCurr + 10, '#e0f2f1', 'left', '500 10px sans-serif');
+                panOffsetX = 0;
+                priceOffset = 0;
+                priceScaleZoom = 1.0;
 
-  // 8. Interactive Crosshair
-  if (mouse.active && mouse.x < chartW && mouse.y < h - 24) {
-    drawDashedLine(0, mouse.y, chartW, mouse.y, '#9598a1', [4, 4], 1);
-    drawDashedLine(mouse.x, 0, mouse.x, h - 24, '#9598a1', [4, 4], 1);
+                smc = calculateSMC(candles);
+                updateSummaryCards();
+                updateOHLCReadout(candles.length - 1);
+                drawChart();
 
-    const hoverPrice = yToPrice(mouse.y, h);
-    ctx.fillStyle = '#131722';
-    ctx.fillRect(chartW, mouse.y - 10, rightAxisW, 20);
-    drawLabel(hoverPrice.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 }), chartW + 6, mouse.y + 4, '#ffffff', 'left', '600 11px sans-serif');
-  }
-}
+                connectWebSocket();
+            } catch (err) {
+                ohlcReadout.textContent = 'Error loading Binance data. Check internet connection.';
+                console.error(err);
+            }
+        }
 
-// Mouse & Touch Events for Pan/Zoom/Crosshair
-container.addEventListener('mousemove', e => {
-  const rect = container.getBoundingClientRect();
-  mouse.x = e.clientX - rect.left;
-  mouse.y = e.clientY - rect.top;
-  mouse.active = true;
-  if (dragging) {
-    view.offsetX = dragStart.offsetX + (e.clientX - dragStart.x);
-  }
-  draw();
-});
+        function connectWebSocket() {
+            const streamName = `${symbol.toLowerCase()}@kline_${interval}`;
+            ws = new WebSocket(`wss://stream.binance.com:9443/ws/${streamName}`);
 
-container.addEventListener('mouseleave', () => {
-  mouse.active = false;
-  dragging = false;
-  draw();
-});
+            ws.onmessage = (event) => {
+                const msg = JSON.parse(event.data);
+                if (!msg.k || candles.length === 0) return;
 
-container.addEventListener('mousedown', e => {
-  dragging = true;
-  dragStart = { x: e.clientX, offsetX: view.offsetX };
-});
+                const k = msg.k;
+                const kTime = k.t;
+                const last = candles[candles.length - 1];
 
-window.addEventListener('mouseup', () => { dragging = false; });
+                if (last.time.getTime() === kTime) {
+                    last.open = parseFloat(k.o);
+                    last.high = parseFloat(k.h);
+                    last.low = parseFloat(k.l);
+                    last.close = parseFloat(k.c);
+                } else if (kTime > last.time.getTime()) {
+                    candles.push({
+                        idx: candles.length,
+                        time: new Date(kTime),
+                        open: parseFloat(k.o),
+                        high: parseFloat(k.h),
+                        low: parseFloat(k.l),
+                        close: parseFloat(k.c)
+                    });
+                    if (candles.length > 250) {
+                        candles.shift();
+                        candles.forEach((c, i) => c.idx = i);
+                    }
+                }
 
-container.addEventListener('wheel', e => {
-  e.preventDefault();
-  const zoomFactor = e.deltaY < 0 ? 1.12 : 0.89;
-  view.scaleX = Math.max(0.5, Math.min(4, view.scaleX * zoomFactor));
-  draw();
-}, { passive: false });
+                smc = calculateSMC(candles);
+                updateSummaryCards();
+                if (mouseX === null) updateOHLCReadout(candles.length - 1);
+                drawChart();
+            };
+        }
 
-// Touch support for mobile
-container.addEventListener('touchstart', e => {
-  if (e.touches.length === 1) {
-    dragging = true;
-    dragStart = { x: e.touches[0].clientX, offsetX: view.offsetX };
-    const rect = container.getBoundingClientRect();
-    mouse.x = e.touches[0].clientX - rect.left;
-    mouse.y = e.touches[0].clientY - rect.top;
-    mouse.active = true;
-    draw();
-  }
-});
+        /**
+         * ==========================================
+         * 3. CHART RENDERING ENGINE
+         * ==========================================
+         */
+        function resizeCanvas() {
+            const rect = container.getBoundingClientRect();
+            width = rect.width;
+            height = rect.height;
+            dpr = window.devicePixelRatio || 1;
+            canvas.width = Math.floor(width * dpr);
+            canvas.height = Math.floor(height * dpr);
+            canvas.style.width = `${width}px`;
+            canvas.style.height = `${height}px`;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            drawChart();
+        }
 
-container.addEventListener('touchmove', e => {
-  if (e.touches.length === 1 && dragging) {
-    view.offsetX = dragStart.offsetX + (e.touches[0].clientX - dragStart.x);
-    const rect = container.getBoundingClientRect();
-    mouse.x = e.touches[0].clientX - rect.left;
-    mouse.y = e.touches[0].clientY - rect.top;
-    draw();
-  }
-});
+        function getPlotWidth() { return width - RIGHT_AXIS_WIDTH; }
+        function getPlotHeight() { return height - BOTTOM_AXIS_HEIGHT; }
 
-container.addEventListener('touchend', () => {
-  dragging = false;
-});
+        function idxToX(idx) {
+            const step = candleWidth + candleSpacing;
+            return getPlotWidth() - 28 - (candles.length - 1 - idx) * step + panOffsetX;
+        }
 
-resize();
-</script>
+        function xToIdx(x) {
+            const step = candleWidth + candleSpacing;
+            return Math.round(candles.length - 1 - (getPlotWidth() - 28 - x + panOffsetX) / step);
+        }
+
+        function getVisiblePriceRange() {
+            if (candles.length === 0) return { minPrice: 0, maxPrice: 100 };
+            const plotW = getPlotWidth();
+            let minP = Infinity, maxP = -Infinity;
+
+            candles.forEach(c => {
+                const x = idxToX(c.idx);
+                if (x >= -20 && x <= plotW + 20) {
+                    if (c.low < minP) minP = c.low;
+                    if (c.high > maxP) maxP = c.high;
+                }
+            });
+
+            if (!isFinite(minP) || !isFinite(maxP)) {
+                minP = candles[candles.length - 1].low;
+                maxP = candles[candles.length - 1].high;
+            }
+
+            const pad = (maxP - minP) * 0.12 || 10;
+            const mid = (minP + maxP) / 2 + priceOffset;
+            const halfSpan = ((maxP - minP + pad * 2) / 2) / priceScaleZoom;
+            return { minPrice: mid - halfSpan, maxPrice: mid + halfSpan };
+        }
+
+        function priceToY(price) {
+            const plotH = getPlotHeight();
+            const { minPrice, maxPrice } = getVisiblePriceRange();
+            return plotH - ((price - minPrice) / (maxPrice - minPrice)) * plotH;
+        }
+
+        function yToPrice(y) {
+            const plotH = getPlotHeight();
+            const { minPrice, maxPrice } = getVisiblePriceRange();
+            return minPrice + ((plotH - y) / plotH) * (maxPrice - minPrice);
+        }
+
+        function drawChart() {
+            if (!width || !height) return;
+            const plotW = getPlotWidth();
+            const plotH = getPlotHeight();
+
+            ctx.fillStyle = '#0b0e11';
+            ctx.fillRect(0, 0, width, height);
+
+            if (candles.length === 0) return;
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(0, 0, plotW, plotH);
+            ctx.clip();
+
+            // Grid
+            drawGrid(plotW, plotH);
+
+            // 1. Fair Value Gaps (FVG)
+            if (layers.fvg) {
+                smc.fvgs.forEach(f => {
+                    const x1 = idxToX(f.startIdx);
+                    const y1 = priceToY(f.top);
+                    const y2 = priceToY(f.bottom);
+                    const h = Math.max(2, y2 - y1);
+                    ctx.fillStyle = f.dir === 'bullish' ? 'rgba(168, 85, 247, 0.16)' : 'rgba(236, 72, 153, 0.16)';
+                    ctx.fillRect(x1, y1, plotW - x1, h);
+                    ctx.strokeStyle = f.dir === 'bullish' ? 'rgba(168, 85, 247, 0.45)' : 'rgba(236, 72, 153, 0.45)';
+                    ctx.lineWidth = 0.8;
+                    ctx.strokeRect(x1, y1, plotW - x1, h);
+
+                    ctx.fillStyle = '#c084fc';
+                    ctx.font = '600 9px Inter, sans-serif';
+                    ctx.textAlign = 'right';
+                    ctx.fillText('FVG', plotW - 6, y1 + h / 2 + 3);
+                });
+            }
+
+            // 2. Unmitigated Order Blocks (OB)
+            if (layers.ob) {
+                smc.orderBlocks.forEach(ob => {
+                    const x1 = idxToX(ob.startIdx);
+                    const y1 = priceToY(ob.top);
+                    const y2 = priceToY(ob.bottom);
+                    const h = Math.max(3, y2 - y1);
+                    ctx.fillStyle = ob.dir === 'bullish' ? 'rgba(8, 153, 129, 0.22)' : 'rgba(242, 54, 69, 0.22)';
+                    ctx.fillRect(x1, y1, plotW - x1, h);
+                    ctx.strokeStyle = ob.dir === 'bullish' ? '#089981' : '#f23645';
+                    ctx.lineWidth = 1;
+                    ctx.strokeRect(x1, y1, plotW - x1, h);
+
+                    ctx.fillStyle = ob.dir === 'bullish' ? '#34d399' : '#fb7185';
+                    ctx.font = '600 9.5px Inter, sans-serif';
+                    ctx.textAlign = 'right';
+                    ctx.fillText(ob.dir === 'bullish' ? '+OB' : '-OB', plotW - 6, y1 + h / 2 + 3);
+                });
+            }
+
+            // 3. BOS & CHoCH Lines
+            if (layers.structure) {
+                ctx.font = '700 9.5px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                smc.structures.forEach(s => {
+                    const x1 = idxToX(s.startIdx);
+                    const x2 = idxToX(s.endIdx);
+                    const y = Math.round(priceToY(s.price)) + 0.5;
+                    ctx.strokeStyle = s.color;
+                    ctx.lineWidth = 1.2;
+                    ctx.setLineDash(s.label === 'CHoCH' ? [3, 3] : []);
+                    ctx.beginPath();
+                    ctx.moveTo(x1, y);
+                    ctx.lineTo(x2, y);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    ctx.fillStyle = s.color;
+                    ctx.fillText(s.label, (x1 + x2) / 2, s.dir === 'bullish' ? y - 4 : y + 11);
+                });
+            }
+
+            // 4. Liquidity (EQH / EQL)
+            if (layers.liquidity) {
+                ctx.font = '600 9.5px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                smc.liquidity.forEach(liq => {
+                    const x1 = idxToX(liq.startIdx);
+                    const x2 = idxToX(liq.endIdx);
+                    const y = Math.round(priceToY(liq.price)) + 0.5;
+                    ctx.strokeStyle = liq.color;
+                    ctx.lineWidth = 1.2;
+                    ctx.setLineDash([4, 3]);
+                    ctx.beginPath();
+                    ctx.moveTo(x1, y);
+                    ctx.lineTo(x2, y);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    ctx.fillStyle = liq.color;
+                    ctx.fillText(liq.label, (x1 + x2) / 2, liq.pos === 'above' ? y - 4 : y + 11);
+                });
+            }
+
+            // 5. Candlesticks
+            candles.forEach(c => {
+                const x = idxToX(c.idx);
+                if (x < -candleWidth || x > plotW + candleWidth) return;
+                const isBull = c.close >= c.open;
+                const color = isBull ? '#089981' : '#f23645';
+
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(Math.round(x) + 0.5, priceToY(c.high));
+                ctx.lineTo(Math.round(x) + 0.5, priceToY(c.low));
+                ctx.stroke();
+
+                const yOpen = priceToY(c.open);
+                const yClose = priceToY(c.close);
+                ctx.fillStyle = color;
+                ctx.fillRect(x - candleWidth / 2, Math.min(yOpen, yClose), candleWidth, Math.max(1.5, Math.abs(yClose - yOpen)));
+            });
+
+            // 6. Swing Labels (HH, LH, HL, LL)
+            if (layers.swings) {
+                ctx.font = '600 9.5px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                smc.swings.forEach(sw => {
+                    const x = idxToX(sw.idx);
+                    if (x < 0 || x > plotW) return;
+                    const y = priceToY(sw.price);
+                    ctx.fillStyle = sw.type === 'high' ? '#f87171' : '#34d399';
+                    ctx.fillText(sw.label, x, sw.type === 'high' ? y - 5 : y + 12);
+                });
+            }
+
+            // 7. Live Price Dotted Line
+            const last = candles[candles.length - 1];
+            const curY = priceToY(last.close);
+            ctx.strokeStyle = last.close >= last.open ? '#089981' : '#f23645';
+            ctx.lineWidth = 1;
+            ctx.setLineDash([2, 2]);
+            ctx.beginPath();
+            ctx.moveTo(0, curY);
+            ctx.lineTo(plotW, curY);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // 8. Crosshair
+            if (mouseX !== null && mouseY !== null && mouseX < plotW && mouseY < plotH) {
+                ctx.strokeStyle = '#6b7280';
+                ctx.lineWidth = 0.8;
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(mouseX, 0); ctx.lineTo(mouseX, plotH);
+                ctx.moveTo(0, mouseY); ctx.lineTo(plotW, mouseY);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
+
+            ctx.restore();
+
+            // Axes
+            drawRightPriceAxis(plotW, plotH, last);
+            drawBottomTimeAxis(plotW, plotH);
+        }
+
+        function drawGrid(plotW, plotH) {
+            ctx.strokeStyle = '#161a25';
+            ctx.lineWidth = 1;
+            const { minPrice, maxPrice } = getVisiblePriceRange();
+            const rawStep = (maxPrice - minPrice) / 7;
+            const mag = Math.pow(10, Math.floor(Math.log10(rawStep)));
+            const step = Math.ceil(rawStep / mag) * mag || 1;
+            const first = Math.floor(minPrice / step) * step;
+
+            for (let p = first; p <= maxPrice; p += step) {
+                const y = Math.round(priceToY(p)) + 0.5;
+                ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(plotW, y); ctx.stroke();
+            }
+        }
+
+        function drawRightPriceAxis(plotW, plotH, last) {
+            ctx.fillStyle = '#131722';
+            ctx.fillRect(plotW, 0, RIGHT_AXIS_WIDTH, height);
+            ctx.strokeStyle = '#1f2937';
+            ctx.beginPath(); ctx.moveTo(plotW + 0.5, 0); ctx.lineTo(plotW + 0.5, plotH); ctx.stroke();
+
+            const { minPrice, maxPrice } = getVisiblePriceRange();
+            const rawStep = (maxPrice - minPrice) / 7;
+            const mag = Math.pow(10, Math.floor(Math.log10(rawStep)));
+            const step = Math.ceil(rawStep / mag) * mag || 1;
+            const first = Math.floor(minPrice / step) * step;
+
+            ctx.fillStyle = '#9ca3af';
+            ctx.font = '500 10.5px Inter, sans-serif';
+            ctx.textAlign = 'left';
+            for (let p = first; p <= maxPrice; p += step) {
+                const y = priceToY(p);
+                if (y > 10 && y < plotH - 10) {
+                    ctx.fillText(p.toFixed(p < 100 ? 2 : 1), plotW + 6, y + 4);
+                }
+            }
+
+            // Live Price Tag
+            const curY = Math.max(12, Math.min(plotH - 12, priceToY(last.close)));
+            ctx.fillStyle = last.close >= last.open ? '#089981' : '#f23645';
+            ctx.fillRect(plotW + 1, curY - 10, RIGHT_AXIS_WIDTH - 2, 20);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '600 10.5px Inter, sans-serif';
+            ctx.fillText(last.close.toFixed(last.close < 100 ? 2 : 1), plotW + 6, curY + 4);
+
+            // Crosshair Price
+            if (mouseX !== null && mouseY !== null && mouseX < plotW && mouseY < plotH) {
+                const hp = yToPrice(mouseY);
+                ctx.fillStyle = '#374151';
+                ctx.fillRect(plotW + 1, mouseY - 10, RIGHT_AXIS_WIDTH - 2, 20);
+                ctx.fillStyle = '#ffffff';
+                ctx.fillText(hp.toFixed(hp < 100 ? 2 : 1), plotW + 6, mouseY + 4);
+            }
+        }
+
+        function drawBottomTimeAxis(plotW, plotH) {
+            ctx.fillStyle = '#131722';
+            ctx.fillRect(0, plotH, plotW, BOTTOM_AXIS_HEIGHT);
+            ctx.strokeStyle = '#1f2937';
+            ctx.beginPath(); ctx.moveTo(0, plotH + 0.5); ctx.lineTo(width, plotH + 0.5); ctx.stroke();
+
+            ctx.fillStyle = '#9ca3af';
+            ctx.font = '500 10px Inter, sans-serif';
+            ctx.textAlign = 'center';
+
+            const step = Math.max(1, Math.floor(65 / (candleWidth + candleSpacing)));
+            for (let i = 0; i < candles.length; i += step) {
+                const x = idxToX(i);
+                if (x > 25 && x < plotW - 25) {
+                    const t = candles[i].time;
+                    const label = `${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`;
+                    ctx.fillText(label, x, plotH + 16);
+                }
+            }
+        }
+
+        function updateOHLCReadout(idx) {
+            const c = candles[Math.max(0, Math.min(candles.length - 1, idx))];
+            if (!c) return;
+            const d = c.close < 100 ? 2 : 1;
+            ohlcReadout.textContent = `O: ${c.open.toFixed(d)}  H: ${c.high.toFixed(d)}  L: ${c.low.toFixed(d)}  C: ${c.close.toFixed(d)}`;
+            ohlcReadout.className = `hidden lg:inline font-mono text-[11px] pl-2 ${c.close >= c.open ? 'text-emerald-400' : 'text-rose-400'}`;
+        }
+
+        // Events: Pan, Zoom, Controls
+        canvas.addEventListener('mousedown', e => {
+            isDragging = true; dragStartX = e.clientX; dragStartY = e.clientY;
+            initialPanX = panOffsetX; initialPriceOffset = priceOffset;
+        });
+        window.addEventListener('mousemove', e => {
+            const rect = canvas.getBoundingClientRect();
+            mouseX = e.clientX - rect.left; mouseY = e.clientY - rect.top;
+            if (isDragging) {
+                panOffsetX = initialPanX + (e.clientX - dragStartX);
+                const { minPrice, maxPrice } = getVisiblePriceRange();
+                priceOffset = initialPriceOffset + (e.clientY - dragStartY) * ((maxPrice - minPrice) / getPlotHeight());
+            } else {
+                updateOHLCReadout(xToIdx(mouseX));
+            }
+            drawChart();
+        });
+        window.addEventListener('mouseup', () => isDragging = false);
+        canvas.addEventListener('mouseleave', () => { mouseX = null; mouseY = null; drawChart(); });
+
+        canvas.addEventListener('wheel', e => {
+            e.preventDefault();
+            candleWidth = Math.max(2.5, Math.min(26, candleWidth * (e.deltaY < 0 ? 1.12 : 0.89)));
+            candleSpacing = candleWidth * 0.28;
+            drawChart();
+        }, { passive: false });
+
+        canvas.addEventListener('touchstart', e => {
+            if (e.touches.length === 1) {
+                isDragging = true;
+                dragStartX = e.touches[0].clientX; dragStartY = e.touches[0].clientY;
+                initialPanX = panOffsetX; initialPriceOffset = priceOffset;
+            } else if (e.touches.length === 2) {
+                isDragging = false;
+                initialPinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+                initialCandleWidth = candleWidth;
+            }
+        }, { passive: true });
+
+        canvas.addEventListener('touchmove', e => {
+            e.preventDefault();
+            if (e.touches.length === 1 && isDragging) {
+                panOffsetX = initialPanX + (e.touches[0].clientX - dragStartX);
+                const { minPrice, maxPrice } = getVisiblePriceRange();
+                priceOffset = initialPriceOffset + (e.touches[0].clientY - dragStartY) * ((maxPrice - minPrice) / getPlotHeight());
+                drawChart();
+            } else if (e.touches.length === 2 && initialPinchDist) {
+                const dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+                candleWidth = Math.max(2.5, Math.min(26, initialCandleWidth * (dist / initialPinchDist)));
+                candleSpacing = candleWidth * 0.28;
+                drawChart();
+            }
+        }, { passive: false });
+        canvas.addEventListener('touchend', () => { isDragging = false; initialPinchDist = null; });
+
+        // Layer toggle buttons
+        const activeColors = {
+            structure: 'bg-blue-600 text-white border-blue-500',
+            ob: 'bg-rose-600 text-white border-rose-500',
+            fvg: 'bg-purple-600 text-white border-purple-500',
+            swings: 'bg-slate-700 text-white border-slate-600',
+            liquidity: 'bg-amber-600 text-white border-amber-500'
+        };
+        document.querySelectorAll('.smc-toggle').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const l = btn.dataset.layer;
+                layers[l] = !layers[l];
+                btn.className = layers[l]
+                    ? `smc-toggle active px-2.5 py-1 rounded font-medium border transition shrink-0 ${activeColors[l]}`
+                    : 'smc-toggle px-2.5 py-1 rounded font-medium border transition shrink-0 bg-[#1e222d] text-gray-400 border-gray-700';
+                drawChart();
+            });
+        });
+
+        document.getElementById('symbolSelect').addEventListener('change', e => { symbol = e.target.value; loadMarketData(); });
+        document.getElementById('tfSelect').addEventListener('change', e => { interval = e.target.value; loadMarketData(); });
+        document.getElementById('zoomInBtn').addEventListener('click', () => { candleWidth = Math.min(26, candleWidth * 1.2); candleSpacing = candleWidth * 0.28; drawChart(); });
+        document.getElementById('zoomOutBtn').addEventListener('click', () => { candleWidth = Math.max(2.5, candleWidth * 0.82); candleSpacing = candleWidth * 0.28; drawChart(); });
+        document.getElementById('resetViewBtn').addEventListener('click', () => { panOffsetX = 0; priceOffset = 0; priceScaleZoom = 1.0; candleWidth = 7; candleSpacing = 2.2; drawChart(); });
+
+        window.addEventListener('resize', resizeCanvas);
+        window.onload = () => {
+            resizeCanvas();
+            loadMarketData();
+        };
+    </script>
 </body>
 </html>
