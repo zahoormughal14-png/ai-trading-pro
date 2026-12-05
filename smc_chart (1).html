@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Smart Money Concepts (SMC) — Live Pro Chart</title>
+    <title>Smart Money Concepts (SMC) — Live Chart</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
@@ -92,7 +92,7 @@
         </div>
     </main>
 
-    <!-- Live SMC Summary Bar (Synced Directly with Chart Engine) -->
+    <!-- Live SMC Summary Bar -->
     <footer class="grid grid-cols-4 gap-2 px-3 py-2 border-t border-gray-800 bg-[#131722] text-xs shrink-0">
         <div class="bg-[#1e222d] px-2.5 py-1.5 rounded border border-gray-800">
             <div class="text-[10px] text-gray-400">Market Structure</div>
@@ -117,13 +117,13 @@
         const ctx = canvas.getContext('2d');
         const container = document.getElementById('chartContainer');
         const ohlcReadout = document.getElementById('ohlcReadout');
+        const statusBadge = document.getElementById('statusBadge');
 
         let symbol = 'BTCUSDT';
         let interval = '15m';
         let candles = [];
         let ws = null;
 
-        // Layer toggles
         const layers = {
             structure: true,
             ob: true,
@@ -132,7 +132,6 @@
             liquidity: true
         };
 
-        // Computed SMC state
         let smc = {
             swings: [],
             structures: [],
@@ -144,7 +143,6 @@
             nearestLiq: null
         };
 
-        // Viewport state
         let dpr = window.devicePixelRatio || 1;
         let width = 0, height = 0;
         const RIGHT_AXIS_WIDTH = 74;
@@ -155,18 +153,22 @@
         let priceOffset = 0;
         let priceScaleZoom = 1.0;
 
-        // Interaction state
         let mouseX = null, mouseY = null;
         let isDragging = false;
         let dragStartX = 0, dragStartY = 0;
         let initialPanX = 0, initialPriceOffset = 0;
         let initialPinchDist = null, initialCandleWidth = candleWidth;
 
-        /**
-         * ==========================================
-         * 1. REAL SMART MONEY CONCEPTS (SMC) ENGINE
-         * ==========================================
-         */
+        function setLiveStatus(isLive) {
+            if (isLive) {
+                statusBadge.className = 'flex items-center space-x-1 px-2 py-1 rounded text-[11px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/30';
+                statusBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span><span>LIVE</span>';
+            } else {
+                statusBadge.className = 'flex items-center space-x-1 px-2 py-1 rounded text-[11px] font-medium bg-amber-500/10 text-amber-400 border border-amber-500/30';
+                statusBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-400"></span><span>DEMO</span>';
+            }
+        }
+
         function calculateSMC(data) {
             const result = {
                 swings: [],
@@ -174,13 +176,12 @@
                 orderBlocks: [],
                 fvgs: [],
                 liquidity: [],
-                trend: 'Ranging',
+                trend: 'Range / Consolidation',
                 lastBreak: null,
                 nearestLiq: null
             };
             if (data.length < 30) return result;
 
-            // Calculate ATR(14) to filter out tiny noise candles
             let atrSum = 0;
             for (let i = 1; i < Math.min(15, data.length); i++) {
                 const tr = Math.max(
@@ -190,9 +191,8 @@
                 );
                 atrSum += tr;
             }
-            const atr = atrSum / 14;
+            const atr = atrSum / 14 || 1;
 
-            // A. Detect Swing Highs & Swing Lows (Pivot Left=4, Right=4)
             const left = 4, right = 4;
             let lastHigh = null, lastLow = null;
 
@@ -220,16 +220,13 @@
                 }
             }
 
-            // B. Detect BOS & CHoCH + Order Blocks (when Swing High/Low is broken)
-            let currentTrend = 'neutral'; // 'bullish' | 'bearish'
+            let currentTrend = 'neutral';
             const swingHighs = result.swings.filter(s => s.type === 'high');
             const swingLows = result.swings.filter(s => s.type === 'low');
 
-            // Track breaks chronologically
             for (let i = 10; i < data.length; i++) {
                 const c = data[i];
 
-                // Check un-broken Swing Highs before index i
                 for (let sh of swingHighs) {
                     if (!sh.broken && sh.idx < i - 2 && c.close > sh.price) {
                         sh.broken = true;
@@ -248,7 +245,6 @@
                         result.structures.push(brk);
                         result.lastBreak = brk;
 
-                        // Find Bullish Order Block (last bearish candle before the push)
                         for (let k = i - 1; k >= Math.max(0, sh.idx - 2); k--) {
                             if (data[k].close < data[k].open) {
                                 result.orderBlocks.push({
@@ -264,7 +260,6 @@
                     }
                 }
 
-                // Check un-broken Swing Lows before index i
                 for (let sl of swingLows) {
                     if (!sl.broken && sl.idx < i - 2 && c.close < sl.price) {
                         sl.broken = true;
@@ -283,7 +278,6 @@
                         result.structures.push(brk);
                         result.lastBreak = brk;
 
-                        // Find Bearish Order Block (last bullish candle before the drop)
                         for (let k = i - 1; k >= Math.max(0, sl.idx - 2); k--) {
                             if (data[k].close > data[k].open) {
                                 result.orderBlocks.push({
@@ -303,7 +297,6 @@
             result.trend = currentTrend === 'bullish' ? 'Bullish Uptrend' :
                            currentTrend === 'bearish' ? 'Bearish Downtrend' : 'Range / Consolidation';
 
-            // C. Mitigation Check for Order Blocks (Remove filled OBs so chart stays clean!)
             result.orderBlocks.forEach(ob => {
                 for (let i = ob.startIdx + 2; i < data.length; i++) {
                     if (ob.dir === 'bullish' && data[i].low <= ob.bottom) {
@@ -316,15 +309,12 @@
                     }
                 }
             });
-            // Keep only unmitigated (active) Order Blocks (max 6 most recent)
             result.orderBlocks = result.orderBlocks.filter(ob => !ob.mitigated).slice(-6);
 
-            // D. Detect Fair Value Gaps (FVG) + Mitigation Filter
             for (let i = 2; i < data.length; i++) {
                 const c0 = data[i - 2];
                 const c2 = data[i];
 
-                // Bullish FVG: Candle 1 High < Candle 3 Low
                 if (c2.low > c0.high && (c2.low - c0.high) > atr * 0.35) {
                     let filled = false;
                     for (let j = i + 1; j < data.length; j++) {
@@ -335,7 +325,6 @@
                     }
                 }
 
-                // Bearish FVG: Candle 1 Low > Candle 3 High
                 if (c2.high < c0.low && (c0.low - c2.high) > atr * 0.35) {
                     let filled = false;
                     for (let j = i + 1; j < data.length; j++) {
@@ -348,7 +337,6 @@
             }
             result.fvgs = result.fvgs.slice(-6);
 
-            // E. Detect Equal Highs (EQH) & Equal Lows (EQL) Liquidity
             const tolerance = atr * 0.25;
             for (let i = 1; i < swingHighs.length; i++) {
                 const prev = swingHighs[i - 1];
@@ -380,7 +368,6 @@
             }
             result.liquidity = result.liquidity.slice(-4);
 
-            // Nearest Liquidity for Summary Card
             const lastPrice = data[data.length - 1].close;
             const unbrokenHighs = swingHighs.filter(s => !s.broken && s.price > lastPrice);
             const unbrokenLows = swingLows.filter(s => !s.broken && s.price < lastPrice);
@@ -395,9 +382,7 @@
                 result.nearestLiq = 'Swept / None';
             }
 
-            // Keep only last 14 BOS/CHoCH lines so chart remains crisp
             result.structures = result.structures.slice(-14);
-
             return result;
         }
 
@@ -425,485 +410,22 @@
             cardLiquidity.textContent = smc.nearestLiq || '--';
         }
 
-        /**
-         * ==========================================
-         * 2. LIVE BINANCE REST + WEBSOCKET DATA FEED
-         * ==========================================
-         */
+        function generateFallbackCandles() {
+            const baseMap = { BTCUSDT: 68500, ETHUSDT: 2650, SOLUSDT: 165, BNBUSDT: 590 };
+            let price = baseMap[symbol] || 68500;
+            const now = Date.now();
+            const list = [];
+            for (let i = 0; i < 180; i++) {
+                const wave = Math.sin(i * 0.14) * (price * 0.015) + Math.cos(i * 0.05) * (price * 0.01);
+                const open = price;
+                const close = Math.max(1, baseMap[symbol] + wave + (Math.sin(i * 7) * price * 0.004));
+                const high = Math.max(open, close) + Math.abs(Math.cos(i * 3)) * (price * 0.003);
+                const low = Math.min(open, close) - Math.abs(Math.sin(i * 5)) * (price * 0.003);
+                list.push({ idx: i, time: new Date(now - (180 - i) * 900000), open, high, low, close });
+                price = close;
+            }
+            return list;
+        }
+
         async function loadMarketData() {
-            if (ws) { ws.close(); ws = null; }
-            ohlcReadout.textContent = `Fetching live ${symbol} (${interval})...`;
-
-            try {
-                const res = await fetch(`https://api.binance.com/api/v3/klines?symbol=${symbol}&interval=${interval}&limit=200`);
-                const raw = await res.json();
-
-                candles = raw.map((k, idx) => ({
-                    idx,
-                    time: new Date(k[0]),
-                    open: parseFloat(k[1]),
-                    high: parseFloat(k[2]),
-                    low: parseFloat(k[3]),
-                    close: parseFloat(k[4])
-                }));
-
-                panOffsetX = 0;
-                priceOffset = 0;
-                priceScaleZoom = 1.0;
-
-                smc = calculateSMC(candles);
-                updateSummaryCards();
-                updateOHLCReadout(candles.length - 1);
-                drawChart();
-
-                connectWebSocket();
-            } catch (err) {
-                ohlcReadout.textContent = 'Error loading Binance data. Check internet connection.';
-                console.error(err);
-            }
-        }
-
-        function connectWebSocket() {
-            const streamName = `${symbol.toLowerCase()}@kline_${interval}`;
-            ws = new WebSocket(`wss://stream.binance.com:9443/ws/${streamName}`);
-
-            ws.onmessage = (event) => {
-                const msg = JSON.parse(event.data);
-                if (!msg.k || candles.length === 0) return;
-
-                const k = msg.k;
-                const kTime = k.t;
-                const last = candles[candles.length - 1];
-
-                if (last.time.getTime() === kTime) {
-                    last.open = parseFloat(k.o);
-                    last.high = parseFloat(k.h);
-                    last.low = parseFloat(k.l);
-                    last.close = parseFloat(k.c);
-                } else if (kTime > last.time.getTime()) {
-                    candles.push({
-                        idx: candles.length,
-                        time: new Date(kTime),
-                        open: parseFloat(k.o),
-                        high: parseFloat(k.h),
-                        low: parseFloat(k.l),
-                        close: parseFloat(k.c)
-                    });
-                    if (candles.length > 250) {
-                        candles.shift();
-                        candles.forEach((c, i) => c.idx = i);
-                    }
-                }
-
-                smc = calculateSMC(candles);
-                updateSummaryCards();
-                if (mouseX === null) updateOHLCReadout(candles.length - 1);
-                drawChart();
-            };
-        }
-
-        /**
-         * ==========================================
-         * 3. CHART RENDERING ENGINE
-         * ==========================================
-         */
-        function resizeCanvas() {
-            const rect = container.getBoundingClientRect();
-            width = rect.width;
-            height = rect.height;
-            dpr = window.devicePixelRatio || 1;
-            canvas.width = Math.floor(width * dpr);
-            canvas.height = Math.floor(height * dpr);
-            canvas.style.width = `${width}px`;
-            canvas.style.height = `${height}px`;
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            drawChart();
-        }
-
-        function getPlotWidth() { return width - RIGHT_AXIS_WIDTH; }
-        function getPlotHeight() { return height - BOTTOM_AXIS_HEIGHT; }
-
-        function idxToX(idx) {
-            const step = candleWidth + candleSpacing;
-            return getPlotWidth() - 28 - (candles.length - 1 - idx) * step + panOffsetX;
-        }
-
-        function xToIdx(x) {
-            const step = candleWidth + candleSpacing;
-            return Math.round(candles.length - 1 - (getPlotWidth() - 28 - x + panOffsetX) / step);
-        }
-
-        function getVisiblePriceRange() {
-            if (candles.length === 0) return { minPrice: 0, maxPrice: 100 };
-            const plotW = getPlotWidth();
-            let minP = Infinity, maxP = -Infinity;
-
-            candles.forEach(c => {
-                const x = idxToX(c.idx);
-                if (x >= -20 && x <= plotW + 20) {
-                    if (c.low < minP) minP = c.low;
-                    if (c.high > maxP) maxP = c.high;
-                }
-            });
-
-            if (!isFinite(minP) || !isFinite(maxP)) {
-                minP = candles[candles.length - 1].low;
-                maxP = candles[candles.length - 1].high;
-            }
-
-            const pad = (maxP - minP) * 0.12 || 10;
-            const mid = (minP + maxP) / 2 + priceOffset;
-            const halfSpan = ((maxP - minP + pad * 2) / 2) / priceScaleZoom;
-            return { minPrice: mid - halfSpan, maxPrice: mid + halfSpan };
-        }
-
-        function priceToY(price) {
-            const plotH = getPlotHeight();
-            const { minPrice, maxPrice } = getVisiblePriceRange();
-            return plotH - ((price - minPrice) / (maxPrice - minPrice)) * plotH;
-        }
-
-        function yToPrice(y) {
-            const plotH = getPlotHeight();
-            const { minPrice, maxPrice } = getVisiblePriceRange();
-            return minPrice + ((plotH - y) / plotH) * (maxPrice - minPrice);
-        }
-
-        function drawChart() {
-            if (!width || !height) return;
-            const plotW = getPlotWidth();
-            const plotH = getPlotHeight();
-
-            ctx.fillStyle = '#0b0e11';
-            ctx.fillRect(0, 0, width, height);
-
-            if (candles.length === 0) return;
-
-            ctx.save();
-            ctx.beginPath();
-            ctx.rect(0, 0, plotW, plotH);
-            ctx.clip();
-
-            // Grid
-            drawGrid(plotW, plotH);
-
-            // 1. Fair Value Gaps (FVG)
-            if (layers.fvg) {
-                smc.fvgs.forEach(f => {
-                    const x1 = idxToX(f.startIdx);
-                    const y1 = priceToY(f.top);
-                    const y2 = priceToY(f.bottom);
-                    const h = Math.max(2, y2 - y1);
-                    ctx.fillStyle = f.dir === 'bullish' ? 'rgba(168, 85, 247, 0.16)' : 'rgba(236, 72, 153, 0.16)';
-                    ctx.fillRect(x1, y1, plotW - x1, h);
-                    ctx.strokeStyle = f.dir === 'bullish' ? 'rgba(168, 85, 247, 0.45)' : 'rgba(236, 72, 153, 0.45)';
-                    ctx.lineWidth = 0.8;
-                    ctx.strokeRect(x1, y1, plotW - x1, h);
-
-                    ctx.fillStyle = '#c084fc';
-                    ctx.font = '600 9px Inter, sans-serif';
-                    ctx.textAlign = 'right';
-                    ctx.fillText('FVG', plotW - 6, y1 + h / 2 + 3);
-                });
-            }
-
-            // 2. Unmitigated Order Blocks (OB)
-            if (layers.ob) {
-                smc.orderBlocks.forEach(ob => {
-                    const x1 = idxToX(ob.startIdx);
-                    const y1 = priceToY(ob.top);
-                    const y2 = priceToY(ob.bottom);
-                    const h = Math.max(3, y2 - y1);
-                    ctx.fillStyle = ob.dir === 'bullish' ? 'rgba(8, 153, 129, 0.22)' : 'rgba(242, 54, 69, 0.22)';
-                    ctx.fillRect(x1, y1, plotW - x1, h);
-                    ctx.strokeStyle = ob.dir === 'bullish' ? '#089981' : '#f23645';
-                    ctx.lineWidth = 1;
-                    ctx.strokeRect(x1, y1, plotW - x1, h);
-
-                    ctx.fillStyle = ob.dir === 'bullish' ? '#34d399' : '#fb7185';
-                    ctx.font = '600 9.5px Inter, sans-serif';
-                    ctx.textAlign = 'right';
-                    ctx.fillText(ob.dir === 'bullish' ? '+OB' : '-OB', plotW - 6, y1 + h / 2 + 3);
-                });
-            }
-
-            // 3. BOS & CHoCH Lines
-            if (layers.structure) {
-                ctx.font = '700 9.5px Inter, sans-serif';
-                ctx.textAlign = 'center';
-                smc.structures.forEach(s => {
-                    const x1 = idxToX(s.startIdx);
-                    const x2 = idxToX(s.endIdx);
-                    const y = Math.round(priceToY(s.price)) + 0.5;
-                    ctx.strokeStyle = s.color;
-                    ctx.lineWidth = 1.2;
-                    ctx.setLineDash(s.label === 'CHoCH' ? [3, 3] : []);
-                    ctx.beginPath();
-                    ctx.moveTo(x1, y);
-                    ctx.lineTo(x2, y);
-                    ctx.stroke();
-                    ctx.setLineDash([]);
-
-                    ctx.fillStyle = s.color;
-                    ctx.fillText(s.label, (x1 + x2) / 2, s.dir === 'bullish' ? y - 4 : y + 11);
-                });
-            }
-
-            // 4. Liquidity (EQH / EQL)
-            if (layers.liquidity) {
-                ctx.font = '600 9.5px Inter, sans-serif';
-                ctx.textAlign = 'center';
-                smc.liquidity.forEach(liq => {
-                    const x1 = idxToX(liq.startIdx);
-                    const x2 = idxToX(liq.endIdx);
-                    const y = Math.round(priceToY(liq.price)) + 0.5;
-                    ctx.strokeStyle = liq.color;
-                    ctx.lineWidth = 1.2;
-                    ctx.setLineDash([4, 3]);
-                    ctx.beginPath();
-                    ctx.moveTo(x1, y);
-                    ctx.lineTo(x2, y);
-                    ctx.stroke();
-                    ctx.setLineDash([]);
-
-                    ctx.fillStyle = liq.color;
-                    ctx.fillText(liq.label, (x1 + x2) / 2, liq.pos === 'above' ? y - 4 : y + 11);
-                });
-            }
-
-            // 5. Candlesticks
-            candles.forEach(c => {
-                const x = idxToX(c.idx);
-                if (x < -candleWidth || x > plotW + candleWidth) return;
-                const isBull = c.close >= c.open;
-                const color = isBull ? '#089981' : '#f23645';
-
-                ctx.strokeStyle = color;
-                ctx.lineWidth = 1;
-                ctx.beginPath();
-                ctx.moveTo(Math.round(x) + 0.5, priceToY(c.high));
-                ctx.lineTo(Math.round(x) + 0.5, priceToY(c.low));
-                ctx.stroke();
-
-                const yOpen = priceToY(c.open);
-                const yClose = priceToY(c.close);
-                ctx.fillStyle = color;
-                ctx.fillRect(x - candleWidth / 2, Math.min(yOpen, yClose), candleWidth, Math.max(1.5, Math.abs(yClose - yOpen)));
-            });
-
-            // 6. Swing Labels (HH, LH, HL, LL)
-            if (layers.swings) {
-                ctx.font = '600 9.5px Inter, sans-serif';
-                ctx.textAlign = 'center';
-                smc.swings.forEach(sw => {
-                    const x = idxToX(sw.idx);
-                    if (x < 0 || x > plotW) return;
-                    const y = priceToY(sw.price);
-                    ctx.fillStyle = sw.type === 'high' ? '#f87171' : '#34d399';
-                    ctx.fillText(sw.label, x, sw.type === 'high' ? y - 5 : y + 12);
-                });
-            }
-
-            // 7. Live Price Dotted Line
-            const last = candles[candles.length - 1];
-            const curY = priceToY(last.close);
-            ctx.strokeStyle = last.close >= last.open ? '#089981' : '#f23645';
-            ctx.lineWidth = 1;
-            ctx.setLineDash([2, 2]);
-            ctx.beginPath();
-            ctx.moveTo(0, curY);
-            ctx.lineTo(plotW, curY);
-            ctx.stroke();
-            ctx.setLineDash([]);
-
-            // 8. Crosshair
-            if (mouseX !== null && mouseY !== null && mouseX < plotW && mouseY < plotH) {
-                ctx.strokeStyle = '#6b7280';
-                ctx.lineWidth = 0.8;
-                ctx.setLineDash([4, 4]);
-                ctx.beginPath();
-                ctx.moveTo(mouseX, 0); ctx.lineTo(mouseX, plotH);
-                ctx.moveTo(0, mouseY); ctx.lineTo(plotW, mouseY);
-                ctx.stroke();
-                ctx.setLineDash([]);
-            }
-
-            ctx.restore();
-
-            // Axes
-            drawRightPriceAxis(plotW, plotH, last);
-            drawBottomTimeAxis(plotW, plotH);
-        }
-
-        function drawGrid(plotW, plotH) {
-            ctx.strokeStyle = '#161a25';
-            ctx.lineWidth = 1;
-            const { minPrice, maxPrice } = getVisiblePriceRange();
-            const rawStep = (maxPrice - minPrice) / 7;
-            const mag = Math.pow(10, Math.floor(Math.log10(rawStep)));
-            const step = Math.ceil(rawStep / mag) * mag || 1;
-            const first = Math.floor(minPrice / step) * step;
-
-            for (let p = first; p <= maxPrice; p += step) {
-                const y = Math.round(priceToY(p)) + 0.5;
-                ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(plotW, y); ctx.stroke();
-            }
-        }
-
-        function drawRightPriceAxis(plotW, plotH, last) {
-            ctx.fillStyle = '#131722';
-            ctx.fillRect(plotW, 0, RIGHT_AXIS_WIDTH, height);
-            ctx.strokeStyle = '#1f2937';
-            ctx.beginPath(); ctx.moveTo(plotW + 0.5, 0); ctx.lineTo(plotW + 0.5, plotH); ctx.stroke();
-
-            const { minPrice, maxPrice } = getVisiblePriceRange();
-            const rawStep = (maxPrice - minPrice) / 7;
-            const mag = Math.pow(10, Math.floor(Math.log10(rawStep)));
-            const step = Math.ceil(rawStep / mag) * mag || 1;
-            const first = Math.floor(minPrice / step) * step;
-
-            ctx.fillStyle = '#9ca3af';
-            ctx.font = '500 10.5px Inter, sans-serif';
-            ctx.textAlign = 'left';
-            for (let p = first; p <= maxPrice; p += step) {
-                const y = priceToY(p);
-                if (y > 10 && y < plotH - 10) {
-                    ctx.fillText(p.toFixed(p < 100 ? 2 : 1), plotW + 6, y + 4);
-                }
-            }
-
-            // Live Price Tag
-            const curY = Math.max(12, Math.min(plotH - 12, priceToY(last.close)));
-            ctx.fillStyle = last.close >= last.open ? '#089981' : '#f23645';
-            ctx.fillRect(plotW + 1, curY - 10, RIGHT_AXIS_WIDTH - 2, 20);
-            ctx.fillStyle = '#ffffff';
-            ctx.font = '600 10.5px Inter, sans-serif';
-            ctx.fillText(last.close.toFixed(last.close < 100 ? 2 : 1), plotW + 6, curY + 4);
-
-            // Crosshair Price
-            if (mouseX !== null && mouseY !== null && mouseX < plotW && mouseY < plotH) {
-                const hp = yToPrice(mouseY);
-                ctx.fillStyle = '#374151';
-                ctx.fillRect(plotW + 1, mouseY - 10, RIGHT_AXIS_WIDTH - 2, 20);
-                ctx.fillStyle = '#ffffff';
-                ctx.fillText(hp.toFixed(hp < 100 ? 2 : 1), plotW + 6, mouseY + 4);
-            }
-        }
-
-        function drawBottomTimeAxis(plotW, plotH) {
-            ctx.fillStyle = '#131722';
-            ctx.fillRect(0, plotH, plotW, BOTTOM_AXIS_HEIGHT);
-            ctx.strokeStyle = '#1f2937';
-            ctx.beginPath(); ctx.moveTo(0, plotH + 0.5); ctx.lineTo(width, plotH + 0.5); ctx.stroke();
-
-            ctx.fillStyle = '#9ca3af';
-            ctx.font = '500 10px Inter, sans-serif';
-            ctx.textAlign = 'center';
-
-            const step = Math.max(1, Math.floor(65 / (candleWidth + candleSpacing)));
-            for (let i = 0; i < candles.length; i += step) {
-                const x = idxToX(i);
-                if (x > 25 && x < plotW - 25) {
-                    const t = candles[i].time;
-                    const label = `${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`;
-                    ctx.fillText(label, x, plotH + 16);
-                }
-            }
-        }
-
-        function updateOHLCReadout(idx) {
-            const c = candles[Math.max(0, Math.min(candles.length - 1, idx))];
-            if (!c) return;
-            const d = c.close < 100 ? 2 : 1;
-            ohlcReadout.textContent = `O: ${c.open.toFixed(d)}  H: ${c.high.toFixed(d)}  L: ${c.low.toFixed(d)}  C: ${c.close.toFixed(d)}`;
-            ohlcReadout.className = `hidden lg:inline font-mono text-[11px] pl-2 ${c.close >= c.open ? 'text-emerald-400' : 'text-rose-400'}`;
-        }
-
-        // Events: Pan, Zoom, Controls
-        canvas.addEventListener('mousedown', e => {
-            isDragging = true; dragStartX = e.clientX; dragStartY = e.clientY;
-            initialPanX = panOffsetX; initialPriceOffset = priceOffset;
-        });
-        window.addEventListener('mousemove', e => {
-            const rect = canvas.getBoundingClientRect();
-            mouseX = e.clientX - rect.left; mouseY = e.clientY - rect.top;
-            if (isDragging) {
-                panOffsetX = initialPanX + (e.clientX - dragStartX);
-                const { minPrice, maxPrice } = getVisiblePriceRange();
-                priceOffset = initialPriceOffset + (e.clientY - dragStartY) * ((maxPrice - minPrice) / getPlotHeight());
-            } else {
-                updateOHLCReadout(xToIdx(mouseX));
-            }
-            drawChart();
-        });
-        window.addEventListener('mouseup', () => isDragging = false);
-        canvas.addEventListener('mouseleave', () => { mouseX = null; mouseY = null; drawChart(); });
-
-        canvas.addEventListener('wheel', e => {
-            e.preventDefault();
-            candleWidth = Math.max(2.5, Math.min(26, candleWidth * (e.deltaY < 0 ? 1.12 : 0.89)));
-            candleSpacing = candleWidth * 0.28;
-            drawChart();
-        }, { passive: false });
-
-        canvas.addEventListener('touchstart', e => {
-            if (e.touches.length === 1) {
-                isDragging = true;
-                dragStartX = e.touches[0].clientX; dragStartY = e.touches[0].clientY;
-                initialPanX = panOffsetX; initialPriceOffset = priceOffset;
-            } else if (e.touches.length === 2) {
-                isDragging = false;
-                initialPinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
-                initialCandleWidth = candleWidth;
-            }
-        }, { passive: true });
-
-        canvas.addEventListener('touchmove', e => {
-            e.preventDefault();
-            if (e.touches.length === 1 && isDragging) {
-                panOffsetX = initialPanX + (e.touches[0].clientX - dragStartX);
-                const { minPrice, maxPrice } = getVisiblePriceRange();
-                priceOffset = initialPriceOffset + (e.touches[0].clientY - dragStartY) * ((maxPrice - minPrice) / getPlotHeight());
-                drawChart();
-            } else if (e.touches.length === 2 && initialPinchDist) {
-                const dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
-                candleWidth = Math.max(2.5, Math.min(26, initialCandleWidth * (dist / initialPinchDist)));
-                candleSpacing = candleWidth * 0.28;
-                drawChart();
-            }
-        }, { passive: false });
-        canvas.addEventListener('touchend', () => { isDragging = false; initialPinchDist = null; });
-
-        // Layer toggle buttons
-        const activeColors = {
-            structure: 'bg-blue-600 text-white border-blue-500',
-            ob: 'bg-rose-600 text-white border-rose-500',
-            fvg: 'bg-purple-600 text-white border-purple-500',
-            swings: 'bg-slate-700 text-white border-slate-600',
-            liquidity: 'bg-amber-600 text-white border-amber-500'
-        };
-        document.querySelectorAll('.smc-toggle').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const l = btn.dataset.layer;
-                layers[l] = !layers[l];
-                btn.className = layers[l]
-                    ? `smc-toggle active px-2.5 py-1 rounded font-medium border transition shrink-0 ${activeColors[l]}`
-                    : 'smc-toggle px-2.5 py-1 rounded font-medium border transition shrink-0 bg-[#1e222d] text-gray-400 border-gray-700';
-                drawChart();
-            });
-        });
-
-        document.getElementById('symbolSelect').addEventListener('change', e => { symbol = e.target.value; loadMarketData(); });
-        document.getElementById('tfSelect').addEventListener('change', e => { interval = e.target.value; loadMarketData(); });
-        document.getElementById('zoomInBtn').addEventListener('click', () => { candleWidth = Math.min(26, candleWidth * 1.2); candleSpacing = candleWidth * 0.28; drawChart(); });
-        document.getElementById('zoomOutBtn').addEventListener('click', () => { candleWidth = Math.max(2.5, candleWidth * 0.82); candleSpacing = candleWidth * 0.28; drawChart(); });
-        document.getElementById('resetViewBtn').addEventListener('click', () => { panOffsetX = 0; priceOffset = 0; priceScaleZoom = 1.0; candleWidth = 7; candleSpacing = 2.2; drawChart(); });
-
-        window.addEventListener('resize', resizeCanvas);
-        window.onload = () => {
-            resizeCanvas();
-            loadMarketData();
-        };
-    </script>
-</body>
-</html>
+            if (ws) {
