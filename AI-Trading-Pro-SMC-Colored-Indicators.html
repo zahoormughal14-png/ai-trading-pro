@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#080d18">
+<title>AI Trading Pro — Mobile SMC Indicator Lab</title>
+<script src="https://unpkg.com/lightweight-charts@4.2.2/dist/lightweight-charts.standalone.production.js"></script>
+<style>
+:root{--bg:#080d18;--panel:#111b2b;--panel2:#0b1422;--line:#26364d;--txt:#e7eef9;--muted:#91a0b5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:14px system-ui,Arial,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#0c1422;border-bottom:1px solid var(--line);padding:10px 12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.brand{font-weight:800;margin-right:auto}.tag{font-size:10px;color:#f5d58b;border:1px solid #715b2d;border-radius:20px;padding:3px 7px}
+button,select{background:#17263a;color:var(--txt);border:1px solid #30445e;border-radius:8px;padding:9px 11px;font-weight:600}
+button:active{transform:scale(.98)}button.active{background:#145a4b;border-color:#20c997}
+main{padding:10px;max-width:1500px;margin:auto}.toolbar{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:9px}
+.layout{display:grid;grid-template-columns:245px minmax(0,1fr);gap:10px}
+.panel,.chartbox,.lower{background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.panel{padding:12px}.panel h3{font-size:13px;margin:2px 0 10px}.group{font-size:11px;color:#8fa2bc;text-transform:uppercase;letter-spacing:.07em;margin:13px 0 7px}
+.check{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid #1c2a3d;font-size:12px}.check input{accent-color:#20c997;width:17px;height:17px}
+.chartbox{min-width:0;padding:9px;position:relative}.charttop{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:8px}.charttop select{min-width:110px}
+#chartWrap{height:min(66vh,650px);min-height:330px;position:relative;overflow:hidden}#chart{height:100%;width:100%}#overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:8px}.stat{background:var(--panel2);border:1px solid #223249;border-radius:8px;padding:9px;min-width:0}.stat small{display:block;color:var(--muted);font-size:10px}.stat b{font-size:13px;overflow-wrap:anywhere}
+.lower{margin-top:10px;padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:12px}.signal{background:var(--panel2);border:1px solid #24354c;border-radius:9px;padding:12px}.signal strong{font-size:18px;color:#f2c66d}.muted{color:var(--muted);font-size:11px;line-height:1.5}
+.pills{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}.pill{background:#17263a;border-radius:20px;padding:4px 8px;font-size:10px;color:#b8c9df}
+.voice{margin-top:10px;background:var(--panel2);border:1px solid #24354c;border-radius:9px;padding:10px}.mic{background:#125b4d;border-color:#20c997;border-radius:50%;width:48px;height:48px;font-size:20px}
+.legend{display:flex;gap:8px;flex-wrap:wrap;margin:7px 0;color:#aebbd0;font-size:10px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:3px}
+footer{color:#7f8da2;font-size:10px;padding:12px 2px}
+@media(max-width:760px){main{padding:7px}.layout{grid-template-columns:1fr}.panel{order:2}.chartbox{order:1}#chartWrap{height:54vh;min-height:300px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.lower{grid-template-columns:1fr}.toolbar button{padding:8px;font-size:12px}.panel{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.panel h3,.panel .group,.voice{grid-column:1/-1}.check{font-size:11px}}
+body.fullscreen main{max-width:none}body.fullscreen .layout{grid-template-columns:1fr}body.fullscreen .panel,body.fullscreen .lower{display:none}body.hideboxes #overlay{display:none}
+</style>
+</head>
+<body>
+<header><div class="brand">⚡ AI Trading Pro</div><span class="tag">EDUCATION / PAPER ANALYSIS</span><button id="hideBtn">Hide Boxes</button><button id="viewBtn">Chart View</button><button id="voiceBtn" class="active">🎙 Voice Assistant: OFF</button></header>
+<main>
+<div class="toolbar"><button id="allBtn">Show all indicators</button><button id="clearBtn">Clear drawings</button><span class="muted" id="feed">Connecting to public market data…</span></div>
+<div class="layout">
+<aside class="panel">
+<h3>Smart Money Concept</h3><div class="muted">Colored SMC zones and structure references</div>
+<div class="group">Liquidity & Structure</div>
+<label class="check">Liquidity highs / lows <input type="checkbox" id="liq" checked></label>
+<label class="check">Equal Highs / Lows <input type="checkbox" id="eq" checked></label>
+<label class="check">Liquidity Sweep <input type="checkbox" id="sweep" checked></label>
+<label class="check">BOS / CHoCH <input type="checkbox" id="structure" checked></label>
+<label class="check">Previous D/W/M H-L <input type="checkbox" id="prev" checked></label>
+<div class="group">SMC Colored Zones</div>
+<label class="check">Fair Value Gaps (FVG) <input type="checkbox" id="fvg" checked></label>
+<label class="check">Order Blocks <input type="checkbox" id="ob" checked></label>
+<label class="check">Breaker Blocks <input type="checkbox" id="breaker" checked></label>
+<label class="check">Mitigation Blocks <input type="checkbox" id="mitigation" checked></label>
+<label class="check">Supply / Demand <input type="checkbox" id="supply" checked></label>
+<label class="check">Premium / Discount <input type="checkbox" id="pd" checked></label>
+<label class="check">Support / Resistance <input type="checkbox" id="sr"></label>
+<div class="group">Technical Indicators</div>
+<label class="check">EMA 20 <input type="checkbox" id="ema20"></label>
+<label class="check">EMA 50 <input type="checkbox" id="ema50" checked></label>
+<label class="check">RSI (14) <input type="checkbox" id="rsi" checked></label>
+<label class="check">MACD (12,26) <input type="checkbox" id="macd" checked></label>
+<label class="check">Volume <input type="checkbox" id="volume"></label>
+<div class="voice"><b>Voice commands</b><p class="muted">“Show all indicators” / “Liquidity kahan hai?” / “Chart view”</p><button id="mic" class="mic">🎙</button> <span id="voiceStatus" class="muted">Tap microphone and allow permission</span></div>
+</aside>
+<section class="chartbox">
+<div class="charttop"><select id="symbol"><option value="BTCUSDT">BTC / USDT</option><option value="ETHUSDT">ETH / USDT</option><option value="SOLUSDT">SOL / USDT</option><option value="PAXGUSDT">PAXG / USDT (gold-linked token)</option></select>
+<select id="tf"><option value="15m">15 min</option><option value="5m">5 min</option><option value="1h">1 hour</option><option value="4h">4 hours</option><option value="1d">1 day</option><option value="1w">1 week</option></select>
+<button id="refresh">Refresh</button><button id="fit">Fit chart</button></div>
+<div class="legend"><span><i class="dot" style="background:#20c997"></i>Bullish</span><span><i class="dot" style="background:#f06482"></i>Bearish</span><span><i class="dot" style="background:#63a5ff"></i>OB / Demand</span><span><i class="dot" style="background:#b78cff"></i>Breaker / EQ</span><span><i class="dot" style="background:#f2c66d"></i>Liquidity / Sweep</span></div>
+<div id="chartWrap"><div id="chart"></div><canvas id="overlay"></canvas></div>
+<div class="stats"><div class="stat"><small>Last price</small><b id="price">—</b></div><div class="stat"><small>24h change (loaded bars)</small><b id="change">—</b></div><div class="stat"><small>RSI (14)</small><b id="rsiVal">—</b></div><div class="stat"><small>MACD difference</small><b id="macdVal">—</b></div></div>
+<p class="muted" id="assetNote">Public market data. PAXG is a gold-linked token, not spot XAUUSD.</p>
+</section></div>
+<div class="lower"><div><h3>Educational Market Observation</h3><div class="signal"><div class="muted">Indicator summary (not a trade signal)</div><strong id="signal">OBSERVE</strong><p class="muted" id="signalWhy">Waiting for market data.</p><div class="pills"><span class="pill" id="trend">Trend: —</span><span class="pill" id="structureText">Structure: —</span><span class="pill" id="momentum">Momentum: —</span></div></div><p class="muted">For learning and simulated observation only. No orders are placed and no outcome is guaranteed.</p></div>
+<div><h3>Liquidity map</h3><div class="signal"><div class="muted" id="levels">Loading reference levels…</div><div class="pills"><span class="pill">FVG</span><span class="pill">OB</span><span class="pill">EQH/EQL</span><span class="pill">BOS</span><span class="pill">CHoCH</span></div></div><h3>Voice response</h3><div class="signal muted" id="voiceReply">Tap the microphone and speak in Urdu or English.</div></div></div>
+<footer>AI Trading Pro is an educational market-observation dashboard. It does not execute trades, provide guaranteed predictions, or replace independent learning. SMC zones are simplified algorithmic references and may be inaccurate.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let chart,candleSeries,ema20Series,ema50Series,volSeries,data=[],recognition=null,voiceOn=false,overlays=[];
+const C={bull:'rgba(32,201,151,.20)',bear:'rgba(240,100,130,.20)',blue:'rgba(99,165,255,.20)',purple:'rgba(183,140,255,.20)',gold:'rgba(242,198,109,.20)',teal:'rgba(54,190,190,.18)'};
+const enabled=['liq','eq','sweep','structure','prev','fvg','ob','breaker','mitigation','supply','pd','sr','ema20','ema50','rsi','macd','volume'];
+function initChart(){
+ chart=LightweightCharts.createChart($('chart'),{layout:{background:{color:'#0b1422'},textColor:'#aebbd0'},grid:{vertLines:{color:'#172538'},horzLines:{color:'#172538'}},rightPriceScale:{borderColor:'#26364d'},timeScale:{borderColor:'#26364d',timeVisible:true,secondsVisible:false},crosshair:{mode:1},handleScroll:true,handleScale:true});
+ candleSeries=chart.addCandlestickSeries({upColor:'#20c997',downColor:'#f06482',borderUpColor:'#20c997',borderDownColor:'#f06482',wickUpColor:'#20c997',wickDownColor:'#f06482'});
+ ema20Series=chart.addLineSeries({color:'#f2c66d',lineWidth:2,priceLineVisible:false});ema50Series=chart.addLineSeries({color:'#63a5ff',lineWidth:2,priceLineVisible:false});
+ volSeries=chart.addHistogramSeries({priceFormat:{type:'volume'},priceScaleId:'',color:'#426b8c',priceLineVisible:false,lastValueVisible:false});volSeries.priceScale().applyOptions({scaleMargins:{top:.85,bottom:0}});
+ if(window.ResizeObserver)new ResizeObserver(()=>{chart.applyOptions({width:$('chart').clientWidth,height:$('chart').clientHeight});drawOverlay()}).observe($('chart'));
+ chart.timeScale().subscribeVisibleLogicalRangeChange(drawOverlay);
+}
+function ema(vals,n){if(!vals.length)return[];let k=2/(n+1),out=[],v=vals[0];vals.forEach((x,i)=>{v=i?x*k+v*(1-k):x;out.push(v)});return out}
+function calcRSI(vals){if(vals.length<15)return 50;let up=0,dn=0;for(let i=vals.length-14;i<vals.length;i++){let d=vals[i]-vals[i-1];if(d>0)up+=d;else dn-=d}return dn===0?100:100-100/(1+(up/14)/(dn/14))}
+function pivots(){
+ let highs=[],lows=[];for(let i=2;i<data.length-2;i++){let h=data[i].high,l=data[i].low,ph=true,pl=true;for(let j=i-2;j<=i+2;j++){if(j===i)continue;if(data[j].high>=h)ph=false;if(data[j].low<=l)pl=false}if(ph)highs.push({i,price:h,time:data[i].time});if(pl)lows.push({i,price:l,time:data[i].time})}return{highs,lows};
+}
+function previousPeriodLevels(){
+ const result=[];if(!data.length)return result;
+ const buckets={day:new Map(),week:new Map(),month:new Map()};
+ for(const d of data){let dt=new Date(d.time*1000),day=dt.toISOString().slice(0,10),month=dt.toISOString().slice(0,7),week=new Date(Date.UTC(dt.getUTCFullYear(),dt.getUTCMonth(),dt.getUTCDate()-((dt.getUTCDay()+6)%7))).toISOString().slice(0,10);
+  for(const [key,id] of [['day',day],['week',week],['month',month]]){let b=buckets[key].get(id)||{high:-Infinity,low:Infinity};b.high=Math.max(b.high,d.high);b.low=Math.min(b.low,d.low);buckets[key].set(id,b)}
+ }
+ for(const [key,map] of Object.entries(buckets)){let keys=[...map.keys()].sort();if(keys.length>1){let prev=map.get(keys[keys.length-2]);let label=key==='day'?'PD':key==='week'?'PW':'PM';result.push({type:'line',price:prev.high,label:label+' High',color:'#f2c66d'},{type:'line',price:prev.low,label:label+' Low',color:'#63a5ff'})}}
+ return result;
+}
+function getOverlays(){
+ const a=[],n=data.length;if(n<8)return a;const last=data[n-1],recent=data.slice(-Math.min(80,n)),hi=Math.max(...recent.map(x=>x.high)),lo=Math.min(...recent.map(x=>x.low)),{highs,lows}=pivots();
+ if($('liq').checked){a.push({type:'line',price:hi,label:'Range liquidity high',color:'#f2c66d'},{type:'line',price:lo,label:'Range liquidity low',color:'#f2c66d'})}
+ if($('sr').checked){a.push({type:'line',price:hi,label:'Resistance ref',color:'#f06482'},{type:'line',price:lo,label:'Support ref',color:'#20c997'})}
+ if($('prev').checked)a.push(...previousPeriodLevels());
+ if($('eq').checked){for(const p of highs.slice(-12)){let match=highs.slice(0,-1).some(q=>Math.abs(q.price-p.price)/p.price<.0015);if(match)a.push({type:'line',price:p.price,label:'Equal Highs',color:'#b78cff'})}for(const p of lows.slice(-12)){let match=lows.slice(0,-1).some(q=>Math.abs(q.price-p.price)/p.price<.0015);if(match)a.push({type:'line',price:p.price,label:'Equal Lows',color:'#b78cff'})}}
+ const start=Math.max(2,n-100);
+ for(let i=start;i<n;i++){
+  const p=data[i-2],c=data[i],prev=data[i-1],end=data[n-1].time;
+  if($('fvg').checked&&c.low>p.high)a.push({type:'box',from:p.time,to:c.time,top:c.low,bottom:p.high,label:'Bullish FVG',color:C.bull});
+  if($('fvg').checked&&c.high<p.low)a.push({type:'box',from:p.time,to:c.time,top:p.low,bottom:c.high,label:'Bearish FVG',color:C.bear});
+  const upImpulse=c.close>prev.high&&prev.close<prev.open,downImpulse=c.close<prev.low&&prev.close>prev.open;
+  if($('ob').checked&&upImpulse)a.push({type:'box',from:prev.time,to:end,top:prev.high,bottom:prev.low,label:'Bullish OB',color:C.blue});
+  if($('ob').checked&&downImpulse)a.push({type:'box',from:prev.time,to:end,top:prev.high,bottom:prev.low,label:'Bearish OB',color:C.purple});
+  if($('breaker').checked&&upImpulse&&prev.low<Math.min(p.low,data[Math.max(0,i-3)].low))a.push({type:'box',from:prev.time,to:end,top:prev.high,bottom:prev.low,label:'Bullish Breaker',color:C.purple});
+  if($('breaker').checked&&downImpulse&&prev.high>Math.max(p.high,data[Math.max(0,i-3)].high))a.push({type:'box',from:prev.time,to:end,top:prev.high,bottom:prev.low,label:'Bearish Breaker',color:C.purple});
+  if($('mitigation').checked&&i>4){let origin=data[i-2];if(origin.close<origin.open&&c.close>data[i-3].high)a.push({type:'box',from:origin.time,to:end,top:origin.high,bottom:origin.low,label:'Mitigation ↑',color:C.teal});if(origin.close>origin.open&&c.close<data[i-3].low)a.push({type:'box',from:origin.time,to:end,top:origin.high,bottom:origin.low,label:'Mitigation ↓',color:C.gold})}
+  if($('supply').checked&&i>4){let base=data[i-1],prior=data[i-2];if(c.close>base.high&&c.close>c.open&&base.close<base.open)a.push({type:'box',from:base.time,to:end,top:base.high,bottom:base.low,label:'Demand zone',color:C.blue});if(c.close<base.low&&c.close<c.open&&base.close>base.open)a.push({type:'box',from:base.time,to:end,top:base.high,bottom:base.low,label:'Supply zone',color:C.bear})}
+ }
+ if($('sweep').checked){let sh=highs.slice(-8,-1),sl=lows.slice(-8,-1);if(sh.length){let level=Math.max(...sh.map(x=>x.price));if(last.high>level&&last.close<level)a.push({type:'tag',price:last.high,label:'Liquidity sweep ↑',color:'#f2c66d'})}if(sl.length){let level=Math.min(...sl.map(x=>x.price));if(last.low<level&&last.close>level)a.push({type:'tag',price:last.low,label:'Liquidity sweep ↓',color:'#f2c66d'})}}
+ if($('structure').checked){let ph=highs.filter(x=>x.i<n-1).at(-1),pl=lows.filter(x=>x.i<n-1).at(-1);if(ph&&last.close>ph.price)a.push({type:'tag',price:last.close,label:'BOS ↑',color:'#20c997'});if(pl&&last.close<pl.price)a.push({type:'tag',price:last.close,label:'BOS ↓',color:'#f06482'});if(ph&&pl&&last.close<ph.price&&last.close>pl.price)a.push({type:'tag',price:last.close,label:'CHoCH watch',color:'#b78cff'})}
+ if($('pd').checked){let mid=(hi+lo)/2;a.push({type:'box',from:recent[0].time,to:last.time,top:hi,bottom:mid,label:'Premium',color:'rgba(240,100,130,.07)'},{type:'box',from:recent[0].time,to:last.time,top:mid,bottom:lo,label:'Discount',color:'rgba(32,201,151,.07)'},{type:'line',price:mid,label:'50% Equilibrium',color:'#f2c66d'})}
+ return a.slice(-150);
+}
+function drawOverlay(){
+ const cv=$('overlay'),wrap=$('chartWrap'),w=wrap.clientWidth,h=wrap.clientHeight,dpr=window.devicePixelRatio||1;cv.width=w*dpr;cv.height=h*dpr;cv.style.width=w+'px';cv.style.height=h+'px';let ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);if(!chart||!data.length)return;
+ const ts=chart.timeScale(),ps=candleSeries;overlays=getOverlays();ctx.font='11px system-ui';
+ overlays.forEach(o=>{if(o.type==='line'||o.type==='tag'){let y=ps.priceToCoordinate(o.price);if(y==null)return;ctx.strokeStyle=o.color;ctx.fillStyle=o.color;ctx.setLineDash(o.type==='line'?[5,4]:[]);ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();ctx.setLineDash([]);ctx.fillText(o.label,Math.max(5,w-145),Math.max(12,Math.min(h-4,y-4)))}
+ else if(o.type==='box'){let x1=ts.timeToCoordinate(o.from),x2=ts.timeToCoordinate(o.to),y1=ps.priceToCoordinate(o.top),y2=ps.priceToCoordinate(o.bottom);if([x1,x2,y1,y2].some(x=>x==null))return;let x=Math.max(0,Math.min(x1,x2)),ww=Math.min(w-x,Math.max(8,Math.abs(x2-x1)));let y=Math.max(0,Math.min(y1,y2)),hh=Math.min(h-y,Math.max(3,Math.abs(y2-y1)));ctx.fillStyle=o.color;ctx.fillRect(x,y,ww,hh);ctx.strokeStyle=o.color.replace(/[\d.]+\)$/,'0.8)');ctx.strokeRect(x,y,ww,hh);if(hh>12){ctx.fillStyle='#e5edf8';ctx.fillText(o.label,x+4,y+12)}}});
+}
+function setSeries(){let closes=data.map(x=>x.close),e20=ema(closes,20),e50=ema(closes,50);ema20Series.setData($('ema20').checked?data.map((x,i)=>({time:x.time,value:e20[i]})):[]);ema50Series.setData($('ema50').checked?data.map((x,i)=>({time:x.time,value:e50[i]})):[]);volSeries.setData($('volume').checked?data.map(x=>({time:x.time,value:x.volume,color:x.close>=x.open?'rgba(32,201,151,.45)':'rgba(240,100,130,.45)'})):[]);drawOverlay();updateStats()}
+function updateStats(){if(!data.length)return;let closes=data.map(x=>x.close),last=data.at(-1),r=calcRSI(closes),e=ema(closes,12).at(-1)-ema(closes,26).at(-1),change=(last.close/data[0].open-1)*100;$('price').textContent=last.close.toLocaleString(undefined,{maximumFractionDigits:2});$('change').textContent=change.toFixed(2)+'%';$('rsiVal').textContent=r.toFixed(1);$('macdVal').textContent=e.toFixed(2);let trend=last.close>ema(closes,50).at(-1)?'Above EMA50':'Below EMA50';$('trend').textContent='Trend: '+trend;$('momentum').textContent='RSI: '+r.toFixed(1);$('structureText').textContent='Structure: swing levels';$('signal').textContent='OBSERVE';$('signalWhy').textContent='Use the colored zones as simplified study references; they are not verified trade setups.';let hi=Math.max(...data.slice(-30).map(x=>x.high)),lo=Math.min(...data.slice(-30).map(x=>x.low));$('levels').textContent=`Recent 30-bar high: ${hi.toLocaleString()}\nRecent 30-bar low: ${lo.toLocaleString()}\nLast price: ${last.close.toLocaleString()}\nPrevious period levels are shown when data coverage allows.`}
+async function load(){let sym=$('symbol').value,tf=$('tf').value;$('feed').textContent='Loading public Binance data…';try{let res=await fetch(`https://api.binance.com/api/v3/klines?symbol=${encodeURIComponent(sym)}&interval=${encodeURIComponent(tf)}&limit=300`);if(!res.ok)throw Error('Feed unavailable');let raw=await res.json();if(!Array.isArray(raw)||!raw.length)throw Error('No candle data');data=raw.map(k=>({time:Math.floor(k[0]/1000),open:+k[1],high:+k[2],low:+k[3],close:+k[4],volume:+k[5]}));candleSeries.setData(data);setSeries();chart.timeScale().fitContent();$('feed').textContent='Public data connected • '+sym+' • '+tf;$('assetNote').textContent=sym==='PAXGUSDT'?'PAXG is a gold-linked token, not spot XAUUSD.':'Public crypto market data from Binance.'}catch(e){$('feed').textContent='Could not load data. Check internet or try Refresh.';console.error(e)}}
+enabled.forEach(id=>$(id).addEventListener('change',()=>{if(data.length)setSeries()}));
+$('hideBtn').onclick=()=>{document.body.classList.toggle('hideboxes');$('hideBtn').textContent=document.body.classList.contains('hideboxes')?'Show Boxes':'Hide Boxes'};
+$('viewBtn').onclick=()=>{document.body.classList.toggle('fullscreen');$('viewBtn').textContent=document.body.classList.contains('fullscreen')?'Exit Chart View':'Chart View';setTimeout(()=>{chart.applyOptions({width:$('chart').clientWidth,height:$('chart').clientHeight});drawOverlay()},150)};
+$('allBtn').onclick=()=>{enabled.forEach(id=>$(id).checked=true);setSeries()};
+$('clearBtn').onclick=()=>{['liq','eq','sweep','structure','prev','fvg','ob','breaker','mitigation','supply','pd','sr'].forEach(id=>$(id).checked=false);drawOverlay()};
+$('refresh').onclick=load;$('fit').onclick=()=>chart.timeScale().fitContent();$('symbol').onchange=load;$('tf').onchange=load;
+function say(t){$('voiceReply').textContent=t}
+function voiceCommand(text){let t=text.toLowerCase();if(t.includes('show all')||t.includes('sab indicator')||t.includes('تمام انڈیکیٹر')){$('allBtn').click();say('تمام indicators آن کر دیے۔')}else if(t.includes('chart view')||t.includes('چارٹ ویو')){$('viewBtn').click();say('Chart view تبدیل کر دیا۔')}else if(t.includes('hide box')||t.includes('باکس چھپ')){$('hideBtn').click();say('Boxes کی visibility تبدیل کر دی۔')}else if(t.includes('liquidity')||t.includes('لیکویڈیٹی'))say($('levels').textContent);else if(t.includes('market analysis')||t.includes('مارکیٹ تجزیہ'))say('تعلیمی جائزہ: '+$('trend').textContent+'، '+$('momentum').textContent+'۔');else say('Command received: '+text)}
+function startVoice(){let SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){$('voiceStatus').textContent='Voice recognition is not supported in this browser.';return}recognition=new SR();recognition.lang='ur-PK';recognition.continuous=false;recognition.interimResults=false;recognition.onresult=e=>{let t=e.results[0][0].transcript;$('voiceStatus').textContent='Heard: '+t;voiceCommand(t)};recognition.onerror=e=>$('voiceStatus').textContent='Voice error: '+e.error;recognition.onend=()=>{voiceOn=false;$('voiceBtn').textContent='🎙 Voice Assistant: OFF';$('voiceBtn').classList.remove('active')};try{recognition.start();voiceOn=true;$('voiceBtn').textContent='🎙 Voice Assistant: ON';$('voiceBtn').classList.add('active');$('voiceStatus').textContent='Listening…'}catch(e){$('voiceStatus').textContent='Please try the microphone again.'}}
+$('mic').onclick=startVoice;$('voiceBtn').onclick=()=>voiceOn&&recognition?recognition.stop():startVoice();
+initChart();load();setInterval(load,60000);
+</script>
+</body></html>
