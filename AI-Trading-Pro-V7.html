@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080d16">
+<title>AI Trading Pro — Voice & Liquidity Lab V7</title>
+<script src="https://unpkg.com/lightweight-charts@4.2.2/dist/lightweight-charts.standalone.production.js"></script>
+<style>
+:root{--bg:#080d16;--panel:#101a2a;--panel2:#0c1421;--line:#23334a;--txt:#e8f0fa;--muted:#91a3ba;--green:#21c58e;--red:#ff647c;--yellow:#f5c45e;--blue:#69a7ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:14px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px;border-bottom:1px solid var(--line);background:#0b1320;position:sticky;top:0;z-index:5}
+.brand{font-weight:800;font-size:17px;margin-right:auto}.tag{font-size:11px;color:var(--yellow);border:1px solid #725c2c;padding:3px 7px;border-radius:20px}
+button,select{background:#18263a;color:var(--txt);border:1px solid #31445e;border-radius:9px;padding:9px 11px;font-weight:650}
+button:active{transform:scale(.98)}button.primary{background:#164e42;border-color:#247b65}button.warn{background:#493b20;border-color:#78612d}
+main{display:grid;grid-template-columns:255px minmax(0,1fr) 260px;gap:10px;padding:10px;max-width:1700px;margin:auto}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}
+h3{margin:0 0 10px;font-size:14px}.muted{color:var(--muted);font-size:12px}.group{padding:10px 0;border-top:1px solid var(--line)}.group:first-of-type{border-top:0}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;font-size:13px}.toggle input{accent-color:var(--green);width:17px;height:17px}
+#chart{height:490px;width:100%;border-radius:9px;overflow:hidden;background:#0a1220}
+.charttop{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:9px}.charttop select{padding:8px}
+.statrow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}.stat{background:var(--panel2);border:1px solid var(--line);padding:9px;border-radius:9px;min-width:0}.stat b{display:block;font-size:15px;margin-top:3px;overflow:hidden;text-overflow:ellipsis}
+.signal{padding:13px;border-radius:11px;border:1px solid var(--line);background:var(--panel2);margin-bottom:10px}.signal .side{font-size:22px;font-weight:850;letter-spacing:.5px}.buy{color:var(--green)}.sell{color:var(--red)}.wait{color:var(--yellow)}
+.signalgrid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:9px}.signalgrid div{background:#111d2d;padding:8px;border-radius:7px}.signalgrid small{display:block;color:var(--muted)}
+.command{width:100%;margin:5px 0;text-align:left;font-size:12px}.log{max-height:140px;overflow:auto;background:#08111d;border-radius:8px;padding:8px;font-size:12px;color:#c4d1e1}
+.pill{display:inline-block;padding:3px 7px;border-radius:20px;background:#1a2a3d;color:#bcd1ea;font-size:11px;margin:2px}
+footer{padding:0 14px 16px;color:var(--muted);font-size:11px;max-width:1700px;margin:auto}
+.hidden{display:none!important}body.tools-hidden main{grid-template-columns:minmax(0,1fr) 260px}body.chart-focus main{display:block}body.chart-focus .sidebar,body.chart-focus .rightbar{display:none}body.chart-focus #chart{height:calc(100vh - 145px)}
+@media(max-width:1050px){main{grid-template-columns:230px minmax(0,1fr)}.rightbar{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px}body.tools-hidden main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:680px){header{padding:9px}.brand{width:100%;margin:0}main{display:flex;flex-direction:column;padding:7px}.sidebar,.rightbar{width:100%}#chart{height:390px}.rightbar{display:block}.statrow{grid-template-columns:repeat(2,1fr)}body.chart-focus #chart{height:calc(100vh - 160px)}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand">⚡ AI Trading Pro <span class="tag">V7 • EDUCATION / PAPER SIGNALS</span></div>
+ <button id="hideBoxes">Hide Boxes</button><button id="chartView">Chart View</button>
+ <button id="voiceBtn" class="primary">🎙 Voice Assistant: OFF</button>
+ <select id="voiceLang" aria-label="Voice language"><option value="auto">Auto language</option><option value="ur-PK">اردو</option><option value="hi-IN">हिन्दी</option><option value="en-US">English</option></select>
+</header>
+<main>
+<aside class="panel sidebar">
+ <h3>Indicator Controls</h3><div class="muted">Turn educational overlays on/off</div>
+ <div class="group"><b>Liquidity & SMC</b>
+  <label class="toggle">Liquidity levels <input type="checkbox" id="liq" checked></label>
+  <label class="toggle">Equal High / Low <input type="checkbox" id="eq" checked></label>
+  <label class="toggle">FVG zones <input type="checkbox" id="fvg" checked></label>
+  <label class="toggle">Order Block zones <input type="checkbox" id="ob" checked></label>
+  <label class="toggle">BOS / CHoCH <input type="checkbox" id="structure" checked></label>
+  <label class="toggle">Support / Resistance <input type="checkbox" id="sr" checked></label>
+ </div>
+ <div class="group"><b>Technical Indicators</b>
+  <label class="toggle">EMA 20 <input type="checkbox" id="ema20" checked></label>
+  <label class="toggle">EMA 50 <input type="checkbox" id="ema50"></label>
+  <label class="toggle">RSI (14) <input type="checkbox" id="rsi"></label>
+  <label class="toggle">MACD (12,26) <input type="checkbox" id="macd"></label>
+  <label class="toggle">Volume <input type="checkbox" id="volume" checked></label>
+ </div>
+ <div class="group"><b>Voice commands</b>
+  <button class="command" data-cmd="analysis">“Market analysis karo” / “बाजार का विश्लेषण करो”</button>
+  <button class="command" data-cmd="liquidity">“Liquidity kahan hai?” / “लिक्विडिटी कहाँ है?”</button>
+  <button class="command" data-cmd="indicators">“Show all indicators”</button>
+  <button class="command" data-cmd="signal">“Buy sell signal batao”</button>
+  <button class="command" data-cmd="chart">“Chart view”</button>
+ </div>
+</aside>
+<section class="panel">
+ <div class="charttop">
+  <select id="symbol"><option value="BTCUSDT">BTC / USDT</option><option value="ETHUSDT">ETH / USDT</option><option value="BNBUSDT">BNB / USDT</option><option value="PAXGUSDT">PAXG / USDT (gold-linked token)</option></select>
+  <select id="interval"><option value="5m">5 min</option><option value="15m" selected>15 min</option><option value="1h">1 hour</option><option value="4h">4 hour</option><option value="1d">1 day</option></select>
+  <button id="refresh">Refresh</button><button id="fit">Fit chart</button>
+ </div>
+ <div id="chart"></div>
+ <div class="statrow">
+  <div class="stat"><span class="muted">Last price</span><b id="price">—</b></div>
+  <div class="stat"><span class="muted">24h change</span><b id="change">—</b></div>
+  <div class="stat"><span class="muted">RSI (14)</span><b id="rsiVal">—</b></div>
+  <div class="stat"><span class="muted">Market structure</span><b id="trend">—</b></div>
+ </div>
+ <div class="muted">Live public market data. PAXG is a gold-linked token, not XAUUSD spot.</div>
+</section>
+<aside class="panel rightbar">
+ <div>
+  <h3>Educational Signal Engine</h3>
+  <div class="signal">
+   <div class="muted">Current paper-analysis status</div><div id="signalSide" class="side wait">WAIT</div>
+   <div id="signalReason" class="muted">Waiting for market data and indicator confirmation.</div>
+   <div class="signalgrid">
+    <div><small>EMA trend</small><b id="emaState">—</b></div>
+    <div><small>RSI state</small><b id="rsiState">—</b></div>
+    <div><small>Structure</small><b id="structState">—</b></div>
+    <div><small>Liquidity</small><b id="liqState">—</b></div>
+   </div>
+  </div>
+  <div class="muted">Signal is educational/paper-only, not a trade instruction. No orders are placed. Conditions can fail and indicators can disagree.</div>
+ </div>
+ <div class="group">
+  <h3>Liquidity map</h3><div id="liquidityText" class="muted">Loading levels…</div>
+  <div style="margin-top:9px"><span class="pill">FVG</span><span class="pill">OB</span><span class="pill">EQH/EQL</span><span class="pill">BOS</span><span class="pill">CHoCH</span></div>
+ </div>
+ <div class="group">
+  <h3>Voice response</h3><div id="voiceReply" class="log">Tap the microphone and speak in Urdu, Hindi, or English. Voice recognition support depends on your browser.</div>
+  <div id="heard" class="muted" style="margin-top:6px">Heard: —</div>
+ </div>
+</aside>
+</main>
+<footer>V7 is an educational market-observation dashboard. It does not execute trades, provide guaranteed predictions, or replace independent learning. Use simulated/paper observation only.</footer>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+let chart,candle,volSeries,ema20Series,ema50Series,klines=[],recognition=null,voiceOn=false;
+const overlays=[];
+function initChart(){
+ chart=LightweightCharts.createChart($('chart'),{layout:{background:{color:'#0a1220'},textColor:'#c5d2e3'},grid:{vertLines:{color:'#142236'},horzLines:{color:'#142236'}},rightPriceScale:{borderColor:'#27384e'},timeScale:{borderColor:'#27384e',timeVisible:true,secondsVisible:false},crosshair:{mode:0}});
+ candle=chart.addCandlestickSeries({upColor:'#21c58e',downColor:'#ff647c',borderUpColor:'#21c58e',borderDownColor:'#ff647c',wickUpColor:'#21c58e',wickDownColor:'#ff647c'});
+ volSeries=chart.addHistogramSeries({priceFormat:{type:'volume'},priceScaleId:'',scaleMargins:{top:.82,bottom:0}});
+ ema20Series=chart.addLineSeries({color:'#f5c45e',lineWidth:2,priceLineVisible:false,lastValueVisible:false});
+ ema50Series=chart.addLineSeries({color:'#69a7ff',lineWidth:2,priceLineVisible:false,lastValueVisible:false});
+ new ResizeObserver(()=>chart.applyOptions({width:$('chart').clientWidth,height:$('chart').clientHeight})).observe($('chart'));
+}
+const enabled=id=>$(id).checked;
+function ema(values,period){let k=2/(period+1),out=[],v=values[0];values.forEach((x,i)=>{v=i?x*k+v*(1-k):x;out.push(v)});return out}
+function rsi(values,p=14){if(values.length<=p)return null;let g=0,l=0;for(let i=values.length-p;i<values.length;i++){let d=values[i]-values[i-1];if(d>0)g+=d;else l-=d}return l===0?100:100-100/(1+g/l)}
+function fmt(n){return Number(n).toLocaleString(undefined,{maximumFractionDigits:2})}
+function clearOverlays(){while(overlays.length){try{candle.removePriceLine(overlays.pop())}catch(e){}}}
+function addLine(price,color,title){overlays.push(candle.createPriceLine({price,color,lineWidth:1,lineStyle:2,axisLabelVisible:true,title}))}
+function calculate(){
+ if(!klines.length)return;
+ const closes=klines.map(x=>x.close),last=closes.at(-1),prev=closes.at(-2),e20=ema(closes,20),e50=ema(closes,50),rv=rsi(closes),highs=klines.slice(-30).map(x=>x.high),lows=klines.slice(-30).map(x=>x.low),hi=Math.max(...highs),lo=Math.min(...lows);
+ const emaBull=e20.at(-1)>e50.at(-1),rsiBull=rv!==null&&rv>=52&&rv<=70,rsiBear=rv!==null&&rv<=48&&rv>=30;
+ const breakUp=last>Math.max(...highs.slice(0,-1)),breakDown=last<Math.min(...lows.slice(0,-1));
+ const sweepLow=klines.at(-1).low<Math.min(...lows.slice(0,-1))&&last>Math.min(...lows.slice(0,-1));
+ const sweepHigh=klines.at(-1).high>Math.max(...highs.slice(0,-1))&&last<Math.max(...highs.slice(0,-1));
+ let score=(emaBull?1:-1)+(rsiBull?1:rsiBear?-1:0)+(breakUp?1:breakDown?-1:0)+(sweepLow?1:sweepHigh?-1:0);
+ let side=score>=3?'BUY':score<=-3?'SELL':'WAIT';
+ $('signalSide').textContent=side;$('signalSide').className='side '+(side==='BUY'?'buy':side==='SELL'?'sell':'wait');
+ $('signalReason').textContent=side==='BUY'?'Bullish confluence in this sample: EMA alignment plus momentum/structure confirmation. Paper observation only.':side==='SELL'?'Bearish confluence in this sample: EMA alignment plus momentum/structure confirmation. Paper observation only.':'Mixed or insufficient confirmation. Wait for clearer educational evidence.';
+ $('emaState').textContent=emaBull?'Bullish':'Bearish';$('rsiState').textContent=rv===null?'—':rv.toFixed(1)+(rsiBull?' bullish':rsiBear?' bearish':' neutral');
+ $('structState').textContent=breakUp?'Break up':breakDown?'Break down':'Range';$('liqState').textContent=sweepLow?'Low sweep':sweepHigh?'High sweep':'No sweep';
+ $('rsiVal').textContent=rv===null?'—':rv.toFixed(1);$('trend').textContent=emaBull?'Uptrend':'Downtrend';$('price').textContent=fmt(last);
+ $('change').textContent=((last/klines[0].close-1)*100).toFixed(2)+'%';
+ $('liquidityText').innerHTML='Recent range high: <b>'+fmt(hi)+'</b><br>Recent range low: <b>'+fmt(lo)+'</b><br>Last price: <b>'+fmt(last)+'</b><br><span class="muted">Levels are rolling 30-candle reference points, not guaranteed liquidity pools.</span>';
+ ema20Series.setData(enabled('ema20')?klines.map((x,i)=>({time:x.time,value:e20[i]})):[]);
+ ema50Series.setData(enabled('ema50')?klines.map((x,i)=>({time:x.time,value:e50[i]})):[]);
+ volSeries.setData(enabled('volume')?klines.map(x=>({time:x.time,value:x.volume,color:x.close>=x.open?'#1d8c70':'#a84c61'})):[]);
+ clearOverlays();
+ if(enabled('liq')){addLine(hi,'#f5c45e','Range high');addLine(lo,'#69a7ff','Range low')}
+ if(enabled('sr')){addLine(hi,'#9b82e8','Resistance');addLine(lo,'#43b9c6','Support')}
+ if(enabled('eq')){addLine(hi,'#d3a6ff','EQH ref');addLine(lo,'#d3a6ff','EQL ref')}
+ if(enabled('fvg')&&klines.length>3){let a=klines.at(-3),b=klines.at(-1);if(b.low>a.high)addLine((b.low+a.high)/2,'#21c58e','Bullish FVG ref');if(b.high<a.low)addLine((b.high+a.low)/2,'#ff647c','Bearish FVG ref')}
+ if(enabled('ob')&&klines.length>8){let base=klines.at(-5);addLine((base.open+base.close)/2,'#69a7ff','OB reference')}
+ if(enabled('structure')){if(breakUp)addLine(last,'#21c58e','BOS');if(breakDown)addLine(last,'#ff647c','BOS')}
+}
+async function load(){
+ const symbol=$('symbol').value,interval=$('interval').value;
+ $('refresh').textContent='Loading…';
+ try{
+  const r=await fetch(`https://api.binance.com/api/v3/klines?symbol=${symbol}&interval=${interval}&limit=300`);
+  if(!r.ok)throw Error('Market data unavailable');
+  const raw=await r.json();
+  klines=raw.map(x=>({time:Math.floor(x[0]/1000),open:+x[1],high:+x[2],low:+x[3],close:+x[4],volume:+x[5]}));
+  candle.setData(klines.map(x=>({time:x.time,open:x.open,high:x.high,low:x.low,close:x.close})));
+  calculate();chart.timeScale().fitContent();
+ }catch(e){$('signalReason').textContent='Could not load public data. Check internet or try Refresh.';$('liquidityText').textContent=e.message}
+ $('refresh').textContent='Refresh';
+}
+function say(text){
+ $('voiceReply').textContent=text;
+ if(!('speechSynthesis'in window))return;
+ const u=new SpeechSynthesisUtterance(text);const lang=$('voiceLang').value;
+ u.lang=lang==='auto'?'en-US':lang;window.speechSynthesis.cancel();window.speechSynthesis.speak(u);
+}
+function respond(cmd){
+ let lang=$('voiceLang').value,ur=lang==='ur-PK',hi=lang==='hi-IN';
+ if(cmd==='analysis'){let s=$('signalSide').textContent; say(ur?`مارکیٹ کا تعلیمی تجزیہ: ${s}۔ ${$('signalReason').textContent}`:hi?`बाजार का शैक्षिक विश्लेषण: ${s}। ${$('signalReason').textContent}`:`Market educational analysis: ${s}. ${$('signalReason').textContent}`)}
+ else if(cmd==='liquidity')say(ur?`قریب کی رینج ہائی ${$('liquidityText').innerText}`:hi?`नज़दीकी रेंज हाई ${$('liquidityText').innerText}`:`Liquidity reference levels. ${$('liquidityText').innerText}`);
+ else if(cmd==='indicators'){['liq','eq','fvg','ob','structure','sr','ema20','ema50','rsi','macd','volume'].forEach(id=>$(id).checked=true);calculate();say(ur?'تمام انڈیکیٹر آن کر دیے گئے ہیں۔':hi?'सभी इंडिकेटर चालू कर दिए गए हैं।':'All available indicator overlays are turned on.')}
+ else if(cmd==='signal')say(ur?`تعلیمی سگنل ${$('signalSide').textContent}۔ ${$('signalReason').textContent}`:hi?`शैक्षिक संकेत ${$('signalSide').textContent}। ${$('signalReason').textContent}`:`Educational paper signal: ${$('signalSide').textContent}. ${$('signalReason').textContent}`);
+ else if(cmd==='chart'){$('chartView').click();say(ur?'چارٹ ویو کھول دیا۔':hi?'चार्ट व्यू खोल दिया।':'Chart view toggled.')}
+}
+function startVoice(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){say('Voice recognition is not supported in this browser. Try Chrome on Android and allow microphone access.');return}
+ if(recognition){recognition.stop();recognition=null;voiceOn=false;$('voiceBtn').textContent='🎙 Voice Assistant: OFF';return}
+ recognition=new SR();recognition.continuous=true;recognition.interimResults=false;
+ recognition.lang=$('voiceLang').value==='auto'?'en-US':$('voiceLang').value;
+ recognition.onresult=e=>{let t=e.results[e.results.length-1][0].transcript.toLowerCase();$('heard').textContent='Heard: '+t;
+  if(/liquid|لیکویڈیٹی|لیکویڈٹی|लिक्विडिटी|liquidity/.test(t))respond('liquidity');
+  else if(/buy|sell|signal|سگنل|خرید|बेच|खरीद/.test(t))respond('signal');
+  else if(/indicator|انڈیکیٹر|इंडिकेटर/.test(t))respond('indicators');
+  else if(/analysis|تجزیہ|विश्लेषण|market/.test(t))respond('analysis');
+  else if(/chart view|چارٹ|चार्ट/.test(t))respond('chart');
+  else say('Command understood only partly. Try: market analysis, show liquidity, indicators, or buy sell signal.');
+ };
+ recognition.onerror=e=>{$('voiceReply').textContent='Voice error: '+e.error+'. Check microphone permission.'};
+ recognition.onend=()=>{if(voiceOn&&recognition){try{recognition.start()}catch(e){}}};
+ try{recognition.start();voiceOn=true;$('voiceBtn').textContent='🎙 Voice Assistant: ON'}catch(e){$('voiceReply').textContent='Could not start microphone. Allow microphone permission.'}
+}
+$('voiceBtn').onclick=startVoice;
+$('voiceLang').onchange=()=>{if(voiceOn){if(recognition){recognition.stop();recognition=null}voiceOn=false;startVoice()}};
+$('refresh').onclick=load;$('symbol').onchange=load;$('interval').onchange=load;$('fit').onclick=()=>chart.timeScale().fitContent();
+$('hideBoxes').onclick=()=>{document.body.classList.toggle('tools-hidden');$('hideBoxes').textContent=document.body.classList.contains('tools-hidden')?'Show Boxes':'Hide Boxes';setTimeout(()=>chart.applyOptions({width:$('chart').clientWidth,height:$('chart').clientHeight}),120)};
+$('chartView').onclick=()=>{document.body.classList.toggle('chart-focus');$('chartView').textContent=document.body.classList.contains('chart-focus')?'Show Panels':'Chart View';setTimeout(()=>chart.applyOptions({width:$('chart').clientWidth,height:$('chart').clientHeight}),120)};
+document.querySelectorAll('input[type=checkbox]').forEach(x=>x.addEventListener('change',calculate));
+document.querySelectorAll('[data-cmd]').forEach(b=>b.onclick=()=>respond(b.dataset.cmd));
+initChart();load();
+})();
+</script>
+</body></html>
