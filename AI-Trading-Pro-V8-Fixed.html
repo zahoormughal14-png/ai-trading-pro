@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080d16">
+<title>AI Trading Pro — V8 SMC & Indicator Fix</title>
+<script src="https://unpkg.com/lightweight-charts@4.2.2/dist/lightweight-charts.standalone.production.js"></script>
+<style>
+:root{--bg:#080d16;--panel:#101a2a;--panel2:#0c1421;--line:#26374e;--txt:#e8f0fa;--muted:#91a3ba;--green:#21c58e;--red:#ff647c;--yellow:#f5c45e;--blue:#69a7ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:14px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;border-bottom:1px solid var(--line);background:#0b1320;position:sticky;top:0;z-index:10}
+.brand{font-weight:850;font-size:17px;margin-right:auto}.tag{font-size:10px;color:var(--yellow);border:1px solid #725c2c;padding:3px 7px;border-radius:20px}
+button,select{background:#18263a;color:var(--txt);border:1px solid #31445e;border-radius:9px;padding:8px 10px;font-weight:650}button:active{transform:scale(.98)}button.primary{background:#164e42;border-color:#247b65}
+main{display:grid;grid-template-columns:245px minmax(0,1fr) 250px;gap:9px;padding:9px;max-width:1700px;margin:auto}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px;min-width:0}
+h3{margin:0 0 9px;font-size:14px}.muted{color:var(--muted);font-size:12px}.group{padding:9px 0;border-top:1px solid var(--line)}.group:first-of-type{border-top:0}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0;font-size:12px}.toggle input{accent-color:var(--green);width:17px;height:17px}
+.charttop{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:8px}.charttop select{padding:8px}
+#chart{height:470px;width:100%;border-radius:9px;overflow:hidden;background:#0a1220;position:relative}
+#boxLayer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+.subchart{height:115px;width:100%;margin-top:8px;border-top:1px solid var(--line);background:#0a1220}
+.statrow{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:9px 0}.stat{background:var(--panel2);border:1px solid var(--line);padding:8px;border-radius:9px;min-width:0}.stat b{display:block;font-size:14px;margin-top:3px;overflow:hidden;text-overflow:ellipsis}
+.signal{padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);margin-bottom:9px}.signal .side{font-size:22px;font-weight:850}.buy{color:var(--green)}.sell{color:var(--red)}.wait{color:var(--yellow)}
+.signalgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.signalgrid div{background:#111d2d;padding:7px;border-radius:7px}.signalgrid small{display:block;color:var(--muted)}
+.log{max-height:125px;overflow:auto;background:#08111d;border-radius:8px;padding:8px;font-size:12px;color:#c4d1e1}
+.pill{display:inline-block;padding:3px 7px;border-radius:20px;background:#1a2a3d;color:#bcd1ea;font-size:11px;margin:2px}
+.hidden{display:none!important}body.panels-hidden main{grid-template-columns:minmax(0,1fr)}body.panels-hidden .sidebar,body.panels-hidden .rightbar{display:none}
+body.chart-focus main{display:block}body.chart-focus .sidebar,body.chart-focus .rightbar{display:none}body.chart-focus #chart{height:calc(100vh - 150px)}
+footer{padding:0 13px 16px;color:var(--muted);font-size:11px;max-width:1700px;margin:auto}
+#floatingVoice{position:fixed;right:16px;bottom:18px;z-index:99999;width:64px;height:64px;border-radius:50%;font-size:26px;background:#087f65;color:white;border:3px solid #b8ffe8;box-shadow:0 5px 24px #000d}
+@media(max-width:1050px){main{grid-template-columns:220px minmax(0,1fr)}.rightbar{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:9px}}
+@media(max-width:680px){header{padding:8px}.brand{width:100%;margin:0}main{display:flex;flex-direction:column;padding:6px}.sidebar,.rightbar{width:100%}#chart{height:390px}.rightbar{display:block}.statrow{grid-template-columns:repeat(2,1fr)}body.chart-focus #chart{height:calc(100vh - 145px)}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand">⚡ AI Trading Pro <span class="tag">V8 • EDUCATION / PAPER ANALYSIS</span></div>
+ <button id="hidePanels">Hide Panels</button><button id="chartView">Chart View</button><button id="fullScreen">Full screen</button>
+ <button id="voiceBtn" class="primary">🎙 Voice: OFF</button>
+ <select id="voiceLang" aria-label="Voice language"><option value="ur-PK">اردو</option><option value="hi-IN">हिन्दी</option><option value="en-US">English</option></select>
+</header>
+<button id="floatingVoice" aria-label="Voice Assistant">🎙️</button>
+<main>
+<aside class="panel sidebar">
+ <h3>Liquidity & SMC</h3><div class="muted">Colored zones draw directly over candles</div>
+ <div class="group">
+ <label class="toggle">Liquidity levels <input type="checkbox" id="liq" checked></label>
+ <label class="toggle">Equal High / Low <input type="checkbox" id="eq" checked></label>
+ <label class="toggle">FVG zones <input type="checkbox" id="fvg" checked></label>
+ <label class="toggle">Order Block zones <input type="checkbox" id="ob" checked></label>
+ <label class="toggle">BOS / CHoCH <input type="checkbox" id="structure" checked></label>
+ <label class="toggle">Supply / Demand <input type="checkbox" id="sd" checked></label>
+ <label class="toggle">Premium / Discount <input type="checkbox" id="pd"></label>
+ <label class="toggle">Support / Resistance <input type="checkbox" id="sr" checked></label>
+ <label class="toggle">Previous High / Low <input type="checkbox" id="prev" checked></label>
+ </div>
+ <h3>Technical Indicators</h3>
+ <div class="group">
+ <label class="toggle">EMA 20 <input type="checkbox" id="ema20" checked></label>
+ <label class="toggle">EMA 50 <input type="checkbox" id="ema50"></label>
+ <label class="toggle">SMA 20 <input type="checkbox" id="sma"></label>
+ <label class="toggle">Bollinger Bands <input type="checkbox" id="bb"></label>
+ <label class="toggle">VWAP (session approx.) <input type="checkbox" id="vwap"></label>
+ <label class="toggle">Ichimoku (conversion/base) <input type="checkbox" id="ichi"></label>
+ <label class="toggle">RSI 14 panel <input type="checkbox" id="rsi" checked></label>
+ <label class="toggle">MACD panel <input type="checkbox" id="macd" checked></label>
+ <label class="toggle">Stochastic panel <input type="checkbox" id="stoch"></label>
+ <label class="toggle">Volume <input type="checkbox" id="volume" checked></label>
+ </div>
+ <div class="group"><h3>Voice commands</h3>
+ <button class="command" data-cmd="analysis">Market analysis karo / تجزیہ کرو</button>
+ <button class="command" data-cmd="liquidity">Liquidity kahan hai?</button>
+ <button class="command" data-cmd="indicators">Show all indicators</button>
+ <button class="command" data-cmd="signal">Signal status batao</button>
+ <button class="command" data-cmd="chart">Chart view</button></div>
+</aside>
+<section class="panel">
+ <div class="charttop">
+ <select id="symbol"><option value="BTCUSDT">BTC / USDT</option><option value="ETHUSDT">ETH / USDT</option><option value="BNBUSDT">BNB / USDT</option><option value="PAXGUSDT">PAXG / USDT (gold-linked token)</option></select>
+ <select id="interval"><option value="5m">5 min</option><option value="15m" selected>15 min</option><option value="1h">1 hour</option><option value="4h">4 hour</option><option value="1d">1 day</option><option value="1w">1 week</option></select>
+ <button id="refresh">Refresh</button><button id="fit">Fit chart</button>
+ </div>
+ <div id="chart"><canvas id="boxLayer"></canvas></div>
+ <div class="statrow">
+ <div class="stat"><span class="muted">Last price</span><b id="price">—</b></div><div class="stat"><span class="muted">24h / loaded change</span><b id="change">—</b></div>
+ <div class="stat"><span class="muted">RSI 14</span><b id="rsiVal">—</b></div><div class="stat"><span class="muted">Structure</span><b id="trend">—</b></div>
+ </div>
+ <div id="rsiChart" class="subchart"></div><div id="macdChart" class="subchart"></div><div id="stochChart" class="subchart hidden"></div>
+ <div class="muted">Live public candles. PAXG is a tokenized-gold proxy, not broker XAUUSD spot.</div>
+</section>
+<aside class="panel rightbar">
+ <div><h3>Educational analysis status</h3><div class="signal"><div class="muted">Paper-analysis only</div><div id="signalSide" class="side wait">WAIT</div><div id="signalReason" class="muted">Waiting for candle data.</div>
+ <div class="signalgrid"><div><small>EMA trend</small><b id="emaState">—</b></div><div><small>RSI state</small><b id="rsiState">—</b></div><div><small>Structure</small><b id="structState">—</b></div><div><small>Liquidity</small><b id="liqState">—</b></div></div></div>
+ <div class="muted">These are simplified educational calculations, not trading instructions or guaranteed predictions. No orders are executed.</div></div>
+ <div class="group"><h3>Liquidity map</h3><div id="liquidityText" class="muted">Loading…</div><div><span class="pill">FVG</span><span class="pill">OB</span><span class="pill">EQH/EQL</span><span class="pill">BOS</span><span class="pill">CHoCH</span></div></div>
+ <div class="group"><h3>Voice response</h3><div id="voiceReply" class="log">مائیکروفون دبائیں اور بولیں۔ Chrome میں مائیکروفون کی اجازت دیں۔</div><div id="heard" class="muted">Heard: —</div></div>
+</aside>
+</main>
+<footer>AI Trading Pro V8 • Educational market observation only • No trade execution. SMC zones and technical indicators are approximate rules-based visualizations, not confirmed institutional orders.</footer>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);let chart,candle,vol,ema20s,ema50s,smas,bbU,bbL,vwapS,ichiTen,ichiKij,rsiChart,macdChart,stochChart,rsiLine,macdLine,macdSig,stochK,stochD,klines=[],ws=null,recognition=null,voiceOn=false,boxes=[];
+const ids=['liq','eq','fvg','ob','structure','sd','pd','sr','prev','ema20','ema50','sma','bb','vwap','ichi','rsi','macd','stoch','volume'];
+const on=id=>$(id).checked;
+function makeChart(el,height){return LightweightCharts.createChart(el,{width:el.clientWidth,height,layout:{background:{color:'#0a1220'},textColor:'#b9c8dc'},grid:{vertLines:{color:'#142236'},horzLines:{color:'#142236'}},rightPriceScale:{borderColor:'#27384e'},timeScale:{borderColor:'#27384e',timeVisible:true},crosshair:{mode:0},handleScroll:{mouseWheel:true,pressedMouseMove:true},handleScale:{mouseWheel:true,pinch:true}})}
+function init(){
+ chart=makeChart($('chart'),470);candle=chart.addCandlestickSeries({upColor:'#21c58e',downColor:'#ff647c',borderUpColor:'#21c58e',borderDownColor:'#ff647c',wickUpColor:'#21c58e',wickDownColor:'#ff647c'});
+ vol=chart.addHistogramSeries({priceFormat:{type:'volume'},priceScaleId:'',scaleMargins:{top:.82,bottom:0}});
+ ema20s=chart.addLineSeries({color:'#f5c45e',lineWidth:2,priceLineVisible:false});ema50s=chart.addLineSeries({color:'#69a7ff',lineWidth:2,priceLineVisible:false});
+ smas=chart.addLineSeries({color:'#e5a3ff',lineWidth:1,priceLineVisible:false});bbU=chart.addLineSeries({color:'#8a9bb5',lineWidth:1,priceLineVisible:false});bbL=chart.addLineSeries({color:'#8a9bb5',lineWidth:1,priceLineVisible:false});vwapS=chart.addLineSeries({color:'#f0a45d',lineWidth:2,priceLineVisible:false});ichiTen=chart.addLineSeries({color:'#e56b8b',lineWidth:1,priceLineVisible:false});ichiKij=chart.addLineSeries({color:'#58a6ff',lineWidth:1,priceLineVisible:false});
+ rsiChart=makeChart($('rsiChart'),115);rsiLine=rsiChart.addLineSeries({color:'#bd91ff',lineWidth:2});rsiChart.addLineSeries({color:'#52627a',lineWidth:1}).setData([]);
+ macdChart=makeChart($('macdChart'),115);macdLine=macdChart.addLineSeries({color:'#21c58e',lineWidth:2});macdSig=macdChart.addLineSeries({color:'#f5c45e',lineWidth:1});
+ stochChart=makeChart($('stochChart'),115);stochK=stochChart.addLineSeries({color:'#69a7ff',lineWidth:2});stochD=stochChart.addLineSeries({color:'#f5c45e',lineWidth:1});
+ new ResizeObserver(()=>{for(const [c,e] of [[chart,'chart'],[rsiChart,'rsiChart'],[macdChart,'macdChart'],[stochChart,'stochChart']])c.applyOptions({width:$(e).clientWidth,height:$(e).clientHeight})}).observe($('chart'));
+}
+const ema=(v,p)=>{let k=2/(p+1),o=[],x=v[0];v.forEach((n,i)=>{x=i?n*k+x*(1-k):n;o.push(x)});return o};
+function sma(v,p){return v.map((_,i)=>i<p-1?null:v.slice(i-p+1,i+1).reduce((a,b)=>a+b,0)/p)}
+function rsi(v,p=14){let o=[];for(let i=0;i<v.length;i++){if(i<p){o.push(null);continue}let g=0,l=0;for(let j=i-p+1;j<=i;j++){let d=v[j]-v[j-1];if(d>0)g+=d;else l-=d}o.push(l===0?100:100-100/(1+g/l))}return o}
+function macd(v){let a=ema(v,12),b=ema(v,26),m=v.map((_,i)=>a[i]-b[i]);return [m,ema(m,9)]}
+function stoch(){return klines.map((x,i)=>{if(i<13)return [null,null];let s=klines.slice(i-13,i+1),lo=Math.min(...s.map(a=>a.low)),hi=Math.max(...s.map(a=>a.high));return [hi===lo?50:(x.close-lo)/(hi-lo)*100]})}
+function fmt(n){return Number(n).toLocaleString(undefined,{maximumFractionDigits:2})}
+function seriesData(vals){return vals.map((v,i)=>v==null?null:{time:klines[i].time,value:v}).filter(Boolean)}
+function rollingMid(i,p){let a=klines.slice(Math.max(0,i-p+1),i+1);return (Math.max(...a.map(x=>x.high))+Math.min(...a.map(x=>x.low)))/2}
+function detect(){
+ let out=[],n=klines.length,from=Math.max(2,n-100);
+ for(let i=2;i<n;i++){
+  let a=klines[i-2],c=klines[i];
+  if(on('fvg')&&c.low>a.high)out.push({type:'fvgBull',start:i-2,end:n-1,top:c.low,bottom:a.high});
+  if(on('fvg')&&c.high<a.low)out.push({type:'fvgBear',start:i-2,end:n-1,top:a.low,bottom:c.high});
+ }
+ if(on('ob'))for(let i=3;i<n-2;i++){let base=klines[i],next=klines[i+1],later=klines[i+2];if(base.close<base.open&&next.close>next.open&&later.close>base.high)out.push({type:'obBull',start:i,end:n-1,top:base.high,bottom:base.low});if(base.close>base.open&&next.close<next.open&&later.close<base.low)out.push({type:'obBear',start:i,end:n-1,top:base.high,bottom:base.low})}
+ return out.filter(x=>x.end>=from).slice(-40);
+}
+function pivots(){
+ let highs=[],lows=[];for(let i=2;i<klines.length-2;i++){let x=klines[i];if(x.high>klines[i-1].high&&x.high>klines[i-2].high&&x.high>=klines[i+1].high&&x.high>=klines[i+2].high)highs.push({i,p:x.high});if(x.low<klines[i-1].low&&x.low<klines[i-2].low&&x.low<=klines[i+1].low&&x.low<=klines[i+2].low)lows.push({i,p:x.low})}return {highs,lows};
+}
+function canvasBoxes(){
+ let cv=$('boxLayer'),rect=$('chart').getBoundingClientRect(),dpr=devicePixelRatio||1;cv.width=rect.width*dpr;cv.height=rect.height*dpr;cv.style.width=rect.width+'px';cv.style.height=rect.height+'px';let ctx=cv.getContext('2d');ctx.scale(dpr,dpr);boxes=detect();
+ const ts=chart.timeScale(),ps=candle.priceToCoordinate.bind(candle);
+ function draw(b,color,fill,label){let x1=ts.timeToCoordinate(klines[b.start]?.time),x2=ts.timeToCoordinate(klines[Math.min(b.end,klines.length-1)]?.time),y1=ps(b.top),y2=ps(b.bottom);if([x1,x2,y1,y2].some(x=>x==null))return;let left=Math.max(0,Math.min(x1,x2)),right=Math.min(rect.width,Math.max(x1,x2));ctx.fillStyle=fill;ctx.strokeStyle=color;ctx.lineWidth=1;ctx.fillRect(left,Math.min(y1,y2),Math.max(2,right-left),Math.abs(y2-y1));ctx.strokeRect(left,Math.min(y1,y2),Math.max(2,right-left),Math.abs(y2-y1));ctx.fillStyle=color;ctx.font='10px system-ui';ctx.fillText(label,left+3,Math.min(y1,y2)+12)}
+ boxes.forEach(b=>{let bull=b.type.endsWith('Bull');draw(b,bull?'#21c58e':'#ff647c',bull?'rgba(33,197,142,.14)':'rgba(255,100,124,.14)',b.type.toUpperCase())});
+ if(on('sd')){let p=pivots(),last=klines.length-1;p.highs.slice(-2).forEach(x=>draw({start:x.i,end:last,top:x.p,bottom:x.p-(x.p*.0015)},'#ff8d70','rgba(255,100,90,.10)','SUPPLY'));p.lows.slice(-2).forEach(x=>draw({start:x.i,end:last,top:x.p+(x.p*.0015),bottom:x.p},'#45c99a','rgba(33,197,142,.10)','DEMAND'))}
+}
+function clearLines(){for(let s of [candle]){try{(s._lines||[]).forEach(x=>s.removePriceLine(x))}catch(e){}s._lines=[]}}
+function line(p,color,title){let x=candle.createPriceLine({price:p,color,lineWidth:1,lineStyle:2,axisLabelVisible:true,title});candle._lines.push(x)}
+function calculate(){
+ if(!klines.length)return;let close=klines.map(x=>x.close),high=klines.map(x=>x.high),low=klines.map(x=>x.low),vols=klines.map(x=>x.volume),last=close.at(-1),e20=ema(close,20),e50=ema(close,50),rv=rsi(close),s20=sma(close,20),[m,ms]=macd(close);
+ ema20s.setData(on('ema20')?seriesData(e20):[]);ema50s.setData(on('ema50')?seriesData(e50):[]);smas.setData(on('sma')?seriesData(s20):[]);
+ let mid=s20,sd=close.map((_,i)=>{if(i<19)return null;let a=close.slice(i-19,i+1),av=mid[i];return Math.sqrt(a.reduce((s,x)=>s+(x-av)**2,0)/20)});bbU.setData(on('bb')?seriesData(mid.map((x,i)=>x==null||sd[i]==null?null:x+2*sd[i])):[]);bbL.setData(on('bb')?seriesData(mid.map((x,i)=>x==null||sd[i]==null?null:x-2*sd[i])):[]);
+ let vwap=[],sumPV=0,sumV=0,day='';klines.forEach((x,i)=>{let d=new Date(x.time*1000).toISOString().slice(0,10);if(d!==day){day=d;sumPV=0;sumV=0}sumPV+=((x.high+x.low+x.close)/3)*x.volume;sumV+=x.volume;vwap.push(sumV?sumPV/sumV:null)});vwapS.setData(on('vwap')?seriesData(vwap):[]);
+ ichiTen.setData(on('ichi')?seriesData(klines.map((_,i)=>i<8?null:rollingMid(i,9))):[]);ichiKij.setData(on('ichi')?seriesData(klines.map((_,i)=>i<25?null:rollingMid(i,26))):[]);
+ rsiLine.setData(on('rsi')?seriesData(rv):[]);$('rsiChart').classList.toggle('hidden',!on('rsi'));
+ macdLine.setData(on('macd')?seriesData(m):[]);macdSig.setData(on('macd')?seriesData(ms):[]);$('macdChart').classList.toggle('hidden',!on('macd'));
+ let sk=stoch(),sv=sk.map(x=>x[0]),sd2=sma(sv.map(x=>x??0),3);stochK.setData(on('stoch')?seriesData(sv):[]);stochD.setData(on('stoch')?seriesData(sd2):[]);$('stochChart').classList.toggle('hidden',!on('stoch'));
+ vol.setData(on('volume')?klines.map(x=>({time:x.time,value:x.volume,color:x.close>=x.open?'#1d8c70':'#a84c61'})):[]);
+ clearLines();let prior=klines.slice(-51,-1),recent=klines.slice(-50),hi=Math.max(...recent.map(x=>x.high)),lo=Math.min(...recent.map(x=>x.low)),priorHi=prior.length?Math.max(...prior.map(x=>x.high)):hi,priorLo=prior.length?Math.min(...prior.map(x=>x.low)):lo,prev=klines.at(-2);
+ if(on('liq')){line(hi,'#f5c45e','Range high');line(lo,'#69a7ff','Range low')}
+ if(on('sr')){line(hi,'#d5a4ff','Resistance ref');line(lo,'#43b9c6','Support ref')}
+ if(on('prev')&&prev){line(prev.high,'#e9a34f','Previous candle high');line(prev.low,'#8f9fc0','Previous candle low')}
+ let {highs,lows}=pivots(),eqh=null,eql=null,tol=.0015;
+ if(on('eq')){for(let i=highs.length-1;i>=0;i--)for(let j=i-1;j>=0;j--)if(Math.abs(highs[i].p-highs[j].p)/highs[i].p<tol){eqh=(highs[i].p+highs[j].p)/2;break}for(let i=lows.length-1;i>=0;i--)for(let j=i-1;j>=0;j--)if(Math.abs(lows[i].p-lows[j].p)/lows[i].p<tol){eql=(lows[i].p+lows[j].p)/2;break}if(eqh)line(eqh,'#d3a6ff','Equal highs');if(eql)line(eql,'#d3a6ff','Equal lows')}
+ let lastHigh=highs.at(-1)?.p,lastLow=lows.at(-1)?.p,breakUp=lastHigh&&last>lastHigh,breakDn=lastLow&&last<lastLow;
+ let sweepLow=klines.at(-1).low<priorLo&&last>priorLo,sweepHigh=klines.at(-1).high>priorHi&&last<priorHi;
+ if(on('structure')){let wasBull=e20.at(-2)>e50.at(-2);if(breakUp)line(last,wasBull?'#21c58e':'#f5c45e',wasBull?'BOS up':'CHoCH up');if(breakDn)line(last,!wasBull?'#ff647c':'#f5c45e',!wasBull?'BOS down':'CHoCH down')}
+ let emaBull=e20.at(-1)>e50.at(-1),r=rv.at(-1),score=(emaBull?1:-1)+(r>52&&r<70?1:r<48&&r>30?-1:0)+(breakUp?1:breakDn?-1:0)+(sweepLow?1:sweepHigh?-1:0),side=score>=3?'BUY':score<=-3?'SELL':'WAIT';
+ $('signalSide').textContent=side;$('signalSide').className='side '+(side==='BUY'?'buy':side==='SELL'?'sell':'wait');$('signalReason').textContent=side==='WAIT'?'Mixed or insufficient evidence. Observe; do not treat this as an instruction.':'Several simplified conditions align. This is only a simulated educational label, not a recommendation.';
+ $('emaState').textContent=emaBull?'Bullish':'Bearish';$('rsiState').textContent=r==null?'—':r.toFixed(1);$('structState').textContent=breakUp?'Break above swing high':breakDn?'Break below swing low':'No swing break';$('liqState').textContent=sweepLow?'Low sweep':sweepHigh?'High sweep':'No sweep';
+ $('price').textContent=fmt(last);$('change').textContent=((last/close[0]-1)*100).toFixed(2)+'%';$('rsiVal').textContent=r==null?'—':r.toFixed(1);$('trend').textContent=emaBull?'Uptrend':'Downtrend';
+ $('liquidityText').innerHTML='Recent range high: <b>'+fmt(hi)+'</b><br>Recent range low: <b>'+fmt(lo)+'</b><br>Equal high: <b>'+(eqh?fmt(eqh):'not detected')+'</b><br>Equal low: <b>'+(eql?fmt(eql):'not detected')+'</b><br><span class="muted">Swing-based reference levels; not confirmed liquidity pools.</span>';
+ canvasBoxes();
+}
+async function load(){
+ if(ws){try{ws.close()}catch(e){}ws=null}
+ $('refresh').textContent='Loading…';let symbol=$('symbol').value,interval=$('interval').value;
+ try{let r=await fetch(`https://api.binance.com/api/v3/klines?symbol=${symbol}&interval=${interval}&limit=300`);if(!r.ok)throw Error('Market feed unavailable');let raw=await r.json();klines=raw.map(x=>({time:Math.floor(x[0]/1000),open:+x[1],high:+x[2],low:+x[3],close:+x[4],volume:+x[5]}));candle.setData(klines.map(x=>({time:x.time,open:x.open,high:x.high,low:x.low,close:x.close})));chart.timeScale().fitContent();calculate();startStream(symbol,interval);
+ }catch(e){$('signalReason').textContent='Market data could not load. Check internet and press Refresh.';$('liquidityText').textContent=e.message}
+ $('refresh').textContent='Refresh';
+}
+function startStream(symbol,interval){let url=`wss://stream.binance.com:9443/ws/${symbol.toLowerCase()}@kline_${interval}`;try{ws=new WebSocket(url);ws.onmessage=e=>{let k=JSON.parse(e.data).k,x={time:Math.floor(k.t/1000),open:+k.o,high:+k.h,low:+k.l,close:+k.c,volume:+k.v},i=klines.findIndex(a=>a.time===x.time);if(i>=0)klines[i]=x;else klines.push(x);if(klines.length>500)klines.shift();candle.update({time:x.time,open:x.open,high:x.high,low:x.low,close:x.close});calculate()};ws.onerror=()=>{};}catch(e){}}
+function say(t){$('voiceReply').textContent=t;if('speechSynthesis'in window){let u=new SpeechSynthesisUtterance(t);u.lang=$('voiceLang').value; speechSynthesis.cancel();speechSynthesis.speak(u)}}
+function respond(c){let lang=$('voiceLang').value,ur=lang==='ur-PK',hi=lang==='hi-IN',side=$('signalSide').textContent;
+ if(c==='analysis')say(ur?`مارکیٹ کا تعلیمی جائزہ: ${side}۔ ${$('signalReason').textContent}`:hi?`बाजार का शैक्षिक विश्लेषण: ${side}।`:`Educational market status: ${side}.`);
+ if(c==='liquidity')say(ur?$('liquidityText').innerText:hi?`लिक्विडिटी स्तर। ${$('liquidityText').innerText}`:`Liquidity levels. ${$('liquidityText').innerText}`);
+ if(c==='indicators'){ids.forEach(id=>$(id).checked=true);calculate();say(ur?'تمام دستیاب انڈیکیٹر آن ہیں۔':hi?'सभी उपलब्ध इंडिकेटर चालू हैं।':'All available indicators are on.')}
+ if(c==='signal')say(ur?`تعلیمی اسٹیٹس ${side} ہے۔`:hi?`शैक्षिक स्थिति ${side} है।`:`Educational status is ${side}.`);
+ if(c==='chart')$('chartView').click();
+}
+function startVoice(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){say('Voice recognition is not supported here. Try Chrome and allow microphone access.');return}
+ if(recognition){voiceOn=false;recognition.stop();recognition=null;$('voiceBtn').textContent='🎙 Voice: OFF';$('floatingVoice').textContent='🎙️';$('floatingVoice').style.background='#087f65';return}
+ recognition=new SR();recognition.continuous=true;recognition.interimResults=false;recognition.lang=$('voiceLang').value;
+ recognition.onresult=e=>{let t=e.results[e.results.length-1][0].transcript.toLowerCase();$('heard').textContent='Heard: '+t;
+ if(/liquid|لیکویڈیٹی|لیکویڈٹی|लिक्विडिटी/.test(t))respond('liquidity');else if(/buy|sell|signal|سگنل|خرید|बेच|खरीद/.test(t))respond('signal');else if(/indicator|انڈیکیٹر|इंडिकेटर/.test(t))respond('indicators');else if(/analysis|تجزیہ|विश्लेषण|market|बाजार/.test(t))respond('analysis');else if(/chart|چارٹ|चार्ट/.test(t))respond('chart');else say('Try: market analysis, liquidity, show indicators, or signal status.')};
+ recognition.onerror=e=>{$('voiceReply').textContent='Voice error: '+e.error+'. Check microphone permission.'};recognition.onend=()=>{if(voiceOn&&recognition){try{recognition.start()}catch(e){}}};
+ try{recognition.start();voiceOn=true;$('voiceBtn').textContent='🎙 Voice: ON';$('floatingVoice').textContent='🔴';$('floatingVoice').style.background='#a83249'}catch(e){say('Could not start microphone. Allow permission.')}
+}
+$('voiceBtn').onclick=startVoice;$('floatingVoice').onclick=startVoice;$('voiceLang').onchange=()=>{if(voiceOn){recognition.stop();recognition=null;voiceOn=false;startVoice()}};
+$('refresh').onclick=load;$('symbol').onchange=load;$('interval').onchange=load;$('fit').onclick=()=>chart.timeScale().fitContent();
+$('hidePanels').onclick=()=>{document.body.classList.toggle('panels-hidden');$('hidePanels').textContent=document.body.classList.contains('panels-hidden')?'Show Panels':'Hide Panels';setTimeout(()=>chart.applyOptions({width:$('chart').clientWidth,height:$('chart').clientHeight}),150)};
+$('chartView').onclick=()=>{document.body.classList.toggle('chart-focus');$('chartView').textContent=document.body.classList.contains('chart-focus')?'Show Panels':'Chart View';setTimeout(()=>chart.applyOptions({width:$('chart').clientWidth,height:$('chart').clientHeight}),150)};
+$('fullScreen').onclick=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()};
+document.querySelectorAll('input[type=checkbox]').forEach(x=>x.addEventListener('change',()=>{calculate()}));document.querySelectorAll('[data-cmd]').forEach(b=>b.onclick=()=>respond(b.dataset.cmd));
+init();load();window.addEventListener('resize',()=>{if(klines.length)canvasBoxes()});
+})();
+</script>
+</body></html>
