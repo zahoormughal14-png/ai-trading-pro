@@ -10,10 +10,25 @@
 @media(max-width:1050px){.workspace{grid-template-columns:175px minmax(0,1fr)}.rightbar{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-height:none}.sidebar{max-height:calc(100vh - 130px)}#chartWrap{height:500px}}
 @media(max-width:760px){html,body{width:100%;max-width:100%;overflow-x:hidden}main{width:100%;max-width:100%;padding:7px}.workspace{width:100%;grid-template-columns:minmax(0,1fr);gap:8px}.sidebar{order:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-height:none;overflow:visible;gap:6px}.sidebar .group{min-width:0}.chartbox{order:2;width:100%;min-width:0}.rightbar{order:3;grid-column:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-height:none}.rightbar .panel:last-child{grid-column:1/-1}header{position:static;align-items:flex-start}.headtools{width:100%}.headtools select{flex:1;min-width:0}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.groupbody{grid-template-columns:repeat(2,minmax(0,1fr));padding:6px;gap:5px}.group h3{font-size:11px;padding:8px}.groupbody button{font-size:11px;padding:8px 5px;min-width:0}.groupbody button.wide{grid-column:1/-1}#chartWrap{height: min(62vh,440px);min-height:320px}.charthead{padding:8px}.legend{font-size:9px;gap:6px}.chartstatus{font-size:10px}}
 @media(max-width:420px){.brand{font-size:16px}.stats .stat{padding:7px}.stat strong{font-size:12px}.sidebar{grid-template-columns:repeat(2,minmax(0,1fr))}.rightbar{grid-template-columns:1fr}#chartWrap{height:360px;min-height:300px}.headtools button,.headtools select{font-size:11px;padding:7px 6px}}
+
+/* User controls: collapse side panels and focus the candle chart */
+body.tools-hidden .sidebar{display:none!important}
+body.tools-hidden .workspace{grid-template-columns:minmax(0,1fr) 235px}
+body.chart-focus .sidebar,body.chart-focus .rightbar{display:none!important}
+body.chart-focus .workspace{grid-template-columns:minmax(0,1fr)!important}
+body.chart-focus #chartWrap{height:calc(100vh - 190px)!important;min-height:360px}
+body.chart-focus .stats{display:none}
+@media(max-width:650px){
+ body.tools-hidden .workspace{grid-template-columns:minmax(0,1fr)}
+ body.chart-focus #chartWrap{height:calc(100vh - 165px)!important;min-height:340px}
+ header .headtools{width:100%}
+ header .headtools button{flex:1}
+}
+
 </style></head>
 <body>
 <header><div><div class="brand">AI <span>TRADING PRO</span></div><div class="sub">CHART • INDICATORS • SMART MONEY CONCEPTS</div></div>
-<div class="headtools"><select id="symbol"><option>BTCUSDT</option><option>ETHUSDT</option><option>SOLUSDT</option><option>BNBUSDT</option><option>XRPUSDT</option><option>DOGEUSDT</option><option>PAXGUSDT</option></select><select id="tf"><option>5m</option><option selected>15m</option><option>1h</option><option>4h</option><option>1d</option><option>1w</option></select><button id="fit">Fit</button><button id="full">Full screen</button></div></header>
+<div class="headtools"><select id="symbol"><option>BTCUSDT</option><option>ETHUSDT</option><option>SOLUSDT</option><option>BNBUSDT</option><option>XRPUSDT</option><option>DOGEUSDT</option><option>PAXGUSDT</option></select><select id="tf"><option>5m</option><option selected>15m</option><option>1h</option><option>4h</option><option>1d</option><option>1w</option></select><button id="fit">Fit</button><button id="toggleTools">Hide Boxes</button><button id="chartOnly">Chart View</button><button id="full">Full screen</button></div></header>
 <main>
 <div class="stats"><div class="stat"><small>LAST PRICE</small><strong id="price">Loading…</strong></div><div class="stat"><small>LOADED-RANGE CHANGE</small><strong id="change">—</strong></div><div class="stat"><small>EMA TREND</small><strong id="trend">—</strong></div><div class="stat"><small>DATA FEED</small><strong id="status">Connecting…</strong></div></div>
 <div class="workspace">
@@ -90,5 +105,19 @@ function updateDrawCount(){ $('drawCount').textContent=drawings.length+' manual 
 const observer=new MutationObserver(updateDrawCount);observer.observe($('drawCanvas'),{attributes:true});
 async function load(){if(socket){socket.close();socket=null}let sym=$('symbol').value,tf=$('tf').value;$('chartTitle').textContent=sym;$('status').textContent='Loading…';try{let r=await fetch(`https://api.binance.com/api/v3/klines?symbol=${sym}&interval=${tf}&limit=500`);if(!r.ok)throw Error('Market feed unavailable for this symbol');let raw=await r.json();bars=raw.map(k=>({time:Math.floor(k[0]/1000),open:+k[1],high:+k[2],low:+k[3],close:+k[4],volume:+k[5]}));cs.setData(bars);vs.setData(bars.map(z=>({time:z.time,value:z.volume,color:z.close>=z.open?'rgba(25,199,132,.32)':'rgba(255,93,112,.32)'})));$('price').textContent=fmt(bars.at(-1).close);$('change').textContent=((bars.at(-1).close/bars[0].open-1)*100).toFixed(2)+'%';refresh();chart.applyOptions({width:$('chart').clientWidth});[rsiChart,macdChart,stochChart].forEach(c=>c.applyOptions({width:c.chartElement().clientWidth}));chart.timeScale().fitContent();$('status').textContent='Live • Binance';chart.applyOptions({width:$('chart').clientWidth});[rsiChart,macdChart,stochChart].forEach(c=>c.applyOptions({width:c.chartElement().clientWidth}));renderOverlay();socket=new WebSocket(`wss://stream.binance.com:9443/ws/${sym.toLowerCase()}@kline_${tf}`);socket.onmessage=ev=>{let k=JSON.parse(ev.data).k,z={time:Math.floor(k.t/1000),open:+k.o,high:+k.h,low:+k.l,close:+k.c,volume:+k.v};if(bars.at(-1)?.time===z.time)bars[bars.length-1]=z;else bars.push(z);cs.update(z);vs.update({time:z.time,value:z.volume,color:z.close>=z.open?'rgba(25,199,132,.32)':'rgba(255,93,112,.32)'});$('price').textContent=fmt(z.close);refresh()};socket.onerror=()=> $('status').textContent='Feed reconnecting'}catch(e){$('status').textContent='Feed error';$('structureText').textContent=e.message+' — check internet or choose BTCUSDT/ETHUSDT/SOLUSDT'}}
 $('symbol').onchange=load;$('tf').onchange=load;$('fit').onclick=()=>chart.timeScale().fitContent();$('reset').onclick=()=>{drawings=[];refresh();chart.timeScale().fitContent();updateDrawCount()};$('full').onclick=()=>{let el=$('.chartbox');document.fullscreenElement?document.exitFullscreen?.():el.requestFullscreen?.()};
+
+const toggleToolsBtn=$('toggleTools'), chartOnlyBtn=$('chartOnly');
+toggleToolsBtn.onclick=()=>{
+ document.body.classList.toggle('tools-hidden');
+ const hidden=document.body.classList.contains('tools-hidden');
+ toggleToolsBtn.textContent=hidden?'Show Boxes':'Hide Boxes';
+};
+chartOnlyBtn.onclick=()=>{
+ document.body.classList.toggle('chart-focus');
+ const focus=document.body.classList.contains('chart-focus');
+ chartOnlyBtn.textContent=focus?'Show Panels':'Chart View';
+ setTimeout(()=>{chart.applyOptions({width:$('chart').clientWidth,height:$('chart').clientHeight});renderOverlay();},120);
+};
+
 chart.timeScale().subscribeVisibleTimeRangeChange(renderOverlay);window.addEventListener('resize',()=>{chart.applyOptions({width:$('chart').clientWidth});[rsiChart,macdChart,stochChart].forEach(c=>{let el=c.chartElement?.();if(el)c.applyOptions({width:el.clientWidth})});renderOverlay()});load();
 </script></body></html>
