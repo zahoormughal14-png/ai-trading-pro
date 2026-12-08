@@ -1,4 +1,4 @@
-<index.html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -27,7 +27,7 @@ main{padding:10px;max-width:1500px;margin:auto}.toolbar{display:flex;gap:7px;fle
 .voice{margin-top:10px;background:var(--panel2);border:1px solid #24354c;border-radius:9px;padding:10px}.mic{background:#125b4d;border-color:#20c997;border-radius:50%;width:48px;height:48px;font-size:20px}
 .legend{display:flex;gap:8px;flex-wrap:wrap;margin:7px 0;color:#aebbd0;font-size:10px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:3px}
 footer{color:#7f8da2;font-size:10px;padding:12px 2px}
-@media(max-width:760px){main{padding:7px}.layout{grid-template-columns:1fr}.panel{order:2}.chartbox{order:1}#chartWrap{height:48vh;min-height:290px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.lower{grid-template-columns:1fr}.indicator-panels{grid-template-columns:1fr}.toolbar button{padding:8px;font-size:12px}.panel{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.panel h3,.panel .group,.voice,.panel>.muted{grid-column:1/-1}.check{font-size:11px}}
+@media(max-width:760px){#coinSearch{flex:1;min-width:130px!important;max-width:none!important}main{padding:7px}.layout{grid-template-columns:1fr}.panel{order:2}.chartbox{order:1}#chartWrap{height:48vh;min-height:290px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.lower{grid-template-columns:1fr}.indicator-panels{grid-template-columns:1fr}.toolbar button{padding:8px;font-size:12px}.panel{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.panel h3,.panel .group,.voice,.panel>.muted{grid-column:1/-1}.check{font-size:11px}}
 body.fullscreen main{max-width:none}body.fullscreen .layout{grid-template-columns:1fr}body.fullscreen .panel,body.fullscreen .lower{display:none}body.hideboxes #overlay{display:none}
 </style>
 </head>
@@ -61,8 +61,9 @@ body.fullscreen main{max-width:none}body.fullscreen .layout{grid-template-column
 <div class="voice"><b>Voice commands</b><p class="muted">“Show all indicators” / “Liquidity kahan hai?” / “Chart view”</p><button id="mic" class="mic">🎙</button> <span id="voiceStatus" class="muted">Tap microphone and allow permission</span></div>
 </aside>
 <section class="chartbox">
-<div class="charttop"><select id="symbol"><option value="BTCUSDT">BTC / USDT</option><option value="ETHUSDT">ETH / USDT</option><option value="SOLUSDT">SOL / USDT</option><option value="PAXGUSDT">PAXG / USDT (gold-linked token)</option></select>
-<select id="tf"><option value="15m">15 min</option><option value="5m">5 min</option><option value="1h">1 hour</option><option value="4h">4 hours</option><option value="1d">1 day</option><option value="1w">1 week</option></select>
+<div class="charttop"><input id="coinSearch" type="search" placeholder="Search coin (e.g. BTC, ETH)" aria-label="Search coin" style="min-width:170px;max-width:230px;background:#17263a;color:#e7eef9;border:1px solid #30445e;border-radius:8px;padding:9px 11px">
+<select id="symbol" aria-label="Select USDT coin"><option value="BTCUSDT">BTC / USDT</option><option value="ETHUSDT">ETH / USDT</option><option value="SOLUSDT">SOL / USDT</option><option value="PAXGUSDT">PAXG / USDT</option></select>
+<select id="tf"><option value="1m">1 min</option><option value="3m">3 min</option><option value="5m">5 min</option><option value="15m" selected>15 min</option><option value="1h">1 hour</option><option value="4h">4 hours</option><option value="1d">1 day</option><option value="1w">1 week</option></select>
 <button id="refresh">Refresh</button><button id="fit">Fit chart</button></div>
 <div class="legend"><span><i class="dot" style="background:#20c997"></i>Bullish</span><span><i class="dot" style="background:#f06482"></i>Bearish</span><span><i class="dot" style="background:#63a5ff"></i>OB / Demand</span><span><i class="dot" style="background:#b78cff"></i>Breaker / EQ</span><span><i class="dot" style="background:#f2c66d"></i>Liquidity / Sweep</span></div>
 <div id="chartWrap"><div id="chart"></div><canvas id="overlay"></canvas></div>
@@ -117,8 +118,8 @@ function getOverlays(){
  const start=Math.max(2,n-65);
  for(let i=start;i<n;i++){
   const p=data[i-2],c=data[i],prev=data[i-1];
-  if($('fvg').checked&&c.low>p.high)a.push({type:'box',from:p.time,to:c.time,top:c.low,bottom:p.high,label:'Bull FVG',color:C.bull});
-  if($('fvg').checked&&c.high<p.low)a.push({type:'box',from:p.time,to:c.time,top:p.low,bottom:c.high,label:'Bear FVG',color:C.bear});
+  if($('fvg').checked&&c.low>p.high)a.push({type:'box',from:p.time,to:end,top:c.low,bottom:p.high,label:'Bull FVG',color:C.bull});
+  if($('fvg').checked&&c.high<p.low)a.push({type:'box',from:p.time,to:end,top:p.low,bottom:c.high,label:'Bear FVG',color:C.bear});
   const upImpulse=c.close>prev.high&&prev.close<prev.open,downImpulse=c.close<prev.low&&prev.close>prev.open;
   if($('ob').checked&&upImpulse)a.push({type:'box',from:prev.time,to:end,top:prev.high,bottom:prev.low,label:'Bull OB',color:C.blue});
   if($('ob').checked&&downImpulse)a.push({type:'box',from:prev.time,to:end,top:prev.high,bottom:prev.low,label:'Bear OB',color:C.purple});
@@ -136,7 +137,7 @@ function getOverlays(){
  if($('pd').checked){let mid=(hi+lo)/2;a.push({type:'box',from:recent[0].time,to:last.time,top:hi,bottom:mid,label:'Premium',color:'rgba(240,75,105,.13)'},{type:'box',from:recent[0].time,to:last.time,top:mid,bottom:lo,label:'Discount',color:'rgba(32,201,151,.13)'},{type:'line',price:mid,label:'50% EQ',color:'#f2c66d'})}
  // Keep the newest zones only so the chart stays readable.
  const boxes=a.filter(x=>x.type==='box'),others=a.filter(x=>x.type!=='box');
- return [...others,...boxes.slice(-35)];
+ return [...others,...boxes.slice(-18)];
 }
 function drawOverlay(){
  const cv=$('overlay'),wrap=$('chartWrap'),w=wrap.clientWidth,h=wrap.clientHeight,dpr=window.devicePixelRatio||1;
@@ -148,7 +149,7 @@ function drawOverlay(){
   else if(o.type==='box'){let x1=ts.timeToCoordinate(o.from),x2=ts.timeToCoordinate(o.to),y1=ps.priceToCoordinate(o.top),y2=ps.priceToCoordinate(o.bottom);if([x1,x2,y1,y2].some(x=>x==null))return;
    let left=Math.max(0,Math.min(x1,x2)),right=Math.min(w,Math.max(x1,x2)),top=Math.max(0,Math.min(y1,y2)),bottom=Math.min(h,Math.max(y1,y2));if(right<=left||bottom<=top)return;
    ctx.fillStyle=o.color;ctx.fillRect(left,top,right-left,bottom-top);
-   const edge=o.color.replace(/,\s*[\d.]+\)$/ , ',0.98)');
+   const edge=o.color.replace(/,\s*[\d.]+\)$/ , ',1)');
    ctx.strokeStyle=edge;ctx.lineWidth=1.5;ctx.strokeRect(left,top,right-left,bottom-top);
    if(bottom-top>15&&right-left>48){
     ctx.font='bold 11px system-ui';const labelW=Math.min(right-left-4,ctx.measureText(o.label).width+10);
@@ -186,6 +187,41 @@ function updateStats(){
  $('levels').textContent=`Recent 30-bar high: ${hi.toLocaleString()}\nRecent 30-bar low: ${lo.toLocaleString()}\nLast price: ${last.close.toLocaleString()}\nPrevious D/W/M levels appear when the loaded data includes completed periods.`;
  $('signal').textContent='OBSERVE';$('signalWhy').textContent='Use colored zones as simplified study references. They are not verified trade setups.';
 }
+
+async function loadCoinList(){
+ const sel=$('symbol'),search=$('coinSearch'),current=sel.value;
+ try{
+  const response=await fetch('https://api.binance.com/api/v3/exchangeInfo');
+  if(!response.ok)throw new Error('Exchange list unavailable');
+  const info=await response.json();
+  const pairs=(info.symbols||[])
+   .filter(x=>x.status==='TRADING'&&x.quoteAsset==='USDT'&&x.isSpotTradingAllowed!==false)
+   .map(x=>({symbol:x.symbol,base:x.baseAsset}))
+   .sort((a,b)=>a.base.localeCompare(b.base));
+  if(!pairs.length)throw new Error('No USDT spot pairs returned');
+  window.__coinPairs=pairs;
+  renderCoinOptions('');
+  sel.value=pairs.some(x=>x.symbol===current)?current:(pairs.some(x=>x.symbol==='BTCUSDT')?'BTCUSDT':pairs[0].symbol);
+  search.addEventListener('input',()=>renderCoinOptions(search.value));
+  $('feed').textContent='Coin list loaded • '+pairs.length+' Binance USDT spot pairs';
+ }catch(err){
+  console.warn('Could not load full coin list:',err);
+  window.__coinPairs=[{symbol:'BTCUSDT',base:'BTC'},{symbol:'ETHUSDT',base:'ETH'},{symbol:'SOLUSDT',base:'SOL'},{symbol:'PAXGUSDT',base:'PAXG'}];
+  renderCoinOptions('');
+  sel.value='BTCUSDT';
+  $('feed').textContent='Using basic coin list • full Binance list unavailable';
+ }
+}
+function renderCoinOptions(query){
+ const sel=$('symbol'),q=(query||'').trim().toUpperCase(),pairs=window.__coinPairs||[];
+ const filtered=pairs.filter(x=>x.base.includes(q)||x.symbol.includes(q)).slice(0,500);
+ const keep=sel.value;
+ sel.innerHTML='';
+ filtered.forEach(x=>{const op=document.createElement('option');op.value=x.symbol;op.textContent=x.base+' / USDT';sel.appendChild(op)});
+ if(filtered.some(x=>x.symbol===keep))sel.value=keep;
+ else if(filtered.length)sel.selectedIndex=0;
+}
+
 async function load(){
  if(loading)return;loading=true;let sym=$('symbol').value,tf=$('tf').value,oldRange=null;
  try{oldRange=chart.timeScale().getVisibleLogicalRange()}catch(e){}
@@ -228,6 +264,6 @@ function startVoice(){
  catch(e){$('voiceStatus').textContent='Please try the microphone again.'}
 }
 $('mic').onclick=startVoice;$('voiceBtn').onclick=()=>voiceOn&&recognition?recognition.stop():startVoice();
-initChart();load();setInterval(()=>{if(!document.hidden)load()},60000);
+initChart();loadCoinList().then(()=>load());setInterval(()=>{if(!document.hidden)load()},60000);
 </script>
 </body></html>
