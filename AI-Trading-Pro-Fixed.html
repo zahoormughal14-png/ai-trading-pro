@@ -1,4 +1,4 @@
-<index.html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -80,7 +80,7 @@ body.fullscreen main{max-width:none}body.fullscreen .layout{grid-template-column
 <script>
 const $=id=>document.getElementById(id);
 let chart,candleSeries,ema20Series,ema50Series,volSeries,data=[],recognition=null,voiceOn=false,overlays=[],loading=false;
-const C={bull:'rgba(32,201,151,.20)',bear:'rgba(240,100,130,.20)',blue:'rgba(99,165,255,.20)',purple:'rgba(183,140,255,.20)',gold:'rgba(242,198,109,.20)',teal:'rgba(54,190,190,.18)'};
+const C={bull:'rgba(32,201,151,.38)',bear:'rgba(240,75,105,.38)',blue:'rgba(55,145,255,.40)',purple:'rgba(165,95,255,.40)',gold:'rgba(242,180,55,.38)',teal:'rgba(30,190,190,.38)'};
 const smcIds=['liq','eq','sweep','structure','prev','fvg','ob','breaker','mitigation','supply','pd','sr'];
 const enabled=[...smcIds,'ema20','ema50','rsi','macd','volume'];
 function initChart(){
@@ -133,7 +133,7 @@ function getOverlays(){
   if(pl&&last.close<pl.price)a.push({type:'tag',price:last.close,label:priorClose>=pl.price?'BOS ↓':'Break ↓',color:'#f06482'});
   if(ph&&pl&&priorClose>pl.price&&priorClose<ph.price&&((last.close<pl.price)||(last.close>ph.price)))a.push({type:'tag',price:last.close,label:'CHoCH',color:'#b78cff'});
  }
- if($('pd').checked){let mid=(hi+lo)/2;a.push({type:'box',from:recent[0].time,to:last.time,top:hi,bottom:mid,label:'Premium',color:'rgba(240,100,130,.055)'},{type:'box',from:recent[0].time,to:last.time,top:mid,bottom:lo,label:'Discount',color:'rgba(32,201,151,.055)'},{type:'line',price:mid,label:'50% EQ',color:'#f2c66d'})}
+ if($('pd').checked){let mid=(hi+lo)/2;a.push({type:'box',from:recent[0].time,to:last.time,top:hi,bottom:mid,label:'Premium',color:'rgba(240,75,105,.13)'},{type:'box',from:recent[0].time,to:last.time,top:mid,bottom:lo,label:'Discount',color:'rgba(32,201,151,.13)'},{type:'line',price:mid,label:'50% EQ',color:'#f2c66d'})}
  // Keep the newest zones only so the chart stays readable.
  const boxes=a.filter(x=>x.type==='box'),others=a.filter(x=>x.type!=='box');
  return [...others,...boxes.slice(-35)];
@@ -147,8 +147,14 @@ function drawOverlay(){
   if(o.type==='line'||o.type==='tag'){let y=ps.priceToCoordinate(o.price);if(y==null||y<0||y>h)return;ctx.strokeStyle=o.color;ctx.fillStyle=o.color;ctx.setLineDash(o.type==='line'?[5,4]:[]);ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();ctx.setLineDash([]);ctx.fillText(o.label,Math.max(5,w-125),Math.max(12,Math.min(h-4,y-4)))}
   else if(o.type==='box'){let x1=ts.timeToCoordinate(o.from),x2=ts.timeToCoordinate(o.to),y1=ps.priceToCoordinate(o.top),y2=ps.priceToCoordinate(o.bottom);if([x1,x2,y1,y2].some(x=>x==null))return;
    let left=Math.max(0,Math.min(x1,x2)),right=Math.min(w,Math.max(x1,x2)),top=Math.max(0,Math.min(y1,y2)),bottom=Math.min(h,Math.max(y1,y2));if(right<=left||bottom<=top)return;
-   ctx.fillStyle=o.color;ctx.fillRect(left,top,right-left,bottom-top);ctx.strokeStyle=o.color.replace(/[\d.]+\)$/,'0.85)');ctx.strokeRect(left,top,right-left,bottom-top);
-   if(bottom-top>15&&right-left>48){ctx.fillStyle='#e5edf8';ctx.fillText(o.label,left+4,top+12)}
+   ctx.fillStyle=o.color;ctx.fillRect(left,top,right-left,bottom-top);
+   const edge=o.color.replace(/,\s*[\d.]+\)$/ , ',0.98)');
+   ctx.strokeStyle=edge;ctx.lineWidth=1.5;ctx.strokeRect(left,top,right-left,bottom-top);
+   if(bottom-top>15&&right-left>48){
+    ctx.font='bold 11px system-ui';const labelW=Math.min(right-left-4,ctx.measureText(o.label).width+10);
+    ctx.fillStyle=edge;ctx.fillRect(left+2,top+2,labelW,16);
+    ctx.fillStyle='#07111f';ctx.fillText(o.label,left+7,top+14);
+   }
   }
  });
 }
