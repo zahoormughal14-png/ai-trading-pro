@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080d16">
+<title>AI Trading Pro — Fixed SMC Dashboard</title>
+<script src="https://unpkg.com/lightweight-charts@4.2.2/dist/lightweight-charts.standalone.production.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#080d16;--panel:#0e1624;--line:#1d2a3d;--muted:#8493a8;--text:#e7eef8;--green:#20c997;--red:#ff647c;--blue:#4b9cff;--purple:#b58cff;--gold:#f3bd55}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:13px system-ui,Arial,sans-serif}.top{height:58px;background:#0a111d;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 16px;position:sticky;top:0;z-index:5}.brand{font-size:17px;font-weight:800}.brand span{color:#55b8ff}.live{color:var(--green)}.wrap{max-width:1600px;margin:auto;padding:12px}.ticker{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:10px}.tile,.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;min-width:0}.tile{padding:10px}.tile small,.muted{color:var(--muted)}.tile strong{display:block;font-size:17px;margin-top:5px;overflow:hidden;text-overflow:ellipsis}.layout{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:10px}.maincol{min-width:0}.charthead{display:flex;justify-content:space-between;align-items:center;padding:12px}.symbol{font-weight:700}.price{font-size:19px;font-weight:800;margin-top:4px}.toolbar{display:flex;gap:6px;flex-wrap:wrap;padding:9px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}select,.toolbtn,.tab{background:#142033;color:var(--text);border:1px solid #26364d;border-radius:6px;padding:8px;font-size:12px;max-width:100%}.tab{padding:7px 9px}.tab.on,.toolbtn.active{background:#173e60;border-color:#397fba;color:#9bd0ff}.tabs{display:flex;gap:5px;flex-wrap:wrap}.chartbox{height:470px;position:relative;padding:4px;overflow:hidden}.chartbox #chart{width:100%;height:100%;position:relative}.zone-overlay{position:absolute;inset:4px;pointer-events:none;overflow:hidden;z-index:10}.zone{position:absolute;border:1px solid;border-radius:3px;min-width:12px;box-shadow:0 0 8px #0005}.zone span{position:absolute;top:2px;left:4px;font-size:10px;font-weight:800;text-shadow:0 1px 3px #000;white-space:nowrap}.bull{background:rgba(32,201,151,.25);border-color:#20c997;color:#70edc5}.bear{background:rgba(255,100,124,.25);border-color:#ff647c;color:#ff9aaa}.obbull{background:rgba(75,156,255,.25);border-color:#4b9cff;color:#9bceff}.obbear{background:rgba(181,140,255,.25);border-color:#b58cff;color:#ddcaff}.legend{display:flex;gap:12px;flex-wrap:wrap;padding:8px 12px;border-top:1px solid var(--line);color:#aab8ca;font-size:11px}.legend i{display:inline-block;width:9px;height:9px;margin-right:4px}.rightcol{display:flex;flex-direction:column;gap:10px}.panel h3{margin:0;padding:12px;border-bottom:1px solid var(--line);font-size:13px}.panelbody{padding:12px}.rowline{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #192638}.rowline:last-child{border:0}.note{color:var(--muted);font-size:11px;line-height:1.5}.watchitem{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #192638;cursor:pointer}.watchitem:last-child{border:0}.watchitem small{display:block;color:var(--muted)}.positive{color:var(--green)}.negative{color:var(--red)}.footer{padding:16px 2px;color:#718198;font-size:11px;line-height:1.5}
+.tool-folder{border-bottom:1px solid var(--line);padding:8px 9px;background:#0c1421}.folder-title{font-weight:800;color:#9bd0ff;margin:0 0 7px;font-size:12px}.folder-tools{display:flex;gap:6px;flex-wrap:wrap}.toolbtn.small{padding:7px 9px}.toolbtn:disabled{opacity:.45}.drawing-overlay{position:absolute;inset:4px;z-index:12;pointer-events:none;overflow:hidden}.drawing-overlay.active{pointer-events:auto;cursor:crosshair}.draw-item{position:absolute;pointer-events:none}.draw-line{height:2px;background:#f3bd55;transform-origin:0 50%;box-shadow:0 0 3px #000}.draw-label{position:absolute;color:#f3bd55;font-size:11px;text-shadow:0 1px 3px #000;white-space:nowrap}.chartbox{touch-action:pan-y}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.rightcol{display:grid;grid-template-columns:1fr 1fr}.ticker{grid-template-columns:repeat(3,1fr)}.chartbox{height:430px}}
+@media(max-width:600px){.wrap{padding:8px}.top{height:54px;padding:0 12px}.ticker{grid-template-columns:repeat(2,1fr);gap:6px}.tile{padding:9px}.tile strong{font-size:15px}.rightcol{display:flex}.chartbox{height:390px}.toolbar{gap:5px;padding:7px}.toolbar select{max-width:100%;min-width:0}.tabs{width:100%}.tab{padding:7px 8px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="brand">AI TRADING <span>PRO</span></div><div class="live" id="status">● CONNECTING</div></header>
+<main class="wrap">
+<section class="ticker">
+ <div class="tile"><small>SELECTED PRICE</small><strong id="btcPrice">—</strong><small id="btcChange">Loading market…</small></div>
+ <div class="tile"><small>24H HIGH</small><strong id="dayHigh">—</strong></div>
+ <div class="tile"><small>24H LOW</small><strong id="dayLow">—</strong></div>
+ <div class="tile"><small>24H VOLUME</small><strong id="dayVol">—</strong></div>
+ <div class="tile"><small>MARKET FEED</small><strong id="marketStatus">Connecting</strong></div>
+</section>
+<div class="layout">
+<section class="maincol panel">
+ <div class="charthead"><div><div class="symbol" id="pairName">BTCUSDT</div><div class="price" id="lastPrice">—</div></div><div class="muted" id="priceChange">Binance Spot</div></div>
+ <div class="toolbar">
+  <select id="symbol" aria-label="Trading pair"><option value="BTCUSDT">BTC/USDT</option></select>
+  <div class="tabs" id="timeframes">
+   <button class="tab" data-tf="1m">1m</button><button class="tab" data-tf="3m">3m</button><button class="tab" data-tf="5m">5m</button><button class="tab on" data-tf="15m">15m</button><button class="tab" data-tf="1h">1H</button><button class="tab" data-tf="4h">4H</button><button class="tab" data-tf="1d">1D</button><button class="tab" data-tf="1w">1W</button><button class="tab" data-tf="1M">1M</button>
+  </div>
+ </div>
+ <div class="tool-folder">
+  <div class="folder-title">📁 SMC BOXES & LEVELS</div>
+  <div class="folder-tools">
+   <button class="toolbtn active" id="fvgBtn">FVG Boxes</button><button class="toolbtn active" id="obBtn">Order Blocks</button><button class="toolbtn active" id="levelsBtn">S/R Levels</button><button class="toolbtn active" id="allBoxesBtn">Show All Boxes</button>
+  </div>
+ </div>
+ <div class="tool-folder">
+  <div class="folder-title">📁 INDICATORS</div>
+  <div class="folder-tools">
+   <button class="toolbtn" id="emaBtn">EMA 20</button><button class="toolbtn" id="ema50Btn">EMA 50</button>
+   <button class="toolbtn" id="smaBtn">SMA 20</button><button class="toolbtn" id="bbBtn">Bollinger Bands</button>
+   <button class="toolbtn" id="rsiBtn">RSI 14</button><button class="toolbtn" id="macdBtn">MACD</button><button class="toolbtn" id="volumeBtn">Volume</button>
+  </div>
+  <div class="note" id="indicatorStatus">EMA/SMA/Bollinger are overlaid on the price chart. RSI and MACD values appear in the analysis panel.</div>
+ </div>
+ <div class="tool-folder">
+  <div class="folder-title">📁 MARKING TOOLS</div>
+  <div class="folder-tools">
+   <button class="toolbtn" data-draw="trend">Trend Line</button><button class="toolbtn" data-draw="horizontal">Horizontal</button>
+   <button class="toolbtn" data-draw="rectangle">Rectangle</button><button class="toolbtn" data-draw="fib">Fibonacci</button>
+   <button class="toolbtn" data-draw="arrow">Arrow</button><button class="toolbtn" data-draw="text">Text</button>
+   <button class="toolbtn" id="undoDraw">Undo</button><button class="toolbtn" id="clearDraw">Clear</button><button class="toolbtn" id="cancelDraw">Cancel Tool</button>
+  </div>
+  <div class="note" id="drawStatus">Choose a marking tool, then tap/click the chart. Select the tool again to turn it off.</div>
+ </div>
+ <div class="toolbar"><button class="toolbtn" id="resetBtn">Fit Chart</button></div>
+ <div class="chartbox"><div id="chart"></div><div class="zone-overlay" id="zoneOverlay"></div><div class="drawing-overlay" id="drawingOverlay"></div></div>
+ <div class="legend"><span><i style="background:#20c997"></i>Bullish FVG</span><span><i style="background:#ff647c"></i>Bearish FVG</span><span><i style="background:#4b9cff"></i>Bullish OB</span><span><i style="background:#b58cff"></i>Bearish OB</span></div>
+</section>
+<aside class="rightcol">
+ <section class="panel"><h3>SMART MARKET ANALYSIS</h3><div class="panelbody">
+  <div class="rowline"><span class="muted">Price vs EMA 20</span><b id="bias">—</b></div><div class="rowline"><span class="muted">RSI (14)</span><b id="rsi">—</b></div><div class="rowline"><span class="muted">MACD</span><b id="macdValue">—</b></div><div class="rowline"><span class="muted">EMA 20</span><b id="emaValue">—</b></div><div class="rowline"><span class="muted">Trend distance</span><b id="trend">—</b></div><p class="note" id="analysisText">Waiting for candle data.</p>
+ </div></section>
+ <section class="panel"><h3>SMC MARKET LEVELS</h3><div class="panelbody">
+  <div class="rowline"><span class="muted">Swing high</span><b id="swingHigh">—</b></div><div class="rowline"><span class="muted">Swing low</span><b id="swingLow">—</b></div><div class="rowline"><span class="muted">Bullish FVG</span><b id="bullFvg">—</b></div><div class="rowline"><span class="muted">Bearish FVG</span><b id="bearFvg">—</b></div><div class="rowline"><span class="muted">Structure</span><b id="structure">—</b></div><div class="rowline"><span class="muted">Order block</span><b id="orderBlock">—</b></div><p class="note">SMC zones are simplified candle-pattern estimates for education, not verified institutional orders or trading instructions.</p>
+ </div></section>
+ <section class="panel"><h3>WATCHLIST</h3><div class="panelbody" id="watchlist"><div class="watchitem" data-symbol="BTCUSDT"><div><b>BTC / USDT</b><small>Bitcoin</small></div><b>—</b></div><div class="watchitem" data-symbol="ETHUSDT"><div><b>ETH / USDT</b><small>Ethereum</small></div><b>—</b></div><div class="watchitem" data-symbol="BNBUSDT"><div><b>BNB / USDT</b><small>BNB</small></div><b>—</b></div><div class="watchitem" data-symbol="SOLUSDT"><div><b>SOL / USDT</b><small>Solana</small></div><b>—</b></div><div class="watchitem" data-symbol="XRPUSDT"><div><b>XRP / USDT</b><small>XRP</small></div><b>—</b></div></div></section>
+</aside>
+</div>
+<div class="footer">AI Trading Pro is an independent educational market dashboard using public Binance Spot data. SMC, FVG, order blocks and market structure are simplified estimates only. No account connection or trade execution.</div>
+</main>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+let symbol='BTCUSDT',tf='15m',candles=[],chart,candleSeries,ema20,ema50,sma20,bbUpper,bbLower,volumeSeries,ws=null,loadId=0,lines=[];
+let showFvg=true,showOb=true,showLevels=true,showSma=false,showBB=false,showVolume=false,showRSI=false,showMACD=false;
+let activeDraw=null,drawStart=null,drawings=[];
+const intervals={'1m':'1m','3m':'3m','5m':'5m','15m':'15m','1h':'1h','4h':'4h','1d':'1d','1w':'1w','1M':'1M'};
+const fmt=n=>Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+function init(){
+ chart=LightweightCharts.createChart($('chart'),{autoSize:true,layout:{background:{color:'#0e1624'},textColor:'#91a1b7'},grid:{vertLines:{color:'#182437'},horzLines:{color:'#182437'}},rightPriceScale:{borderColor:'#26364b'},timeScale:{borderColor:'#26364b',timeVisible:true},crosshair:{mode:0},handleScroll:{mouseWheel:true,pressedMouseMove:true,horzTouchDrag:true,vertTouchDrag:true},handleScale:{mouseWheel:true,pinch:true,axisPressedMouseMove:true}});
+ candleSeries=chart.addCandlestickSeries({upColor:'#20c997',downColor:'#ff647c',borderUpColor:'#20c997',borderDownColor:'#ff647c',wickUpColor:'#20c997',wickDownColor:'#ff647c'});
+ ema20=chart.addLineSeries({color:'#f3bd55',lineWidth:2,visible:false,priceLineVisible:false,lastValueVisible:false});
+ ema50=chart.addLineSeries({color:'#55b8ff',lineWidth:1,visible:false,priceLineVisible:false,lastValueVisible:false});
+ sma20=chart.addLineSeries({color:'#d58cff',lineWidth:2,visible:false,priceLineVisible:false,lastValueVisible:false});
+ bbUpper=chart.addLineSeries({color:'#8c9bb0',lineWidth:1,lineStyle:2,visible:false,priceLineVisible:false,lastValueVisible:false});
+ bbLower=chart.addLineSeries({color:'#8c9bb0',lineWidth:1,lineStyle:2,visible:false,priceLineVisible:false,lastValueVisible:false});
+ volumeSeries=chart.addHistogramSeries({priceFormat:{type:'volume'},priceScaleId:'volume',visible:false,lastValueVisible:false});
+ chart.priceScale('volume').applyOptions({scaleMargins:{top:.82,bottom:0},visible:false});
+ chart.timeScale().subscribeVisibleTimeRangeChange(drawZones);
+ $('resetBtn').onclick=()=>chart.timeScale().fitContent();
+ $('emaBtn').onclick=()=>toggle('emaBtn',ema20);$('ema50Btn').onclick=()=>toggle('ema50Btn',ema50);
+ $('smaBtn').onclick=()=>{showSma=!showSma;sma20.applyOptions({visible:showSma});$('smaBtn').classList.toggle('active',showSma)};
+ $('bbBtn').onclick=()=>{showBB=!showBB;bbUpper.applyOptions({visible:showBB});bbLower.applyOptions({visible:showBB});$('bbBtn').classList.toggle('active',showBB)};
+ $('volumeBtn').onclick=()=>{showVolume=!showVolume;volumeSeries.applyOptions({visible:showVolume});$('volumeBtn').classList.toggle('active',showVolume);chart.priceScale('volume').applyOptions({visible:showVolume})};
+ $('rsiBtn').onclick=()=>{showRSI=!showRSI;$('rsiBtn').classList.toggle('active',showRSI);$('indicatorStatus').textContent='RSI 14 '+(showRSI?'enabled':'disabled')+' · Value shown in Smart Market Analysis.'};
+ $('macdBtn').onclick=()=>{showMACD=!showMACD;$('macdBtn').classList.toggle('active',showMACD);$('indicatorStatus').textContent='MACD '+(showMACD?'enabled':'disabled')+' · Value shown in Smart Market Analysis.'};
+ $('fvgBtn').onclick=()=>{showFvg=!showFvg;$('fvgBtn').classList.toggle('active',showFvg);drawZones()};
+ $('obBtn').onclick=()=>{showOb=!showOb;$('obBtn').classList.toggle('active',showOb);drawZones()};
+ $('levelsBtn').onclick=()=>{showLevels=!showLevels;$('levelsBtn').classList.toggle('active',showLevels);updateLevels()};
+ $('allBoxesBtn').onclick=()=>{showFvg=showOb=showLevels=true;['fvgBtn','obBtn','levelsBtn'].forEach(id=>$(id).classList.add('active'));$('allBoxesBtn').classList.add('active');updateLevels()};
+ setupDrawing();
+}
+function toggle(id,series){let on=!series.options().visible;series.applyOptions({visible:on});$(id).classList.toggle('active',on)}
+function ema(data,p){let k=2/(p+1),v=data[0]?.close||0;return data.map((c,i)=>{v=i?c.close*k+v*(1-k):c.close;return{time:c.time,value:v}})}
+function sma(data,p){return data.map((c,i)=>{if(i<p-1)return null;let v=0;for(let j=i-p+1;j<=i;j++)v+=data[j].close;return{time:c.time,value:v/p}}).filter(Boolean)}
+function bands(data,p=20,m=2){let upper=[],lower=[];for(let i=p-1;i<data.length;i++){let a=data.slice(i-p+1,i+1).map(x=>x.close),mean=a.reduce((x,y)=>x+y,0)/p,sd=Math.sqrt(a.reduce((x,y)=>x+(y-mean)**2,0)/p);upper.push({time:data[i].time,value:mean+m*sd});lower.push({time:data[i].time,value:mean-m*sd})}return{upper,lower}}
+function macd(data){let a=ema(data,12),b=ema(data,26);return a.map((x,i)=>({time:x.time,value:x.value-b[i].value})).slice(25)}
+function pivots(data,span=3){let hi=[],lo=[];for(let i=span;i<data.length-span;i++){let h=true,l=true;for(let j=i-span;j<=i+span;j++){if(i===j)continue;if(data[j].high>=data[i].high)h=false;if(data[j].low<=data[i].low)l=false}if(h)hi.push({i,v:data[i].high});if(l)lo.push({i,v:data[i].low})}return{hi,lo}}
+function zones(data){let bull=null,bear=null,obBull=null,obBear=null;for(let i=2;i<data.length;i++){let a=data[i-2],c=data[i];if(c.low>a.high)bull={lo:a.high,hi:c.low,start:data[i-2].time};if(c.high<a.low)bear={lo:c.high,hi:a.low,start:data[i-2].time}}for(let i=data.length-2;i>=Math.max(1,data.length-60);i--){let c=data[i],n=data[i+1];if(!obBull&&c.close<c.open&&n.close>c.high)obBull={lo:c.low,hi:c.high,start:c.time};if(!obBear&&c.close>c.open&&n.close<c.low)obBear={lo:c.low,hi:c.high,start:c.time};if(obBull&&obBear)break}return{bull,bear,obBull,obBear}}
+function drawZones(){
+ const overlay=$('zoneOverlay');overlay.innerHTML='';if(!candles.length)return;
+ const ts=chart.timeScale(),w=overlay.clientWidth,h=overlay.clientHeight,z=zones(candles);
+ const add=(cls,label,lo,hi,start)=>{let x=ts.timeToCoordinate(start),y1=candleSeries.priceToCoordinate(hi),y2=candleSeries.priceToCoordinate(lo);if(x===null||y1===null||y2===null)return;let left=Math.max(0,x),top=Math.min(y1,y2),bottom=Math.max(y1,y2);if(left>w||bottom<0||top>h)return;let d=document.createElement('div');d.className='zone '+cls;d.style.left=left+'px';d.style.top=Math.max(0,top)+'px';d.style.width=Math.max(10,w-left-3)+'px';d.style.height=Math.max(4,Math.min(h,bottom)-Math.max(0,top))+'px';let s=document.createElement('span');s.textContent=label;d.appendChild(s);overlay.appendChild(d)};
+ if(showFvg&&z.bull)add('bull','BULLISH FVG',z.bull.lo,z.bull.hi,z.bull.start);
+ if(showFvg&&z.bear)add('bear','BEARISH FVG',z.bear.lo,z.bear.hi,z.bear.start);
+ if(showOb&&z.obBull)add('obbull','BULLISH OB',z.obBull.lo,z.obBull.hi,z.obBull.start);
+ if(showOb&&z.obBear)add('obbear','BEARISH OB',z.obBear.lo,z.obBear.hi,z.obBear.start);
+}
+function updateLevels(){
+ lines.forEach(l=>{try{candleSeries.removePriceLine(l)}catch(e){}});lines=[];
+ if(showLevels&&candles.length){let p=pivots(candles),hi=p.hi.at(-1),lo=p.lo.at(-1);if(hi)lines.push(candleSeries.createPriceLine({price:hi.v,color:'#ff647c',lineWidth:1,lineStyle:2,axisLabelVisible:true,title:'Swing high'}));if(lo)lines.push(candleSeries.createPriceLine({price:lo.v,color:'#20c997',lineWidth:1,lineStyle:2,axisLabelVisible:true,title:'Swing low'}))}
+ drawZones();
+}
+function analysis(){
+ if(!candles.length)return;let c=candles.at(-1),e=ema(candles,20).at(-1).value,d=c.close-e;
+ let gains=0,loss=0;for(let i=Math.max(1,candles.length-14);i<candles.length;i++){let x=candles[i].close-candles[i-1].close;if(x>0)gains+=x;else loss-=x}
+ let rsi=loss===0?100:100-100/(1+(gains/14)/(loss/14)),p=pivots(candles),z=zones(candles),m=macd(candles).at(-1);
+ $('bias').textContent=c.close>=e?'Above EMA 20':'Below EMA 20';$('rsi').textContent=showRSI?rsi.toFixed(1):rsi.toFixed(1)+' (off)';$('macdValue').textContent=m?(showMACD?fmt(m.value):fmt(m.value)+' (off)'):'—';$('emaValue').textContent=fmt(e);$('trend').textContent=(Math.abs(d/e)*100).toFixed(2)+'%';
+ $('analysisText').textContent=rsi>70?'RSI elevated; momentum may be stretched.':rsi<30?'RSI low; momentum may be stretched.':'Basic trend and momentum calculated from recent candles.';
+ $('swingHigh').textContent=p.hi.length?fmt(p.hi.at(-1).v):'—';$('swingLow').textContent=p.lo.length?fmt(p.lo.at(-1).v):'—';
+ $('bullFvg').textContent=z.bull?fmt(z.bull.lo)+' – '+fmt(z.bull.hi):'Not detected';$('bearFvg').textContent=z.bear?fmt(z.bear.lo)+' – '+fmt(z.bear.hi):'Not detected';
+ $('structure').textContent=p.hi.length&&c.close>p.hi.at(-1).v?'BOS ↑':p.lo.length&&c.close<p.lo.at(-1).v?'BOS ↓':'Range / waiting';
+ let ob=z.obBull?['Bullish',z.obBull]:z.obBear?['Bearish',z.obBear]:null;$('orderBlock').textContent=ob?ob[0]+' '+fmt(ob[1].lo)+'–'+fmt(ob[1].hi):'Not detected';
+ updateLevels();
+}
+function render(){candleSeries.setData(candles);ema20.setData(ema(candles,20));ema50.setData(ema(candles,50));sma20.setData(sma(candles,20));let b=bands(candles);bbUpper.setData(b.upper);bbLower.setData(b.lower);volumeSeries.setData(candles.map(c=>({time:c.time,value:c.volume,color:c.close>=c.open?'rgba(32,201,151,.45)':'rgba(255,100,124,.45)'})));analysis();chart.timeScale().fitContent();requestAnimationFrame(drawZones);$('lastPrice').textContent=fmt(candles.at(-1).close);redrawDrawings()}
+function stopSocket(){if(ws){ws.onclose=null;ws.close();ws=null}}
+async function load(){
+ let id=++loadId;stopSocket();$('marketStatus').textContent='Loading…';
+ try{let r=await fetch(`https://data-api.binance.vision/api/v3/klines?symbol=${symbol}&interval=${intervals[tf]}&limit=500`);if(!r.ok)throw Error('Kline request failed');let rows=await r.json();if(id!==loadId)return;
+ candles=rows.map(k=>({time:Math.floor(k[0]/1000),open:+k[1],high:+k[2],low:+k[3],close:+k[4],volume:+k[5]}));render();$('marketStatus').textContent='Connected';$('status').textContent='● LIVE MARKET';$('pairName').textContent=symbol+' · Binance Spot';connect();ticker();
+ }catch(e){if(id!==loadId)return;$('marketStatus').textContent='Feed unavailable';$('status').textContent='● CONNECTION ISSUE';$('analysisText').textContent='Market feed could not load. Check internet and reload.';console.error(e)}
+}
+function connect(){let stream=symbol.toLowerCase()+'@kline_'+tf;try{ws=new WebSocket('wss://stream.binance.com:9443/ws/'+stream);ws.onmessage=e=>{let k=JSON.parse(e.data).k,c={time:Math.floor(k.t/1000),open:+k.o,high:+k.h,low:+k.l,close:+k.c,volume:+k.v};if(candles.at(-1)?.time===c.time)candles[candles.length-1]=c;else candles.push(c);candleSeries.update(c);$('lastPrice').textContent=fmt(c.close);$('btcPrice').textContent=fmt(c.close);let e20=ema(candles,20).at(-1),e50=ema(candles,50).at(-1);ema20.update(e20);ema50.update(e50);if(Date.now()-window._analysisTick>3500){sma20.setData(sma(candles,20));let b=bands(candles);bbUpper.setData(b.upper);bbLower.setData(b.lower);volumeSeries.update({time:c.time,value:c.volume,color:c.close>=c.open?'rgba(32,201,151,.45)':'rgba(255,100,124,.45)'});analysis();window._analysisTick=Date.now()}};ws.onopen=()=>{$('marketStatus').textContent='Connected · Live'};ws.onerror=()=>{$('marketStatus').textContent='Reconnecting…'}}catch(e){console.warn(e)}}
+async function ticker(){try{let r=await fetch(`https://data-api.binance.vision/api/v3/ticker/24hr?symbol=${symbol}`),t=await r.json();$('lastPrice').textContent=fmt(+t.lastPrice);$('btcPrice').textContent=fmt(+t.lastPrice);$('btcChange').textContent=(+t.priceChangePercent).toFixed(2)+'% · 24h';$('btcChange').className=+t.priceChangePercent>=0?'positive':'negative';$('priceChange').textContent=(+t.priceChangePercent).toFixed(2)+'% · 24h';$('priceChange').className=+t.priceChangePercent>=0?'positive':'negative';$('dayHigh').textContent=fmt(+t.highPrice);$('dayLow').textContent=fmt(+t.lowPrice);$('dayVol').textContent=(+t.volume).toLocaleString('en-US',{maximumFractionDigits:0})}catch(e){}}
+async function allCoins(){try{let r=await fetch('https://data-api.binance.vision/api/v3/exchangeInfo');if(!r.ok)throw Error('exchangeInfo unavailable');let d=await r.json();let pairs=d.symbols.filter(x=>x.status==='TRADING'&&x.quoteAsset==='USDT'&&x.isSpotTradingAllowed!==false).map(x=>x.symbol).sort();let sel=$('symbol');sel.innerHTML='';pairs.forEach(p=>{let o=document.createElement('option');o.value=p;o.textContent=p.replace('USDT',' / USDT');sel.appendChild(o)});sel.value=symbol}catch(e){console.warn('Full coin list unavailable; keeping default pairs',e)}}
+async function watch(){document.querySelectorAll('.watchitem[data-symbol]').forEach(async el=>{try{let s=el.dataset.symbol,r=await fetch(`https://data-api.binance.vision/api/v3/ticker/price?symbol=${s}`),t=await r.json();el.lastElementChild.textContent=fmt(+t.price)}catch(e){}})}
+function setupDrawing(){
+ const ov=$('drawingOverlay');
+ document.querySelectorAll('[data-draw]').forEach(btn=>btn.addEventListener('click',()=>{let type=btn.dataset.draw;activeDraw=activeDraw===type?null:type;document.querySelectorAll('[data-draw]').forEach(x=>x.classList.toggle('active',x.dataset.draw===activeDraw));ov.classList.toggle('active',!!activeDraw);$('drawStatus').textContent=activeDraw?'Selected: '+activeDraw+'. Tap/click chart to mark.':'Choose a marking tool.'}));
+ $('cancelDraw').onclick=()=>{activeDraw=null;drawStart=null;ov.classList.remove('active');document.querySelectorAll('[data-draw]').forEach(x=>x.classList.remove('active'))};
+ $('clearDraw').onclick=()=>{drawings=[];redrawDrawings()};
+ $('undoDraw').onclick=()=>{drawings.pop();redrawDrawings()};
+ ov.addEventListener('pointerdown',e=>{if(!activeDraw)return;let r=ov.getBoundingClientRect(),p={x:e.clientX-r.left,y:e.clientY-r.top};if(activeDraw==='horizontal'){drawings.push({type:'horizontal',x:p.x,y:p.y});redrawDrawings();return}if(activeDraw==='text'){let t=prompt('Enter chart note:','Note');if(t)drawings.push({type:'text',x:p.x,y:p.y,text:t});redrawDrawings();return}if(activeDraw==='fib'){let price=candleSeries.coordinateToPrice(p.y);if(price===null)return;drawings.push({type:'fib',x:p.x,y:p.y,price});redrawDrawings();return}if(!drawStart){drawStart=p;return}drawings.push({type:activeDraw,x1:drawStart.x,y1:drawStart.y,x2:p.x,y2:p.y});drawStart=null;redrawDrawings()});
+}
+function redrawDrawings(){
+ const ov=$('drawingOverlay');ov.innerHTML='';
+ drawings.forEach(d=>{
+  if(d.type==='horizontal'){let el=document.createElement('div');el.className='draw-item draw-line';el.style.left='0';el.style.top=d.y+'px';el.style.width='100%';ov.appendChild(el);return}
+  if(d.type==='text'){let el=document.createElement('div');el.className='draw-item draw-label';el.style.left=d.x+'px';el.style.top=d.y+'px';el.textContent=d.text;ov.appendChild(el);return}
+  if(d.type==='fib'){let el=document.createElement('div');el.className='draw-item draw-label';el.style.left=d.x+'px';el.style.top=d.y+'px';el.textContent='Fib reference '+fmt(d.price);ov.appendChild(el);return}
+  let dx=d.x2-d.x1,dy=d.y2-d.y1;
+  if(d.type==='rectangle'){let el=document.createElement('div');el.className='draw-item';el.style.left=Math.min(d.x1,d.x2)+'px';el.style.top=Math.min(d.y1,d.y2)+'px';el.style.width=Math.abs(dx)+'px';el.style.height=Math.abs(dy)+'px';el.style.border='2px solid #f3bd55';el.style.background='rgba(243,189,85,.08)';ov.appendChild(el);return}
+  let line=document.createElement('div');line.className='draw-item draw-line';line.style.left=d.x1+'px';line.style.top=d.y1+'px';line.style.width=Math.hypot(dx,dy)+'px';line.style.transform='rotate('+Math.atan2(dy,dx)+'rad)';ov.appendChild(line);
+  if(d.type==='arrow'){let a=document.createElement('div');a.className='draw-item draw-label';a.style.left=d.x2+'px';a.style.top=(d.y2-9)+'px';a.textContent='➤';ov.appendChild(a)}
+ });
+}
+$('symbol').addEventListener('change',e=>{symbol=e.target.value;load()});
+$('timeframes').addEventListener('click',e=>{let b=e.target.closest('[data-tf]');if(!b)return;tf=b.dataset.tf;document.querySelectorAll('[data-tf]').forEach(x=>x.classList.toggle('on',x===b));load()});
+$('watchlist').addEventListener('click',e=>{let r=e.target.closest('[data-symbol]');if(r){symbol=r.dataset.symbol;$('symbol').value=symbol;load()}});
+init();allCoins().then(load);watch();setInterval(ticker,15000);setInterval(watch,30000);
+window.addEventListener('resize',()=>requestAnimationFrame(()=>{drawZones();redrawDrawings()}));
+})();
+</script>
+</body>
+</html>
