@@ -157,8 +157,8 @@ function drawZones(){
    if(c.low>a.high)bull.push({lo:a.high,hi:c.low,start:a.time});
    if(c.high<a.low)bear.push({lo:c.high,hi:a.low,start:a.time});
   }
-  bull.slice(-6).forEach((z,i)=>add('bull','BULL FVG '+(bull.length-6+i+1),z.lo,z.hi,z.start));
-  bear.slice(-6).forEach((z,i)=>add('bear','BEAR FVG '+(bear.length-6+i+1),z.lo,z.hi,z.start));
+  bull.slice(-6).forEach((z,i)=>add('bull','BULL FVG '+(bull.length-Math.min(6,bull.length)+i+1),z.lo,z.hi,z.start));
+  bear.slice(-6).forEach((z,i)=>add('bear','BEAR FVG '+(bear.length-Math.min(6,bear.length)+i+1),z.lo,z.hi,z.start));
  }
  if(showOb){
   const bull=[],bear=[];
