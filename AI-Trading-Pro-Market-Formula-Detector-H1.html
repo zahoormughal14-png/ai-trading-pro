@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080d16">
+<title>AI Trading Pro — Market Formula Detector H1</title>
+<script src="https://unpkg.com/lightweight-charts@4.2.2/dist/lightweight-charts.standalone.production.js"></script>
+<style>
+:root{--bg:#080d16;--panel:#0e1826;--panel2:#111e2e;--line:#233248;--txt:#e8eef8;--muted:#899bb1;--green:#20c997;--red:#ff647a;--blue:#61a7ff;--yellow:#f3c45c;--purple:#b79aff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:14px system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:15px 14px 12px;background:#0b1421;border-bottom:1px solid var(--line)}
+h1{font-size:19px;margin:0 0 4px}.muted{color:var(--muted);font-size:12px}
+main{width:min(100%,1050px);margin:auto;padding:12px}
+.topstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.stat,.panel{background:var(--panel);border:1px solid var(--line);border-radius:11px}
+.stat{padding:10px;min-width:0}.stat label{display:block;color:var(--muted);font-size:10px;text-transform:uppercase}.stat strong{display:block;font-size:15px;margin-top:4px;overflow-wrap:anywhere}
+.panel{margin-bottom:10px;overflow:hidden}.panelhead{padding:11px 12px;border-bottom:1px solid var(--line);font-size:12px;font-weight:700;letter-spacing:.25px}
+.controls{padding:9px 10px;display:flex;gap:7px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+button,select{background:#17263a;color:var(--txt);border:1px solid #30445f;border-radius:8px;padding:8px 10px;font:600 12px system-ui}
+button.active{background:#174b68;border-color:#347aa6}button.primary{background:#14564c;border-color:#287e70}
+#chart{height:390px;width:100%;background:#0d1724}
+.chartfoot{padding:8px 11px;color:var(--muted);font-size:10px;border-top:1px solid var(--line)}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.info{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:12px;min-width:0}
+.info h2{font-size:11px;color:var(--muted);margin:0 0 9px;font-weight:700}
+.value{font-size:16px;font-weight:750;line-height:1.35;overflow-wrap:anywhere}
+.desc{font-size:11px;color:var(--muted);line-height:1.5;margin-top:6px;overflow-wrap:anywhere}
+.pill{display:inline-block;padding:4px 7px;border-radius:20px;background:#1b2c42;color:#c8d9ee;font-size:10px;margin:3px 3px 0 0}
+.green{color:var(--green)}.red{color:var(--red)}.yellow{color:var(--yellow)}.blue{color:var(--blue)}
+.levelrow{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #1b293b;font-size:12px}
+.levelrow:last-child{border:0}.levelrow span:first-child{color:var(--muted)}.levelrow b{text-align:right}
+.log{display:grid;gap:7px;padding:10px}.event{background:#142338;border-left:3px solid var(--blue);padding:9px;border-radius:6px;font-size:11px;line-height:1.5}
+footer{padding:10px 2px 25px;color:var(--muted);font-size:10px;line-height:1.55}
+#status{margin-left:auto;font-size:11px;color:var(--muted)}
+@media(max-width:600px){main{padding:9px}.topstats{grid-template-columns:repeat(2,minmax(0,1fr))}#chart{height:350px}.cards{grid-template-columns:1fr}.value{font-size:15px}header{padding:13px 12px}}
+</style>
+</head>
+<body>
+<header><h1>AI Trading Pro <span style="color:var(--blue)">— H1 Formula Detector</span></h1><div class="muted">BTC/USDT · 1 Hour Market Structure & Liquidity Analysis</div></header>
+<main>
+ <div class="topstats">
+  <div class="stat"><label>Live price</label><strong id="price">—</strong></div>
+  <div class="stat"><label>24h change</label><strong id="change">—</strong></div>
+  <div class="stat"><label>24h high</label><strong id="dayhigh">—</strong></div>
+  <div class="stat"><label>24h low</label><strong id="daylow">—</strong></div>
+ </div>
+ <section class="panel">
+  <div class="panelhead">BTCUSDT · BINANCE SPOT · H1 CHART</div>
+  <div class="controls">
+   <select id="symbol"><option value="BTCUSDT">BTC / USDT</option><option value="ETHUSDT">ETH / USDT</option><option value="BNBUSDT">BNB / USDT</option><option value="SOLUSDT">SOL / USDT</option><option value="XRPUSDT">XRP / USDT</option></select>
+   <button class="active">1H</button><button id="refresh" class="primary">Refresh</button><button id="fit">Fit Chart</button><span id="status">Connecting…</span>
+  </div>
+  <div id="chart"></div>
+  <div class="chartfoot">Green = bullish candle · Red = bearish candle · H1 candles update automatically every minute.</div>
+ </section>
+ <div class="cards">
+  <section class="info"><h2>MARKET FORMULA DETECTOR</h2><div class="value" id="formula">Analyzing…</div><div class="desc" id="formulaWhy">Waiting for H1 market data.</div><div id="formulaTags"></div></section>
+  <section class="info"><h2>SMART MARKET ANALYSIS</h2><div class="levelrow"><span>Structure</span><b id="structure">—</b></div><div class="levelrow"><span>EMA 20 trend</span><b id="ema">—</b></div><div class="levelrow"><span>Momentum</span><b id="momentum">—</b></div><div class="levelrow"><span>Range phase</span><b id="phase">—</b></div><div class="desc" id="smartWhy">Calculated from recent H1 candles.</div></section>
+  <section class="info"><h2>SMC MARKET LEVELS</h2><div class="levelrow"><span>Recent swing high</span><b id="swingHigh">—</b></div><div class="levelrow"><span>Recent swing low</span><b id="swingLow">—</b></div><div class="levelrow"><span>Previous H1 high</span><b id="prevHigh">—</b></div><div class="levelrow"><span>Previous H1 low</span><b id="prevLow">—</b></div><div class="desc">Swing levels use confirmed local pivots; they are estimates, not guaranteed support or resistance.</div></section>
+  <section class="info"><h2>LIQUIDITY DETECTOR</h2><div class="value" id="liquidity">—</div><div class="desc" id="liquidityWhy">Checking recent highs and lows for a wick sweep and close back inside.</div></section>
+  <section class="info"><h2>FVG / IMBALANCE</h2><div class="value" id="fvg">—</div><div class="desc" id="fvgWhy">Checking recent three-candle formations.</div></section>
+  <section class="info"><h2>ORDER BLOCK CANDIDATE</h2><div class="value" id="ob">—</div><div class="desc" id="obWhy">A candle-pattern estimate, not proof of institutional orders.</div></section>
+  <section class="info"><h2>ACCUMULATION / DISTRIBUTION CHECK</h2><div class="value" id="accdist">—</div><div class="desc" id="accdistWhy">Range and volume context; accumulation/distribution cannot be confirmed from candles alone.</div></section>
+  <section class="info"><h2>CONFIRMATION CHECKLIST</h2><div id="checklist" class="desc">Waiting for data…</div></section>
+ </div>
+ <section class="panel" style="margin-top:10px"><div class="panelhead">H1 DETECTION LOG</div><div id="events" class="log"><div class="muted">Waiting for live data…</div></div></section>
+ <footer>Educational analysis only. This detector uses simplified candle-based heuristics; it cannot know the market’s true intent or guarantee future movement. It does not execute trades or provide guaranteed buy/sell signals. Public Binance market data is used; availability depends on your internet connection and regional API access.</footer>
+</main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),fmt=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:2}),put=(id,v)=>$(id).textContent=v;
+let chart,cs,vs,busy=false,data=[];
+function init(){
+ const el=$('chart');chart=LightweightCharts.createChart(el,{width:el.clientWidth,height:el.clientHeight,layout:{background:{color:'#0d1724'},textColor:'#9aabc0'},grid:{vertLines:{color:'#17263a'},horzLines:{color:'#17263a'}},rightPriceScale:{borderColor:'#30415a'},timeScale:{borderColor:'#30415a',timeVisible:true},crosshair:{mode:0}});
+ cs=chart.addCandlestickSeries({upColor:'#20c997',downColor:'#ff647a',borderUpColor:'#20c997',borderDownColor:'#ff647a',wickUpColor:'#20c997',wickDownColor:'#ff647a'});
+ vs=chart.addHistogramSeries({priceFormat:{type:'volume'},priceScaleId:'',scaleMargins:{top:.84,bottom:0}});
+ new ResizeObserver(()=>chart.applyOptions({width:el.clientWidth,height:el.clientHeight})).observe(el);
+}
+function pivots(a,s=3){let h=[],l=[];for(let i=s;i<a.length-s;i++){let H=true,L=true;for(let j=i-s;j<=i+s;j++)if(j!==i){if(a[j].high>=a[i].high)H=false;if(a[j].low<=a[i].low)L=false;}if(H)h.push({i,p:a[i].high});if(L)l.push({i,p:a[i].low});}return{h,l};}
+function analyze(a){
+ const n=a.length,last=a[n-1],prev=a[n-2],p=pivots(a.slice(0,-1)),sh=p.h.at(-1),sl=p.l.at(-1),sh2=p.h.at(-2),sl2=p.l.at(-2);
+ const hi=Math.max(...a.slice(-22,-2).map(x=>x.high)),lo=Math.min(...a.slice(-22,-2).map(x=>x.low));
+ let structure='Range / unclear',swhy='No decisive close beyond the latest confirmed swing.';
+ if(sh&&sl){if(last.close>sh.p){structure='Bullish BOS candidate';swhy='Latest H1 close is above the recent confirmed swing high.';}else if(last.close<sl.p){structure='Bearish BOS candidate';swhy='Latest H1 close is below the recent confirmed swing low.';}else if(sh2&&sl2&&sh.p<sh2.p&&sl.p<sl2.p)structure='Lower highs and lower lows';else if(sh2&&sl2&&sh.p>sh2.p&&sl.p>sl2.p)structure='Higher highs and higher lows';}
+ let sweep='No clear sweep',swhy2='No latest-candle wick sweep and reclaim detected.';
+ if(last.high>hi&&last.close<hi){sweep='Buy-side sweep candidate';swhy2='Wick moved above recent highs, then candle closed back below.';}
+ else if(last.low<lo&&last.close>lo){sweep='Sell-side sweep candidate';swhy2='Wick moved below recent lows, then candle closed back above.';}
+ let fvg='No fresh FVG',fw='No recent three-candle imbalance detected.';
+ for(let i=n-1;i>=Math.max(2,n-12);i--){if(a[i].low>a[i-2].high){fvg='Bullish FVG candidate';fw='Zone: '+fmt(a[i-2].high)+' – '+fmt(a[i].low);break;}if(a[i].high<a[i-2].low){fvg='Bearish FVG candidate';fw='Zone: '+fmt(a[i].high)+' – '+fmt(a[i-2].low);break;}}
+ let ob='No clear candidate',ow='No strong displacement setup found in recent candles.';
+ for(let i=n-1;i>=Math.max(2,n-8);i--){let b=Math.abs(a[i].close-a[i].open),r=a[i].high-a[i].low;if(r&&b/r>.68&&a[i].close>a[i].open&&a[i-1].close<a[i-1].open){ob='Bullish OB candidate';ow='Prior bearish candle zone: '+fmt(a[i-1].low)+' – '+fmt(a[i-1].high);break;}if(r&&b/r>.68&&a[i].close<a[i].open&&a[i-1].close>a[i-1].open){ob='Bearish OB candidate';ow='Prior bullish candle zone: '+fmt(a[i-1].low)+' – '+fmt(a[i-1].high);break;}}
+ const emaArr=[];let ema=a[0].close,k=2/21;for(const c of a){ema=c.close*k+ema*(1-k);emaArr.push(ema);}const e=emaArr.at(-1);
+ const mom=last.close>prev.close?'Positive last-candle momentum':last.close<prev.close?'Negative last-candle momentum':'Flat last-candle momentum';
+ const r1=a.slice(-20),r0=a.slice(-40,-20),avg=x=>x.reduce((s,c)=>s+c.high-c.low,0)/Math.max(1,x.length),ar=avg(r1),ap=avg(r0);
+ const phase=ar>ap*1.4?'Expansion / volatility rising':ar<ap*.72?'Compression / range tightening':'Balanced / normal range';
+ const vols=r1.map(x=>x.volume),vavg=vols.reduce((s,x)=>s+x,0)/vols.length,volRatio=last.volume/vavg;
+ let ad=phase.startsWith('Compression')?'Range compression; accumulation not confirmed':last.close>a.slice(-20).reduce((m,c)=>Math.max(m,c.high),-Infinity)?'Potential upward range escape':last.close<a.slice(-20).reduce((m,c)=>Math.min(m,c.low),Infinity)?'Potential downward range escape':'No clear accumulation/distribution evidence';
+ let formula='Mixed conditions — no dominant formula',why='Signals do not yet align. Wait for a confirmed H1 close and follow-through.';
+ if(sweep.startsWith('Buy')){formula='Buy-side liquidity sweep → watch for bearish confirmation';why='A recent high was swept and reclaimed lower. This alone does not confirm reversal.';}
+ else if(sweep.startsWith('Sell')){formula='Sell-side liquidity sweep → watch for bullish confirmation';why='A recent low was swept and reclaimed higher. This alone does not confirm reversal.';}
+ else if(structure.startsWith('Bullish BOS')&&fvg.startsWith('Bullish')){formula='Bullish displacement + FVG';why='Bullish structure break and bullish imbalance are aligned.';}
+ else if(structure.startsWith('Bearish BOS')&&fvg.startsWith('Bearish')){formula='Bearish displacement + FVG';why='Bearish structure break and bearish imbalance are aligned.';}
+ else if(phase.startsWith('Compression')){formula='Range compression';why='Recent average H1 candle range is contracting versus the previous window.';}
+ put('formula',formula);put('formulaWhy',why);put('structure',structure);put('smartWhy',swhy+' Volume latest/20-candle average: '+volRatio.toFixed(2)+'x.');
+ put('ema',(last.close>=e?'Above':'Below')+' EMA 20 · '+fmt(e));put('momentum',mom);put('phase',phase);
+ put('swingHigh',sh?fmt(sh.p):'—');put('swingLow',sl?fmt(sl.p):'—');put('prevHigh',fmt(prev.high));put('prevLow',fmt(prev.low));
+ put('liquidity',sweep);put('liquidityWhy',swhy2+' Reference range high '+fmt(hi)+' / low '+fmt(lo)+'.');
+ put('fvg',fvg);put('fvgWhy',fw);put('ob',ob);put('obWhy',ow);put('accdist',ad);put('accdistWhy','Recent range: '+fmt(ar)+' · prior range: '+fmt(ap)+' · volume ratio: '+volRatio.toFixed(2)+'x.');
+ $('formulaTags').innerHTML=[structure,sweep,fvg].map(x=>'<span class="pill">'+x.replace(/</g,'&lt;')+'</span>').join('');
+ $('checklist').innerHTML=['H1 candle closed: '+(Date.now()/1000-last.time>60?'yes':'latest candle may still be forming'),'Structure break: '+(structure.includes('BOS')?'candidate found':'not found'),'Liquidity sweep: '+(sweep.includes('candidate')?'candidate found':'not found'),'FVG: '+(fvg.includes('candidate')?'candidate found':'not found'),'Volume expansion: '+(volRatio>1.5?'yes':'not clear')].join('<br>');
+ let log=[];if(sweep.includes('candidate'))log.push(swhy2);if(structure.includes('BOS'))log.push(swhy);if(fvg.includes('candidate'))log.push(fvg+' · '+fw);if(ob.includes('candidate'))log.push(ob+' · '+ow);if(!log.length)log.push('No standout H1 event on the latest candle.');log.push('Latest close: '+fmt(last.close)+' · '+new Date(last.time*1000).toLocaleString());
+ $('events').innerHTML=log.map(t=>'<div class="event">'+t.replace(/</g,'&lt;')+'</div>').join('');
+}
+async function load(){if(busy)return;busy=true;put('status','Updating…');try{
+ const sym=$('symbol').value,base='https://api.binance.com/api/v3/';
+ const [kl,tk]=await Promise.all([fetch(base+'klines?symbol='+sym+'&interval=1h&limit=200').then(r=>{if(!r.ok)throw Error('Kline API '+r.status);return r.json()}),fetch(base+'ticker/24hr?symbol='+sym).then(r=>{if(!r.ok)throw Error('Ticker API '+r.status);return r.json()})]);
+ data=kl.map(k=>({time:Math.floor(k[0]/1000),open:+k[1],high:+k[2],low:+k[3],close:+k[4],volume:+k[5]}));
+ cs.setData(data);vs.setData(data.map(c=>({time:c.time,value:c.volume,color:c.close>=c.open?'rgba(32,201,151,.35)':'rgba(255,100,122,.35)'})));
+ put('price',fmt(+tk.lastPrice));put('change',(+tk.priceChangePercent).toFixed(2)+'%');$('change').className=(+tk.priceChangePercent>=0?'green':'red');
+ put('dayhigh',fmt(+tk.highPrice));put('daylow',fmt(+tk.lowPrice));analyze(data);put('status','Connected · Live · '+new Date().toLocaleTimeString());chart.timeScale().fitContent();
+ }catch(e){put('status','Data error: '+e.message+' · Check internet/API access.');}finally{busy=false;}}
+$('refresh').onclick=load;$('symbol').onchange=load;$('fit').onclick=()=>chart.timeScale().fitContent();
+init();load();setInterval(load,60000);
+})();
+</script>
+</body></html>
