@@ -12,6 +12,9 @@
 .tool-folder{border-bottom:1px solid var(--line);padding:8px 9px;background:#0c1421}.folder-title{font-weight:800;color:#9bd0ff;margin:0 0 7px;font-size:12px}.folder-tools{display:flex;gap:6px;flex-wrap:wrap}.toolbtn.small{padding:7px 9px}.toolbtn:disabled{opacity:.45}.drawing-overlay{position:absolute;inset:4px;z-index:12;pointer-events:none;overflow:hidden}.drawing-overlay.active{pointer-events:auto;cursor:crosshair}.draw-item{position:absolute;pointer-events:none}.draw-line{height:2px;background:#f3bd55;transform-origin:0 50%;box-shadow:0 0 3px #000}.draw-label{position:absolute;color:#f3bd55;font-size:11px;text-shadow:0 1px 3px #000;white-space:nowrap} .indicator-panel{display:none;border-top:1px solid var(--line);padding:8px 10px}.indicator-panel h4{margin:0 0 5px;color:#aab8ca;font-size:11px}.indicator-value{font-size:11px;color:var(--muted);margin-left:8px}.indicator-chart{height:132px;width:100%;display:block;background:#0d1724}
 @media(max-width:900px){.layout{grid-template-columns:1fr}.rightcol{display:grid;grid-template-columns:1fr 1fr}.ticker{grid-template-columns:repeat(3,1fr)}.chartbox{height:430px}}
 @media(max-width:600px){.wrap{padding:8px}.top{height:54px;padding:0 12px}.ticker{grid-template-columns:repeat(2,1fr);gap:6px}.tile{padding:9px}.tile strong{font-size:15px}.rightcol{display:flex}.chartbox{height:390px}.toolbar{gap:5px;padding:7px}.toolbar select{max-width:100%;min-width:0}.tabs{width:100%}.tab{padding:7px 8px}}
+
+.h1-detector{margin-top:12px;overflow:hidden}.h1-panelhead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.h1-status{font-size:10px;color:var(--muted);font-weight:500}.h1-content{padding:10px}.h1-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.h1-info{background:#101b2a;border:1px solid var(--line);border-radius:9px;padding:11px;min-width:0}.h1-info h2{font-size:11px;color:var(--muted);margin:0 0 9px;font-weight:700}.h1-value{font-size:15px;font-weight:750;line-height:1.4;overflow-wrap:anywhere}.h1-desc{font-size:11px;color:var(--muted);line-height:1.5;margin-top:6px;overflow-wrap:anywhere}.h1-levelrow{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #1b293b;font-size:12px}.h1-levelrow:last-child{border:0}.h1-levelrow span:first-child{color:var(--muted)}.h1-levelrow b{text-align:right}.h1-pill{display:inline-block;padding:4px 7px;border-radius:20px;background:#1b2c42;color:#c8d9ee;font-size:10px;margin:3px 3px 0 0}.h1-log{display:grid;gap:7px;padding:10px}.h1-event{background:#142338;border-left:3px solid var(--blue);padding:9px;border-radius:6px;font-size:11px;line-height:1.5}.h1-foot{padding:5px 2px 2px;color:var(--muted);font-size:10px;line-height:1.5}
+@media(max-width:600px){.h1-cards{grid-template-columns:1fr}.h1-panelhead{align-items:flex-start}.h1-status{width:100%;order:3}}
 </style>
 </head>
 <body>
@@ -73,6 +76,21 @@
  <section class="panel"><h3>WATCHLIST</h3><div class="panelbody" id="watchlist"><div class="watchitem" data-symbol="BTCUSDT"><div><b>BTC / USDT</b><small>Bitcoin</small></div><b>—</b></div><div class="watchitem" data-symbol="ETHUSDT"><div><b>ETH / USDT</b><small>Ethereum</small></div><b>—</b></div><div class="watchitem" data-symbol="BNBUSDT"><div><b>BNB / USDT</b><small>BNB</small></div><b>—</b></div><div class="watchitem" data-symbol="SOLUSDT"><div><b>SOL / USDT</b><small>Solana</small></div><b>—</b></div><div class="watchitem" data-symbol="XRPUSDT"><div><b>XRP / USDT</b><small>XRP</small></div><b>—</b></div></div></section>
 </aside>
 </div>
+
+<section class="panel h1-detector"><div class="panelhead h1-panelhead"><span>H1 MARKET FORMULA DETECTOR · COMPLETED 1H CANDLES</span><span class="h1-status" id="h1-status">Waiting for H1 data…</span><button class="toolbtn" id="h1-refresh">Refresh H1</button></div><div class="h1-content">
+<div class="h1-cards">
+  <section class="h1-info"><h2>MARKET FORMULA DETECTOR</h2><div class="h1-value" id="h1-formula">Analyzing…</div><div class="h1-desc" id="h1-formulaWhy">Waiting for H1 market data.</div><div id="h1-formulaTags"></div></section>
+  <section class="h1-info"><h2>SMART MARKET ANALYSIS</h2><div class="h1-levelrow"><span>Structure</span><b id="h1-structure">—</b></div><div class="h1-levelrow"><span>EMA 20 trend</span><b id="h1-ema">—</b></div><div class="h1-levelrow"><span>Momentum</span><b id="h1-momentum">—</b></div><div class="h1-levelrow"><span>Range phase</span><b id="h1-phase">—</b></div><div class="h1-desc" id="h1-smartWhy">Calculated from recent H1 candles.</div></section>
+  <section class="h1-info"><h2>SMC MARKET LEVELS</h2><div class="h1-levelrow"><span>Recent swing high</span><b id="h1-swingHigh">—</b></div><div class="h1-levelrow"><span>Recent swing low</span><b id="h1-swingLow">—</b></div><div class="h1-levelrow"><span>Previous H1 high</span><b id="h1-prevHigh">—</b></div><div class="h1-levelrow"><span>Previous H1 low</span><b id="h1-prevLow">—</b></div><div class="h1-desc">Swing levels use confirmed local pivots; they are estimates, not guaranteed support or resistance.</div></section>
+  <section class="h1-info"><h2>LIQUIDITY DETECTOR</h2><div class="h1-value" id="h1-liquidity">—</div><div class="h1-desc" id="h1-liquidityWhy">Checking recent highs and lows for a wick sweep and close back inside.</div></section>
+  <section class="h1-info"><h2>FVG / IMBALANCE</h2><div class="h1-value" id="h1-fvg">—</div><div class="h1-desc" id="h1-fvgWhy">Checking recent three-candle formations.</div></section>
+  <section class="h1-info"><h2>ORDER BLOCK CANDIDATE</h2><div class="h1-value" id="h1-ob">—</div><div class="h1-desc" id="h1-obWhy">A candle-pattern estimate, not proof of institutional orders.</div></section>
+  <section class="h1-info"><h2>ACCUMULATION / DISTRIBUTION CHECK</h2><div class="h1-value" id="h1-accdist">—</div><div class="h1-desc" id="h1-accdistWhy">Range and volume context; accumulation/distribution cannot be confirmed from candles alone.</div></section>
+  <section class="h1-info"><h2>CONFIRMATION CHECKLIST</h2><div id="h1-checklist" class="h1-desc">Waiting for data…</div></section>
+ </div>
+ <section class="panel" style="margin-top:10px"><div class="panelhead">H1 DETECTION LOG</div><div id="h1-events" class="h1-log"><div class="muted">Waiting for live data…</div></div></section>
+<p class="h1-foot">Educational analysis only. These are simplified candle-based estimates, not proof of market intent or guaranteed future movement. No trade execution.</p></div></section>
+
 <div class="footer">AI Trading Pro is an independent educational market dashboard using public Binance Spot data. SMC, FVG, order blocks and market structure are simplified estimates only. No account connection or trade execution.</div>
 </main>
 <script>
@@ -180,6 +198,74 @@ $('timeframes').addEventListener('click',e=>{let b=e.target.closest('[data-tf]')
 $('watchlist').addEventListener('click',e=>{let r=e.target.closest('[data-symbol]');if(r){symbol=r.dataset.symbol;$('symbol').value=symbol;load()}});
 init();allCoins().then(load);watch();setInterval(ticker,15000);setInterval(watch,30000);
 window.addEventListener('resize',()=>requestAnimationFrame(()=>{drawZones();redrawDrawings()}));
+})();
+</script>
+<script>
+(()=>{
+const h1$=id=>document.getElementById('h1-'+id),fmt=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:2}),put=(id,v)=>h1$(id).textContent=v;
+let h1Busy=false,data=[];
+function pivots(a,s=3){let h=[],l=[];for(let i=s;i<a.length-s;i++){let H=true,L=true;for(let j=i-s;j<=i+s;j++)if(j!==i){if(a[j].high>=a[i].high)H=false;if(a[j].low<=a[i].low)L=false;}if(H)h.push({i,p:a[i].high,time:a[i].time});if(L)l.push({i,p:a[i].low,time:a[i].time});}return{h,l};}
+function analyze(a){
+ const n=a.length,last=a[n-1],prev=a[n-2],p=pivots(a.slice(0,-1)),sh=p.h.at(-1),sl=p.l.at(-1),sh2=p.h.at(-2),sl2=p.l.at(-2);
+ const prior=a.slice(-21,-1);const hi=Math.max(...prior.map(x=>x.high)),lo=Math.min(...prior.map(x=>x.low));
+ let structure='Range / unclear',swhy='No decisive close beyond the latest confirmed swing.';
+ if(sh&&sl){if(last.close>sh.p){structure='Bullish BOS candidate';swhy='Latest H1 close is above the recent confirmed swing high.';}else if(last.close<sl.p){structure='Bearish BOS candidate';swhy='Latest H1 close is below the recent confirmed swing low.';}else if(sh2&&sl2&&sh.p<sh2.p&&sl.p<sl2.p)structure='Lower highs and lower lows';else if(sh2&&sl2&&sh.p>sh2.p&&sl.p>sl2.p)structure='Higher highs and higher lows';}
+ let sweep='No clear sweep',swhy2='No latest-candle wick sweep and reclaim detected.';
+ if(last.high>hi&&last.close<hi){sweep='Buy-side sweep candidate';swhy2='Wick moved above recent highs, then candle closed back below.';}
+ else if(last.low<lo&&last.close>lo){sweep='Sell-side sweep candidate';swhy2='Wick moved below recent lows, then candle closed back above.';}
+ let fvg='No fresh FVG',fw='No recent three-candle imbalance detected.';
+ for(let i=n-1;i>=Math.max(2,n-12);i--){if(a[i].low>a[i-2].high){fvg='Bullish FVG candidate';fw='Zone: '+fmt(a[i-2].high)+' – '+fmt(a[i].low);break;}if(a[i].high<a[i-2].low){fvg='Bearish FVG candidate';fw='Zone: '+fmt(a[i].high)+' – '+fmt(a[i-2].low);break;}}
+ let ob='No clear candidate',ow='No strong displacement setup found in recent candles.';
+ for(let i=n-1;i>=Math.max(2,n-8);i--){let b=Math.abs(a[i].close-a[i].open),r=a[i].high-a[i].low;if(r&&b/r>.68&&a[i].close>a[i].open&&a[i-1].close<a[i-1].open){ob='Bullish OB candidate';ow='Prior bearish candle zone: '+fmt(a[i-1].low)+' – '+fmt(a[i-1].high);break;}if(r&&b/r>.68&&a[i].close<a[i].open&&a[i-1].close>a[i-1].open){ob='Bearish OB candidate';ow='Prior bullish candle zone: '+fmt(a[i-1].low)+' – '+fmt(a[i-1].high);break;}}
+ const emaArr=[];let ema=a[0].close,k=2/21;for(const c of a){ema=c.close*k+ema*(1-k);emaArr.push(ema);}const e=emaArr.at(-1);
+ const mom=last.close>prev.close?'Positive last-candle momentum':last.close<prev.close?'Negative last-candle momentum':'Flat last-candle momentum';
+ const r1=a.slice(-20),r0=a.slice(-40,-20),avg=x=>x.reduce((s,c)=>s+c.high-c.low,0)/Math.max(1,x.length),ar=avg(r1),ap=avg(r0);
+ const phase=ar>ap*1.4?'Expansion / volatility rising':ar<ap*.72?'Compression / range tightening':'Balanced / normal range';
+ const priorVol=a.slice(-21,-1).map(x=>x.volume),vavg=priorVol.reduce((s,x)=>s+x,0)/Math.max(1,priorVol.length),volRatio=vavg?last.volume/vavg:0;
+ let ad=phase.startsWith('Compression')?'Range compression; accumulation not confirmed':last.close>a.slice(-20).reduce((m,c)=>Math.max(m,c.high),-Infinity)?'Potential upward range escape':last.close<a.slice(-20).reduce((m,c)=>Math.min(m,c.low),Infinity)?'Potential downward range escape':'No clear accumulation/distribution evidence';
+ let formula='Mixed conditions — no dominant formula',why='Signals do not yet align. Wait for a confirmed H1 close and follow-through.';
+ if(sweep.startsWith('Buy')){formula='Buy-side liquidity sweep → watch for bearish confirmation';why='A recent high was swept and reclaimed lower. This alone does not confirm reversal.';}
+ else if(sweep.startsWith('Sell')){formula='Sell-side liquidity sweep → watch for bullish confirmation';why='A recent low was swept and reclaimed higher. This alone does not confirm reversal.';}
+ else if(structure.startsWith('Bullish BOS')&&fvg.startsWith('Bullish')){formula='Bullish displacement + FVG';why='Bullish structure break and bullish imbalance are aligned.';}
+ else if(structure.startsWith('Bearish BOS')&&fvg.startsWith('Bearish')){formula='Bearish displacement + FVG';why='Bearish structure break and bearish imbalance are aligned.';}
+ else if(phase.startsWith('Compression')){formula='Range compression';why='Recent average H1 candle range is contracting versus the previous window.';}
+ put('formula',formula);put('formulaWhy',why);put('structure',structure);put('smartWhy',swhy+' Volume latest/20-candle average: '+volRatio.toFixed(2)+'x.');
+ put('ema',(last.close>=e?'Above':'Below')+' EMA 20 · '+fmt(e));put('momentum',mom);put('phase',phase);
+ put('swingHigh',sh?fmt(sh.p):'—');put('swingLow',sl?fmt(sl.p):'—');put('prevHigh',fmt(prev.high));put('prevLow',fmt(prev.low));
+ put('liquidity',sweep);put('liquidityWhy',swhy2+' Reference range high '+fmt(hi)+' / low '+fmt(lo)+'.');
+ put('fvg',fvg);put('fvgWhy',fw);put('ob',ob);put('obWhy',ow);put('accdist',ad);put('accdistWhy','Recent range: '+fmt(ar)+' · prior range: '+fmt(ap)+' · volume ratio: '+volRatio.toFixed(2)+'x.');
+ h1$('formulaTags').innerHTML=[structure,sweep,fvg].map(x=>'<span class="pill">'+x.replace(/</g,'&lt;')+'</span>').join('');
+ h1$('checklist').innerHTML=['Analysis uses completed H1 candles: yes','Structure break: '+(structure.includes('BOS')?'candidate found':'not found'),'Liquidity sweep: '+(sweep.includes('candidate')?'candidate found':'not found'),'FVG: '+(fvg.includes('candidate')?'candidate found':'not found'),'Volume vs previous 20 candles: '+volRatio.toFixed(2)+'x'].join('<br>');
+ let log=[];if(sweep.includes('candidate'))log.push(swhy2);if(structure.includes('BOS'))log.push(swhy);if(fvg.includes('candidate'))log.push(fvg+' · '+fw);if(ob.includes('candidate'))log.push(ob+' · '+ow);if(!log.length)log.push('No standout H1 event on the latest candle.');log.push('Latest close: '+fmt(last.close)+' · '+new Date(last.time*1000).toLocaleString());
+ h1$('events').innerHTML=log.map(t=>'<div class="event">'+t.replace(/</g,'&lt;')+'</div>').join('');
+}
+
+async function h1Load(){
+ if(h1Busy)return;
+ h1Busy=true;put('status','Updating H1 analysis…');
+ try{
+  const sym=document.getElementById('symbol').value;
+  async function getJson(path){
+   let lastError;
+   for(const host of ['https://data-api.binance.vision/api/v3/','https://api.binance.com/api/v3/']){
+    try{const res=await fetch(host+path,{cache:'no-store'});if(!res.ok)throw Error('HTTP '+res.status);return await res.json();}
+    catch(err){lastError=err;}
+   }
+   throw lastError||Error('Market feed unavailable');
+  }
+  const kl=await getJson('klines?symbol='+sym+'&interval=1h&limit=220');
+  const now=Math.floor(Date.now()/1000);
+  data=kl.filter(k=>Math.floor(k[6]/1000)<now).map(k=>({time:Math.floor(k[0]/1000),open:+k[1],high:+k[2],low:+k[3],close:+k[4],volume:+k[5]}));
+  if(data.length<45)throw Error('Not enough completed H1 candles');
+  analyze(data);
+  put('status','Updated · '+sym+' · '+data.length+' completed H1 candles · '+new Date().toLocaleTimeString());
+ }catch(e){put('status','H1 data error: '+e.message);}
+ finally{h1Busy=false;}
+}
+h1$('refresh').onclick=h1Load;
+document.getElementById('symbol').addEventListener('change',h1Load);
+h1Load();setInterval(h1Load,30000);
+
 })();
 </script>
 </body>
