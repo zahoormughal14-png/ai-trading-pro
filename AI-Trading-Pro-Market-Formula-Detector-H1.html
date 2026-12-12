@@ -52,7 +52,7 @@ footer{padding:10px 2px 25px;color:var(--muted);font-size:10px;line-height:1.55}
    <button class="active">1H</button><button id="refresh" class="primary">Refresh</button><button id="fit">Fit Chart</button><span id="status">Connecting…</span>
   </div>
   <div id="chart"></div>
-  <div class="chartfoot">Green = bullish candle · Red = bearish candle · H1 candles update automatically every minute.</div>
+  <div class="chartfoot">Green = bullish candle · Red = bearish candle · Analysis uses completed H1 candles only; live price remains shown above.</div>
  </section>
  <div class="cards">
   <section class="info"><h2>MARKET FORMULA DETECTOR</h2><div class="value" id="formula">Analyzing…</div><div class="desc" id="formulaWhy">Waiting for H1 market data.</div><div id="formulaTags"></div></section>
@@ -77,10 +77,10 @@ function init(){
  vs=chart.addHistogramSeries({priceFormat:{type:'volume'},priceScaleId:'',scaleMargins:{top:.84,bottom:0}});
  new ResizeObserver(()=>chart.applyOptions({width:el.clientWidth,height:el.clientHeight})).observe(el);
 }
-function pivots(a,s=3){let h=[],l=[];for(let i=s;i<a.length-s;i++){let H=true,L=true;for(let j=i-s;j<=i+s;j++)if(j!==i){if(a[j].high>=a[i].high)H=false;if(a[j].low<=a[i].low)L=false;}if(H)h.push({i,p:a[i].high});if(L)l.push({i,p:a[i].low});}return{h,l};}
+function pivots(a,s=3){let h=[],l=[];for(let i=s;i<a.length-s;i++){let H=true,L=true;for(let j=i-s;j<=i+s;j++)if(j!==i){if(a[j].high>=a[i].high)H=false;if(a[j].low<=a[i].low)L=false;}if(H)h.push({i,p:a[i].high,time:a[i].time});if(L)l.push({i,p:a[i].low,time:a[i].time});}return{h,l};}
 function analyze(a){
  const n=a.length,last=a[n-1],prev=a[n-2],p=pivots(a.slice(0,-1)),sh=p.h.at(-1),sl=p.l.at(-1),sh2=p.h.at(-2),sl2=p.l.at(-2);
- const hi=Math.max(...a.slice(-22,-2).map(x=>x.high)),lo=Math.min(...a.slice(-22,-2).map(x=>x.low));
+ const prior=a.slice(-21,-1);const hi=Math.max(...prior.map(x=>x.high)),lo=Math.min(...prior.map(x=>x.low));
  let structure='Range / unclear',swhy='No decisive close beyond the latest confirmed swing.';
  if(sh&&sl){if(last.close>sh.p){structure='Bullish BOS candidate';swhy='Latest H1 close is above the recent confirmed swing high.';}else if(last.close<sl.p){structure='Bearish BOS candidate';swhy='Latest H1 close is below the recent confirmed swing low.';}else if(sh2&&sl2&&sh.p<sh2.p&&sl.p<sl2.p)structure='Lower highs and lower lows';else if(sh2&&sl2&&sh.p>sh2.p&&sl.p>sl2.p)structure='Higher highs and higher lows';}
  let sweep='No clear sweep',swhy2='No latest-candle wick sweep and reclaim detected.';
@@ -94,7 +94,7 @@ function analyze(a){
  const mom=last.close>prev.close?'Positive last-candle momentum':last.close<prev.close?'Negative last-candle momentum':'Flat last-candle momentum';
  const r1=a.slice(-20),r0=a.slice(-40,-20),avg=x=>x.reduce((s,c)=>s+c.high-c.low,0)/Math.max(1,x.length),ar=avg(r1),ap=avg(r0);
  const phase=ar>ap*1.4?'Expansion / volatility rising':ar<ap*.72?'Compression / range tightening':'Balanced / normal range';
- const vols=r1.map(x=>x.volume),vavg=vols.reduce((s,x)=>s+x,0)/vols.length,volRatio=last.volume/vavg;
+ const priorVol=a.slice(-21,-1).map(x=>x.volume),vavg=priorVol.reduce((s,x)=>s+x,0)/Math.max(1,priorVol.length),volRatio=vavg?last.volume/vavg:0;
  let ad=phase.startsWith('Compression')?'Range compression; accumulation not confirmed':last.close>a.slice(-20).reduce((m,c)=>Math.max(m,c.high),-Infinity)?'Potential upward range escape':last.close<a.slice(-20).reduce((m,c)=>Math.min(m,c.low),Infinity)?'Potential downward range escape':'No clear accumulation/distribution evidence';
  let formula='Mixed conditions — no dominant formula',why='Signals do not yet align. Wait for a confirmed H1 close and follow-through.';
  if(sweep.startsWith('Buy')){formula='Buy-side liquidity sweep → watch for bearish confirmation';why='A recent high was swept and reclaimed lower. This alone does not confirm reversal.';}
@@ -108,20 +108,23 @@ function analyze(a){
  put('liquidity',sweep);put('liquidityWhy',swhy2+' Reference range high '+fmt(hi)+' / low '+fmt(lo)+'.');
  put('fvg',fvg);put('fvgWhy',fw);put('ob',ob);put('obWhy',ow);put('accdist',ad);put('accdistWhy','Recent range: '+fmt(ar)+' · prior range: '+fmt(ap)+' · volume ratio: '+volRatio.toFixed(2)+'x.');
  $('formulaTags').innerHTML=[structure,sweep,fvg].map(x=>'<span class="pill">'+x.replace(/</g,'&lt;')+'</span>').join('');
- $('checklist').innerHTML=['H1 candle closed: '+(Date.now()/1000-last.time>60?'yes':'latest candle may still be forming'),'Structure break: '+(structure.includes('BOS')?'candidate found':'not found'),'Liquidity sweep: '+(sweep.includes('candidate')?'candidate found':'not found'),'FVG: '+(fvg.includes('candidate')?'candidate found':'not found'),'Volume expansion: '+(volRatio>1.5?'yes':'not clear')].join('<br>');
+ $('checklist').innerHTML=['Analysis uses completed H1 candles: yes','Structure break: '+(structure.includes('BOS')?'candidate found':'not found'),'Liquidity sweep: '+(sweep.includes('candidate')?'candidate found':'not found'),'FVG: '+(fvg.includes('candidate')?'candidate found':'not found'),'Volume vs previous 20 candles: '+volRatio.toFixed(2)+'x'].join('<br>');
  let log=[];if(sweep.includes('candidate'))log.push(swhy2);if(structure.includes('BOS'))log.push(swhy);if(fvg.includes('candidate'))log.push(fvg+' · '+fw);if(ob.includes('candidate'))log.push(ob+' · '+ow);if(!log.length)log.push('No standout H1 event on the latest candle.');log.push('Latest close: '+fmt(last.close)+' · '+new Date(last.time*1000).toLocaleString());
  $('events').innerHTML=log.map(t=>'<div class="event">'+t.replace(/</g,'&lt;')+'</div>').join('');
 }
 async function load(){if(busy)return;busy=true;put('status','Updating…');try{
- const sym=$('symbol').value,base='https://api.binance.com/api/v3/';
- const [kl,tk]=await Promise.all([fetch(base+'klines?symbol='+sym+'&interval=1h&limit=200').then(r=>{if(!r.ok)throw Error('Kline API '+r.status);return r.json()}),fetch(base+'ticker/24hr?symbol='+sym).then(r=>{if(!r.ok)throw Error('Ticker API '+r.status);return r.json()})]);
- data=kl.map(k=>({time:Math.floor(k[0]/1000),open:+k[1],high:+k[2],low:+k[3],close:+k[4],volume:+k[5]}));
+ const sym=$('symbol').value;
+ async function getJson(path){let lastError;for(const host of ['https://data-api.binance.vision/api/v3/','https://api.binance.com/api/v3/']){try{const res=await fetch(host+path,{cache:'no-store'});if(!res.ok)throw Error('HTTP '+res.status);return await res.json()}catch(err){lastError=err}}throw lastError||Error('Market feed unavailable')}
+ const [kl,tk]=await Promise.all([getJson('klines?symbol='+sym+'&interval=1h&limit=220'),getJson('ticker/24hr?symbol='+sym)]);
+ const now=Math.floor(Date.now()/1000);
+ data=kl.filter(k=>Math.floor(k[6]/1000)<now).map(k=>({time:Math.floor(k[0]/1000),open:+k[1],high:+k[2],low:+k[3],close:+k[4],volume:+k[5]}));
+ if(data.length<45)throw Error('Not enough completed H1 candles for reliable context');
  cs.setData(data);vs.setData(data.map(c=>({time:c.time,value:c.volume,color:c.close>=c.open?'rgba(32,201,151,.35)':'rgba(255,100,122,.35)'})));
  put('price',fmt(+tk.lastPrice));put('change',(+tk.priceChangePercent).toFixed(2)+'%');$('change').className=(+tk.priceChangePercent>=0?'green':'red');
- put('dayhigh',fmt(+tk.highPrice));put('daylow',fmt(+tk.lowPrice));analyze(data);put('status','Connected · Live · '+new Date().toLocaleTimeString());chart.timeScale().fitContent();
+ put('dayhigh',fmt(+tk.highPrice));put('daylow',fmt(+tk.lowPrice));analyze(data);put('status','Connected · H1 closed candles · '+new Date().toLocaleTimeString());chart.timeScale().fitContent();
  }catch(e){put('status','Data error: '+e.message+' · Check internet/API access.');}finally{busy=false;}}
 $('refresh').onclick=load;$('symbol').onchange=load;$('fit').onclick=()=>chart.timeScale().fitContent();
-init();load();setInterval(load,60000);
+init();load();setInterval(load,30000);
 })();
 </script>
 </body></html>
