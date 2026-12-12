@@ -137,13 +137,39 @@ function macd(data){if(data.length<26)return{line:[],signal:[],hist:[]};let a=em
 function pivots(data,span=3){let hi=[],lo=[];for(let i=span;i<data.length-span;i++){let h=true,l=true;for(let j=i-span;j<=i+span;j++){if(i===j)continue;if(data[j].high>=data[i].high)h=false;if(data[j].low<=data[i].low)l=false}if(h)hi.push({i,v:data[i].high});if(l)lo.push({i,v:data[i].low})}return{hi,lo}}
 function zones(data){let bull=null,bear=null,obBull=null,obBear=null;for(let i=2;i<data.length;i++){let a=data[i-2],c=data[i];if(c.low>a.high)bull={lo:a.high,hi:c.low,start:data[i-2].time};if(c.high<a.low)bear={lo:c.high,hi:a.low,start:data[i-2].time}}for(let i=data.length-2;i>=Math.max(1,data.length-60);i--){let c=data[i],n=data[i+1];if(!obBull&&c.close<c.open&&n.close>c.high)obBull={lo:c.low,hi:c.high,start:c.time};if(!obBear&&c.close>c.open&&n.close<c.low)obBear={lo:c.low,hi:c.high,start:c.time};if(obBull&&obBear)break}return{bull,bear,obBull,obBear}}
 function drawZones(){
- const overlay=$('zoneOverlay');overlay.innerHTML='';if(!candles.length)return;
- const ts=chart.timeScale(),w=overlay.clientWidth,h=overlay.clientHeight,z=zones(candles);
- const add=(cls,label,lo,hi,start)=>{let x=ts.timeToCoordinate(start),y1=candleSeries.priceToCoordinate(hi),y2=candleSeries.priceToCoordinate(lo);if(x===null||y1===null||y2===null)return;let left=Math.max(0,x),top=Math.min(y1,y2),bottom=Math.max(y1,y2);if(left>w||bottom<0||top>h)return;let d=document.createElement('div');d.className='zone '+cls;d.style.left=left+'px';d.style.top=Math.max(0,top)+'px';d.style.width=Math.max(10,w-left-3)+'px';d.style.height=Math.max(4,Math.min(h,bottom)-Math.max(0,top))+'px';let s=document.createElement('span');s.textContent=label;d.appendChild(s);overlay.appendChild(d)};
- if(showFvg&&z.bull)add('bull','BULLISH FVG',z.bull.lo,z.bull.hi,z.bull.start);
- if(showFvg&&z.bear)add('bear','BEARISH FVG',z.bear.lo,z.bear.hi,z.bear.start);
- if(showOb&&z.obBull)add('obbull','BULLISH OB',z.obBull.lo,z.obBull.hi,z.obBull.start);
- if(showOb&&z.obBear)add('obbear','BEARISH OB',z.obBear.lo,z.obBear.hi,z.obBear.start);
+ const overlay=$('zoneOverlay');overlay.innerHTML='';if(!candles.length||!chart||!candleSeries)return;
+ const ts=chart.timeScale(),w=overlay.clientWidth,h=overlay.clientHeight;
+ const add=(cls,label,lo,hi,start)=>{
+  const x=ts.timeToCoordinate(start),y1=candleSeries.priceToCoordinate(hi),y2=candleSeries.priceToCoordinate(lo);
+  if(x===null||y1===null||y2===null)return;
+  const left=Math.max(0,x),top=Math.min(y1,y2),bottom=Math.max(y1,y2);
+  if(left>=w||bottom<0||top>h)return;
+  const d=document.createElement('div');d.className='zone '+cls;
+  d.style.left=left+'px';d.style.top=Math.max(0,top)+'px';
+  d.style.width=Math.max(10,w-left-3)+'px';
+  d.style.height=Math.max(4,Math.min(h,bottom)-Math.max(0,top))+'px';
+  const tag=document.createElement('span');tag.textContent=label;d.appendChild(tag);overlay.appendChild(d);
+ };
+ if(showFvg){
+  const bull=[],bear=[];
+  for(let i=2;i<candles.length;i++){
+   const a=candles[i-2],c=candles[i];
+   if(c.low>a.high)bull.push({lo:a.high,hi:c.low,start:a.time});
+   if(c.high<a.low)bear.push({lo:c.high,hi:a.low,start:a.time});
+  }
+  bull.slice(-6).forEach((z,i)=>add('bull','BULL FVG '+(bull.length-6+i+1),z.lo,z.hi,z.start));
+  bear.slice(-6).forEach((z,i)=>add('bear','BEAR FVG '+(bear.length-6+i+1),z.lo,z.hi,z.start));
+ }
+ if(showOb){
+  const bull=[],bear=[];
+  for(let i=Math.max(1,candles.length-100);i<candles.length-1;i++){
+   const c=candles[i],n=candles[i+1];
+   if(c.close<c.open&&n.close>c.high)bull.push({lo:c.low,hi:c.high,start:c.time});
+   if(c.close>c.open&&n.close<c.low)bear.push({lo:c.low,hi:c.high,start:c.time});
+  }
+  bull.slice(-6).forEach((z,i)=>add('obbull','BULL OB '+(bull.length-6+i+1),z.lo,z.hi,z.start));
+  bear.slice(-6).forEach((z,i)=>add('obbear','BEAR OB '+(bear.length-6+i+1),z.lo,z.hi,z.start));
+ }
 }
 function updateLevels(){
  lines.forEach(l=>{try{candleSeries.removePriceLine(l)}catch(e){}});lines=[];
