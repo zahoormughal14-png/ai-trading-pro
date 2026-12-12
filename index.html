@@ -216,7 +216,7 @@ let h1Lang=localStorage.getItem('aiTradingH1Lang')||'ur';
 function h1Translate(str){if(h1Lang==='en')return str;let d=h1Dict[h1Lang]||{};return Object.keys(d).sort((a,b)=>b.length-a.length).reduce((v,k)=>v.split(k).join(d[k]),str);}
 function applyH1Language(){const root=document.getElementById('h1Detector');if(!root)return;const walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=walk.nextNode()){if(!n.__h1English)n.__h1English=n.nodeValue;n.nodeValue=h1Translate(n.__h1English);}root.style.direction=h1Lang==='ur'?'rtl':'ltr';root.querySelector('.h1-panelhead').style.direction='ltr';}
 const langSelect=document.getElementById('h1-language');langSelect.value=h1Lang;langSelect.addEventListener('change',()=>{h1Lang=langSelect.value;localStorage.setItem('aiTradingH1Lang',h1Lang);applyH1Language();});
-const put=(id,v)=>{h1$(id).textContent=h1Translate(String(v));};
+const put=(id,v)=>{h1$(id).textContent=String(v);};
 let h1Busy=false,data=[];
 function pivots(a,s=3){let h=[],l=[];for(let i=s;i<a.length-s;i++){let H=true,L=true;for(let j=i-s;j<=i+s;j++)if(j!==i){if(a[j].high>=a[i].high)H=false;if(a[j].low<=a[i].low)L=false;}if(H)h.push({i,p:a[i].high,time:a[i].time});if(L)l.push({i,p:a[i].low,time:a[i].time});}return{h,l};}
 function analyze(a){
@@ -257,7 +257,7 @@ function analyze(a){
 
 async function h1Load(){
  if(h1Busy)return;
- h1Busy=true;put('status','Updating H1 analysis…');
+ h1Busy=true;put('status','Updating H1 analysis…');applyH1Language();
  try{
   const sym=document.getElementById('symbol').value;
   async function getJson(path){
@@ -273,8 +273,8 @@ async function h1Load(){
   data=kl.filter(k=>Math.floor(k[6]/1000)<now).map(k=>({time:Math.floor(k[0]/1000),open:+k[1],high:+k[2],low:+k[3],close:+k[4],volume:+k[5]}));
   if(data.length<45)throw Error('Not enough completed H1 candles');
   analyze(data);
-  put('status','Updated · '+sym+' · '+data.length+' completed H1 candles · '+new Date().toLocaleTimeString());
- }catch(e){put('status','H1 data error: '+e.message);}
+  put('status','Updated · '+sym+' · '+data.length+' completed H1 candles · '+new Date().toLocaleTimeString());applyH1Language();
+ }catch(e){put('status','H1 data error: '+e.message);applyH1Language();}
  finally{h1Busy=false;}
 }
 h1$('refresh').onclick=h1Load;
