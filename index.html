@@ -44,6 +44,16 @@
   </div>
  </div>
  <div class="tool-folder">
+  <div class="folder-title">📁 ADVANCED LIQUIDITY CONCEPTS</div>
+  <div class="folder-tools">
+   <button class="toolbtn active" id="liqBslBtn">BSL</button><button class="toolbtn active" id="liqSslBtn">SSL</button>
+   <button class="toolbtn active" id="liqEqBtn">EQH / EQL</button><button class="toolbtn active" id="liqSweepBtn">Liquidity Sweeps</button>
+   <button class="toolbtn active" id="liqPdBtn">Premium / Discount</button><button class="toolbtn" id="liqSessionBtn">Sessions</button>
+   <button class="toolbtn active" id="liqPrevBtn">Previous H/L</button><button class="toolbtn" id="liqAllBtn">All Liquidity</button>
+  </div>
+  <div class="note" id="liquidityStatus">BSL/SSL swing pools, equal highs/lows, sweep candidates, dealing-range EQ, session extremes and previous-period levels. Estimates from visible Binance candles.</div>
+ </div>
+ <div class="tool-folder">
   <div class="folder-title">📁 INDICATORS</div>
   <div class="folder-tools">
    <button class="toolbtn" id="emaBtn">EMA 20</button><button class="toolbtn" id="ema50Btn">EMA 50</button>
@@ -98,7 +108,7 @@
 'use strict';
 const $=id=>document.getElementById(id);
 let symbol='BTCUSDT',tf='15m',candles=[],chart,candleSeries,ema20,ema50,sma20,bbUpper,bbLower,volumeSeries,rsiChart,rsiSeries,macdChart,macdLineSeries,macdSignalSeries,macdHistSeries,ws=null,loadId=0,lines=[];
-let showFvg=true,showOb=true,showLevels=true,showSma=false,showBB=false,showVolume=false,showRSI=false,showMACD=false;
+let showFvg=true,showOb=true,showLevels=true,showSma=false,showBB=false,showVolume=false,showRSI=false,showMACD=false;\nlet liquidityLines=[],liq={bsl:true,ssl:true,eq:true,sweep:true,pd:true,session:false,prev:true};
 let activeDraw=null,drawStart=null,drawings=[];
 const intervals={'1m':'1m','3m':'3m','5m':'5m','15m':'15m','1h':'1h','4h':'4h','1d':'1d','1w':'1w','1M':'1M'};
 const fmt=n=>Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -126,6 +136,9 @@ function init(){
  $('obBtn').onclick=()=>{showOb=!showOb;$('obBtn').classList.toggle('active',showOb);drawZones()};
  $('levelsBtn').onclick=()=>{showLevels=!showLevels;$('levelsBtn').classList.toggle('active',showLevels);updateLevels()};
  $('allBoxesBtn').onclick=()=>{showFvg=showOb=showLevels=true;['fvgBtn','obBtn','levelsBtn'].forEach(id=>$(id).classList.add('active'));$('allBoxesBtn').classList.add('active');updateLevels()};
+ const liqButtons={liqBslBtn:'bsl',liqSslBtn:'ssl',liqEqBtn:'eq',liqSweepBtn:'sweep',liqPdBtn:'pd',liqSessionBtn:'session',liqPrevBtn:'prev'};
+ Object.entries(liqButtons).forEach(([id,key])=>$(id).onclick=()=>{liq[key]=!liq[key];$(id).classList.toggle('active',liq[key]);updateLiquidityLines()});
+ $('liqAllBtn').onclick=()=>{Object.keys(liq).forEach(k=>liq[k]=true);Object.entries(liqButtons).forEach(([id])=>$(id).classList.add('active'));$('liqAllBtn').classList.add('active');updateLiquidityLines()};
  setupDrawing();
 }
 function toggle(id,series){let on=!series.options().visible;series.applyOptions({visible:on});$(id).classList.toggle('active',on)}
@@ -174,7 +187,38 @@ function drawZones(){
 function updateLevels(){
  lines.forEach(l=>{try{candleSeries.removePriceLine(l)}catch(e){}});lines=[];
  if(showLevels&&candles.length){let p=pivots(candles),hi=p.hi.at(-1),lo=p.lo.at(-1);if(hi)lines.push(candleSeries.createPriceLine({price:hi.v,color:'#ff647c',lineWidth:1,lineStyle:2,axisLabelVisible:true,title:'Swing high'}));if(lo)lines.push(candleSeries.createPriceLine({price:lo.v,color:'#20c997',lineWidth:1,lineStyle:2,axisLabelVisible:true,title:'Swing low'}))}
- drawZones();
+ updateLiquidityLines();drawZones();
+}
+function updateLiquidityLines(){
+ liquidityLines.forEach(l=>{try{candleSeries.removePriceLine(l)}catch(e){}});liquidityLines=[];
+ if(!candles.length)return;
+ const add=(price,title,color,style=2)=>{if(Number.isFinite(price))liquidityLines.push(candleSeries.createPriceLine({price,color,lineWidth:1,lineStyle:style,axisLabelVisible:true,title}))};
+ const a=candles, last=a.at(-1), recent=a.slice(-Math.min(100,a.length)), piv=pivots(a,3),tol=last.close*.0015;
+ if(liq.bsl){piv.hi.slice(-3).forEach((p,i)=>add(p.v,'BSL pool '+(i+1),'#ff8c69',2))}
+ if(liq.ssl){piv.lo.slice(-3).forEach((p,i)=>add(p.v,'SSL pool '+(i+1),'#42d6b0',2))}
+ if(liq.eq){
+  const highs=piv.hi.slice(-30),lows=piv.lo.slice(-30);
+  for(let i=0;i<highs.length;i++){const match=highs.slice(i+1).find(x=>Math.abs(x.v-highs[i].v)<=tol);if(match){add((match.v+highs[i].v)/2,'EQH · equal highs','#ffb45c',0);break}}
+  for(let i=0;i<lows.length;i++){const match=lows.slice(i+1).find(x=>Math.abs(x.v-lows[i].v)<=tol);if(match){add((match.v+lows[i].v)/2,'EQL · equal lows','#62d6c1',0);break}}
+ }
+ if(liq.sweep&&a.length>22){
+  const prior=a.slice(-22,-1),hi=Math.max(...prior.map(c=>c.high)),lo=Math.min(...prior.map(c=>c.low));
+  if(last.high>hi&&last.close<hi)add(last.high,'BSL sweep candidate','#ff647c',0);
+  if(last.low<lo&&last.close>lo)add(last.low,'SSL sweep candidate','#20c997',0);
+ }
+ if(liq.pd){
+  const hi=Math.max(...recent.map(c=>c.high)),lo=Math.min(...recent.map(c=>c.low)),eq=(hi+lo)/2;
+  add(eq,'Dealing range EQ','#f3bd55',3);
+  add(hi,'Range high / premium','#ff9b72',3);add(lo,'Range low / discount','#66d7b8',3);
+ }
+ if(liq.prev&&a.length>2){const p=a.at(-2);add(p.high,'Previous candle high','#c38cff',2);add(p.low,'Previous candle low','#70aaff',2)}
+ if(liq.session){
+  const days=new Map();
+  for(const c of a){const d=new Date(c.time*1000),key=d.toISOString().slice(0,10),hr=d.getUTCHours();let bucket=hr<8?'Asia':hr<13?'London':hr<21?'New York':'Late';if(bucket==='Late')continue;const k=key+' '+bucket;if(!days.has(k))days.set(k,{high:c.high,low:c.low,time:c.time});const v=days.get(k);v.high=Math.max(v.high,c.high);v.low=Math.min(v.low,c.low)}
+  [...days.entries()].slice(-3).forEach(([name,v])=>{add(v.high,name+' high','#e6c45b',3);add(v.low,name+' low','#8bc6ff',3)});
+ }
+ const active=Object.entries(liq).filter(([,v])=>v).map(([k])=>k.toUpperCase()).join(', ');
+ $('liquidityStatus').textContent='Visible: '+(active||'none')+'. Lines are candle-derived reference levels; a sweep candidate is not confirmation of a reversal.';
 }
 function analysis(){
  if(!candles.length)return;let c=candles.at(-1),e=ema(candles,20).at(-1).value,d=c.close-e;
