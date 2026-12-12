@@ -357,10 +357,17 @@ h1Load();setInterval(h1Load,30000);
 
 <script>
 document.querySelectorAll('.tool-folder > .folder-title').forEach(function(title){
-  title.addEventListener('click',function(){
+  title.setAttribute('role','button');
+  title.setAttribute('tabindex','0');
+  title.setAttribute('aria-expanded','true');
+  function toggleFolder(){
     const folder=title.parentElement;
     const closed=folder.classList.toggle('collapsed');
     title.setAttribute('aria-expanded',String(!closed));
+  }
+  title.addEventListener('click',toggleFolder);
+  title.addEventListener('keydown',function(event){
+    if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleFolder();}
   });
 });
 </script>
