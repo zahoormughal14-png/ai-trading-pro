@@ -109,7 +109,7 @@
 const $=id=>document.getElementById(id);
 let symbol='BTCUSDT',tf='15m',candles=[],chart,candleSeries,ema20,ema50,sma20,bbUpper,bbLower,volumeSeries,rsiChart,rsiSeries,macdChart,macdLineSeries,macdSignalSeries,macdHistSeries,ws=null,loadId=0,lines=[];
 let showFvg=true,showOb=true,showLevels=true,showSma=false,showBB=false,showVolume=false,showRSI=false,showMACD=false;
-let liquidityLines=[],liq={bsl:true,ssl:true,eq:true,sweep:true,pd:true,session:false,prev:true};
+let liquidityLines=[],liq={bsl:true,ssl:true,eq:true,sweep:true,pd:true,session:false,prev:true};\nlet smc={structure:false,mss:false,displacement:false,inducement:false};
 let activeDraw=null,drawStart=null,drawings=[];
 const intervals={'1m':'1m','3m':'3m','5m':'5m','15m':'15m','1h':'1h','4h':'4h','1d':'1d','1w':'1w','1M':'1M'};
 const fmt=n=>Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -185,10 +185,10 @@ function drawZones(){
   bear.slice(-6).forEach((z,i)=>add('obbear','BEAR OB '+(bear.length-6+i+1),z.lo,z.hi,z.start));
  }
 }
-function updateLevels(){
+function updateSmcMarkers(){\n if(!candleSeries||!candles.length)return;\n const marks=[],p=pivots(candles,3);let trend=0,lastHi=null,lastLo=null,usedHi=-1,usedLo=-1;\n for(let i=6;i<candles.length;i++){\n  const c=candles[i],prev=candles[i-1];\n  const highs=p.hi.filter(x=>x.i<i-3),lows=p.lo.filter(x=>x.i<i-3);\n  const sh=highs.at(-1),sl=lows.at(-1);\n  if(sh&&sh.i!==usedHi&&prev.close<=sh.v&&c.close>sh.v){const type=trend<0?'CHoCH ↑':'BOS ↑';if(smc.structure)marks.push({time:c.time,position:'belowBar',color:'#20c997',shape:'arrowUp',text:type});if(smc.mss&&trend<0)marks.push({time:c.time,position:'belowBar',color:'#55b8ff',shape:'circle',text:'MSS ↑'});trend=1;usedHi=sh.i;}\n  if(sl&&sl.i!==usedLo&&prev.close>=sl.v&&c.close<sl.v){const type=trend>0?'CHoCH ↓':'BOS ↓';if(smc.structure)marks.push({time:c.time,position:'aboveBar',color:'#ff647c',shape:'arrowDown',text:type});if(smc.mss&&trend>0)marks.push({time:c.time,position:'aboveBar',color:'#b58cff',shape:'circle',text:'MSS ↓'});trend=-1;usedLo=sl.i;}\n  const avg=candles.slice(Math.max(0,i-20),i).reduce((sum,x)=>sum+Math.abs(x.close-x.open),0)/Math.max(1,Math.min(20,i));const body=Math.abs(c.close-c.open),range=c.high-c.low;\n  if(smc.displacement&&avg>0&&body>avg*1.6&&range>0&&body/range>.65)marks.push({time:c.time,position:c.close>=c.open?'belowBar':'aboveBar',color:c.close>=c.open?'#20c997':'#ff647c',shape:'square',text:'Displacement'});\n  if(smc.inducement&&i>10){const priorHigh=Math.max(...candles.slice(i-6,i).map(x=>x.high)),priorLow=Math.min(...candles.slice(i-6,i).map(x=>x.low));if(c.high>priorHigh&&c.close<priorHigh)marks.push({time:c.time,position:'aboveBar',color:'#f3bd55',shape:'circle',text:'Inducement?'});else if(c.low<priorLow&&c.close>priorLow)marks.push({time:c.time,position:'belowBar',color:'#f3bd55',shape:'circle',text:'Inducement?'});}\n }\n candleSeries.setMarkers(marks.slice(-80));\n $('smcStatus').textContent=marks.length?marks.length+' SMC event candidates on loaded candles. Educational estimates only.':'No selected SMC event detected in loaded candles.';\n}\nfunction updateLevels(){
  lines.forEach(l=>{try{candleSeries.removePriceLine(l)}catch(e){}});lines=[];
  if(showLevels&&candles.length){let p=pivots(candles),hi=p.hi.at(-1),lo=p.lo.at(-1);if(hi)lines.push(candleSeries.createPriceLine({price:hi.v,color:'#ff647c',lineWidth:1,lineStyle:2,axisLabelVisible:true,title:'Swing high'}));if(lo)lines.push(candleSeries.createPriceLine({price:lo.v,color:'#20c997',lineWidth:1,lineStyle:2,axisLabelVisible:true,title:'Swing low'}))}
- updateLiquidityLines();drawZones();
+ updateLiquidityLines();drawZones();updateSmcMarkers();
 }
 function updateLiquidityLines(){
  liquidityLines.forEach(l=>{try{candleSeries.removePriceLine(l)}catch(e){}});liquidityLines=[];
