@@ -108,7 +108,8 @@
 'use strict';
 const $=id=>document.getElementById(id);
 let symbol='BTCUSDT',tf='15m',candles=[],chart,candleSeries,ema20,ema50,sma20,bbUpper,bbLower,volumeSeries,rsiChart,rsiSeries,macdChart,macdLineSeries,macdSignalSeries,macdHistSeries,ws=null,loadId=0,lines=[];
-let showFvg=true,showOb=true,showLevels=true,showSma=false,showBB=false,showVolume=false,showRSI=false,showMACD=false;\nlet liquidityLines=[],liq={bsl:true,ssl:true,eq:true,sweep:true,pd:true,session:false,prev:true};
+let showFvg=true,showOb=true,showLevels=true,showSma=false,showBB=false,showVolume=false,showRSI=false,showMACD=false;
+let liquidityLines=[],liq={bsl:true,ssl:true,eq:true,sweep:true,pd:true,session:false,prev:true};
 let activeDraw=null,drawStart=null,drawings=[];
 const intervals={'1m':'1m','3m':'3m','5m':'5m','15m':'15m','1h':'1h','4h':'4h','1d':'1d','1w':'1w','1M':'1M'};
 const fmt=n=>Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
