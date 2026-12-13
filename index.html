@@ -52,7 +52,7 @@
  <div class="tool-folder">
   <div class="folder-title">📁 SMC BOXES & LEVELS</div>
   <div class="folder-tools">
-   <button class="toolbtn active" id="fvgBtn">FVG Boxes</button><button class="toolbtn active" id="obBtn">Order Blocks</button><button class="toolbtn active" id="levelsBtn">S/R Levels</button><button class="toolbtn active" id="allBoxesBtn">Show All Boxes</button>
+   <button class="toolbtn" id="fvgBtn">FVG Boxes</button><button class="toolbtn" id="obBtn">Order Blocks</button><button class="toolbtn" id="levelsBtn">S/R Levels</button><button class="toolbtn" id="allBoxesBtn">Show All Boxes</button>
   </div>
  </div>
  <div class="tool-folder">
@@ -66,9 +66,9 @@
  <div class="tool-folder">
   <div class="folder-title">📁 INDICATORS</div>
   <div class="folder-tools">
-   <button class="toolbtn active" id="emaBtn">EMA 20</button><button class="toolbtn active" id="ema50Btn">EMA 50</button>
-   <button class="toolbtn active" id="smaBtn">SMA 20</button><button class="toolbtn active" id="bbBtn">Bollinger Bands</button>
-   <button class="toolbtn active" id="rsiBtn">RSI 14</button><button class="toolbtn active" id="macdBtn">MACD</button><button class="toolbtn active" id="volumeBtn">Volume</button>
+   <button class="toolbtn" id="emaBtn">EMA 20</button><button class="toolbtn" id="ema50Btn">EMA 50</button>
+   <button class="toolbtn" id="smaBtn">SMA 20</button><button class="toolbtn" id="bbBtn">Bollinger Bands</button>
+   <button class="toolbtn" id="rsiBtn">RSI 14</button><button class="toolbtn" id="macdBtn">MACD</button><button class="toolbtn" id="volumeBtn">Volume</button>
   </div>
   <div class="note" id="indicatorStatus">EMA/SMA/Bollinger are overlaid on the price chart. RSI and MACD values appear in the analysis panel.</div>
  </div>
@@ -77,10 +77,10 @@
   <section id="advancedLiquidity" aria-label="Advanced liquidity engine">
  <div class="al-head"><div class="al-title">ADVANCED LIQUIDITY ENGINE · V2</div><label style="font-size:11px;color:var(--muted)">Language <select id="alLang" class="toolbtn" style="padding:5px"><option value="en" selected>English</option><option value="ur">اردو</option><option value="hi">हिन्दी</option></select></label></div>
  <div class="al-controls" id="alControls">
-  <button class="al-btn on" data-al="bsl">BSL</button><button class="al-btn on" data-al="ssl">SSL</button>
-  <button class="al-btn on" data-al="equal">EQH / EQL</button><button class="al-btn on" data-al="sweeps">Sweeps</button>
+  <button class="al-btn" data-al="bsl">BSL</button><button class="al-btn" data-al="ssl">SSL</button>
+  <button class="al-btn" data-al="equal">EQH / EQL</button><button class="al-btn" data-al="sweeps">Sweeps</button>
   <button class="al-btn" data-al="internal">Internal Liquidity</button><button class="al-btn" data-al="external">External Liquidity</button>
-  <button class="al-btn" data-al="void">Liquidity Void</button><button class="al-btn on" data-al="sfp">SFP</button>
+  <button class="al-btn" data-al="void">Liquidity Void</button><button class="al-btn" data-al="sfp">SFP</button>
   <button class="al-btn" data-al="turtle">Turtle Soup</button><button class="al-btn" data-al="runs">Liquidity Run</button>
   <button class="al-btn" data-al="all">All ON / OFF</button>
  </div>
@@ -101,7 +101,7 @@
  </div>
  <div class="toolbar"><button class="toolbtn" id="resetBtn">Fit Chart</button></div>
  <div class="chartbox"><div id="chart"></div><div class="zone-overlay" id="zoneOverlay"></div><div class="drawing-overlay" id="drawingOverlay"></div></div>
- <div class="legend"><span><i style="background:#20c997"></i>Bullish FVG</span><span><i style="background:#ff647c"></i>Bearish FVG</span><span><i style="background:#4b9cff"></i>Bullish OB</span><span><i style="background:#b58cff"></i>Bearish OB</span></div><div class="indicator-panel" id="rsiPanel" style="display:block"><h4>RSI 14 <span class="indicator-value" id="rsiChartValue">Waiting for data</span></h4><div id="rsiChart" class="indicator-chart"></div></div><div class="indicator-panel" id="macdPanel" style="display:block"><h4>MACD 12, 26, 9 <span class="indicator-value" id="macdChartValue">Waiting for data</span></h4><div id="macdChart" class="indicator-chart"></div></div>
+ <div class="legend"><span><i style="background:#20c997"></i>Bullish FVG</span><span><i style="background:#ff647c"></i>Bearish FVG</span><span><i style="background:#4b9cff"></i>Bullish OB</span><span><i style="background:#b58cff"></i>Bearish OB</span></div><div class="indicator-panel" id="rsiPanel" style="display:none"><h4>RSI 14 <span class="indicator-value" id="rsiChartValue">Waiting for data</span></h4><div id="rsiChart" class="indicator-chart"></div></div><div class="indicator-panel" id="macdPanel" style="display:none"><h4>MACD 12, 26, 9 <span class="indicator-value" id="macdChartValue">Waiting for data</span></h4><div id="macdChart" class="indicator-chart"></div></div>
 </section>
 <aside class="rightcol">
  <section class="panel"><h3>SMART MARKET ANALYSIS</h3><div class="panelbody">
@@ -135,7 +135,7 @@
 'use strict';
 const $=id=>document.getElementById(id);
 let symbol='BTCUSDT',tf='15m',candles=[],chart,candleSeries,ema20,ema50,sma20,bbUpper,bbLower,volumeSeries,rsiChart,rsiSeries,macdChart,macdLineSeries,macdSignalSeries,macdHistSeries,ws=null,loadId=0,lines=[];
-let showFvg=true,showOb=true,showLevels=true,showSma=true,showBB=true,showVolume=true,showRSI=true,showMACD=true;
+let showFvg=false,showOb=false,showLevels=false,showSma=false,showBB=false,showVolume=false,showRSI=false,showMACD=false;
 let liquidityLines=[],liq={bsl:true,ssl:true,eq:true,sweep:true,pd:true,session:false,prev:true};
 let smc={structure:false,mss:false,displacement:false,inducement:false};
 let activeDraw=null,drawStart=null,drawings=[];
@@ -144,15 +144,15 @@ const fmt=n=>Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFr
 function init(){
  chart=LightweightCharts.createChart($('chart'),{autoSize:true,layout:{background:{color:'#0e1624'},textColor:'#91a1b7'},grid:{vertLines:{color:'#182437'},horzLines:{color:'#182437'}},rightPriceScale:{borderColor:'#26364b'},timeScale:{borderColor:'#26364b',timeVisible:true},crosshair:{mode:0},handleScroll:{mouseWheel:true,pressedMouseMove:true,horzTouchDrag:true,vertTouchDrag:true},handleScale:{mouseWheel:true,pinch:true,axisPressedMouseMove:true}});
  candleSeries=chart.addCandlestickSeries({upColor:'#20c997',downColor:'#ff647c',borderUpColor:'#20c997',borderDownColor:'#ff647c',wickUpColor:'#20c997',wickDownColor:'#ff647c'});
- ema20=chart.addLineSeries({color:'#f3bd55',lineWidth:2,visible:true,priceLineVisible:false,lastValueVisible:false});
- ema50=chart.addLineSeries({color:'#55b8ff',lineWidth:1,visible:true,priceLineVisible:false,lastValueVisible:false});
- sma20=chart.addLineSeries({color:'#d58cff',lineWidth:2,visible:true,priceLineVisible:false,lastValueVisible:false});
- bbUpper=chart.addLineSeries({color:'#8c9bb0',lineWidth:1,lineStyle:2,visible:true,priceLineVisible:false,lastValueVisible:false});
+ ema20=chart.addLineSeries({color:'#f3bd55',lineWidth:2,visible:false,priceLineVisible:false,lastValueVisible:false});
+ ema50=chart.addLineSeries({color:'#55b8ff',lineWidth:1,visible:false,priceLineVisible:false,lastValueVisible:false});
+ sma20=chart.addLineSeries({color:'#d58cff',lineWidth:2,visible:false,priceLineVisible:false,lastValueVisible:false});
+ bbUpper=chart.addLineSeries({color:'#8c9bb0',lineWidth:1,lineStyle:2,visible:false,priceLineVisible:false,lastValueVisible:false});
  bbLower=chart.addLineSeries({color:'#8c9bb0',lineWidth:1,lineStyle:2,visible:false,priceLineVisible:false,lastValueVisible:false});
  volumeSeries=chart.addHistogramSeries({priceFormat:{type:'volume'},priceScaleId:'volume',visible:false,lastValueVisible:false});
  chart.priceScale('volume').applyOptions({scaleMargins:{top:.82,bottom:0},visible:false});
- rsiChart=LightweightCharts.createChart($('rsiChart'),{autoSize:true,height:132,layout:{background:{color:'#0d1724'},textColor:'#91a1b7'},grid:{vertLines:{color:'#182437'},horzLines:{color:'#182437'}},rightPriceScale:{borderColor:'#26364b'},timeScale:{visible:false},crosshair:{mode:0}});rsiSeries=rsiChart.addLineSeries({color:'#d58cff',lineWidth:2,priceLineVisible:false});rsiSeries.createPriceLine({price:70,color:'#ff647c',lineStyle:2,lineWidth:1,axisLabelVisible:true,title:'70'});rsiSeries.createPriceLine({price:30,color:'#20c997',lineStyle:2,lineWidth:1,axisLabelVisible:true,title:'30'});
- macdChart=LightweightCharts.createChart($('macdChart'),{autoSize:true,height:132,layout:{background:{color:'#0d1724'},textColor:'#91a1b7'},grid:{vertLines:{color:'#182437'},horzLines:{color:'#182437'}},rightPriceScale:{borderColor:'#26364b'},timeScale:{visible:false},crosshair:{mode:0}});macdHistSeries=macdChart.addHistogramSeries({priceLineVisible:false,lastValueVisible:false});macdLineSeries=macdChart.addLineSeries({color:'#55b8ff',lineWidth:2,priceLineVisible:false,lastValueVisible:false});macdSignalSeries=macdChart.addLineSeries({color:'#f3bd55',lineWidth:1,priceLineVisible:false,lastValueVisible:false});
+ rsiChart=LightweightCharts.createChart($('rsiChart'),{autoSize:true,height:132,layout:{background:{color:'#0d1724'},textColor:'#91a1b7'},grid:{vertLines:{color:'#182437'},horzLines:{color:'#182437'}},rightPriceScale:{borderColor:'#26364b'},timeScale:{visible:false},crosshair:{mode:0}});rsiSeries=rsiChart.addLineSeries({color:'#d58cff',lineWidth:2,visible:false,priceLineVisible:false});rsiSeries.createPriceLine({price:70,color:'#ff647c',lineStyle:2,lineWidth:1,axisLabelVisible:true,title:'70'});rsiSeries.createPriceLine({price:30,color:'#20c997',lineStyle:2,lineWidth:1,axisLabelVisible:true,title:'30'});
+ macdChart=LightweightCharts.createChart($('macdChart'),{autoSize:true,height:132,layout:{background:{color:'#0d1724'},textColor:'#91a1b7'},grid:{vertLines:{color:'#182437'},horzLines:{color:'#182437'}},rightPriceScale:{borderColor:'#26364b'},timeScale:{visible:false},crosshair:{mode:0}});macdHistSeries=macdChart.addHistogramSeries({visible:false,priceLineVisible:false,lastValueVisible:false});macdLineSeries=macdChart.addLineSeries({color:'#55b8ff',lineWidth:2,visible:false,priceLineVisible:false,lastValueVisible:false});macdSignalSeries=macdChart.addLineSeries({color:'#f3bd55',lineWidth:1,visible:false,priceLineVisible:false,lastValueVisible:false});
  chart.timeScale().subscribeVisibleTimeRangeChange(drawZones);
  $('resetBtn').onclick=()=>chart.timeScale().fitContent();
  $('emaBtn').onclick=()=>toggle('emaBtn',ema20);$('ema50Btn').onclick=()=>toggle('ema50Btn',ema50);
@@ -421,7 +421,7 @@ document.querySelectorAll('.tool-folder > .folder-title').forEach(function(title
 'use strict';
 const root=document.getElementById('advancedLiquidity');if(!root)return;
 const $=id=>document.getElementById(id);
-const state={bsl:true,ssl:true,equal:true,sweeps:true,internal:false,external:false,void:false,sfp:true,turtle:false,runs:false};
+const state={bsl:false,ssl:false,equal:false,sweeps:false,internal:false,external:false,void:false,sfp:false,turtle:false,runs:false};
 const labels={bsl:'BSL',ssl:'SSL',equal:'EQH / EQL',sweeps:'Sweeps',internal:'Internal EQ',external:'External H/L',void:'Liquidity Void',sfp:'SFP',turtle:'Turtle Soup',runs:'Liquidity Run'};
 const colors={bsl:'#55b8ff',ssl:'#ff9aaa',equal:'#b58cff',sweeps:'#f3bd55',internal:'#b58cff',external:'#7bd3ff',void:'#c39bff',sfp:'#f3bd55',turtle:'#ffbd69',runs:'#7bd3ff'};
 const words={ur:{'ADVANCED LIQUIDITY ENGINE · V2':'ایڈوانسڈ لیکویڈیٹی انجن · V2','Language':'زبان','BSL':'بائی سائیڈ لیکویڈیٹی','SSL':'سیل سائیڈ لیکویڈیٹی','EQH / EQL':'برابر ہائی / لو','Sweeps':'لیکویڈیٹی سویپس','Internal Liquidity':'اندرونی لیکویڈیٹی','External Liquidity':'بیرونی لیکویڈیٹی','Liquidity Void':'لیکویڈیٹی وائیڈ','SFP':'سوئنگ فیلئر پیٹرن','Turtle Soup':'ٹرٹل سوپ','Liquidity Run':'لیکویڈیٹی رن','All ON / OFF':'سب آن / آف'},hi:{'ADVANCED LIQUIDITY ENGINE · V2':'एडवांस्ड लिक्विडिटी इंजन · V2','Language':'भाषा','BSL':'बाय साइड लिक्विडिटी','SSL':'सेल साइड लिक्विडिटी','EQH / EQL':'समान हाई / लो','Sweeps':'लिक्विडिटी स्वीप','Internal Liquidity':'आंतरिक लिक्विडिटी','External Liquidity':'बाहरी लिक्विडिटी','Liquidity Void':'लिक्विडिटी वॉइड','SFP':'स्विंग फेल्यर पैटर्न','Turtle Soup':'टर्टल सूप','Liquidity Run':'लिक्विडिटी रन','All ON / OFF':'सभी ऑन / ऑफ'}};
