@@ -524,8 +524,11 @@ function renderLiquidityBoxes(a,api,rawLevels){
  if(!series||!a.length)return;
  const h=overlay.clientHeight,w=overlay.clientWidth;
  const palette={bsl:'#ff647c',ssl:'#20c997',equal:'#b58cff',sweeps:'#f3bd55',internal:'#b58cff',external:'#7bd3ff',void:'#c39bff',sfp:'#f3bd55',turtle:'#ffbd69',runs:'#7bd3ff'};
- const placed=[];
+ const placed=[],seenSide=new Set();
  rawLevels.forEach(level=>{
+  // BSL and SSL are single-level concepts here: never render duplicate boxes.
+  if((level.key==='bsl'||level.key==='ssl')&&seenSide.has(level.key))return;
+  if(level.key==='bsl'||level.key==='ssl')seenSide.add(level.key);
   const y=series.priceToCoordinate(level.price);
   if(y===null||!Number.isFinite(y)||y<0||y>h)return;
   // Separate concepts keep their own compact box. Slightly offset boxes
