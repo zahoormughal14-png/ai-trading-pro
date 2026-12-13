@@ -239,7 +239,11 @@ function updateSmcMarkers(){
 }
 function updateLevels(){
  lines.forEach(l=>{try{candleSeries.removePriceLine(l)}catch(e){}});lines=[];
- // Swing liquidity is rendered by Advanced Liquidity Engine; avoid duplicate swing price lines.
+ if(showLevels&&candles.length){
+  const p=pivots(candles,3);
+  p.hi.slice(-3).forEach((x,i)=>lines.push(candleSeries.createPriceLine({price:x.v,color:'#ff9b72',lineWidth:1,lineStyle:2,axisLabelVisible:true,title:'Resistance '+(i+1)})));
+  p.lo.slice(-3).forEach((x,i)=>lines.push(candleSeries.createPriceLine({price:x.v,color:'#66d7b8',lineWidth:1,lineStyle:2,axisLabelVisible:true,title:'Support '+(i+1)})));
+ }
  drawZones();updateSmcMarkers();
 }
 function updateLiquidityLines(){
