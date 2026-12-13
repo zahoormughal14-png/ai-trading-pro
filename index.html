@@ -474,16 +474,16 @@ function compute(a){
   const c=a[i],prior=a.slice(i-20,i);
   if(prior.length<20)continue;
   const ph=Math.max(...prior.map(x=>x.high)),pl=Math.min(...prior.map(x=>x.low));
-  if(!sweepEvent&&c.high>ph&&c.close<ph)sweepEvent={price:ph,label:'BSL SWEEP · '+(n-2-i)+' bars ago',index:i,side:'down'};
-  if(!sweepEvent&&c.low<pl&&c.close>pl)sweepEvent={price:pl,label:'SSL SWEEP · '+(n-2-i)+' bars ago',index:i,side:'up'};
-  if(!runEvent&&c.high>ph&&c.close>ph)runEvent={price:ph,label:'BUY-SIDE RUN · '+(n-2-i)+' bars ago',index:i};
-  if(!runEvent&&c.low<pl&&c.close<pl)runEvent={price:pl,label:'SELL-SIDE RUN · '+(n-2-i)+' bars ago',index:i};
+  if(!sweepEvent&&c.high>ph&&c.close<ph)sweepEvent={price:ph,label:'BSL SWEEP · BEARISH · '+(n-2-i)+' bars ago',index:i,side:'down'};
+  if(!sweepEvent&&c.low<pl&&c.close>pl)sweepEvent={price:pl,label:'SSL SWEEP · BULLISH · '+(n-2-i)+' bars ago',index:i,side:'up'};
+  if(!runEvent&&c.high>ph&&c.close>ph)runEvent={price:ph,label:'BUY-SIDE RUN · BULLISH · '+(n-2-i)+' bars ago',index:i};
+  if(!runEvent&&c.low<pl&&c.close<pl)runEvent={price:pl,label:'SELL-SIDE RUN · BEARISH · '+(n-2-i)+' bars ago',index:i};
   if(sweepEvent&&runEvent)break;
  }
  if(sweepEvent){
   add('sweeps',sweepEvent.price,sweepEvent.label,sweepEvent.index);
-  add('sfp',sweepEvent.price,'SFP '+(sweepEvent.side==='down'?'↓':'↑'),sweepEvent.index);
-  add('turtle',sweepEvent.price,'TURTLE SOUP '+(sweepEvent.side==='down'?'↓':'↑'),sweepEvent.index);
+  add('sfp',sweepEvent.price,'SFP · '+(sweepEvent.side==='down'?'BEARISH':'BULLISH'),sweepEvent.index);
+  add('turtle',sweepEvent.price,'TURTLE SOUP · '+(sweepEvent.side==='down'?'BEARISH':'BULLISH'),sweepEvent.index);
  }
  if(runEvent)add('runs',runEvent.price,runEvent.label,runEvent.index);
  const range=a.slice(-101,-1),hi=Math.max(...range.map(x=>x.high)),lo=Math.min(...range.map(x=>x.low));
