@@ -449,7 +449,7 @@ document.querySelectorAll('.tool-folder > .folder-title').forEach(function(title
 'use strict';
 const root=document.getElementById('advancedLiquidity');if(!root)return;
 const $=id=>document.getElementById(id);
-const state={bsl:true,ssl:true,equal:true,sweeps:true,internal:true,external:true,void:true,sfp:true,turtle:true,runs:true};
+const state={bsl:true,ssl:true,equal:true,sweeps:true,internal:false,external:false,void:false,sfp:true,turtle:false,runs:false};
 const labels={bsl:'BSL',ssl:'SSL',equal:'EQH / EQL',sweeps:'Sweeps',internal:'Internal EQ',external:'External H/L',void:'Liquidity Void',sfp:'SFP',turtle:'Fake Breakout',runs:'Liquidity Run'};
 const colors={bsl:'#55b8ff',ssl:'#ff9aaa',equal:'#b58cff',sweeps:'#f3bd55',internal:'#b58cff',external:'#7bd3ff',void:'#c39bff',sfp:'#f3bd55',turtle:'#ffbd69',runs:'#7bd3ff'};
 const words={ur:{'ADVANCED LIQUIDITY ENGINE · V2':'ایڈوانسڈ لیکویڈیٹی انجن · V2','Language':'زبان','BSL':'بائی سائیڈ لیکویڈیٹی','SSL':'سیل سائیڈ لیکویڈیٹی','EQH / EQL':'برابر ہائی / لو','Sweeps':'لیکویڈیٹی سویپس','Internal Liquidity':'اندرونی لیکویڈیٹی','External Liquidity':'بیرونی لیکویڈیٹی','Liquidity Void':'لیکویڈیٹی وائیڈ','SFP':'سوئنگ فیلئر پیٹرن','Fake Breakout':'فیک بریک آؤٹ','Liquidity Run':'لیکویڈیٹی رن','All ON / OFF':'سب آن / آف'},hi:{'ADVANCED LIQUIDITY ENGINE · V2':'एडवांस्ड लिक्विडिटी इंजन · V2','Language':'भाषा','BSL':'बाय साइड लिक्विडिटी','SSL':'सेल साइड लिक्विडिटी','EQH / EQL':'समान हाई / लो','Sweeps':'लिक्विडिटी स्वीप','Internal Liquidity':'आंतरिक लिक्विडिटी','External Liquidity':'बाहरी लिक्विडिटी','Liquidity Void':'लिक्विडिटी वॉइड','SFP':'स्विंग फेल्यर पैटर्न','Fake Breakout':'फेक ब्रेकआउट','Liquidity Run':'लिक्विडिटी रन','All ON / OFF':'सभी ऑन / ऑफ'}};
