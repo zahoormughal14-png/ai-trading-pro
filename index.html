@@ -79,9 +79,9 @@
  <div class="al-controls" id="alControls">
   <button class="al-btn on" data-al="bsl">BSL</button><button class="al-btn on" data-al="ssl">SSL</button>
   <button class="al-btn on" data-al="equal">EQH / EQL</button><button class="al-btn on" data-al="sweeps">Sweeps</button>
-  <button class="al-btn on" data-al="internal">Internal Liquidity</button><button class="al-btn on" data-al="external">External Liquidity</button>
-  <button class="al-btn on" data-al="void">Liquidity Void</button><button class="al-btn on" data-al="sfp">SFP</button>
-  <button class="al-btn on" data-al="turtle">Turtle Soup</button><button class="al-btn on" data-al="runs">Liquidity Run</button>
+  <button class="al-btn" data-al="internal">Internal Liquidity</button><button class="al-btn" data-al="external">External Liquidity</button>
+  <button class="al-btn" data-al="void">Liquidity Void</button><button class="al-btn on" data-al="sfp">SFP</button>
+  <button class="al-btn" data-al="turtle">Turtle Soup</button><button class="al-btn" data-al="runs">Liquidity Run</button>
   <button class="al-btn" data-al="all">All ON / OFF</button>
  </div>
  <div class="al-readout" id="alReadout">Loading candle-based liquidity estimates…</div>
@@ -421,7 +421,7 @@ document.querySelectorAll('.tool-folder > .folder-title').forEach(function(title
 'use strict';
 const root=document.getElementById('advancedLiquidity');if(!root)return;
 const $=id=>document.getElementById(id);
-const state={bsl:true,ssl:true,equal:true,sweeps:true,internal:true,external:true,void:true,sfp:true,turtle:true,runs:true};
+const state={bsl:true,ssl:true,equal:true,sweeps:true,internal:false,external:false,void:false,sfp:true,turtle:false,runs:false};
 const labels={bsl:'BSL',ssl:'SSL',equal:'EQH / EQL',sweeps:'Sweeps',internal:'Internal EQ',external:'External H/L',void:'Liquidity Void',sfp:'SFP',turtle:'Turtle Soup',runs:'Liquidity Run'};
 const colors={bsl:'#55b8ff',ssl:'#ff9aaa',equal:'#b58cff',sweeps:'#f3bd55',internal:'#b58cff',external:'#7bd3ff',void:'#c39bff',sfp:'#f3bd55',turtle:'#ffbd69',runs:'#7bd3ff'};
 const words={ur:{'ADVANCED LIQUIDITY ENGINE · V2':'ایڈوانسڈ لیکویڈیٹی انجن · V2','Language':'زبان','BSL':'بائی سائیڈ لیکویڈیٹی','SSL':'سیل سائیڈ لیکویڈیٹی','EQH / EQL':'برابر ہائی / لو','Sweeps':'لیکویڈیٹی سویپس','Internal Liquidity':'اندرونی لیکویڈیٹی','External Liquidity':'بیرونی لیکویڈیٹی','Liquidity Void':'لیکویڈیٹی وائیڈ','SFP':'سوئنگ فیلئر پیٹرن','Turtle Soup':'ٹرٹل سوپ','Liquidity Run':'لیکویڈیٹی رن','All ON / OFF':'سب آن / آف'},hi:{'ADVANCED LIQUIDITY ENGINE · V2':'एडवांस्ड लिक्विडिटी इंजन · V2','Language':'भाषा','BSL':'बाय साइड लिक्विडिटी','SSL':'सेल साइड लिक्विडिटी','EQH / EQL':'समान हाई / लो','Sweeps':'लिक्विडिटी स्वीप','Internal Liquidity':'आंतरिक लिक्विडिटी','External Liquidity':'बाहरी लिक्विडिटी','Liquidity Void':'लिक्विडिटी वॉइड','SFP':'स्विंग फेल्यर पैटर्न','Turtle Soup':'टर्टल सूप','Liquidity Run':'लिक्विडिटी रन','All ON / OFF':'सभी ऑन / ऑफ'}};
@@ -433,9 +433,9 @@ function compute(a){
  const add=(key,price,label,index=n-1,style=2)=>{if(state[key]&&Number.isFinite(price))out.push({key,price,label,index,style,color:colors[key]});};
  const swingsH=[],swingsL=[];
  for(let i=Math.max(3,n-100);i<n-3;i++){if(pivot(a,i,'h'))swingsH.push({i,p:a[i].high});if(pivot(a,i,'l'))swingsL.push({i,p:a[i].low});}
- swingsH.slice(-5).forEach(x=>add('bsl',x.p,'BSL'));
- swingsL.slice(-5).forEach(x=>add('ssl',x.p,'SSL'));
- const equal=(arr,label)=>{for(let i=Math.max(0,arr.length-8);i<arr.length;i++)for(let j=i+1;j<arr.length;j++){const tol=Math.max(Math.abs(arr[i].p)*.0008,1e-8);if(Math.abs(arr[i].p-arr[j].p)<=tol){add('equal',(arr[i].p+arr[j].p)/2,label,arr[j].i,0);break;}}};
+ swingsH.slice(-2).forEach(x=>add('bsl',x.p,'BSL'));
+ swingsL.slice(-2).forEach(x=>add('ssl',x.p,'SSL'));
+ const equal=(arr,label)=>{let found=0;for(let i=Math.max(0,arr.length-8);i<arr.length&&found<1;i++)for(let j=i+1;j<arr.length;j++){const tol=Math.max(Math.abs(arr[i].p)*.0008,1e-8);if(Math.abs(arr[i].p-arr[j].p)<=tol){add('equal',(arr[i].p+arr[j].p)/2,label,arr[j].i,0);found++;break;}}};
  equal(swingsH,'EQH');equal(swingsL,'EQL');
  const last=a[n-1],prior=a.slice(-21,-1),ph=Math.max(...prior.map(x=>x.high)),pl=Math.min(...prior.map(x=>x.low));
  if(last.high>ph&&last.close<ph){add('sweeps',ph,'BSL SWEEP');add('sfp',ph,'SFP ↓');add('turtle',ph,'TURTLE SOUP ↓');}
