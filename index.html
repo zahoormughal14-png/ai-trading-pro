@@ -466,11 +466,11 @@ function compute(a){
   if(pivot(a,i,'h'))swingsH.push({i,p:a[i].high});
   if(pivot(a,i,'l'))swingsL.push({i,p:a[i].low});
  }
- swingsH.slice(-2).forEach(x=>add('bsl',x.p,'BSL',x.i));
- swingsL.slice(-2).forEach(x=>add('ssl',x.p,'SSL',x.i));
+ swingsH.slice(-1).forEach(x=>add('bsl',x.p,'BSL',x.i));
+ swingsL.slice(-1).forEach(x=>add('ssl',x.p,'SSL',x.i));
  const equal=(arr,label)=>{
   let found=0;
-  for(let i=Math.max(0,arr.length-8);i<arr.length&&found<2;i++){
+  for(let i=Math.max(0,arr.length-8);i<arr.length&&found<1;i++){
    for(let j=i+1;j<arr.length;j++){
     const tol=Math.max(Math.abs(arr[i].p)*.00035,1e-8);
     if(Math.abs(arr[i].p-arr[j].p)<=tol){
