@@ -290,7 +290,7 @@ async function updateMarketContext(){
    const res=await fetch('https://data-api.binance.vision/api/v3/klines?symbol='+pair+'&interval='+interval+'&limit=80');
    if(!res.ok)throw Error('feed');
    const rows=await res.json();if(request!==contextRequest)return;
-   const cs=rows.map(k=>({high:+k[2],low:+k[3],close:+k[4]})),last=cs.at(-1),cl=cs.map(x=>x.close);
+   const cs=rows.slice(0,-1).map(k=>({high:+k[2],low:+k[3],close:+k[4]})),last=cs.at(-1),cl=cs.map(x=>x.close);
    const avg=cl.slice(-20).reduce((a,b)=>a+b,0)/Math.min(20,cl.length),prior=cs.slice(-21,-1);
    const ph=Math.max(...prior.map(x=>x.high)),pl=Math.min(...prior.map(x=>x.low));
    const bias=last.close>avg?1:last.close<avg?-1:0;vals.push(bias);
@@ -465,10 +465,10 @@ function compute(a){
  swingsL.slice(-2).forEach(x=>add('ssl',x.p,'SSL'));
  const equal=(arr,label)=>{let found=0;for(let i=Math.max(0,arr.length-8);i<arr.length&&found<1;i++)for(let j=i+1;j<arr.length;j++){const tol=Math.max(Math.abs(arr[i].p)*.0008,1e-8);if(Math.abs(arr[i].p-arr[j].p)<=tol){add('equal',(arr[i].p+arr[j].p)/2,label,arr[j].i,0);found++;break;}}};
  equal(swingsH,'EQH');equal(swingsL,'EQL');
- const last=a[n-1],prior=a.slice(-21,-1),ph=Math.max(...prior.map(x=>x.high)),pl=Math.min(...prior.map(x=>x.low));
+ const last=a[n-2],prior=a.slice(-22,-2),ph=Math.max(...prior.map(x=>x.high)),pl=Math.min(...prior.map(x=>x.low));
  if(last.high>ph&&last.close<ph){add('sweeps',ph,'BSL SWEEP');add('sfp',ph,'SFP ↓');if(state.turtle)add('turtle',ph,'TURTLE SOUP ↓');}
  if(last.low<pl&&last.close>pl){add('sweeps',pl,'SSL SWEEP');add('sfp',pl,'SFP ↑');if(state.turtle)add('turtle',pl,'TURTLE SOUP ↑');}
- const range=a.slice(-100),hi=Math.max(...range.map(x=>x.high)),lo=Math.min(...range.map(x=>x.low));
+ const range=a.slice(-101,-1),hi=Math.max(...range.map(x=>x.high)),lo=Math.min(...range.map(x=>x.low));
  if(last.high>ph&&last.close>ph)add('runs',ph,'BUY-SIDE RUN');
  if(last.low<pl&&last.close<pl)add('runs',pl,'SELL-SIDE RUN');
  add('external',hi,'EXTERNAL HIGH',n-1,2);add('external',lo,'EXTERNAL LOW',n-1,2);
@@ -498,7 +498,7 @@ function update(){
   merged.forEach(x=>{try{ownedLines.push(series.createPriceLine({price:x.price,color:x.color,lineWidth:1,lineStyle:x.style,axisLabelVisible:true,title:x.label}))}catch(e){}});
   lastSignature=signature;
  }
- const last=a.at(-1),prior=a.slice(-21,-1),ph=Math.max(...prior.map(x=>x.high)),pl=Math.min(...prior.map(x=>x.low)),hi=Math.max(...a.slice(-100).map(x=>x.high)),lo=Math.min(...a.slice(-100).map(x=>x.low));
+ const last=a.at(-2),prior=a.slice(-22,-2),ph=Math.max(...prior.map(x=>x.high)),pl=Math.min(...prior.map(x=>x.low)),hi=Math.max(...a.slice(-101,-1).map(x=>x.high)),lo=Math.min(...a.slice(-101,-1).map(x=>x.low));
  const notes=[];
  if(last.high>ph&&last.close<ph)notes.push('BSL sweep candidate — wick above recent highs, close back below.');
  if(last.low<pl&&last.close>pl)notes.push('SSL sweep candidate — wick below recent lows, close back above.');
@@ -550,13 +550,6 @@ if(root){
  const defaults={bsl:true,ssl:true,equal:true,sweeps:true,internal:false,external:false,void:false,sfp:true,turtle:false,runs:false};
  Object.assign(window.__aiLiquidityDefaults||{},defaults);
  // The engine owns its own state; set the requested defaults before its next refresh.
- const engineScript=[...document.scripts].find(x=>x.textContent.includes("const state={bsl:false,ssl:false"));
- if(engineScript){
-  engineScript.textContent=engineScript.textContent.replace(
-   "const state={bsl:false,ssl:false,equal:false,sweeps:false,internal:false,external:false,void:false,sfp:false,turtle:false,runs:false};",
-   "const state={bsl:true,ssl:true,equal:true,sweeps:true,internal:false,external:false,void:false,sfp:true,turtle:false,runs:false};"
-  );
- }
  root.querySelectorAll('[data-al]').forEach(b=>{
   const k=b.dataset.al;
   if(Object.prototype.hasOwnProperty.call(defaults,k))b.classList.toggle('on',defaults[k]);
