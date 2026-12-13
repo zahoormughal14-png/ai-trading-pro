@@ -631,13 +631,15 @@ document.addEventListener('fullscreenchange',()=>{if(full)full.textContent=docum
 if(fit)fit.addEventListener('click',()=>{try{window.__aiTradingChartApi?.().chart?.timeScale?.().fitContent?.();}catch(e){}});
 const root=$('advancedLiquidity');
 if(root){
- const defaults={bsl:true,ssl:true,equal:true,sweeps:true,internal:false,external:false,void:false,sfp:true,turtle:true,runs:false};
- Object.assign(window.__aiLiquidityDefaults||{},defaults);
- // The engine owns its own state; set the requested defaults before its next refresh.
- root.querySelectorAll('[data-al]').forEach(b=>{
-  const k=b.dataset.al;
-  if(Object.prototype.hasOwnProperty.call(defaults,k))b.classList.toggle('on',defaults[k]);
- });
+ const defaults={bsl:false,ssl:false,equal:false,sweeps:false,internal:false,external:false,void:false,sfp:false,turtle:false,runs:false};
+  // Keep the visual button state aligned with the engine's OFF-by-default state.
+  root.querySelectorAll('[data-al]').forEach(b=>{
+   const k=b.dataset.al;
+   if(Object.prototype.hasOwnProperty.call(defaults,k)){
+    b.classList.toggle('on',defaults[k]);
+    b.setAttribute('aria-pressed',String(defaults[k]));
+   }
+  });;
 }
 const panel=$('h1Detector');
 if(panel){panel.classList.add('h1-detector');}
