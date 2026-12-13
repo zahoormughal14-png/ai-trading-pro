@@ -68,7 +68,7 @@
   <div class="folder-title">📁 SMART MONEY CONCEPTS (SMC)</div>
   <div class="folder-tools">
    <button class="toolbtn" id="smcStructureBtn">BOS / CHoCH</button><button class="toolbtn" id="smcMssBtn">MSS</button>
-   <button class="toolbtn" id="smcDispBtn">Displacement</button><button class="toolbtn" id="smcInduceBtn">Inducement</button>
+   <button class="toolbtn" id="smcDispBtn">Displacement</button><button class="toolbtn" id="smcInduceBtn">Inducement</button><button class="toolbtn" data-draw="longPosition">Long Position</button><button class="toolbtn" data-draw="shortPosition">Short Position</button>
   </div>
   <div class="note" id="smcStatus">Structure shifts, momentum displacement and inducement candidates are estimated from candle data.</div>
  </div>
@@ -148,7 +148,7 @@ let showFvg=false,showOb=false,showLevels=false,showSma=false,showBB=false,showV
 let liquidityLines=[],liq={bsl:false,ssl:false,eq:false,sweep:false,pd:false,session:false,prev:false};
 let contextRequest=0;
 let smc={structure:false,mss:false,displacement:false,inducement:false};
-let activeDraw=null,drawStart=null,drawings=[];
+let activeDraw=null,drawStart=null,drawings=[],positionPoints=[];
 const intervals={'1m':'1m','3m':'3m','5m':'5m','15m':'15m','1h':'1h','4h':'4h','1d':'1d','1w':'1w','1M':'1M'};
 const fmt=n=>Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 function init(){
@@ -322,10 +322,10 @@ async function watch(){document.querySelectorAll('.watchitem[data-symbol]').forE
 function setupDrawing(){
  const ov=$('drawingOverlay');
  document.querySelectorAll('[data-draw]').forEach(btn=>btn.addEventListener('click',()=>{let type=btn.dataset.draw;activeDraw=activeDraw===type?null:type;document.querySelectorAll('[data-draw]').forEach(x=>x.classList.toggle('active',x.dataset.draw===activeDraw));ov.classList.toggle('active',!!activeDraw);$('drawStatus').textContent=activeDraw?'Selected: '+activeDraw+'. Tap/click chart to mark.':'Choose a marking tool.'}));
- $('cancelDraw').onclick=()=>{activeDraw=null;drawStart=null;ov.classList.remove('active');document.querySelectorAll('[data-draw]').forEach(x=>x.classList.remove('active'))};
+ $('cancelDraw').onclick=()=>{activeDraw=null;drawStart=null;positionPoints=[];ov.classList.remove('active');document.querySelectorAll('[data-draw]').forEach(x=>x.classList.remove('active'))};
  $('clearDraw').onclick=()=>{drawings=[];redrawDrawings()};
  $('undoDraw').onclick=()=>{drawings.pop();redrawDrawings()};
- ov.addEventListener('pointerdown',e=>{if(!activeDraw)return;let r=ov.getBoundingClientRect(),p={x:e.clientX-r.left,y:e.clientY-r.top};if(activeDraw==='horizontal'){drawings.push({type:'horizontal',x:p.x,y:p.y});redrawDrawings();return}if(activeDraw==='text'){let t=prompt('Enter chart note:','Note');if(t)drawings.push({type:'text',x:p.x,y:p.y,text:t});redrawDrawings();return}if(activeDraw==='fib'){let price=candleSeries.coordinateToPrice(p.y);if(price===null)return;drawings.push({type:'fib',x:p.x,y:p.y,price});redrawDrawings();return}if(!drawStart){drawStart=p;return}drawings.push({type:activeDraw,x1:drawStart.x,y1:drawStart.y,x2:p.x,y2:p.y});drawStart=null;redrawDrawings()});
+ ov.addEventListener('pointerdown',e=>{if(!activeDraw)return;let r=ov.getBoundingClientRect(),p={x:e.clientX-r.left,y:e.clientY-r.top};if(activeDraw==='longPosition'||activeDraw==='shortPosition'){positionPoints.push(p);$('drawStatus').textContent=positionPoints.length===1?'Position tool: tap STOP level.':positionPoints.length===2?'Position tool: tap TARGET level.':'Position box added.';if(positionPoints.length===3){drawings.push({type:activeDraw,x1:positionPoints[0].x,y1:positionPoints[0].y,x2:positionPoints[1].x,y2:positionPoints[1].y,x3:positionPoints[2].x,y3:positionPoints[2].y});positionPoints=[];redrawDrawings();activeDraw=null;ov.classList.remove('active');document.querySelectorAll('[data-draw]').forEach(x=>x.classList.remove('active'));}return}if(activeDraw==='horizontal'){drawings.push({type:'horizontal',x:p.x,y:p.y});redrawDrawings();return}if(activeDraw==='text'){let t=prompt('Enter chart note:','Note');if(t)drawings.push({type:'text',x:p.x,y:p.y,text:t});redrawDrawings();return}if(activeDraw==='fib'){let price=candleSeries.coordinateToPrice(p.y);if(price===null)return;drawings.push({type:'fib',x:p.x,y:p.y,price});redrawDrawings();return}if(!drawStart){drawStart=p;return}drawings.push({type:activeDraw,x1:drawStart.x,y1:drawStart.y,x2:p.x,y2:p.y});drawStart=null;redrawDrawings()});
 }
 function redrawDrawings(){
  const ov=$('drawingOverlay');ov.innerHTML='';
@@ -333,7 +333,7 @@ function redrawDrawings(){
   if(d.type==='horizontal'){let el=document.createElement('div');el.className='draw-item draw-line';el.style.left='0';el.style.top=d.y+'px';el.style.width='100%';ov.appendChild(el);return}
   if(d.type==='text'){let el=document.createElement('div');el.className='draw-item draw-label';el.style.left=d.x+'px';el.style.top=d.y+'px';el.textContent=d.text;ov.appendChild(el);return}
   if(d.type==='fib'){let el=document.createElement('div');el.className='draw-item draw-label';el.style.left=d.x+'px';el.style.top=d.y+'px';el.textContent='Fib reference '+fmt(d.price);ov.appendChild(el);return}
-  let dx=d.x2-d.x1,dy=d.y2-d.y1;
+  if(d.type==='longPosition'||d.type==='shortPosition'){const long=d.type==='longPosition',entry=d.y1,stop=d.y2,target=d.y3,loss=Math.abs(stop-entry),gain=Math.abs(target-entry),rr=loss?gain/loss:0,left=Math.max(0,Math.min(d.x1,d.x2,d.x3)),width=Math.max(80,ov.clientWidth-left-4);const band=(a,b,color,label)=>{let el=document.createElement('div');el.style.cssText='position:absolute;left:'+left+'px;top:'+Math.min(a,b)+'px;width:'+width+'px;height:'+Math.max(3,Math.abs(b-a))+'px;background:'+color+';border:1px solid '+color+';box-sizing:border-box;opacity:.78;pointer-events:none';let tag=document.createElement('span');tag.textContent=label;tag.style.cssText='position:absolute;left:5px;top:2px;color:#fff;font-size:10px;font-weight:700;text-shadow:0 1px 2px #000';el.appendChild(tag);ov.appendChild(el)};band(entry,stop,'rgba(255,100,124,.30)','STOP / RISK');band(entry,target,'rgba(32,201,151,.28)',(long?'LONG':'SHORT')+' · TARGET · R:R '+rr.toFixed(2));return}let dx=d.x2-d.x1,dy=d.y2-d.y1;
   if(d.type==='rectangle'){let el=document.createElement('div');el.className='draw-item';el.style.left=Math.min(d.x1,d.x2)+'px';el.style.top=Math.min(d.y1,d.y2)+'px';el.style.width=Math.abs(dx)+'px';el.style.height=Math.abs(dy)+'px';el.style.border='2px solid #f3bd55';el.style.background='rgba(243,189,85,.08)';ov.appendChild(el);return}
   let line=document.createElement('div');line.className='draw-item draw-line';line.style.left=d.x1+'px';line.style.top=d.y1+'px';line.style.width=Math.hypot(dx,dy)+'px';line.style.transform='rotate('+Math.atan2(dy,dx)+'rad)';ov.appendChild(line);
   if(d.type==='arrow'){let a=document.createElement('div');a.className='draw-item draw-label';a.style.left=d.x2+'px';a.style.top=(d.y2-9)+'px';a.textContent='➤';ov.appendChild(a)}
