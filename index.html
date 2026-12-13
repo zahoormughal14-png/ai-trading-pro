@@ -498,8 +498,8 @@ function compute(a){
   const hi10=Math.max(...prior10.map(x=>x.high)),lo10=Math.min(...prior10.map(x=>x.low));
   if(!sweep&&c.high>hi10&&c.close<hi10)sweep={price:hi10,label:'HIGH SWEEP · BEARISH',index:i,side:'down'};
   if(!sweep&&c.low<lo10&&c.close>lo10)sweep={price:lo10,label:'LOW SWEEP · BULLISH',index:i,side:'up'};
-  if(!turtleEvent&&c.high>hi20&&c.close<hi20)turtleEvent={price:hi20,label:'FAKE BREAKOUT · BEARISH',index:i,side:'down'};
-  if(!turtleEvent&&c.low<lo20&&c.close>lo20)turtleEvent={price:lo20,label:'FAKE BREAKOUT · BULLISH',index:i,side:'up'};
+  if(!turtleEvent&&c.high>hi20&&c.close<hi20)turtleEvent={price:hi20,label:'TURTLE SOUP / FAKE BREAKOUT · BEARISH',index:i,side:'down'};
+  if(!turtleEvent&&c.low<lo20&&c.close>lo20)turtleEvent={price:lo20,label:'TURTLE SOUP / FAKE BREAKOUT · BULLISH',index:i,side:'up'};
   if(!runEvent&&c.high>hi20&&c.close>hi20)runEvent={price:hi20,label:'BUY-SIDE LIQUIDITY RUN · BULLISH',index:i};
   if(!runEvent&&c.low<lo20&&c.close<lo20)runEvent={price:lo20,label:'SELL-SIDE LIQUIDITY RUN · BEARISH',index:i};
   const priorHigh=swingsH.filter(x=>x.i<i).slice(-1)[0];
