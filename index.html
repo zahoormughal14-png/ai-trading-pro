@@ -508,9 +508,13 @@ function renderLiquidityBoxes(a,api,rawLevels){
   const tag=document.createElement('span');tag.textContent=label;box.appendChild(tag);
   overlay.appendChild(box);
  };
- const pools=rawLevels.filter(x=>x.key==='bsl'||x.key==='ssl');
- pools.forEach(x=>addBox(x,x.key==='bsl'?'bear':'bull',
-  x.key==='bsl'?'BEARISH BOX · BSL / BUY-SIDE LIQUIDITY':'BULLISH BOX · SSL / SELL-SIDE LIQUIDITY'));
+ // Keep only the nearest/latest pool for each side so overlapping swing levels
+ // do not create stacked duplicate-looking boxes.
+ for(const key of ['bsl','ssl']){
+  const pool=rawLevels.filter(x=>x.key===key).at(-1);
+  if(pool)addBox(pool,key==='bsl'?'bear':'bull',
+   key==='bsl'?'BEARISH BOX · BSL':'BULLISH BOX · SSL');
+ }
 }
 function update(){
  const api=chartApi(),a=api?.candles||[],series=api?.candleSeries;
