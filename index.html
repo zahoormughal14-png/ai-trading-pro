@@ -492,6 +492,7 @@ root.querySelectorAll('[data-al]').forEach(b=>b.addEventListener('click',()=>{
  else{state[k]=!state[k];b.classList.toggle('on',state[k]);}
  paint();
 }));
+$('alLang').dispatchEvent(new Event('change'));
 setupCanvas();window.addEventListener('resize',resize);
 $('symbol')?.addEventListener('change',load);
 $('timeframes')?.addEventListener('click',()=>setTimeout(load,80));
