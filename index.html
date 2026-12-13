@@ -579,14 +579,23 @@ function update(){
  notes.push('Each detected V2 concept is shown in its own compact box. Sweep, SFP, Fake Breakout, and Liquidity Run boxes appear only when their candle conditions are detected. '+api.symbol+' · '+api.timeframe+'.');
  $('alReadout').textContent=notes.join(' ');
 }
+function syncToggleButton(b){
+ const k=b.dataset.al;if(k==='all')return;
+ const base=(words[lang]||{})[b.dataset.label]||b.dataset.label;
+ b.textContent=base+' · '+(state[k]?'ON':'OFF');
+ b.classList.toggle('on',!!state[k]);b.setAttribute('aria-pressed',String(!!state[k]));
+}
 function setLanguage(){
  root.dir=lang==='ur'?'rtl':'ltr';root.querySelector('.al-head').dir='ltr';
- root.querySelectorAll('[data-al]').forEach(b=>{const key=b.dataset.label;b.textContent=(words[lang]||{})[key]||key;});
+ root.querySelectorAll('[data-al]').forEach(b=>{
+  if(b.dataset.al==='all')b.textContent=(words[lang]||{})[b.dataset.label]||b.dataset.label;
+  else syncToggleButton(b);
+ });
 }
 root.querySelectorAll('[data-al]').forEach(b=>{b.dataset.label=b.textContent;b.addEventListener('click',()=>{
  const k=b.dataset.al;
- if(k==='all'){const enable=Object.values(state).some(Boolean);Object.keys(state).forEach(x=>state[x]=!enable);root.querySelectorAll('[data-al]').forEach(x=>{if(x.dataset.al!=='all')x.classList.toggle('on',!enable);});}
- else{state[k]=!state[k];b.classList.toggle('on',state[k]);}
+ if(k==='all'){const enable=Object.values(state).some(Boolean);Object.keys(state).forEach(x=>state[x]=!enable);root.querySelectorAll('[data-al]').forEach(x=>{if(x.dataset.al!=='all')syncToggleButton(x);});}
+ else{state[k]=!state[k];syncToggleButton(b);}
  lastSignature='';update();
 });});
 $('alLang').addEventListener('change',()=>{lang=$('alLang').value;setLanguage();});
