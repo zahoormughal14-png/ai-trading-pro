@@ -458,7 +458,9 @@ function chartApi(){try{return window.__aiTradingChartApi?.()}catch(e){return nu
 function pivot(a,i,side,span=3){for(let j=Math.max(0,i-span);j<=Math.min(a.length-1,i+span);j++){if(j===i)continue;if(side==='h'&&a[j].high>=a[i].high)return false;if(side==='l'&&a[j].low<=a[i].low)return false;}return true;}
 function compute(a){
  const out=[],n=a.length;if(n<25)return out;
- const add=(key,price,label,index=n-2,style=2)=>{if(state[key]&&Number.isFinite(price))out.push({key,price,label,index,style,color:colors[key]});};
+ const add=(key,price,label,index=n-2,style=2)=>{
+  if(state[key]&&Number.isFinite(price))out.push({key,price,label,index,style,color:colors[key]});
+ };
  const swingsH=[],swingsL=[];
  for(let i=Math.max(3,n-100);i<n-3;i++){
   if(pivot(a,i,'h'))swingsH.push({i,p:a[i].high});
@@ -466,30 +468,53 @@ function compute(a){
  }
  swingsH.slice(-2).forEach(x=>add('bsl',x.p,'BSL',x.i));
  swingsL.slice(-2).forEach(x=>add('ssl',x.p,'SSL',x.i));
- const equal=(arr,label)=>{let found=0;for(let i=Math.max(0,arr.length-8);i<arr.length&&found<1;i++)for(let j=i+1;j<arr.length;j++){const tol=Math.max(Math.abs(arr[i].p)*.0008,1e-8);if(Math.abs(arr[i].p-arr[j].p)<=tol){add('equal',(arr[i].p+arr[j].p)/2,label,arr[j].i,0);found++;break;}}};
+ const equal=(arr,label)=>{
+  let found=0;
+  for(let i=Math.max(0,arr.length-8);i<arr.length&&found<2;i++){
+   for(let j=i+1;j<arr.length;j++){
+    const tol=Math.max(Math.abs(arr[i].p)*.00035,1e-8);
+    if(Math.abs(arr[i].p-arr[j].p)<=tol){
+     add('equal',(arr[i].p+arr[j].p)/2,label,arr[j].i,0);found++;break;
+    }
+   }
+  }
+ };
  equal(swingsH,'EQH');equal(swingsL,'EQL');
- // Scan the latest 30 completed candles, not just one candle.
- const first=Math.max(20,n-32);let sweepEvent=null,runEvent=null;
+
+ // Separate definitions: short-range sweep, confirmed swing-failure pattern,
+ // 20-bar Turtle Soup false breakout, and genuine close-through liquidity run.
+ const first=Math.max(20,n-32);
+ let sweep=null,sfpEvent=null,turtleEvent=null,runEvent=null;
  for(let i=n-2;i>=first;i--){
-  const c=a[i],prior=a.slice(i-20,i);
-  if(prior.length<20)continue;
-  const ph=Math.max(...prior.map(x=>x.high)),pl=Math.min(...prior.map(x=>x.low));
-  if(!sweepEvent&&c.high>ph&&c.close<ph)sweepEvent={price:ph,label:'BSL SWEEP · BEARISH · '+(n-2-i)+' bars ago',index:i,side:'down'};
-  if(!sweepEvent&&c.low<pl&&c.close>pl)sweepEvent={price:pl,label:'SSL SWEEP · BULLISH · '+(n-2-i)+' bars ago',index:i,side:'up'};
-  if(!runEvent&&c.high>ph&&c.close>ph)runEvent={price:ph,label:'BUY-SIDE RUN · BULLISH · '+(n-2-i)+' bars ago',index:i};
-  if(!runEvent&&c.low<pl&&c.close<pl)runEvent={price:pl,label:'SELL-SIDE RUN · BEARISH · '+(n-2-i)+' bars ago',index:i};
-  if(sweepEvent&&runEvent)break;
+  const c=a[i],prior20=a.slice(i-20,i),prior10=a.slice(i-10,i);
+  if(prior20.length<20||prior10.length<10)continue;
+  const hi20=Math.max(...prior20.map(x=>x.high)),lo20=Math.min(...prior20.map(x=>x.low));
+  const hi10=Math.max(...prior10.map(x=>x.high)),lo10=Math.min(...prior10.map(x=>x.low));
+  if(!sweep&&c.high>hi10&&c.close<hi10)sweep={price:hi10,label:'HIGH SWEEP · BEARISH',index:i,side:'down'};
+  if(!sweep&&c.low<lo10&&c.close>lo10)sweep={price:lo10,label:'LOW SWEEP · BULLISH',index:i,side:'up'};
+  if(!turtleEvent&&c.high>hi20&&c.close<hi20)turtleEvent={price:hi20,label:'TURTLE SOUP · BEARISH',index:i,side:'down'};
+  if(!turtleEvent&&c.low<lo20&&c.close>lo20)turtleEvent={price:lo20,label:'TURTLE SOUP · BULLISH',index:i,side:'up'};
+  if(!runEvent&&c.high>hi20&&c.close>hi20)runEvent={price:hi20,label:'BUY-SIDE LIQUIDITY RUN · BULLISH',index:i};
+  if(!runEvent&&c.low<lo20&&c.close<lo20)runEvent={price:lo20,label:'SELL-SIDE LIQUIDITY RUN · BEARISH',index:i};
+  const priorHigh=swingsH.filter(x=>x.i<i).slice(-1)[0];
+  const priorLow=swingsL.filter(x=>x.i<i).slice(-1)[0];
+  if(!sfpEvent&&priorHigh&&c.high>priorHigh.p&&c.close<priorHigh.p)sfpEvent={price:priorHigh.p,label:'SFP · BEARISH SWING FAILURE',index:i};
+  if(!sfpEvent&&priorLow&&c.low<priorLow.p&&c.close>priorLow.p)sfpEvent={price:priorLow.p,label:'SFP · BULLISH SWING FAILURE',index:i};
+  if(sweep&&sfpEvent&&turtleEvent&&runEvent)break;
  }
- if(sweepEvent){
-  add('sweeps',sweepEvent.price,sweepEvent.label,sweepEvent.index);
-  add('sfp',sweepEvent.price,'SFP · '+(sweepEvent.side==='down'?'BEARISH':'BULLISH'),sweepEvent.index);
-  add('turtle',sweepEvent.price,'TURTLE SOUP · '+(sweepEvent.side==='down'?'BEARISH':'BULLISH'),sweepEvent.index);
- }
+ if(sweep)add('sweeps',sweep.price,sweep.label,sweep.index);
+ if(sfpEvent)add('sfp',sfpEvent.price,sfpEvent.label,sfpEvent.index);
+ if(turtleEvent)add('turtle',turtleEvent.price,turtleEvent.label,turtleEvent.index);
  if(runEvent)add('runs',runEvent.price,runEvent.label,runEvent.index);
+
  const range=a.slice(-101,-1),hi=Math.max(...range.map(x=>x.high)),lo=Math.min(...range.map(x=>x.low));
  add('external',hi,'EXTERNAL HIGH',n-2,2);add('external',lo,'EXTERNAL LOW',n-2,2);
  add('internal',(hi+lo)/2,'INTERNAL EQ',n-2,1);
- for(let i=n-2;i>=Math.max(2,n-35);i--){const p=a[i-2],c=a[i];if(c.low>p.high){add('void',(c.low+p.high)/2,'BULL VOID',i,3);break;}if(c.high<p.low){add('void',(c.high+p.low)/2,'BEAR VOID',i,3);break;}}
+ for(let i=n-2;i>=Math.max(2,n-35);i--){
+  const p=a[i-2],c=a[i];
+  if(c.low>p.high){add('void',(c.low+p.high)/2,'BULLISH LIQUIDITY VOID',i,3);break;}
+  if(c.high<p.low){add('void',(c.high+p.low)/2,'BEARISH LIQUIDITY VOID',i,3);break;}
+ }
  return out;
 }
 function renderLiquidityBoxes(a,api,rawLevels){
