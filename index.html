@@ -396,5 +396,108 @@ document.querySelectorAll('.tool-folder > .folder-title').forEach(function(title
   });
 });
 </script>
+
+<style id="ADVANCED_LIQUIDITY_ENGINE_V2">
+#advancedLiquidity{border-top:1px solid var(--line);padding:10px;background:#0b1522}
+#advancedLiquidity .al-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+#advancedLiquidity .al-title{font-weight:800;color:#9bd0ff}
+#advancedLiquidity .al-controls{display:flex;gap:6px;flex-wrap:wrap}
+#advancedLiquidity .al-btn{background:#142033;color:var(--text);border:1px solid #26364d;border-radius:6px;padding:7px 9px;font-size:11px}
+#advancedLiquidity .al-btn.on{background:#173e60;border-color:#397fba;color:#9bd0ff}
+#advancedLiquidity .al-readout{font-size:11px;color:var(--muted);line-height:1.6;margin-top:8px}
+#advancedLiquidity .al-legend{display:flex;gap:10px;flex-wrap:wrap;color:#aab8ca;font-size:10px;margin-top:7px}
+#advancedLiquidity .al-legend span:before{content:"";display:inline-block;width:9px;height:3px;margin:0 4px 2px 0;background:currentColor}
+#alOverlay{position:absolute;inset:4px;z-index:11;pointer-events:none}
+</style>
+<section id="advancedLiquidity" aria-label="Advanced liquidity engine">
+ <div class="al-head"><div class="al-title">ADVANCED LIQUIDITY ENGINE · V2</div><label style="font-size:11px;color:var(--muted)">Language <select id="alLang" class="toolbtn" style="padding:5px"><option value="ur">اردو</option><option value="hi">हिन्दी</option><option value="en">English</option></select></label></div>
+ <div class="al-controls" id="alControls">
+  <button class="al-btn on" data-al="bsl">BSL</button><button class="al-btn on" data-al="ssl">SSL</button>
+  <button class="al-btn on" data-al="equal">EQH / EQL</button><button class="al-btn on" data-al="sweeps">Sweeps</button>
+  <button class="al-btn on" data-al="internal">Internal Liquidity</button><button class="al-btn on" data-al="external">External Liquidity</button>
+  <button class="al-btn on" data-al="void">Liquidity Void</button><button class="al-btn on" data-al="sfp">SFP</button>
+  <button class="al-btn on" data-al="turtle">Turtle Soup</button><button class="al-btn on" data-al="runs">Liquidity Run</button>
+  <button class="al-btn" data-al="all">All ON / OFF</button>
+ </div>
+ <div class="al-readout" id="alReadout">Loading candle-based liquidity estimates…</div>
+ <div class="al-legend"><span style="color:#55b8ff">BSL / EQH</span><span style="color:#ff9aaa">SSL / EQL</span><span style="color:#f3bd55">Sweep / SFP</span><span style="color:#b58cff">Void</span></div>
+ <p class="note">Educational candle-pattern estimates only. Equal highs/lows and liquidity concepts are heuristic, not evidence of hidden orders or guaranteed market direction. No trade execution.</p>
+</section>
+<script>
+(()=>{'use strict';
+const root=document.getElementById('advancedLiquidity');if(!root)return;
+const $=id=>document.getElementById(id);
+const state={bsl:true,ssl:true,equal:true,sweeps:true,internal:true,external:true,void:true,sfp:true,turtle:true,runs:true};
+const words={
+ur:{'ADVANCED LIQUIDITY ENGINE · V2':'ایڈوانسڈ لیکویڈیٹی انجن · V2','BSL':'Buy Side Liquidity','SSL':'Sell Side Liquidity','EQH / EQL':'برابر ہائی / لو','Sweeps':'لیکویڈیٹی سویپس','Internal Liquidity':'اندرونی لیکویڈیٹی','External Liquidity':'بیرونی لیکویڈیٹی','Liquidity Void':'لیکویڈیٹی وائیڈ','SFP':'سوئنگ فیلئر پیٹرن','Turtle Soup':'ٹرٹل سوپ','Liquidity Run':'لیکویڈیٹی رن','All ON / OFF':'سب آن / آف','Loading candle-based liquidity estimates…':'کینڈلز سے لیکویڈیٹی کا اندازہ لگایا جا رہا ہے…'},
+hi:{'ADVANCED LIQUIDITY ENGINE · V2':'एडवांस्ड लिक्विडिटी इंजन · V2','BSL':'बाय साइड लिक्विडिटी','SSL':'सेल साइड लिक्विडिटी','EQH / EQL':'समान हाई / लो','Sweeps':'लिक्विडिटी स्वीप','Internal Liquidity':'आंतरिक लिक्विडिटी','External Liquidity':'बाहरी लिक्विडिटी','Liquidity Void':'लिक्विडिटी वॉइड','SFP':'स्विंग फेल्यर पैटर्न','Turtle Soup':'टर्टल सूप','Liquidity Run':'लिक्विडिटी रन','All ON / OFF':'सभी ऑन / ऑफ','Loading candle-based liquidity estimates…':'कैंडल से लिक्विडिटी का अनुमान लगाया जा रहा है…'}
+};
+let lang='ur',rows=[],busy=false,canvas=null,ctx=null;
+function translate(){root.querySelectorAll('[data-al]').forEach(b=>{const k=b.dataset.al;b.textContent=(words[lang]||{})[b.dataset.label||b.textContent]||b.dataset.label||b.textContent;});}
+root.querySelectorAll('[data-al]').forEach(b=>b.dataset.label=b.textContent);
+$('alLang').addEventListener('change',()=>{lang=$('alLang').value;root.dir=lang==='ur'?'rtl':'ltr';root.querySelector('.al-head').dir='ltr';root.querySelectorAll('[data-al]').forEach(b=>b.textContent=(words[lang]||{})[b.dataset.label]||b.dataset.label);});
+function setupCanvas(){const host=document.querySelector('.chartbox');if(!host)return;canvas=document.createElement('canvas');canvas.id='alOverlay';host.appendChild(canvas);ctx=canvas.getContext('2d');resize();}
+function resize(){if(!canvas)return;const r=canvas.getBoundingClientRect(),d=window.devicePixelRatio||1;canvas.width=Math.max(1,Math.floor(r.width*d));canvas.height=Math.max(1,Math.floor(r.height*d));ctx.setTransform(d,0,0,d,0,0);paint();}
+function pivot(a,i,side,span=3){for(let j=Math.max(0,i-span);j<=Math.min(a.length-1,i+span);j++){if(j===i)continue;if(side==='h'&&a[j].high>=a[i].high)return false;if(side==='l'&&a[j].low<=a[i].low)return false;}return true;}
+function compute(a){
+ const out=[],n=a.length;if(n<25)return out;
+ const add=(key,price,label,color,index=n-1)=>{if(state[key]&&Number.isFinite(price))out.push({key,price,label,color,index});};
+ const recent=a.slice(-100),base=recent.slice(0,-1),hi=Math.max(...base.map(x=>x.high)),lo=Math.min(...base.map(x=>x.low));
+ const swingsH=[],swingsL=[];
+ for(let i=Math.max(3,n-90);i<n-3;i++){if(pivot(a,i,'h'))swingsH.push({i,p:a[i].high});if(pivot(a,i,'l'))swingsL.push({i,p:a[i].low});}
+ swingsH.slice(-5).forEach(x=>add('bsl',x.p,'BSL','#55b8ff',x.i));
+ swingsL.slice(-5).forEach(x=>add('ssl',x.p,'SSL','#ff9aaa',x.i));
+ const eq=(arr,key,label,color)=>{for(let i=Math.max(0,arr.length-8);i<arr.length;i++)for(let j=i+1;j<arr.length;j++){const tol=Math.max(Math.abs(arr[i].p)*.0008,0.0000001);if(Math.abs(arr[i].p-arr[j].p)<=tol){add('equal',(arr[i].p+arr[j].p)/2,label,color,arr[j].i);break;}}};
+ eq(swingsH,'equal','EQH','#55b8ff');eq(swingsL,'equal','EQL','#ff9aaa');
+ const last=a[n-1],prior=a.slice(-21,-1),ph=Math.max(...prior.map(x=>x.high)),pl=Math.min(...prior.map(x=>x.low));
+ if(last.high>ph&&last.close<ph){add('sweeps',ph,'BSL SWEEP','#f3bd55');add('sfp',ph,'SFP ↓','#f3bd55');add('turtle',ph,'TURTLE SOUP ↓','#f3bd55');}
+ if(last.low<pl&&last.close>pl){add('sweeps',pl,'SSL SWEEP','#f3bd55');add('sfp',pl,'SFP ↑','#f3bd55');add('turtle',pl,'TURTLE SOUP ↑','#f3bd55');}
+ if(last.high>hi&&last.close>hi)add('runs',hi,'BUY-SIDE RUN','#55b8ff');
+ if(last.low<lo&&last.close<lo)add('runs',lo,'SELL-SIDE RUN','#ff9aaa');
+ const mid=(hi+lo)/2;add('external',hi,'EXTERNAL HIGH','#55b8ff');add('external',lo,'EXTERNAL LOW','#ff9aaa');
+ add('internal',mid,'INTERNAL EQ','#b58cff');
+ for(let i=Math.max(2,n-35);i<n;i++){const p=a[i-2],c=a[i];if(c.low>p.high)add('void',(c.low+p.high)/2,'BULL VOID','#b58cff',i);if(c.high<p.low)add('void',(c.high+p.low)/2,'BEAR VOID','#b58cff',i);}
+ return out;
+}
+function paint(){
+ if(!ctx||!canvas||rows.length<2)return;
+ const w=canvas.clientWidth,h=canvas.clientHeight;ctx.clearRect(0,0,w,h);
+ const hi=Math.max(...rows.map(x=>x.high)),lo=Math.min(...rows.map(x=>x.low)),pad=(hi-lo)*.04||1,top=hi+pad,bottom=lo-pad;
+ const levels=compute(rows);ctx.font='bold 10px system-ui';ctx.lineWidth=1;
+ for(const x of levels){const y=(top-x.price)/(top-bottom)*h;if(y<0||y>h)continue;ctx.strokeStyle=x.color;ctx.globalAlpha=.82;ctx.setLineDash(x.key==='internal'?[3,4]:[]);ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle=x.color;ctx.fillText(x.label+' '+Number(x.price).toLocaleString('en-US',{maximumFractionDigits:2}),6,Math.max(11,y-3));}
+ ctx.globalAlpha=1;
+ const last=rows[rows.length-1],prev=rows.slice(-21,-1),ph=Math.max(...prev.map(x=>x.high)),pl=Math.min(...prev.map(x=>x.low));
+ const findings=[];
+ if(last.high>ph&&last.close<ph)findings.push('BSL sweep candidate: wick above recent highs, close back below.');
+ if(last.low<pl&&last.close>pl)findings.push('SSL sweep candidate: wick below recent lows, close back above.');
+ if(!findings.length)findings.push('No latest-candle sweep candidate detected.');
+ findings.push('External range: '+lo.toFixed(2)+' – '+hi.toFixed(2)+'; midpoint: '+((hi+lo)/2).toFixed(2)+'.');
+ findings.push('Levels are approximate and recalculate when symbol or timeframe changes.');
+ $('alReadout').textContent=findings.join(' ');
+}
+async function load(){
+ if(busy)return;busy=true;
+ try{
+ const sym=$('symbol')?.value||'BTCUSDT',tf=$('timeframes')?.querySelector('.tab.on')?.dataset.tf||'15m';
+ let data=null,err=null;
+ for(const host of ['https://data-api.binance.vision/api/v3/','https://api.binance.com/api/v3/'])try{const r=await fetch(host+'klines?symbol='+encodeURIComponent(sym)+'&interval='+encodeURIComponent(tf)+'&limit=120',{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);data=await r.json();break;}catch(e){err=e;}
+ if(!data)throw err||Error('Market data unavailable');
+ rows=data.map(k=>({time:+k[0]/1000,open:+k[1],high:+k[2],low:+k[3],close:+k[4],volume:+k[5]}));paint();
+ }catch(e){$('alReadout').textContent='Liquidity feed unavailable: '+e.message;}
+ finally{busy=false;}
+}
+root.querySelectorAll('[data-al]').forEach(b=>b.addEventListener('click',()=>{
+ const k=b.dataset.al;
+ if(k==='all'){const turn=Object.values(state).some(Boolean);Object.keys(state).forEach(x=>state[x]=!turn);root.querySelectorAll('[data-al]').forEach(x=>{if(x.dataset.al!=='all')x.classList.toggle('on',!turn);});}
+ else{state[k]=!state[k];b.classList.toggle('on',state[k]);}
+ paint();
+}));
+setupCanvas();window.addEventListener('resize',resize);
+$('symbol')?.addEventListener('change',load);
+$('timeframes')?.addEventListener('click',()=>setTimeout(load,80));
+load();setInterval(load,20000);
+})();
+</script>
+
 </body>
 </html>
