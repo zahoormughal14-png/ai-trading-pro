@@ -52,7 +52,7 @@
  <div class="tool-folder">
   <div class="folder-title">📁 SMC BOXES & LEVELS</div>
   <div class="folder-tools">
-   <button class="toolbtn" id="fvgBtn">FVG Boxes</button><button class="toolbtn" id="obBtn">Order Blocks</button><button class="toolbtn" id="levelsBtn">S/R Levels</button><button class="toolbtn" id="allBoxesBtn">Show All Boxes</button>
+   <button class="toolbtn" id="fvgBtn">FVG Boxes</button><button class="toolbtn" id="obBtn">Order Blocks</button><button class="toolbtn" id="levelsBtn">S/R Levels</button>
   </div>
  </div>
  <div class="tool-folder">
@@ -164,7 +164,6 @@ function init(){
  $('fvgBtn').onclick=()=>{showFvg=!showFvg;$('fvgBtn').classList.toggle('active',showFvg);drawZones()};
  $('obBtn').onclick=()=>{showOb=!showOb;$('obBtn').classList.toggle('active',showOb);drawZones()};
  $('levelsBtn').onclick=()=>{showLevels=!showLevels;$('levelsBtn').classList.toggle('active',showLevels);updateLevels()};
- $('allBoxesBtn').onclick=()=>{showFvg=showOb=showLevels=true;['fvgBtn','obBtn','levelsBtn'].forEach(id=>$(id).classList.add('active'));$('allBoxesBtn').classList.add('active');updateLevels()};
  setupDrawing();
 }
 function toggle(id,series){let on=!series.options().visible;series.applyOptions({visible:on});$(id).classList.toggle('active',on)}
