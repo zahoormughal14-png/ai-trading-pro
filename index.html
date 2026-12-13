@@ -33,7 +33,7 @@
 .chart-only .chartbox{height:calc(100vh - 235px);min-height:360px}
 #fullscreenBtn,#chartOnlyBtn{white-space:nowrap}
 @media(max-width:600px){.chart-only .chartbox{height:calc(100dvh - 205px);min-height:320px}.chart-only .maincol{min-height:0}}
-.tool-folder{scroll-margin-top:68px}
+.tool-folder{scroll-margin-top:68px}.market-context{margin:0 0 10px}.context-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.context-cell{background:#0a1320;border:1px solid #1d2a3d;border-radius:8px;padding:10px;min-width:0}.context-cell small{display:block;color:var(--muted);font-size:10px;margin-bottom:5px}.context-cell b{font-size:13px;overflow-wrap:anywhere}@media(max-width:600px){.context-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.market-context h3{font-size:12px}.chartbox{height:420px}}@media(max-width:380px){.context-cell{padding:8px}.context-cell b{font-size:12px}}
 #advancedLiquidity .al-btn.on{box-shadow:inset 0 0 0 1px #65aef0}
 </style>
 </head>
@@ -48,6 +48,7 @@
  <div class="tile"><small>MARKET FEED</small><strong id="marketStatus">Connecting</strong></div>
 </section>
 
+<section class="panel market-context" id="marketContext"><h3>PROFESSIONAL MARKET ANALYSIS · MULTI-TIMEFRAME</h3><div class="panelbody context-grid"><div class="context-cell"><small>1H STRUCTURE</small><b id="ctx1h">Loading…</b></div><div class="context-cell"><small>4H STRUCTURE</small><b id="ctx4h">Loading…</b></div><div class="context-cell"><small>1D STRUCTURE</small><b id="ctx1d">Loading…</b></div><div class="context-cell"><small>TIMEFRAME AGREEMENT</small><b id="ctxAgreement">Calculating…</b></div></div><p class="note" id="ctxNote">Candle-based educational context only. Higher-timeframe readings are not trade signals.</p></section>
 <div class="layout">
 <section class="maincol panel">
  <div class="charthead"><div><div class="symbol" id="pairName">BTCUSDT</div><div class="price" id="lastPrice">—</div></div><div class="muted" id="priceChange">Binance Spot</div></div>
@@ -145,6 +146,7 @@ const $=id=>document.getElementById(id);
 let symbol='BTCUSDT',tf='15m',candles=[],chart,candleSeries,ema20,ema50,sma20,bbUpper,bbLower,volumeSeries,rsiChart,rsiSeries,macdChart,macdLineSeries,macdSignalSeries,macdHistSeries,ws=null,loadId=0,lines=[];
 let showFvg=false,showOb=false,showLevels=false,showSma=false,showBB=false,showVolume=false,showRSI=false,showMACD=false;
 let liquidityLines=[],liq={bsl:true,ssl:true,eq:true,sweep:true,pd:true,session:false,prev:true};
+let contextRequest=0;
 let smc={structure:false,mss:false,displacement:false,inducement:false};
 let activeDraw=null,drawStart=null,drawings=[];
 const intervals={'1m':'1m','3m':'3m','5m':'5m','15m':'15m','1h':'1h','4h':'4h','1d':'1d','1w':'1w','1M':'1M'};
@@ -203,8 +205,8 @@ function drawZones(){
    if(c.low>a.high)bull.push({lo:a.high,hi:c.low,start:a.time});
    if(c.high<a.low)bear.push({lo:c.high,hi:a.low,start:a.time});
   }
-  bull.slice(-6).forEach((z,i)=>add('bull','BULL FVG '+(bull.length-Math.min(6,bull.length)+i+1),z.lo,z.hi,z.start));
-  bear.slice(-6).forEach((z,i)=>add('bear','BEAR FVG '+(bear.length-Math.min(6,bear.length)+i+1),z.lo,z.hi,z.start));
+  bull.slice(-3).forEach((z,i)=>add('bull','BULL FVG '+(bull.length-Math.min(3,bull.length)+i+1),z.lo,z.hi,z.start));
+  bear.slice(-3).forEach((z,i)=>add('bear','BEAR FVG '+(bear.length-Math.min(3,bear.length)+i+1),z.lo,z.hi,z.start));
  }
  if(showOb){
   const bull=[],bear=[];
@@ -213,8 +215,8 @@ function drawZones(){
    if(c.close<c.open&&n.close>c.high)bull.push({lo:c.low,hi:c.high,start:c.time});
    if(c.close>c.open&&n.close<c.low)bear.push({lo:c.low,hi:c.high,start:c.time});
   }
-  bull.slice(-6).forEach((z,i)=>add('obbull','BULL OB '+(bull.length-6+i+1),z.lo,z.hi,z.start));
-  bear.slice(-6).forEach((z,i)=>add('obbear','BEAR OB '+(bear.length-6+i+1),z.lo,z.hi,z.start));
+  bull.slice(-3).forEach((z,i)=>add('obbull','BULL OB '+(bull.length-Math.min(3,bull.length)+i+1),z.lo,z.hi,z.start));
+  bear.slice(-3).forEach((z,i)=>add('obbear','BEAR OB '+(bear.length-Math.min(3,bear.length)+i+1),z.lo,z.hi,z.start));
  }
 }
 function updateSmcMarkers(){
@@ -280,7 +282,26 @@ function analysis(){
  let ob=z.obBull?['Bullish',z.obBull]:z.obBear?['Bearish',z.obBear]:null;$('orderBlock').textContent=ob?ob[0]+' '+fmt(ob[1].lo)+'–'+fmt(ob[1].hi):'Not detected';
  updateLevels();
 }
-function render(){candleSeries.setData(candles);ema20.setData(ema(candles,20));ema50.setData(ema(candles,50));sma20.setData(sma(candles,20));let b=bands(candles);bbUpper.setData(b.upper);bbLower.setData(b.lower);volumeSeries.setData(candles.map(c=>({time:c.time,value:c.volume,color:c.close>=c.open?'rgba(32,201,151,.45)':'rgba(255,100,124,.45)'})));analysis();chart.timeScale().fitContent();requestAnimationFrame(drawZones);$('lastPrice').textContent=fmt(candles.at(-1).close);redrawDrawings()}
+function render(){candleSeries.setData(candles);ema20.setData(ema(candles,20));ema50.setData(ema(candles,50));sma20.setData(sma(candles,20));let b=bands(candles);bbUpper.setData(b.upper);bbLower.setData(b.lower);volumeSeries.setData(candles.map(c=>({time:c.time,value:c.volume,color:c.close>=c.open?'rgba(32,201,151,.45)':'rgba(255,100,124,.45)'})));analysis();updateMarketContext();chart.timeScale().fitContent();requestAnimationFrame(drawZones);$('lastPrice').textContent=fmt(candles.at(-1).close);redrawDrawings()}
+async function updateMarketContext(){
+ const request=++contextRequest,pair=symbol,vals=[];
+ for(const [interval,id] of [['1h','ctx1h'],['4h','ctx4h'],['1d','ctx1d']]){
+  try{
+   const res=await fetch('https://data-api.binance.vision/api/v3/klines?symbol='+pair+'&interval='+interval+'&limit=80');
+   if(!res.ok)throw Error('feed');
+   const rows=await res.json();if(request!==contextRequest)return;
+   const cs=rows.map(k=>({high:+k[2],low:+k[3],close:+k[4]})),last=cs.at(-1),cl=cs.map(x=>x.close);
+   const avg=cl.slice(-20).reduce((a,b)=>a+b,0)/Math.min(20,cl.length),prior=cs.slice(-21,-1);
+   const ph=Math.max(...prior.map(x=>x.high)),pl=Math.min(...prior.map(x=>x.low));
+   const bias=last.close>avg?1:last.close<avg?-1:0;vals.push(bias);
+   $(id).textContent=(bias>0?'Bullish bias':bias<0?'Bearish bias':'Neutral')+(last.close>ph?' · Break ↑':last.close<pl?' · Break ↓':'');
+  }catch(e){if(request!==contextRequest)return;$(id).textContent='Feed unavailable';vals.push(0)}
+ }
+ if(request!==contextRequest)return;
+ const up=vals.filter(x=>x===1).length,down=vals.filter(x=>x===-1).length;
+ $('ctxAgreement').textContent=up===3?'3 / 3 Bullish':down===3?'3 / 3 Bearish':up>down?'Mixed · bullish majority':down>up?'Mixed · bearish majority':'Mixed / neutral';
+ $('ctxNote').textContent=pair+' · 1H / 4H / 1D close vs 20-period average and recent range breaks. Educational estimate only.';
+}
 function stopSocket(){if(ws){ws.onclose=null;ws.close();ws=null}}
 async function load(){
  let id=++loadId;stopSocket();$('marketStatus').textContent='Loading…';
@@ -317,7 +338,7 @@ $('timeframes').addEventListener('click',e=>{let b=e.target.closest('[data-tf]')
 $('watchlist').addEventListener('click',e=>{let r=e.target.closest('[data-symbol]');if(r){symbol=r.dataset.symbol;$('symbol').value=symbol;load()}});
 window.__aiTradingChartApi=()=>({chart,candleSeries,get candles(){return candles},get symbol(){return symbol},get timeframe(){return tf}});
 init();allCoins().then(load);watch();setInterval(ticker,15000);setInterval(watch,30000);
-window.addEventListener('resize',()=>requestAnimationFrame(()=>{drawZones();redrawDrawings()}));
+window.addEventListener('resize',()=>requestAnimationFrame(()=>{drawZones();redrawDrawings();try{rsiChart.applyOptions({width:$('rsiChart').clientWidth});macdChart.applyOptions({width:$('macdChart').clientWidth})}catch(e){}}));
 })();
 </script>
 <script>
@@ -445,8 +466,8 @@ function compute(a){
  const equal=(arr,label)=>{let found=0;for(let i=Math.max(0,arr.length-8);i<arr.length&&found<1;i++)for(let j=i+1;j<arr.length;j++){const tol=Math.max(Math.abs(arr[i].p)*.0008,1e-8);if(Math.abs(arr[i].p-arr[j].p)<=tol){add('equal',(arr[i].p+arr[j].p)/2,label,arr[j].i,0);found++;break;}}};
  equal(swingsH,'EQH');equal(swingsL,'EQL');
  const last=a[n-1],prior=a.slice(-21,-1),ph=Math.max(...prior.map(x=>x.high)),pl=Math.min(...prior.map(x=>x.low));
- if(last.high>ph&&last.close<ph){add('sweeps',ph,'BSL SWEEP');add('sfp',ph,'SFP ↓');add('turtle',ph,'TURTLE SOUP ↓');}
- if(last.low<pl&&last.close>pl){add('sweeps',pl,'SSL SWEEP');add('sfp',pl,'SFP ↑');add('turtle',pl,'TURTLE SOUP ↑');}
+ if(last.high>ph&&last.close<ph){add('sweeps',ph,'BSL SWEEP');add('sfp',ph,'SFP ↓');if(state.turtle)add('turtle',ph,'TURTLE SOUP ↓');}
+ if(last.low<pl&&last.close>pl){add('sweeps',pl,'SSL SWEEP');add('sfp',pl,'SFP ↑');if(state.turtle)add('turtle',pl,'TURTLE SOUP ↑');}
  const range=a.slice(-100),hi=Math.max(...range.map(x=>x.high)),lo=Math.min(...range.map(x=>x.low));
  if(last.high>ph&&last.close>ph)add('runs',ph,'BUY-SIDE RUN');
  if(last.low<pl&&last.close<pl)add('runs',pl,'SELL-SIDE RUN');
@@ -464,11 +485,17 @@ function update(){
   if(match){if(!match.label.includes(x.label))match.label+=' / '+x.label;}
   else levels.push({...x});
  });
- const signature=api.symbol+'|'+api.timeframe+'|'+levels.map(x=>x.key+':'+x.price.toFixed(8)+':'+x.label).join('|');
+ const merged=[];
+ levels.forEach(x=>{
+  const match=merged.find(y=>Math.abs(y.price-x.price)<=Math.max(Math.abs(x.price)*0.00002,1e-8));
+  if(match){if(!match.label.split(' / ').includes(x.label))match.label+=' / '+x.label;}
+  else merged.push({...x});
+ });
+ const signature=api.symbol+'|'+api.timeframe+'|'+merged.map(x=>x.key+':'+x.price.toFixed(8)+':'+x.label).join('|');
  if(signature!==lastSignature){
   ownedLines.forEach(line=>{try{series.removePriceLine(line)}catch(e){}});
   ownedLines=[];
-  levels.forEach(x=>{try{ownedLines.push(series.createPriceLine({price:x.price,color:x.color,lineWidth:1,lineStyle:x.style,axisLabelVisible:true,title:x.label}))}catch(e){}});
+  merged.forEach(x=>{try{ownedLines.push(series.createPriceLine({price:x.price,color:x.color,lineWidth:1,lineStyle:x.style,axisLabelVisible:true,title:x.label}))}catch(e){}});
   lastSignature=signature;
  }
  const last=a.at(-1),prior=a.slice(-21,-1),ph=Math.max(...prior.map(x=>x.high)),pl=Math.min(...prior.map(x=>x.low)),hi=Math.max(...a.slice(-100).map(x=>x.high)),lo=Math.min(...a.slice(-100).map(x=>x.low));
