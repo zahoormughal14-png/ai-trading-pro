@@ -582,7 +582,7 @@ function update(){
 function syncToggleButton(b){
  const k=b.dataset.al;if(k==='all')return;
  const base=(words[lang]||{})[b.dataset.label]||b.dataset.label;
- b.textContent=base+' · '+(state[k]?'ON':'OFF');
+ b.textContent=base+(state[k]?' ✓':'');
  b.classList.toggle('on',!!state[k]);b.setAttribute('aria-pressed',String(!!state[k]));
 }
 function setLanguage(){
@@ -628,7 +628,7 @@ document.addEventListener('fullscreenchange',()=>{if(full)full.textContent=docum
 if(fit)fit.addEventListener('click',()=>{try{window.__aiTradingChartApi?.().chart?.timeScale?.().fitContent?.();}catch(e){}});
 const root=$('advancedLiquidity');
 if(root){
- const defaults={bsl:true,ssl:true,equal:true,sweeps:true,internal:false,external:false,void:false,sfp:true,turtle:false,runs:false};
+ const defaults={bsl:true,ssl:true,equal:true,sweeps:true,internal:false,external:false,void:false,sfp:true,turtle:true,runs:false};
  Object.assign(window.__aiLiquidityDefaults||{},defaults);
  // The engine owns its own state; set the requested defaults before its next refresh.
  root.querySelectorAll('[data-al]').forEach(b=>{
