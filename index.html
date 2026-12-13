@@ -445,7 +445,7 @@ function compute(a){
  if(last.low<pl&&last.close<pl)add('runs',pl,'SELL-SIDE RUN');
  add('external',hi,'EXTERNAL HIGH',n-1,2);add('external',lo,'EXTERNAL LOW',n-1,2);
  add('internal',(hi+lo)/2,'INTERNAL EQ',n-1,1);
- for(let i=Math.max(2,n-35);i<n;i++){const p=a[i-2],c=a[i];if(c.low>p.high)add('void',(c.low+p.high)/2,'BULL VOID',i,3);if(c.high<p.low)add('void',(c.high+p.low)/2,'BEAR VOID',i,3);}
+ for(let i=n-1;i>=Math.max(2,n-35);i--){const p=a[i-2],c=a[i];if(c.low>p.high){add('void',(c.low+p.high)/2,'BULL VOID',i,3);break;}if(c.high<p.low){add('void',(c.high+p.low)/2,'BEAR VOID',i,3);break;}}
  return out;
 }
 function update(){
