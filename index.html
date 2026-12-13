@@ -458,22 +458,38 @@ function chartApi(){try{return window.__aiTradingChartApi?.()}catch(e){return nu
 function pivot(a,i,side,span=3){for(let j=Math.max(0,i-span);j<=Math.min(a.length-1,i+span);j++){if(j===i)continue;if(side==='h'&&a[j].high>=a[i].high)return false;if(side==='l'&&a[j].low<=a[i].low)return false;}return true;}
 function compute(a){
  const out=[],n=a.length;if(n<25)return out;
- const add=(key,price,label,index=n-1,style=2)=>{if(state[key]&&Number.isFinite(price))out.push({key,price,label,index,style,color:colors[key]});};
+ const add=(key,price,label,index=n-2,style=2)=>{if(state[key]&&Number.isFinite(price))out.push({key,price,label,index,style,color:colors[key]});};
  const swingsH=[],swingsL=[];
- for(let i=Math.max(3,n-100);i<n-3;i++){if(pivot(a,i,'h'))swingsH.push({i,p:a[i].high});if(pivot(a,i,'l'))swingsL.push({i,p:a[i].low});}
- swingsH.slice(-2).forEach(x=>add('bsl',x.p,'BSL'));
- swingsL.slice(-2).forEach(x=>add('ssl',x.p,'SSL'));
+ for(let i=Math.max(3,n-100);i<n-3;i++){
+  if(pivot(a,i,'h'))swingsH.push({i,p:a[i].high});
+  if(pivot(a,i,'l'))swingsL.push({i,p:a[i].low});
+ }
+ swingsH.slice(-2).forEach(x=>add('bsl',x.p,'BSL',x.i));
+ swingsL.slice(-2).forEach(x=>add('ssl',x.p,'SSL',x.i));
  const equal=(arr,label)=>{let found=0;for(let i=Math.max(0,arr.length-8);i<arr.length&&found<1;i++)for(let j=i+1;j<arr.length;j++){const tol=Math.max(Math.abs(arr[i].p)*.0008,1e-8);if(Math.abs(arr[i].p-arr[j].p)<=tol){add('equal',(arr[i].p+arr[j].p)/2,label,arr[j].i,0);found++;break;}}};
  equal(swingsH,'EQH');equal(swingsL,'EQL');
- const last=a[n-2],prior=a.slice(-22,-2),ph=Math.max(...prior.map(x=>x.high)),pl=Math.min(...prior.map(x=>x.low));
- if(last.high>ph&&last.close<ph){add('sweeps',ph,'BSL SWEEP');add('sfp',ph,'SFP ↓');if(state.turtle)add('turtle',ph,'TURTLE SOUP ↓');}
- if(last.low<pl&&last.close>pl){add('sweeps',pl,'SSL SWEEP');add('sfp',pl,'SFP ↑');if(state.turtle)add('turtle',pl,'TURTLE SOUP ↑');}
+ // Scan the latest 30 completed candles, not just one candle.
+ const first=Math.max(20,n-32);let sweepEvent=null,runEvent=null;
+ for(let i=n-2;i>=first;i--){
+  const c=a[i],prior=a.slice(i-20,i);
+  if(prior.length<20)continue;
+  const ph=Math.max(...prior.map(x=>x.high)),pl=Math.min(...prior.map(x=>x.low));
+  if(!sweepEvent&&c.high>ph&&c.close<ph)sweepEvent={price:ph,label:'BSL SWEEP · '+(n-2-i)+' bars ago',index:i,side:'down'};
+  if(!sweepEvent&&c.low<pl&&c.close>pl)sweepEvent={price:pl,label:'SSL SWEEP · '+(n-2-i)+' bars ago',index:i,side:'up'};
+  if(!runEvent&&c.high>ph&&c.close>ph)runEvent={price:ph,label:'BUY-SIDE RUN · '+(n-2-i)+' bars ago',index:i};
+  if(!runEvent&&c.low<pl&&c.close<pl)runEvent={price:pl,label:'SELL-SIDE RUN · '+(n-2-i)+' bars ago',index:i};
+  if(sweepEvent&&runEvent)break;
+ }
+ if(sweepEvent){
+  add('sweeps',sweepEvent.price,sweepEvent.label,sweepEvent.index);
+  add('sfp',sweepEvent.price,'SFP '+(sweepEvent.side==='down'?'↓':'↑'),sweepEvent.index);
+  add('turtle',sweepEvent.price,'TURTLE SOUP '+(sweepEvent.side==='down'?'↓':'↑'),sweepEvent.index);
+ }
+ if(runEvent)add('runs',runEvent.price,runEvent.label,runEvent.index);
  const range=a.slice(-101,-1),hi=Math.max(...range.map(x=>x.high)),lo=Math.min(...range.map(x=>x.low));
- if(last.high>ph&&last.close>ph)add('runs',ph,'BUY-SIDE RUN');
- if(last.low<pl&&last.close<pl)add('runs',pl,'SELL-SIDE RUN');
- add('external',hi,'EXTERNAL HIGH',n-1,2);add('external',lo,'EXTERNAL LOW',n-1,2);
- add('internal',(hi+lo)/2,'INTERNAL EQ',n-1,1);
- for(let i=n-1;i>=Math.max(2,n-35);i--){const p=a[i-2],c=a[i];if(c.low>p.high){add('void',(c.low+p.high)/2,'BULL VOID',i,3);break;}if(c.high<p.low){add('void',(c.high+p.low)/2,'BEAR VOID',i,3);break;}}
+ add('external',hi,'EXTERNAL HIGH',n-2,2);add('external',lo,'EXTERNAL LOW',n-2,2);
+ add('internal',(hi+lo)/2,'INTERNAL EQ',n-2,1);
+ for(let i=n-2;i>=Math.max(2,n-35);i--){const p=a[i-2],c=a[i];if(c.low>p.high){add('void',(c.low+p.high)/2,'BULL VOID',i,3);break;}if(c.high<p.low){add('void',(c.high+p.low)/2,'BEAR VOID',i,3);break;}}
  return out;
 }
 function update(){
@@ -498,14 +514,17 @@ function update(){
   merged.forEach(x=>{try{ownedLines.push(series.createPriceLine({price:x.price,color:x.color,lineWidth:1,lineStyle:x.style,axisLabelVisible:true,title:x.label}))}catch(e){}});
   lastSignature=signature;
  }
- const last=a.at(-2),prior=a.slice(-22,-2),ph=Math.max(...prior.map(x=>x.high)),pl=Math.min(...prior.map(x=>x.low)),hi=Math.max(...a.slice(-101,-1).map(x=>x.high)),lo=Math.min(...a.slice(-101,-1).map(x=>x.low));
+ const eventLevels=rawLevels.filter(x=>['sweeps','sfp','turtle','runs'].includes(x.key));
  const notes=[];
- if(last.high>ph&&last.close<ph)notes.push('BSL sweep candidate — wick above recent highs, close back below.');
- if(last.low<pl&&last.close>pl)notes.push('SSL sweep candidate — wick below recent lows, close back above.');
- if(!notes.length)notes.push('No latest-candle sweep candidate detected.');
- notes.push('Range (100 candles): '+lo.toFixed(2)+' – '+hi.toFixed(2)+'; midpoint: '+((hi+lo)/2).toFixed(2)+'.');
- notes.push('Chart-native price lines; '+api.symbol+' · '+api.timeframe+'.');
- $('alReadout').textContent=notes.join(' ');
+ if(eventLevels.length){
+  const labels=[...new Set(eventLevels.map(x=>x.label))];
+  notes.push('Recent completed-candle events: '+labels.join(' · ')+'.');
+ }else{
+  notes.push('No sweep, SFP, Turtle Soup or liquidity-run candidate found in the latest 30 completed candles.');
+ }
+ const range=a.slice(-101,-1),hi=Math.max(...range.map(x=>x.high)),lo=Math.min(...range.map(x=>x.low));
+ notes.push('100-candle range: '+lo.toFixed(2)+' – '+hi.toFixed(2)+'; midpoint: '+((hi+lo)/2).toFixed(2)+'.');
+ notes.push('Chart-native price lines; '+api.symbol+' · '+api.timeframe+'.'); $('alReadout').textContent=notes.join(' ');
 }
 function setLanguage(){
  root.dir=lang==='ur'?'rtl':'ltr';root.querySelector('.al-head').dir='ltr';
