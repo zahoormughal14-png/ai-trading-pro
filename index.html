@@ -28,6 +28,14 @@
 #advancedLiquidity .al-legend span:before{content:"";display:inline-block;width:9px;height:3px;margin:0 4px 2px 0;background:currentColor}
 #alOverlay{position:absolute;inset:4px;z-index:11;pointer-events:none}
 </style>
+<style id="aiTradingProUpgrade">
+.chart-only .rightcol{display:none!important}.chart-only .layout{grid-template-columns:minmax(0,1fr)!important}
+.chart-only .chartbox{height:calc(100vh - 235px);min-height:360px}
+#fullscreenBtn,#chartOnlyBtn{white-space:nowrap}
+@media(max-width:600px){.chart-only .chartbox{height:calc(100dvh - 205px);min-height:320px}.chart-only .maincol{min-height:0}}
+.tool-folder{scroll-margin-top:68px}
+#advancedLiquidity .al-btn.on{box-shadow:inset 0 0 0 1px #65aef0}
+</style>
 </head>
 <body>
 <header class="top"><div class="brand">AI TRADING <span>PRO</span></div><div class="live" id="status">● CONNECTING</div></header>
@@ -99,7 +107,7 @@
   </div>
   <div class="note" id="drawStatus">Choose a marking tool, then tap/click the chart. Select the tool again to turn it off.</div>
  </div>
- <div class="toolbar"><button class="toolbtn" id="resetBtn">Fit Chart</button></div>
+ <div class="toolbar"><button class="toolbtn" id="resetBtn">Fit Chart</button><button class="toolbtn" id="chartOnlyBtn" aria-pressed="false">Chart View</button><button class="toolbtn" id="fullscreenBtn">Full Screen</button></div>
  <div class="chartbox"><div id="chart"></div><div class="zone-overlay" id="zoneOverlay"></div><div class="drawing-overlay" id="drawingOverlay"></div></div>
  <div class="legend"><span><i style="background:#20c997"></i>Bullish FVG</span><span><i style="background:#ff647c"></i>Bearish FVG</span><span><i style="background:#4b9cff"></i>Bullish OB</span><span><i style="background:#b58cff"></i>Bearish OB</span></div><div class="indicator-panel" id="rsiPanel" style="display:none"><h4>RSI 14 <span class="indicator-value" id="rsiChartValue">Waiting for data</span></h4><div id="rsiChart" class="indicator-chart"></div></div><div class="indicator-panel" id="macdPanel" style="display:none"><h4>MACD 12, 26, 9 <span class="indicator-value" id="macdChartValue">Waiting for data</span></h4><div id="macdChart" class="indicator-chart"></div></div>
 </section>
@@ -420,7 +428,7 @@ document.querySelectorAll('.tool-folder > .folder-title').forEach(function(title
 'use strict';
 const root=document.getElementById('advancedLiquidity');if(!root)return;
 const $=id=>document.getElementById(id);
-const state={bsl:false,ssl:false,equal:false,sweeps:false,internal:false,external:false,void:false,sfp:false,turtle:false,runs:false};
+const state={bsl:true,ssl:true,equal:true,sweeps:true,internal:false,external:false,void:false,sfp:true,turtle:false,runs:false};
 const labels={bsl:'BSL',ssl:'SSL',equal:'EQH / EQL',sweeps:'Sweeps',internal:'Internal EQ',external:'External H/L',void:'Liquidity Void',sfp:'SFP',turtle:'Turtle Soup',runs:'Liquidity Run'};
 const colors={bsl:'#55b8ff',ssl:'#ff9aaa',equal:'#b58cff',sweeps:'#f3bd55',internal:'#b58cff',external:'#7bd3ff',void:'#c39bff',sfp:'#f3bd55',turtle:'#ffbd69',runs:'#7bd3ff'};
 const words={ur:{'ADVANCED LIQUIDITY ENGINE · V2':'ایڈوانسڈ لیکویڈیٹی انجن · V2','Language':'زبان','BSL':'بائی سائیڈ لیکویڈیٹی','SSL':'سیل سائیڈ لیکویڈیٹی','EQH / EQL':'برابر ہائی / لو','Sweeps':'لیکویڈیٹی سویپس','Internal Liquidity':'اندرونی لیکویڈیٹی','External Liquidity':'بیرونی لیکویڈیٹی','Liquidity Void':'لیکویڈیٹی وائیڈ','SFP':'سوئنگ فیلئر پیٹرن','Turtle Soup':'ٹرٹل سوپ','Liquidity Run':'لیکویڈیٹی رن','All ON / OFF':'سب آن / آف'},hi:{'ADVANCED LIQUIDITY ENGINE · V2':'एडवांस्ड लिक्विडिटी इंजन · V2','Language':'भाषा','BSL':'बाय साइड लिक्विडिटी','SSL':'सेल साइड लिक्विडिटी','EQH / EQL':'समान हाई / लो','Sweeps':'लिक्विडिटी स्वीप','Internal Liquidity':'आंतरिक लिक्विडिटी','External Liquidity':'बाहरी लिक्विडिटी','Liquidity Void':'लिक्विडिटी वॉइड','SFP':'स्विंग फेल्यर पैटर्न','Turtle Soup':'टर्टल सूप','Liquidity Run':'लिक्विडिटी रन','All ON / OFF':'सभी ऑन / ऑफ'}};
@@ -487,6 +495,48 @@ setLanguage();
 refreshTimer=setInterval(update,1200);
 window.addEventListener('resize',update);
 update();
+})();
+</script>
+
+
+<script id="aiTradingProSevenUpgrades">
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+const chartOnly=$('chartOnlyBtn'),full=$('fullscreenBtn'),fit=$('resetBtn');
+if(chartOnly)chartOnly.addEventListener('click',()=>{
+ document.body.classList.toggle('chart-only');
+ const on=document.body.classList.contains('chart-only');
+ chartOnly.classList.toggle('active',on);chartOnly.setAttribute('aria-pressed',String(on));
+ chartOnly.textContent=on?'Show Panels':'Chart View';
+ setTimeout(()=>window.dispatchEvent(new Event('resize')),80);
+});
+if(full)full.addEventListener('click',async()=>{
+ try{
+  if(!document.fullscreenElement){await document.documentElement.requestFullscreen();full.textContent='Exit Full Screen';}
+  else{await document.exitFullscreen();full.textContent='Full Screen';}
+ }catch(e){full.textContent='Full Screen unavailable';}
+});
+document.addEventListener('fullscreenchange',()=>{if(full)full.textContent=document.fullscreenElement?'Exit Full Screen':'Full Screen';setTimeout(()=>window.dispatchEvent(new Event('resize')),100);});
+if(fit)fit.addEventListener('click',()=>{try{window.__aiTradingChartApi?.().chart?.timeScale?.().fitContent?.();}catch(e){}});
+const root=$('advancedLiquidity');
+if(root){
+ const defaults={bsl:true,ssl:true,equal:true,sweeps:true,internal:false,external:false,void:false,sfp:true,turtle:false,runs:false};
+ Object.assign(window.__aiLiquidityDefaults||{},defaults);
+ // The engine owns its own state; set the requested defaults before its next refresh.
+ const engineScript=[...document.scripts].find(x=>x.textContent.includes("const state={bsl:false,ssl:false"));
+ if(engineScript){
+  engineScript.textContent=engineScript.textContent.replace(
+   "const state={bsl:false,ssl:false,equal:false,sweeps:false,internal:false,external:false,void:false,sfp:false,turtle:false,runs:false};",
+   "const state={bsl:true,ssl:true,equal:true,sweeps:true,internal:false,external:false,void:false,sfp:true,turtle:false,runs:false};"
+  );
+ }
+ root.querySelectorAll('[data-al]').forEach(b=>{
+  const k=b.dataset.al;
+  if(Object.prototype.hasOwnProperty.call(defaults,k))b.classList.toggle('on',defaults[k]);
+ });
+}
+const panel=$('h1Detector');
+if(panel){panel.classList.add('h1-detector');}
 })();
 </script>
 
