@@ -495,26 +495,28 @@ function compute(a){
 function renderLiquidityBoxes(a,api,rawLevels){
  const overlay=$('liquidityV2Overlay');if(!overlay)return;
  overlay.innerHTML='';
- const chart=api?.chart,series=api?.candleSeries;
- if(!chart||!series||!a.length)return;
+ const series=api?.candleSeries;
+ if(!series||!a.length)return;
  const h=overlay.clientHeight,w=overlay.clientWidth;
- const addBox=(level,side,label)=>{
+ const palette={bsl:'#ff647c',ssl:'#20c997',equal:'#b58cff',sweeps:'#f3bd55',internal:'#b58cff',external:'#7bd3ff',void:'#c39bff',sfp:'#f3bd55',turtle:'#ffbd69',runs:'#7bd3ff'};
+ const grouped=[];
+ rawLevels.forEach(level=>{
+  const found=grouped.find(x=>Math.abs(x.price-level.price)<=Math.max(Math.abs(level.price)*1e-9,1e-8));
+  if(found){if(!found.labels.includes(level.label))found.labels.push(level.label);}
+  else grouped.push({price:level.price,key:level.key,labels:[level.label]});
+ });
+ grouped.forEach(level=>{
   const y=series.priceToCoordinate(level.price);
   if(y===null||!Number.isFinite(y)||y<0||y>h)return;
-  const box=document.createElement('div');box.className='liq-box '+side;
+  const color=palette[level.key]||'#7bd3ff';
+  const box=document.createElement('div');box.className='liq-box';
   box.style.left='2px';box.style.top=Math.max(0,y-5)+'px';
   box.style.width=Math.max(0,Math.min(w-8,w*.68))+'px';box.style.height='10px';
-  box.style.boxSizing='border-box';
-  const tag=document.createElement('span');tag.textContent=label;box.appendChild(tag);
-  overlay.appendChild(box);
- };
- // Keep only the nearest/latest pool for each side so overlapping swing levels
- // do not create stacked duplicate-looking boxes.
- for(const key of ['bsl','ssl']){
-  const pool=rawLevels.filter(x=>x.key===key).at(-1);
-  if(pool)addBox(pool,key==='bsl'?'bear':'bull',
-   key==='bsl'?'BEARISH BOX · BSL':'BULLISH BOX · SSL');
- }
+  box.style.boxSizing='border-box';box.style.borderColor=color;
+  box.style.background=color+'30';box.style.color=color;
+  const tag=document.createElement('span');tag.textContent=level.labels.join(' / ');
+  box.appendChild(tag);overlay.appendChild(box);
+ });
 }
 function update(){
  const api=chartApi(),a=api?.candles||[],series=api?.candleSeries;
@@ -536,7 +538,7 @@ function update(){
  if(signature!==lastSignature){
   ownedLines.forEach(line=>{try{series.removePriceLine(line)}catch(e){}});
   ownedLines=[];
-  merged.filter(x=>x.key!=='bsl'&&x.key!=='ssl').forEach(x=>{try{ownedLines.push(series.createPriceLine({price:x.price,color:x.color,lineWidth:1,lineStyle:x.style,axisLabelVisible:true,title:x.label}))}catch(e){}});
+  merged.filter(x=>!['bsl','ssl','equal','sweeps','internal','external','void','sfp','turtle','runs'].includes(x.key)).forEach(x=>{try{ownedLines.push(series.createPriceLine({price:x.price,color:x.color,lineWidth:1,lineStyle:x.style,axisLabelVisible:true,title:x.label}))}catch(e){}});
   lastSignature=signature;
  }
  const eventLevels=rawLevels.filter(x=>['sweeps','sfp','turtle','runs'].includes(x.key));
