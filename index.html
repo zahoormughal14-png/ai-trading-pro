@@ -449,7 +449,7 @@ document.querySelectorAll('.tool-folder > .folder-title').forEach(function(title
 'use strict';
 const root=document.getElementById('advancedLiquidity');if(!root)return;
 const $=id=>document.getElementById(id);
-const state={bsl:true,ssl:true,equal:true,sweeps:true,internal:false,external:false,void:false,sfp:true,turtle:false,runs:false};
+const state={bsl:true,ssl:true,equal:true,sweeps:true,internal:true,external:true,void:true,sfp:true,turtle:true,runs:true};
 const labels={bsl:'BSL',ssl:'SSL',equal:'EQH / EQL',sweeps:'Sweeps',internal:'Internal EQ',external:'External H/L',void:'Liquidity Void',sfp:'SFP',turtle:'Turtle Soup',runs:'Liquidity Run'};
 const colors={bsl:'#55b8ff',ssl:'#ff9aaa',equal:'#b58cff',sweeps:'#f3bd55',internal:'#b58cff',external:'#7bd3ff',void:'#c39bff',sfp:'#f3bd55',turtle:'#ffbd69',runs:'#7bd3ff'};
 const words={ur:{'ADVANCED LIQUIDITY ENGINE · V2':'ایڈوانسڈ لیکویڈیٹی انجن · V2','Language':'زبان','BSL':'بائی سائیڈ لیکویڈیٹی','SSL':'سیل سائیڈ لیکویڈیٹی','EQH / EQL':'برابر ہائی / لو','Sweeps':'لیکویڈیٹی سویپس','Internal Liquidity':'اندرونی لیکویڈیٹی','External Liquidity':'بیرونی لیکویڈیٹی','Liquidity Void':'لیکویڈیٹی وائیڈ','SFP':'سوئنگ فیلئر پیٹرن','Turtle Soup':'ٹرٹل سوپ','Liquidity Run':'لیکویڈیٹی رن','All ON / OFF':'سب آن / آف'},hi:{'ADVANCED LIQUIDITY ENGINE · V2':'एडवांस्ड लिक्विडिटी इंजन · V2','Language':'भाषा','BSL':'बाय साइड लिक्विडिटी','SSL':'सेल साइड लिक्विडिटी','EQH / EQL':'समान हाई / लो','Sweeps':'लिक्विडिटी स्वीप','Internal Liquidity':'आंतरिक लिक्विडिटी','External Liquidity':'बाहरी लिक्विडिटी','Liquidity Void':'लिक्विडिटी वॉइड','SFP':'स्विंग फेल्यर पैटर्न','Turtle Soup':'टर्टल सूप','Liquidity Run':'लिक्विडिटी रन','All ON / OFF':'सभी ऑन / ऑफ'}};
@@ -499,23 +499,23 @@ function renderLiquidityBoxes(a,api,rawLevels){
  if(!series||!a.length)return;
  const h=overlay.clientHeight,w=overlay.clientWidth;
  const palette={bsl:'#ff647c',ssl:'#20c997',equal:'#b58cff',sweeps:'#f3bd55',internal:'#b58cff',external:'#7bd3ff',void:'#c39bff',sfp:'#f3bd55',turtle:'#ffbd69',runs:'#7bd3ff'};
- const grouped=[];
+ const placed=[];
  rawLevels.forEach(level=>{
-  const found=grouped.find(x=>Math.abs(x.price-level.price)<=Math.max(Math.abs(level.price)*1e-9,1e-8));
-  if(found){if(!found.labels.includes(level.label))found.labels.push(level.label);}
-  else grouped.push({price:level.price,key:level.key,labels:[level.label]});
- });
- grouped.forEach(level=>{
   const y=series.priceToCoordinate(level.price);
   if(y===null||!Number.isFinite(y)||y<0||y>h)return;
+  // Separate concepts keep their own compact box. Slightly offset boxes
+  // at the same price so overlapping labels remain readable.
+  const nearby=placed.filter(v=>Math.abs(v.y-y)<9).length;
+  const top=Math.max(0,Math.min(h-12,y-6+(nearby%3)*12));
   const color=palette[level.key]||'#7bd3ff';
   const box=document.createElement('div');box.className='liq-box';
-  box.style.left='2px';box.style.top=Math.max(0,y-5)+'px';
-  box.style.width=Math.max(0,Math.min(w-8,w*.68))+'px';box.style.height='10px';
+  box.style.left='2px';box.style.top=top+'px';
+  box.style.width=Math.max(0,Math.min(w-8,w*.68))+'px';box.style.height='12px';
   box.style.boxSizing='border-box';box.style.borderColor=color;
   box.style.background=color+'30';box.style.color=color;
-  const tag=document.createElement('span');tag.textContent=level.labels.join(' / ');
+  const tag=document.createElement('span');tag.textContent=level.label;
   box.appendChild(tag);overlay.appendChild(box);
+  placed.push({y,top,key:level.key});
  });
 }
 function update(){
@@ -551,7 +551,7 @@ function update(){
  }
  const range=a.slice(-101,-1),hi=Math.max(...range.map(x=>x.high)),lo=Math.min(...range.map(x=>x.low));
  notes.push('100-candle range: '+lo.toFixed(2)+' – '+hi.toFixed(2)+'; midpoint: '+((hi+lo)/2).toFixed(2)+'.');
- notes.push('Bullish SSL and bearish BSL zones are shown as boxes; other enabled concepts remain price lines. '+api.symbol+' · '+api.timeframe+'.');
+ notes.push('Each detected V2 concept is shown in its own compact box. Sweep, SFP, Turtle Soup, and Liquidity Run boxes appear only when their candle conditions are detected. '+api.symbol+' · '+api.timeframe+'.');
  $('alReadout').textContent=notes.join(' ');
 }
 function setLanguage(){
