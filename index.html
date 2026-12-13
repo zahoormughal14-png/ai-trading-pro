@@ -199,7 +199,7 @@ function updateSmcMarkers(){
 }
 function updateLevels(){
  lines.forEach(l=>{try{candleSeries.removePriceLine(l)}catch(e){}});lines=[];
- if(showLevels&&candles.length){let p=pivots(candles),hi=p.hi.at(-1),lo=p.lo.at(-1);if(hi)lines.push(candleSeries.createPriceLine({price:hi.v,color:'#ff647c',lineWidth:1,lineStyle:2,axisLabelVisible:true,title:'Swing high'}));if(lo)lines.push(candleSeries.createPriceLine({price:lo.v,color:'#20c997',lineWidth:1,lineStyle:2,axisLabelVisible:true,title:'Swing low'}))}
+ // Swing liquidity is rendered by Advanced Liquidity Engine; avoid duplicate swing price lines.
  drawZones();updateSmcMarkers();
 }
 function updateLiquidityLines(){
@@ -446,7 +446,13 @@ function compute(a){
 function update(){
  const api=chartApi(),a=api?.candles||[],series=api?.candleSeries;
  if(!series||a.length<25){$('alReadout').textContent='Chart data is loading. Liquidity levels will appear when candles are ready.';return;}
- const levels=compute(a),signature=api.symbol+'|'+api.timeframe+'|'+levels.map(x=>x.key+':'+x.price.toFixed(8)+':'+x.label).join('|');
+ const rawLevels=compute(a),levels=[];
+ rawLevels.forEach(x=>{
+  const match=levels.find(y=>Math.abs(y.price-x.price)<=Math.max(Math.abs(x.price)*1e-9,1e-8));
+  if(match){if(!match.label.includes(x.label))match.label+=' / '+x.label;}
+  else levels.push({...x});
+ });
+ const signature=api.symbol+'|'+api.timeframe+'|'+levels.map(x=>x.key+':'+x.price.toFixed(8)+':'+x.label).join('|');
  if(signature!==lastSignature){
   ownedLines.forEach(line=>{try{series.removePriceLine(line)}catch(e){}});
   ownedLines=[];
