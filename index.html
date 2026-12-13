@@ -52,16 +52,6 @@
   <div class="note" id="smcStatus">Structure shifts, momentum displacement and inducement candidates are estimated from candle data.</div>
  </div>
  <div class="tool-folder">
-  <div class="folder-title">📁 ADVANCED LIQUIDITY CONCEPTS</div>
-  <div class="folder-tools">
-   <button class="toolbtn active" id="liqBslBtn">BSL</button><button class="toolbtn active" id="liqSslBtn">SSL</button>
-   <button class="toolbtn active" id="liqEqBtn">EQH / EQL</button><button class="toolbtn active" id="liqSweepBtn">Liquidity Sweeps</button>
-   <button class="toolbtn active" id="liqPdBtn">Premium / Discount</button><button class="toolbtn" id="liqSessionBtn">Sessions</button>
-   <button class="toolbtn active" id="liqPrevBtn">Previous H/L</button><button class="toolbtn" id="liqAllBtn">All Liquidity</button>
-  </div>
-  <div class="note" id="liquidityStatus">BSL/SSL swing pools, equal highs/lows, sweep candidates, dealing-range EQ, session extremes and previous-period levels. Estimates from visible Binance candles.</div>
- </div>
- <div class="tool-folder">
   <div class="folder-title">📁 INDICATORS</div>
   <div class="folder-tools">
    <button class="toolbtn" id="emaBtn">EMA 20</button><button class="toolbtn" id="ema50Btn">EMA 50</button>
@@ -146,9 +136,6 @@ function init(){
  $('obBtn').onclick=()=>{showOb=!showOb;$('obBtn').classList.toggle('active',showOb);drawZones()};
  $('levelsBtn').onclick=()=>{showLevels=!showLevels;$('levelsBtn').classList.toggle('active',showLevels);updateLevels()};
  $('allBoxesBtn').onclick=()=>{showFvg=showOb=showLevels=true;['fvgBtn','obBtn','levelsBtn'].forEach(id=>$(id).classList.add('active'));$('allBoxesBtn').classList.add('active');updateLevels()};
- const liqButtons={liqBslBtn:'bsl',liqSslBtn:'ssl',liqEqBtn:'eq',liqSweepBtn:'sweep',liqPdBtn:'pd',liqSessionBtn:'session',liqPrevBtn:'prev'};
- Object.entries(liqButtons).forEach(([id,key])=>$(id).onclick=()=>{liq[key]=!liq[key];$(id).classList.toggle('active',liq[key]);updateLiquidityLines()});
- $('liqAllBtn').onclick=()=>{Object.keys(liq).forEach(k=>liq[k]=true);Object.entries(liqButtons).forEach(([id])=>$(id).classList.add('active'));$('liqAllBtn').classList.add('active');updateLiquidityLines()};
  setupDrawing();
 }
 function toggle(id,series){let on=!series.options().visible;series.applyOptions({visible:on});$(id).classList.toggle('active',on)}
@@ -213,7 +200,7 @@ function updateSmcMarkers(){
 function updateLevels(){
  lines.forEach(l=>{try{candleSeries.removePriceLine(l)}catch(e){}});lines=[];
  if(showLevels&&candles.length){let p=pivots(candles),hi=p.hi.at(-1),lo=p.lo.at(-1);if(hi)lines.push(candleSeries.createPriceLine({price:hi.v,color:'#ff647c',lineWidth:1,lineStyle:2,axisLabelVisible:true,title:'Swing high'}));if(lo)lines.push(candleSeries.createPriceLine({price:lo.v,color:'#20c997',lineWidth:1,lineStyle:2,axisLabelVisible:true,title:'Swing low'}))}
- updateLiquidityLines();drawZones();updateSmcMarkers();
+ drawZones();updateSmcMarkers();
 }
 function updateLiquidityLines(){
  liquidityLines.forEach(l=>{try{candleSeries.removePriceLine(l)}catch(e){}});liquidityLines=[];
