@@ -90,7 +90,7 @@
   <button class="al-btn" data-al="equal">EQH / EQL</button><button class="al-btn" data-al="sweeps">Sweeps</button>
   <button class="al-btn" data-al="internal">Internal Liquidity</button><button class="al-btn" data-al="external">External Liquidity</button>
   <button class="al-btn" data-al="void">Liquidity Void</button><button class="al-btn" data-al="sfp">SFP</button>
-  <button class="al-btn" data-al="turtle">Turtle Soup</button><button class="al-btn" data-al="runs">Liquidity Run</button>
+  <button class="al-btn" data-al="turtle">Fake Breakout</button><button class="al-btn" data-al="runs">Liquidity Run</button>
   <button class="al-btn" data-al="all">All ON / OFF</button>
  </div>
  <div class="al-readout" id="alReadout">Loading candle-based liquidity estimates…</div>
@@ -450,9 +450,9 @@ document.querySelectorAll('.tool-folder > .folder-title').forEach(function(title
 const root=document.getElementById('advancedLiquidity');if(!root)return;
 const $=id=>document.getElementById(id);
 const state={bsl:true,ssl:true,equal:true,sweeps:true,internal:true,external:true,void:true,sfp:true,turtle:true,runs:true};
-const labels={bsl:'BSL',ssl:'SSL',equal:'EQH / EQL',sweeps:'Sweeps',internal:'Internal EQ',external:'External H/L',void:'Liquidity Void',sfp:'SFP',turtle:'Turtle Soup',runs:'Liquidity Run'};
+const labels={bsl:'BSL',ssl:'SSL',equal:'EQH / EQL',sweeps:'Sweeps',internal:'Internal EQ',external:'External H/L',void:'Liquidity Void',sfp:'SFP',turtle:'Fake Breakout',runs:'Liquidity Run'};
 const colors={bsl:'#55b8ff',ssl:'#ff9aaa',equal:'#b58cff',sweeps:'#f3bd55',internal:'#b58cff',external:'#7bd3ff',void:'#c39bff',sfp:'#f3bd55',turtle:'#ffbd69',runs:'#7bd3ff'};
-const words={ur:{'ADVANCED LIQUIDITY ENGINE · V2':'ایڈوانسڈ لیکویڈیٹی انجن · V2','Language':'زبان','BSL':'بائی سائیڈ لیکویڈیٹی','SSL':'سیل سائیڈ لیکویڈیٹی','EQH / EQL':'برابر ہائی / لو','Sweeps':'لیکویڈیٹی سویپس','Internal Liquidity':'اندرونی لیکویڈیٹی','External Liquidity':'بیرونی لیکویڈیٹی','Liquidity Void':'لیکویڈیٹی وائیڈ','SFP':'سوئنگ فیلئر پیٹرن','Turtle Soup':'ٹرٹل سوپ','Liquidity Run':'لیکویڈیٹی رن','All ON / OFF':'سب آن / آف'},hi:{'ADVANCED LIQUIDITY ENGINE · V2':'एडवांस्ड लिक्विडिटी इंजन · V2','Language':'भाषा','BSL':'बाय साइड लिक्विडिटी','SSL':'सेल साइड लिक्विडिटी','EQH / EQL':'समान हाई / लो','Sweeps':'लिक्विडिटी स्वीप','Internal Liquidity':'आंतरिक लिक्विडिटी','External Liquidity':'बाहरी लिक्विडिटी','Liquidity Void':'लिक्विडिटी वॉइड','SFP':'स्विंग फेल्यर पैटर्न','Turtle Soup':'टर्टल सूप','Liquidity Run':'लिक्विडिटी रन','All ON / OFF':'सभी ऑन / ऑफ'}};
+const words={ur:{'ADVANCED LIQUIDITY ENGINE · V2':'ایڈوانسڈ لیکویڈیٹی انجن · V2','Language':'زبان','BSL':'بائی سائیڈ لیکویڈیٹی','SSL':'سیل سائیڈ لیکویڈیٹی','EQH / EQL':'برابر ہائی / لو','Sweeps':'لیکویڈیٹی سویپس','Internal Liquidity':'اندرونی لیکویڈیٹی','External Liquidity':'بیرونی لیکویڈیٹی','Liquidity Void':'لیکویڈیٹی وائیڈ','SFP':'سوئنگ فیلئر پیٹرن','Fake Breakout':'فیک بریک آؤٹ','Liquidity Run':'لیکویڈیٹی رن','All ON / OFF':'سب آن / آف'},hi:{'ADVANCED LIQUIDITY ENGINE · V2':'एडवांस्ड लिक्विडिटी इंजन · V2','Language':'भाषा','BSL':'बाय साइड लिक्विडिटी','SSL':'सेल साइड लिक्विडिटी','EQH / EQL':'समान हाई / लो','Sweeps':'लिक्विडिटी स्वीप','Internal Liquidity':'आंतरिक लिक्विडिटी','External Liquidity':'बाहरी लिक्विडिटी','Liquidity Void':'लिक्विडिटी वॉइड','SFP':'स्विंग फेल्यर पैटर्न','Fake Breakout':'फेक ब्रेकआउट','Liquidity Run':'लिक्विडिटी रन','All ON / OFF':'सभी ऑन / ऑफ'}};
 let lang='en',ownedLines=[],lastSignature='',refreshTimer=null;
 function chartApi(){try{return window.__aiTradingChartApi?.()}catch(e){return null}}
 function pivot(a,i,side,span=3){for(let j=Math.max(0,i-span);j<=Math.min(a.length-1,i+span);j++){if(j===i)continue;if(side==='h'&&a[j].high>=a[i].high)return false;if(side==='l'&&a[j].low<=a[i].low)return false;}return true;}
@@ -482,7 +482,7 @@ function compute(a){
  equal(swingsH,'EQH');equal(swingsL,'EQL');
 
  // Separate definitions: short-range sweep, confirmed swing-failure pattern,
- // 20-bar Turtle Soup false breakout, and genuine close-through liquidity run.
+ // 20-bar Fake Breakout false breakout, and genuine close-through liquidity run.
  const first=Math.max(20,n-32);
  let sweep=null,sfpEvent=null,turtleEvent=null,runEvent=null;
  for(let i=n-2;i>=first;i--){
@@ -492,8 +492,8 @@ function compute(a){
   const hi10=Math.max(...prior10.map(x=>x.high)),lo10=Math.min(...prior10.map(x=>x.low));
   if(!sweep&&c.high>hi10&&c.close<hi10)sweep={price:hi10,label:'HIGH SWEEP · BEARISH',index:i,side:'down'};
   if(!sweep&&c.low<lo10&&c.close>lo10)sweep={price:lo10,label:'LOW SWEEP · BULLISH',index:i,side:'up'};
-  if(!turtleEvent&&c.high>hi20&&c.close<hi20)turtleEvent={price:hi20,label:'TURTLE SOUP · BEARISH',index:i,side:'down'};
-  if(!turtleEvent&&c.low<lo20&&c.close>lo20)turtleEvent={price:lo20,label:'TURTLE SOUP · BULLISH',index:i,side:'up'};
+  if(!turtleEvent&&c.high>hi20&&c.close<hi20)turtleEvent={price:hi20,label:'FAKE BREAKOUT · BEARISH',index:i,side:'down'};
+  if(!turtleEvent&&c.low<lo20&&c.close>lo20)turtleEvent={price:lo20,label:'FAKE BREAKOUT · BULLISH',index:i,side:'up'};
   if(!runEvent&&c.high>hi20&&c.close>hi20)runEvent={price:hi20,label:'BUY-SIDE LIQUIDITY RUN · BULLISH',index:i};
   if(!runEvent&&c.low<lo20&&c.close<lo20)runEvent={price:lo20,label:'SELL-SIDE LIQUIDITY RUN · BEARISH',index:i};
   const priorHigh=swingsH.filter(x=>x.i<i).slice(-1)[0];
@@ -572,11 +572,11 @@ function update(){
   const labels=[...new Set(eventLevels.map(x=>x.label))];
   notes.push('Recent completed-candle events: '+labels.join(' · ')+'.');
  }else{
-  notes.push('No sweep, SFP, Turtle Soup or liquidity-run candidate found in the latest 30 completed candles.');
+  notes.push('No sweep, SFP, Fake Breakout or liquidity-run candidate found in the latest 30 completed candles.');
  }
  const range=a.slice(-101,-1),hi=Math.max(...range.map(x=>x.high)),lo=Math.min(...range.map(x=>x.low));
  notes.push('100-candle range: '+lo.toFixed(2)+' – '+hi.toFixed(2)+'; midpoint: '+((hi+lo)/2).toFixed(2)+'.');
- notes.push('Each detected V2 concept is shown in its own compact box. Sweep, SFP, Turtle Soup, and Liquidity Run boxes appear only when their candle conditions are detected. '+api.symbol+' · '+api.timeframe+'.');
+ notes.push('Each detected V2 concept is shown in its own compact box. Sweep, SFP, Fake Breakout, and Liquidity Run boxes appear only when their candle conditions are detected. '+api.symbol+' · '+api.timeframe+'.');
  $('alReadout').textContent=notes.join(' ');
 }
 function setLanguage(){
