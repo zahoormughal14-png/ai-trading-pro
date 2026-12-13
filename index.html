@@ -16,6 +16,18 @@
 .h1-detector{margin-top:12px;overflow:hidden}.h1-panelhead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.h1-status{font-size:10px;color:var(--muted);font-weight:500}.h1-content{padding:10px}.h1-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.h1-info{background:#101b2a;border:1px solid var(--line);border-radius:9px;padding:11px;min-width:0}.h1-info h2{font-size:11px;color:var(--muted);margin:0 0 9px;font-weight:700}.h1-value{font-size:15px;font-weight:750;line-height:1.4;overflow-wrap:anywhere}.h1-desc{font-size:11px;color:var(--muted);line-height:1.5;margin-top:6px;overflow-wrap:anywhere}.h1-levelrow{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #1b293b;font-size:12px}.h1-levelrow:last-child{border:0}.h1-levelrow span:first-child{color:var(--muted)}.h1-levelrow b{text-align:right}.h1-pill{display:inline-block;padding:4px 7px;border-radius:20px;background:#1b2c42;color:#c8d9ee;font-size:10px;margin:3px 3px 0 0}.h1-log{display:grid;gap:7px;padding:10px}.h1-event{background:#142338;border-left:3px solid var(--blue);padding:9px;border-radius:6px;font-size:11px;line-height:1.5}.h1-foot{padding:5px 2px 2px;color:var(--muted);font-size:10px;line-height:1.5}
 @media(max-width:600px){.h1-cards{grid-template-columns:1fr}.h1-panelhead{align-items:flex-start}.h1-status{width:100%;order:3}}
 </style>
+<style id="ADVANCED_LIQUIDITY_ENGINE_V2">
+#advancedLiquidity{border-top:1px solid var(--line);padding:10px;background:#0b1522}
+#advancedLiquidity .al-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+#advancedLiquidity .al-title{font-weight:800;color:#9bd0ff}
+#advancedLiquidity .al-controls{display:flex;gap:6px;flex-wrap:wrap}
+#advancedLiquidity .al-btn{background:#142033;color:var(--text);border:1px solid #26364d;border-radius:6px;padding:7px 9px;font-size:11px}
+#advancedLiquidity .al-btn.on{background:#173e60;border-color:#397fba;color:#9bd0ff}
+#advancedLiquidity .al-readout{font-size:11px;color:var(--muted);line-height:1.6;margin-top:8px}
+#advancedLiquidity .al-legend{display:flex;gap:10px;flex-wrap:wrap;color:#aab8ca;font-size:10px;margin-top:7px}
+#advancedLiquidity .al-legend span:before{content:"";display:inline-block;width:9px;height:3px;margin:0 4px 2px 0;background:currentColor}
+#alOverlay{position:absolute;inset:4px;z-index:11;pointer-events:none}
+</style>
 </head>
 <body>
 <header class="top"><div class="brand">AI TRADING <span>PRO</span></div><div class="live" id="status">● CONNECTING</div></header>
@@ -54,13 +66,27 @@
  <div class="tool-folder">
   <div class="folder-title">📁 INDICATORS</div>
   <div class="folder-tools">
-   <button class="toolbtn" id="emaBtn">EMA 20</button><button class="toolbtn" id="ema50Btn">EMA 50</button>
-   <button class="toolbtn" id="smaBtn">SMA 20</button><button class="toolbtn" id="bbBtn">Bollinger Bands</button>
-   <button class="toolbtn" id="rsiBtn">RSI 14</button><button class="toolbtn" id="macdBtn">MACD</button><button class="toolbtn" id="volumeBtn">Volume</button>
+   <button class="toolbtn active" id="emaBtn">EMA 20</button><button class="toolbtn active" id="ema50Btn">EMA 50</button>
+   <button class="toolbtn active" id="smaBtn">SMA 20</button><button class="toolbtn active" id="bbBtn">Bollinger Bands</button>
+   <button class="toolbtn active" id="rsiBtn">RSI 14</button><button class="toolbtn active" id="macdBtn">MACD</button><button class="toolbtn active" id="volumeBtn">Volume</button>
   </div>
   <div class="note" id="indicatorStatus">EMA/SMA/Bollinger are overlaid on the price chart. RSI and MACD values appear in the analysis panel.</div>
  </div>
- <div class="tool-folder">
+ <section id="advancedLiquidity" aria-label="Advanced liquidity engine">
+ <div class="al-head"><div class="al-title">ADVANCED LIQUIDITY ENGINE · V2</div><label style="font-size:11px;color:var(--muted)">Language <select id="alLang" class="toolbtn" style="padding:5px"><option value="en" selected>English</option><option value="ur">اردو</option><option value="hi">हिन्दी</option></select></label></div>
+ <div class="al-controls" id="alControls">
+  <button class="al-btn on" data-al="bsl">BSL</button><button class="al-btn on" data-al="ssl">SSL</button>
+  <button class="al-btn on" data-al="equal">EQH / EQL</button><button class="al-btn on" data-al="sweeps">Sweeps</button>
+  <button class="al-btn on" data-al="internal">Internal Liquidity</button><button class="al-btn on" data-al="external">External Liquidity</button>
+  <button class="al-btn on" data-al="void">Liquidity Void</button><button class="al-btn on" data-al="sfp">SFP</button>
+  <button class="al-btn on" data-al="turtle">Turtle Soup</button><button class="al-btn on" data-al="runs">Liquidity Run</button>
+  <button class="al-btn" data-al="all">All ON / OFF</button>
+ </div>
+ <div class="al-readout" id="alReadout">Loading candle-based liquidity estimates…</div>
+ <div class="al-legend"><span style="color:#55b8ff">BSL / EQH</span><span style="color:#ff9aaa">SSL / EQL</span><span style="color:#f3bd55">Sweep / SFP</span><span style="color:#b58cff">Void</span></div>
+ <p class="note">Educational candle-pattern estimates only. Equal highs/lows and liquidity concepts are heuristic, not evidence of hidden orders or guaranteed market direction. No trade execution.</p>
+</section>
+<div class="tool-folder">
   <div class="folder-title">📁 MARKING TOOLS</div>
   <div class="folder-tools">
    <button class="toolbtn" data-draw="trend">Trend Line</button><button class="toolbtn" data-draw="horizontal">Horizontal</button>
@@ -72,7 +98,7 @@
  </div>
  <div class="toolbar"><button class="toolbtn" id="resetBtn">Fit Chart</button></div>
  <div class="chartbox"><div id="chart"></div><div class="zone-overlay" id="zoneOverlay"></div><div class="drawing-overlay" id="drawingOverlay"></div></div>
- <div class="legend"><span><i style="background:#20c997"></i>Bullish FVG</span><span><i style="background:#ff647c"></i>Bearish FVG</span><span><i style="background:#4b9cff"></i>Bullish OB</span><span><i style="background:#b58cff"></i>Bearish OB</span></div><div class="indicator-panel" id="rsiPanel"><h4>RSI 14 <span class="indicator-value" id="rsiChartValue">Waiting for data</span></h4><div id="rsiChart" class="indicator-chart"></div></div><div class="indicator-panel" id="macdPanel"><h4>MACD 12, 26, 9 <span class="indicator-value" id="macdChartValue">Waiting for data</span></h4><div id="macdChart" class="indicator-chart"></div></div>
+ <div class="legend"><span><i style="background:#20c997"></i>Bullish FVG</span><span><i style="background:#ff647c"></i>Bearish FVG</span><span><i style="background:#4b9cff"></i>Bullish OB</span><span><i style="background:#b58cff"></i>Bearish OB</span></div><div class="indicator-panel" id="rsiPanel" style="display:block"><h4>RSI 14 <span class="indicator-value" id="rsiChartValue">Waiting for data</span></h4><div id="rsiChart" class="indicator-chart"></div></div><div class="indicator-panel" id="macdPanel" style="display:block"><h4>MACD 12, 26, 9 <span class="indicator-value" id="macdChartValue">Waiting for data</span></h4><div id="macdChart" class="indicator-chart"></div></div>
 </section>
 <aside class="rightcol">
  <section class="panel"><h3>SMART MARKET ANALYSIS</h3><div class="panelbody">
@@ -85,7 +111,7 @@
 </aside>
 </div>
 
-<section class="panel h1-detector" id="h1Detector"><div class="panelhead h1-panelhead"><span>H1 MARKET FORMULA DETECTOR · COMPLETED 1H CANDLES</span><label style="display:flex;align-items:center;gap:5px;font-size:12px">Language <select id="h1-language" class="toolbtn" style="padding:6px"><option value="ur">اردو</option><option value="hi">हिन्दी</option><option value="en">English</option></select></label><span class="h1-status" id="h1-status">Waiting for H1 data…</span><button class="toolbtn" id="h1-refresh">Refresh H1</button></div><div class="h1-content">
+<section class="panel h1-detector" id="h1Detector"><div class="panelhead h1-panelhead"><span>H1 MARKET FORMULA DETECTOR · COMPLETED 1H CANDLES</span><label style="display:flex;align-items:center;gap:5px;font-size:12px">Language <select id="h1-language" class="toolbtn" style="padding:6px"><option value="en" selected>English</option><option value="ur">اردو</option><option value="hi">हिन्दी</option></select></label><span class="h1-status" id="h1-status">Waiting for H1 data…</span><button class="toolbtn" id="h1-refresh">Refresh H1</button></div><div class="h1-content">
 <div class="h1-cards">
   <section class="h1-info"><h2>MARKET FORMULA DETECTOR</h2><div class="h1-value" id="h1-formula">Analyzing…</div><div class="h1-desc" id="h1-formulaWhy">Waiting for H1 market data.</div><div id="h1-formulaTags"></div></section>
   <section class="h1-info"><h2>SMART MARKET ANALYSIS</h2><div class="h1-levelrow"><span>Structure</span><b id="h1-structure">—</b></div><div class="h1-levelrow"><span>EMA 20 trend</span><b id="h1-ema">—</b></div><div class="h1-levelrow"><span>Momentum</span><b id="h1-momentum">—</b></div><div class="h1-levelrow"><span>Range phase</span><b id="h1-phase">—</b></div><div class="h1-desc" id="h1-smartWhy">Calculated from recent H1 candles.</div></section>
@@ -106,7 +132,7 @@
 'use strict';
 const $=id=>document.getElementById(id);
 let symbol='BTCUSDT',tf='15m',candles=[],chart,candleSeries,ema20,ema50,sma20,bbUpper,bbLower,volumeSeries,rsiChart,rsiSeries,macdChart,macdLineSeries,macdSignalSeries,macdHistSeries,ws=null,loadId=0,lines=[];
-let showFvg=true,showOb=true,showLevels=true,showSma=false,showBB=false,showVolume=false,showRSI=false,showMACD=false;
+let showFvg=true,showOb=true,showLevels=true,showSma=true,showBB=true,showVolume=true,showRSI=true,showMACD=true;
 let liquidityLines=[],liq={bsl:true,ssl:true,eq:true,sweep:true,pd:true,session:false,prev:true};
 let smc={structure:false,mss:false,displacement:false,inducement:false};
 let activeDraw=null,drawStart=null,drawings=[];
@@ -115,10 +141,10 @@ const fmt=n=>Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFr
 function init(){
  chart=LightweightCharts.createChart($('chart'),{autoSize:true,layout:{background:{color:'#0e1624'},textColor:'#91a1b7'},grid:{vertLines:{color:'#182437'},horzLines:{color:'#182437'}},rightPriceScale:{borderColor:'#26364b'},timeScale:{borderColor:'#26364b',timeVisible:true},crosshair:{mode:0},handleScroll:{mouseWheel:true,pressedMouseMove:true,horzTouchDrag:true,vertTouchDrag:true},handleScale:{mouseWheel:true,pinch:true,axisPressedMouseMove:true}});
  candleSeries=chart.addCandlestickSeries({upColor:'#20c997',downColor:'#ff647c',borderUpColor:'#20c997',borderDownColor:'#ff647c',wickUpColor:'#20c997',wickDownColor:'#ff647c'});
- ema20=chart.addLineSeries({color:'#f3bd55',lineWidth:2,visible:false,priceLineVisible:false,lastValueVisible:false});
- ema50=chart.addLineSeries({color:'#55b8ff',lineWidth:1,visible:false,priceLineVisible:false,lastValueVisible:false});
- sma20=chart.addLineSeries({color:'#d58cff',lineWidth:2,visible:false,priceLineVisible:false,lastValueVisible:false});
- bbUpper=chart.addLineSeries({color:'#8c9bb0',lineWidth:1,lineStyle:2,visible:false,priceLineVisible:false,lastValueVisible:false});
+ ema20=chart.addLineSeries({color:'#f3bd55',lineWidth:2,visible:true,priceLineVisible:false,lastValueVisible:false});
+ ema50=chart.addLineSeries({color:'#55b8ff',lineWidth:1,visible:true,priceLineVisible:false,lastValueVisible:false});
+ sma20=chart.addLineSeries({color:'#d58cff',lineWidth:2,visible:true,priceLineVisible:false,lastValueVisible:false});
+ bbUpper=chart.addLineSeries({color:'#8c9bb0',lineWidth:1,lineStyle:2,visible:true,priceLineVisible:false,lastValueVisible:false});
  bbLower=chart.addLineSeries({color:'#8c9bb0',lineWidth:1,lineStyle:2,visible:false,priceLineVisible:false,lastValueVisible:false});
  volumeSeries=chart.addHistogramSeries({priceFormat:{type:'volume'},priceScaleId:'volume',visible:false,lastValueVisible:false});
  chart.priceScale('volume').applyOptions({scaleMargins:{top:.82,bottom:0},visible:false});
@@ -296,7 +322,7 @@ hi:{
 'Language':'भाषा','H1 MARKET FORMULA DETECTOR · COMPLETED 1H CANDLES':'H1 मार्केट फ़ॉर्मूला डिटेक्टर · पूरी 1 घंटे की कैंडल्स','Waiting for H1 data…':'H1 डेटा का इंतज़ार है…','Refresh H1':'H1 रीफ़्रेश करें','MARKET FORMULA DETECTOR':'मार्केट फ़ॉर्मूला डिटेक्टर','Analyzing…':'विश्लेषण जारी है…','Waiting for H1 market data.':'H1 मार्केट डेटा का इंतज़ार है।','SMART MARKET ANALYSIS':'स्मार्ट मार्केट विश्लेषण','Structure':'मार्केट स्ट्रक्चर','EMA 20 trend':'EMA 20 ट्रेंड','Momentum':'मोमेंटम','Range phase':'रेंज चरण','Calculated from recent H1 candles.':'हाल की H1 कैंडल्स से गणना।','SMC MARKET LEVELS':'SMC मार्केट लेवल्स','Recent swing high':'हाल का स्विंग हाई','Recent swing low':'हाल का स्विंग लो','Previous H1 high':'पिछला H1 हाई','Previous H1 low':'पिछला H1 लो','LIQUIDITY DETECTOR':'लिक्विडिटी डिटेक्टर','Checking recent highs and lows for a wick sweep and close back inside.':'हाल के हाई और लो पर विक स्वीप और वापस अंदर क्लोज़ होने की जाँच।','FVG / IMBALANCE':'FVG / असंतुलन','Checking recent three-candle formations.':'हाल की तीन कैंडल संरचनाओं की जाँच।','ORDER BLOCK CANDIDATE':'ऑर्डर ब्लॉक की संभावना','A candle-pattern estimate, not proof of institutional orders.':'कैंडल पैटर्न का अनुमान, संस्थागत ऑर्डर का प्रमाण नहीं।','ACCUMULATION / DISTRIBUTION CHECK':'एक्यूम्यूलेशन / डिस्ट्रीब्यूशन जाँच','Range and volume context; accumulation/distribution cannot be confirmed from candles alone.':'रेंज और वॉल्यूम का संदर्भ; केवल कैंडल्स से इसकी पुष्टि नहीं होती।','CONFIRMATION CHECKLIST':'पुष्टि चेकलिस्ट','Waiting for data…':'डेटा का इंतज़ार है…','H1 DETECTION LOG':'H1 डिटेक्शन लॉग','Waiting for live data…':'लाइव डेटा का इंतज़ार है…','Educational analysis only. These are simplified candle-based estimates, not proof of market intent or guaranteed future movement. No trade execution.':'केवल शैक्षिक विश्लेषण। ये कैंडल-आधारित अनुमान हैं, मार्केट की मंशा या भविष्य की चाल का प्रमाण नहीं। कोई ट्रेड निष्पादन नहीं।',
 'Range / unclear':'रेंज / स्पष्ट नहीं','Bullish BOS candidate':'बुलिश BOS की संभावना','Bearish BOS candidate':'बेयरिश BOS की संभावना','Lower highs and lower lows':'लोअर हाई और लोअर लो','Higher highs and higher lows':'हायर हाई और हायर लो','No clear sweep':'स्पष्ट स्वीप नहीं','Buy-side sweep candidate':'बाय-साइड लिक्विडिटी स्वीप की संभावना','Sell-side sweep candidate':'सेल-साइड लिक्विडिटी स्वीप की संभावना','No fresh FVG':'नया FVG नहीं','Bullish FVG candidate':'बुलिश FVG की संभावना','Bearish FVG candidate':'बेयरिश FVG की संभावना','No clear candidate':'स्पष्ट संभावना नहीं','Bullish OB candidate':'बुलिश OB की संभावना','Bearish OB candidate':'बेयरिश OB की संभावना','Positive last-candle momentum':'आखिरी कैंडल का पॉज़िटिव मोमेंटम','Negative last-candle momentum':'आखिरी कैंडल का नेगेटिव मोमेंटम','Flat last-candle momentum':'आखिरी कैंडल का स्थिर मोमेंटम','Expansion / volatility rising':'विस्तार / उतार-चढ़ाव बढ़ रहा है','Compression / range tightening':'सिकुड़ाव / रेंज संकरी हो रही है','Balanced / normal range':'संतुलित / सामान्य रेंज','Mixed conditions — no dominant formula':'मिले-जुले संकेत — कोई प्रमुख फ़ॉर्मूला नहीं','Buy-side liquidity sweep → watch for bearish confirmation':'बाय-साइड लिक्विडिटी स्वीप → बेयरिश पुष्टि देखें','Sell-side liquidity sweep → watch for bullish confirmation':'सेल-साइड लिक्विडिटी स्वीप → बुलिश पुष्टि देखें','Bullish displacement + FVG':'बुलिश डिस्प्लेसमेंट + FVG','Bearish displacement + FVG':'बेयरिश डिस्प्लेसमेंट + FVG','Range compression':'रेंज सिकुड़ाव','Above':'ऊपर','Below':'नीचे','Updated':'अपडेट','Updating H1 analysis…':'H1 विश्लेषण अपडेट हो रहा है…','H1 data error:':'H1 डेटा त्रुटि:'
 }};
-let h1Lang=localStorage.getItem('aiTradingH1Lang')||'ur';
+let h1Lang='en';
 function h1Translate(str){if(h1Lang==='en')return str;let d=h1Dict[h1Lang]||{};return Object.keys(d).sort((a,b)=>b.length-a.length).reduce((v,k)=>v.split(k).join(d[k]),str);}
 function applyH1Language(){const root=document.getElementById('h1Detector');if(!root)return;const walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=walk.nextNode()){if(!n.__h1English)n.__h1English=n.nodeValue;n.nodeValue=h1Translate(n.__h1English);}root.style.direction=h1Lang==='ur'?'rtl':'ltr';root.querySelector('.h1-panelhead').style.direction='ltr';}
 const langSelect=document.getElementById('h1-language');langSelect.value=h1Lang;langSelect.addEventListener('change',()=>{h1Lang=langSelect.value;localStorage.setItem('aiTradingH1Lang',h1Lang);applyH1Language();});
@@ -385,32 +411,8 @@ document.querySelectorAll('.tool-folder > .folder-title').forEach(function(title
 });
 </script>
 
-<style id="ADVANCED_LIQUIDITY_ENGINE_V2">
-#advancedLiquidity{border-top:1px solid var(--line);padding:10px;background:#0b1522}
-#advancedLiquidity .al-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
-#advancedLiquidity .al-title{font-weight:800;color:#9bd0ff}
-#advancedLiquidity .al-controls{display:flex;gap:6px;flex-wrap:wrap}
-#advancedLiquidity .al-btn{background:#142033;color:var(--text);border:1px solid #26364d;border-radius:6px;padding:7px 9px;font-size:11px}
-#advancedLiquidity .al-btn.on{background:#173e60;border-color:#397fba;color:#9bd0ff}
-#advancedLiquidity .al-readout{font-size:11px;color:var(--muted);line-height:1.6;margin-top:8px}
-#advancedLiquidity .al-legend{display:flex;gap:10px;flex-wrap:wrap;color:#aab8ca;font-size:10px;margin-top:7px}
-#advancedLiquidity .al-legend span:before{content:"";display:inline-block;width:9px;height:3px;margin:0 4px 2px 0;background:currentColor}
-#alOverlay{position:absolute;inset:4px;z-index:11;pointer-events:none}
-</style>
-<section id="advancedLiquidity" aria-label="Advanced liquidity engine">
- <div class="al-head"><div class="al-title">ADVANCED LIQUIDITY ENGINE · V2</div><label style="font-size:11px;color:var(--muted)">Language <select id="alLang" class="toolbtn" style="padding:5px"><option value="ur">اردو</option><option value="hi">हिन्दी</option><option value="en">English</option></select></label></div>
- <div class="al-controls" id="alControls">
-  <button class="al-btn on" data-al="bsl">BSL</button><button class="al-btn on" data-al="ssl">SSL</button>
-  <button class="al-btn on" data-al="equal">EQH / EQL</button><button class="al-btn on" data-al="sweeps">Sweeps</button>
-  <button class="al-btn on" data-al="internal">Internal Liquidity</button><button class="al-btn on" data-al="external">External Liquidity</button>
-  <button class="al-btn on" data-al="void">Liquidity Void</button><button class="al-btn on" data-al="sfp">SFP</button>
-  <button class="al-btn on" data-al="turtle">Turtle Soup</button><button class="al-btn on" data-al="runs">Liquidity Run</button>
-  <button class="al-btn" data-al="all">All ON / OFF</button>
- </div>
- <div class="al-readout" id="alReadout">Loading candle-based liquidity estimates…</div>
- <div class="al-legend"><span style="color:#55b8ff">BSL / EQH</span><span style="color:#ff9aaa">SSL / EQL</span><span style="color:#f3bd55">Sweep / SFP</span><span style="color:#b58cff">Void</span></div>
- <p class="note">Educational candle-pattern estimates only. Equal highs/lows and liquidity concepts are heuristic, not evidence of hidden orders or guaranteed market direction. No trade execution.</p>
-</section>
+
+
 <script>
 (()=>{
 'use strict';
@@ -420,7 +422,7 @@ const state={bsl:true,ssl:true,equal:true,sweeps:true,internal:true,external:tru
 const labels={bsl:'BSL',ssl:'SSL',equal:'EQH / EQL',sweeps:'Sweeps',internal:'Internal EQ',external:'External H/L',void:'Liquidity Void',sfp:'SFP',turtle:'Turtle Soup',runs:'Liquidity Run'};
 const colors={bsl:'#55b8ff',ssl:'#ff9aaa',equal:'#b58cff',sweeps:'#f3bd55',internal:'#b58cff',external:'#7bd3ff',void:'#c39bff',sfp:'#f3bd55',turtle:'#ffbd69',runs:'#7bd3ff'};
 const words={ur:{'ADVANCED LIQUIDITY ENGINE · V2':'ایڈوانسڈ لیکویڈیٹی انجن · V2','Language':'زبان','BSL':'بائی سائیڈ لیکویڈیٹی','SSL':'سیل سائیڈ لیکویڈیٹی','EQH / EQL':'برابر ہائی / لو','Sweeps':'لیکویڈیٹی سویپس','Internal Liquidity':'اندرونی لیکویڈیٹی','External Liquidity':'بیرونی لیکویڈیٹی','Liquidity Void':'لیکویڈیٹی وائیڈ','SFP':'سوئنگ فیلئر پیٹرن','Turtle Soup':'ٹرٹل سوپ','Liquidity Run':'لیکویڈیٹی رن','All ON / OFF':'سب آن / آف'},hi:{'ADVANCED LIQUIDITY ENGINE · V2':'एडवांस्ड लिक्विडिटी इंजन · V2','Language':'भाषा','BSL':'बाय साइड लिक्विडिटी','SSL':'सेल साइड लिक्विडिटी','EQH / EQL':'समान हाई / लो','Sweeps':'लिक्विडिटी स्वीप','Internal Liquidity':'आंतरिक लिक्विडिटी','External Liquidity':'बाहरी लिक्विडिटी','Liquidity Void':'लिक्विडिटी वॉइड','SFP':'स्विंग फेल्यर पैटर्न','Turtle Soup':'टर्टल सूप','Liquidity Run':'लिक्विडिटी रन','All ON / OFF':'सभी ऑन / ऑफ'}};
-let lang='ur',ownedLines=[],lastSignature='',refreshTimer=null;
+let lang='en',ownedLines=[],lastSignature='',refreshTimer=null;
 function chartApi(){try{return window.__aiTradingChartApi?.()}catch(e){return null}}
 function pivot(a,i,side,span=3){for(let j=Math.max(0,i-span);j<=Math.min(a.length-1,i+span);j++){if(j===i)continue;if(side==='h'&&a[j].high>=a[i].high)return false;if(side==='l'&&a[j].low<=a[i].low)return false;}return true;}
 function compute(a){
