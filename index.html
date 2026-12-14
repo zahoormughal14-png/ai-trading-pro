@@ -428,7 +428,7 @@ function redrawDrawings(){
     addHandle(el,index,'p1',x1-Math.min(x1,x2),y1-Math.min(y1,y2));addHandle(el,index,'p2',x2-Math.min(x1,x2),y2-Math.min(y1,y2));
     addHandle(el,index,'move',Math.abs(dx)/2,Math.abs(dy)/2);
    }else{
-    el.classList.add('draw-vector');el.style.left=x1+'px';el.style.top=y1+'px';el.style.width=Math.max(1,Math.hypot(dx,dy))+'px';el.style.height='16px';el.style.transform='rotate('+Math.atan2(dy,dx)+'rad)';
+    el.classList.add('draw-vector');el.style.left=x1+'px';el.style.top=(y1-8)+'px';el.style.width=Math.max(1,Math.hypot(dx,dy))+'px';el.style.height='16px';el.style.transform='rotate('+Math.atan2(dy,dx)+'rad)';
     if(d.type==='arrow'){const a=document.createElement('span');a.className='draw-arrow-head';a.textContent='➤';a.style.left=Math.hypot(dx,dy)+'px';a.style.top='-2px';el.appendChild(a);}
     addHandle(el,index,'p1',0,8);addHandle(el,index,'p2',Math.hypot(dx,dy),8);
    }
