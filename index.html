@@ -842,9 +842,37 @@ function marketContext(){
   liquidityReadout:$('alReadout')?.textContent||'unavailable'
  };
 }
+function offlineAnswer(question){
+ const q=String(question||'').toLowerCase();
+ const language=langKey().split('-')[0];
+ const answers=[
+  {keys:['liquidity','لیکویڈیٹی','لیکویڈٹی','लिक्विडिटी'],ur:'لیکویڈیٹی سے مراد وہ قیمت والے علاقے ہیں جہاں بہت سے مارکیٹ شرکاء کے اسٹاپ یا زیرِ التوا آرڈرز جمع ہو سکتے ہیں۔ چارٹ پر یہ صرف اندازے ہوتے ہیں؛ اصل آرڈرز نظر نہیں آتے۔',hi:'लिक्विडिटी वे मूल्य-क्षेत्र हैं जहाँ कई बाजार प्रतिभागियों के स्टॉप या लंबित ऑर्डर हो सकते हैं। चार्ट पर यह केवल अनुमान है; असली ऑर्डर दिखाई नहीं देते।',en:'Liquidity refers to price areas where many participants may cluster stops or pending orders. Chart markings are estimates; actual orders are not visible.'},
+  {keys:['internal','انٹرنل','आंतरिक'],ur:'Internal liquidity عموماً موجودہ رینج یا سوئنگ کے اندر بننے والی چھوٹی highs اور lows کو کہتے ہیں۔',hi:'Internal liquidity आमतौर पर मौजूदा रेंज या स्विंग के भीतर बने छोटे highs और lows को कहते हैं।',en:'Internal liquidity usually refers to smaller highs and lows formed inside the current range or swing.'},
+  {keys:['external','ایکسٹرنل','बाहरी'],ur:'External liquidity عموماً موجودہ رینج کے باہر موجود نمایاں swing high یا swing low کے آس پاس سمجھی جاتی ہے۔',hi:'External liquidity आमतौर पर मौजूदा रेंज के बाहर मौजूद प्रमुख swing high या swing low के आसपास मानी जाती है।',en:'External liquidity is commonly discussed around significant swing highs or lows outside the current range.'},
+  {keys:['bsl','buy side','buy-side','بی ایس ایل'],ur:'BSL یعنی Buy-Side Liquidity: نمایاں highs کے اوپر والا ممکنہ liquidity area۔ یہ خودکار buy signal نہیں ہے۔',hi:'BSL यानी Buy-Side Liquidity: प्रमुख highs के ऊपर का संभावित liquidity area। यह अपने आप में buy signal नहीं है।',en:'BSL means Buy-Side Liquidity: a potential liquidity area above notable highs. It is not a buy signal.'},
+  {keys:['ssl','sell side','sell-side','ایس ایس ایل'],ur:'SSL یعنی Sell-Side Liquidity: نمایاں lows کے نیچے والا ممکنہ liquidity area۔ یہ خودکار sell signal نہیں ہے۔',hi:'SSL यानी Sell-Side Liquidity: प्रमुख lows के नीचे का संभावित liquidity area। यह अपने आप में sell signal नहीं है।',en:'SSL means Sell-Side Liquidity: a potential liquidity area below notable lows. It is not a sell signal.'},
+  {keys:['fvg','fair value gap'],ur:'FVG یعنی Fair Value Gap تین candles کے درمیان قیمت کا ایسا خلا ہے جہاں ایک طرفہ تیز حرکت ہوئی ہو۔ قیمت بعد میں اس علاقے میں واپس آ سکتی ہے، مگر واپسی یقینی نہیں۔',hi:'FVG यानी Fair Value Gap तीन कैंडल के बीच का ऐसा खाली क्षेत्र है जहाँ तेज एकतरफा चाल हुई हो। कीमत बाद में लौट सकती है, लेकिन इसकी गारंटी नहीं।',en:'FVG (Fair Value Gap) is an imbalance zone identified across three candles after a strong one-sided move. Price may revisit it, but that is not guaranteed.'},
+  {keys:['order block','آرڈر بلاک','ऑर्डर ब्लॉक'],ur:'Order Block عموماً اس آخری مخالف سمت والی candle کا علاقہ ہوتا ہے جس کے بعد مضبوط حرکت یا structure break آئے۔ ہر نشان زدہ OB معتبر نہیں ہوتا۔',hi:'Order Block आमतौर पर उस आखिरी विपरीत दिशा वाली candle का क्षेत्र है जिसके बाद तेज चाल या structure break आए। हर चिन्हित OB भरोसेमंद नहीं होता।',en:'An Order Block is commonly marked around the last opposing candle before a strong move or structure break. Not every detected OB is meaningful.'},
+  {keys:['bos','break of structure'],ur:'BOS یعنی Break of Structure: قیمت کا پچھلے اہم swing high یا low کو توڑنا۔ candle close سے تصدیق زیادہ واضح ہو سکتی ہے۔',hi:'BOS यानी Break of Structure: कीमत का पिछले महत्वपूर्ण swing high या low को तोड़ना। candle close से पुष्टि अधिक स्पष्ट हो सकती है।',en:'BOS (Break of Structure) is a move through a previous significant swing high or low. A candle close can provide clearer confirmation.'},
+  {keys:['choch','change of character','چوچ'],ur:'CHoCH یعنی Change of Character: مارکیٹ کے موجودہ structure میں ممکنہ تبدیلی کا ابتدائی اشارہ؛ یہ اکیلا trend reversal ثابت نہیں کرتا۔',hi:'CHoCH यानी Change of Character: मौजूदा market structure में संभावित बदलाव का शुरुआती संकेत; यह अकेले trend reversal साबित नहीं करता।',en:'CHoCH (Change of Character) is an early sign of a possible shift in market structure; alone, it does not prove a reversal.'},
+  {keys:['sweep','liquidity sweep','سوئپ','स्वीप'],ur:'Liquidity Sweep اس وقت کہا جاتا ہے جب قیمت کسی نمایاں high یا low سے آگے جا کر واپس اس کے اندر بند ہو۔ یہ صرف ایک ممکنہ pattern ہے۔',hi:'Liquidity Sweep तब कहा जाता है जब कीमत किसी प्रमुख high या low से आगे जाकर वापस उसके अंदर बंद हो। यह केवल एक संभावित pattern है।',en:'A liquidity sweep is when price moves beyond a notable high or low and then closes back inside. It is a possible pattern, not proof of intent.'},
+  {keys:['turtle soup','fake breakout','فیک بریکआؤٹ','فیک بریک آؤٹ'],ur:'Turtle Soup یا Fake Breakout میں قیمت پچھلا high/low توڑتی ہے مگر پھر واپس رینج میں آ جاتی ہے۔ ہر false break پر ایک جیسا ردعمل نہیں ہوتا۔',hi:'Turtle Soup या Fake Breakout में कीमत पिछला high/low तोड़ती है और फिर रेंज में लौट आती है। हर false break का परिणाम एक जैसा नहीं होता।',en:'Turtle Soup or a fake breakout describes price breaking a prior high/low and then returning into the range. Outcomes vary.'},
+  {keys:['premium','discount','پریمیم','ڈسکاؤنٹ'],ur:'Premium/Discount کسی منتخب رینج کے midpoint کے مقابلے میں قیمت کی جگہ بتاتا ہے: midpoint سے اوپر premium اور نیچے discount۔ رینج بدلنے سے نتیجہ بھی بدلتا ہے۔',hi:'Premium/Discount चुनी हुई रेंज के midpoint के मुकाबले कीमत की स्थिति बताता है: ऊपर premium और नीचे discount। रेंज बदलने पर निष्कर्ष भी बदलता है।',en:'Premium/Discount describes price relative to the midpoint of a chosen range: above is premium, below is discount. The result depends on the range selected.'},
+  {keys:['market','chart','analysis','مارکیٹ','چارٹ','مارکیٹ انیلیسس','बाजार','चार्ट'],ur:'میں اس مفت موڈ میں بنیادی SMC اصطلاحات سمجھا سکتا ہوں۔ موجودہ چارٹ کا خلاصہ دیکھنے کے لیے symbol اور timeframe بتائیں؛ میں صرف تعلیمی وضاحت دوں گا، خرید/فروخت کی ہدایت نہیں۔',hi:'मैं इस मुफ्त मोड में बुनियादी SMC शब्द समझा सकता हूँ। मौजूदा चार्ट का सार देखने के लिए symbol और timeframe बताएं; मैं केवल शैक्षिक जानकारी दूँगा, खरीद/बिक्री निर्देश नहीं।',en:'In this free mode I can explain core SMC concepts. Tell me the symbol and timeframe for an educational chart summary; I cannot provide personalized buy/sell instructions.'}
+ ];
+ const hit=answers.find(a=>a.keys.some(k=>q.includes(k)));
+ if(hit)return hit[language]||hit.en;
+ if(language==='hi')return 'मैं अभी बिना AI सर्वर के सीमित ऑफलाइन मोड में हूँ। आप liquidity, BSL, SSL, FVG, Order Block, BOS, CHoCH या sweep के बारे में पूछ सकते हैं।';
+ if(language==='en')return 'I am in limited offline mode without an AI server. Ask about liquidity, BSL, SSL, FVG, Order Blocks, BOS, CHoCH, or sweeps.';
+ return 'میں ابھی AI سرور کے بغیر محدود مفت آف لائن موڈ میں ہوں۔ آپ Liquidity، BSL، SSL، FVG، Order Block، BOS، CHoCH یا Sweep کے بارے میں پوچھ سکتے ہیں۔';
+}
 async function ask(text){
  const url=endpoint.value.trim();
- if(!url){status.textContent='Backend URL is missing. Connect the secure backend first.';return}
+ if(!url){
+  addMessage('user',text);history.push({role:'user',content:text});
+  const answer=offlineAnswer(text);history.push({role:'assistant',content:answer});
+  addMessage('assistant',answer);status.textContent='Free offline mode · محدود سوالات · '+langKey();say(answer);return;
+ }
  if(busy)return;
  busy=true;send.disabled=true;mic.disabled=true;status.textContent='AI is thinking…';
  addMessage('user',text);history.push({role:'user',content:text});
