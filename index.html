@@ -429,8 +429,8 @@ function redrawDrawings(){
     addHandle(el,index,'move',Math.abs(dx)/2,Math.abs(dy)/2);
    }else{
     el.classList.add('draw-vector');el.style.left=x1+'px';el.style.top=y1+'px';el.style.width=Math.max(1,Math.hypot(dx,dy))+'px';el.style.height='2px';el.style.transform='rotate('+Math.atan2(dy,dx)+'rad)';
-    if(d.type==='arrow'){const a=document.createElement('span');a.className='draw-arrow-head';a.textContent='➤';a.style.left=(dx)+'px';a.style.top=(dy-10)+'px';el.appendChild(a);}
-    addHandle(el,index,'p1',0,0);addHandle(el,index,'p2',dx,dy);
+    if(d.type==='arrow'){const a=document.createElement('span');a.className='draw-arrow-head';a.textContent='➤';a.style.left=Math.hypot(dx,dy)+'px';a.style.top='-10px';el.appendChild(a);}
+    addHandle(el,index,'p1',0,0);addHandle(el,index,'p2',Math.hypot(dx,dy),0);
    }
   }
   el.addEventListener('pointerdown',e=>{
@@ -438,7 +438,7 @@ function redrawDrawings(){
    e.preventDefault();e.stopPropagation();
    const handle=e.target.closest('[data-handle]'),mode=handle?handle.dataset.handle:'move';
    const rect=ov.getBoundingClientRect(),start={x:e.clientX-rect.left,y:e.clientY-rect.top};
-   const original={...d};el.setPointerCapture?.(e.pointerId);
+   const original={...d};
    const move=ev=>{
     const p={x:ev.clientX-rect.left,y:ev.clientY-rect.top},dx=p.x-start.x,dy=p.y-start.y;
     if(d.type==='horizontal'){d.y=original.y+dy;}
@@ -448,8 +448,8 @@ function redrawDrawings(){
     else {d.x1=original.x1+dx;d.y1=original.y1+dy;d.x2=original.x2+dx;d.y2=original.y2+dy;}
     redrawDrawings();
    };
-   const done=()=>{el.removeEventListener('pointermove',move);el.removeEventListener('pointerup',done);el.removeEventListener('pointercancel',done);};
-   el.addEventListener('pointermove',move);el.addEventListener('pointerup',done);el.addEventListener('pointercancel',done);
+   const done=()=>{window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',done);window.removeEventListener('pointercancel',done);redrawDrawings();};
+   window.addEventListener('pointermove',move);window.addEventListener('pointerup',done,{once:true});window.addEventListener('pointercancel',done,{once:true});
   });
   ov.appendChild(el);
  });
