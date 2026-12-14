@@ -176,6 +176,37 @@
 <p class="h1-foot">Educational analysis only. These are simplified candle-based estimates, not proof of market intent or guaranteed future movement. No trade execution.</p></div></section>
 
 <div class="footer">AI Trading Pro is an independent educational market dashboard using public Binance Spot data. PAXGUSDT, if listed by Binance, is a tokenized-gold proxy and is not XAUUSD spot; crude oil data is not currently supported. SMC, FVG, order blocks and market structure are simplified estimates only. No account connection or trade execution.</div>
+
+<style id="voiceAssistantStyles">
+#voiceAssistant{margin-top:12px;overflow:hidden}
+#voiceAssistant .va-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:12px;border-bottom:1px solid var(--line)}
+#voiceAssistant .va-title{font-weight:850;color:#9bd0ff}
+#voiceAssistant .va-tools{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+#voiceAssistant select,#voiceAssistant input{background:#101b2a;color:var(--text);border:1px solid #26364d;border-radius:6px;padding:8px;max-width:100%}
+#voiceAssistant .va-btn{background:#142033;color:var(--text);border:1px solid #26364d;border-radius:7px;padding:9px 11px;font-weight:700}
+#voiceAssistant .va-btn.primary{background:#173e60;border-color:#397fba;color:#b7dcff}
+#voiceAssistant .va-btn:disabled{opacity:.45}
+#voiceAssistant .va-status{font-size:11px;color:var(--muted);padding:8px 12px}
+#voiceAssistant .va-chat{display:flex;flex-direction:column;gap:8px;padding:10px;max-height:330px;overflow:auto}
+#voiceAssistant .va-msg{max-width:92%;padding:9px 11px;border:1px solid #26364d;border-radius:10px;background:#101b2a;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+#voiceAssistant .va-msg.user{align-self:flex-end;background:#15324b;border-color:#28577b}
+#voiceAssistant .va-msg.assistant{align-self:flex-start}
+#voiceAssistant .va-compose{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:7px;padding:10px;border-top:1px solid var(--line)}
+#voiceAssistant #vaMessage{width:100%;min-width:0}
+#voiceAssistant .va-config{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;padding:0 10px 10px}
+#voiceAssistant .va-note{padding:0 12px 12px;color:var(--muted);font-size:10px;line-height:1.5}
+@media(max-width:560px){#voiceAssistant .va-compose{grid-template-columns:minmax(0,1fr) auto}#voiceAssistant #vaSend{grid-column:1/-1}#voiceAssistant .va-config{grid-template-columns:1fr}}
+</style>
+<section class="panel" id="voiceAssistant">
+ <div class="va-head"><div><div class="va-title">AI VOICE ASSISTANT · CONVERSATION MODE</div><div class="note">Talk naturally about the chart and market concepts</div></div>
+  <div class="va-tools"><label class="note">Language <select id="vaLanguage"><option value="ur-PK">اردو</option><option value="hi-IN">हिन्दी</option><option value="en-US">English</option></select></label><button class="va-btn" id="vaMic" type="button">🎙 Speak</button></div>
+ </div>
+ <div class="va-status" id="vaStatus">Backend not connected. Enter the secure assistant service address below.</div>
+ <div class="va-chat" id="vaChat" aria-live="polite"><div class="va-msg assistant">السلام علیکم! میں آپ کا تعلیمی AI اسسٹنٹ ہوں۔ Backend کنیکٹ ہونے کے بعد آپ مجھ سے اردو، ہندی یا انگلش میں مارکیٹ اور SMC concepts کے بارے میں بات کر سکیں گے۔</div></div>
+ <div class="va-compose"><input id="vaMessage" type="text" maxlength="1200" placeholder="اپنا سوال لکھیں یا مائیک سے بولیں…" autocomplete="off"><button class="va-btn primary" id="vaSend" type="button">Send</button><button class="va-btn" id="vaStop" type="button">Stop voice</button></div>
+ <div class="va-config"><input id="vaEndpoint" type="url" placeholder="Secure backend URL (provided after setup)" autocomplete="url"><button class="va-btn" id="vaConnect" type="button">Connect</button></div>
+ <div class="va-note">Voice recognition and spoken replies depend on browser/device support. API usage may have separate costs. Never enter an API secret here. Educational explanations only; no trade execution or guaranteed signals.</div>
+</section>
 </main>
 <script>
 (()=>{
@@ -765,6 +796,85 @@ async function refresh(){
  finally{busy=false;}
 }
 $('saRefresh').addEventListener('click',refresh);$('symbol').addEventListener('change',refresh);refresh();setInterval(refresh,60000);
+})();
+</script>
+
+<script id="voiceAssistantEngine">
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const chat=$('vaChat'),status=$('vaStatus'),input=$('vaMessage'),mic=$('vaMic'),send=$('vaSend'),stop=$('vaStop'),lang=$('vaLanguage'),endpoint=$('vaEndpoint');
+if(!chat||!status)return;
+let history=[],busy=false,recognition=null,speaking=false;
+const langKey=()=>lang.value||'ur-PK';
+const savedEndpoint=()=>{try{return localStorage.getItem('aiTradingVoiceEndpoint')||''}catch(e){return ''}};
+endpoint.value=savedEndpoint();
+function addMessage(role,text){
+ const node=document.createElement('div');node.className='va-msg '+role;node.textContent=text;chat.appendChild(node);chat.scrollTop=chat.scrollHeight;
+}
+function say(text){
+ if(!('speechSynthesis'in window))return;
+ window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=langKey();u.rate=1;u.pitch=1;
+ const voices=window.speechSynthesis.getVoices();const prefix=langKey().split('-')[0];const v=voices.find(x=>x.lang.toLowerCase()===langKey().toLowerCase())||voices.find(x=>x.lang.toLowerCase().startsWith(prefix));
+ if(v)u.voice=v;u.onstart=()=>{speaking=true};u.onend=()=>{speaking=false};window.speechSynthesis.speak(u);
+}
+function marketContext(){
+ const api=window.__aiTradingChartApi?.(),a=api?.candles||[],last=a.at(-1);
+ return {
+  symbol:api?.symbol||$('symbol')?.value||'unknown',
+  timeframe:api?.timeframe||'unknown',
+  lastDisplayedPrice:last?.close??null,
+  selectedTimeframeContext:{
+   ema20:$('emaValue')?.textContent||'unavailable',
+   rsi:$('rsi')?.textContent||'unavailable',
+   macd:$('macdValue')?.textContent||'unavailable',
+   structure:$('structure')?.textContent||'unavailable',
+   bullishFvg:$('bullFvg')?.textContent||'unavailable',
+   bearishFvg:$('bearFvg')?.textContent||'unavailable',
+   orderBlock:$('orderBlock')?.textContent||'unavailable'
+  },
+  multiTimeframe:{
+   oneHour:$('ctx1h')?.textContent||'unavailable',
+   fourHour:$('ctx4h')?.textContent||'unavailable',
+   oneDay:$('ctx1d')?.textContent||'unavailable'
+  },
+  oneHourEducationalBias:$('saBias')?.textContent||'unavailable',
+  liquidityReadout:$('alReadout')?.textContent||'unavailable'
+ };
+}
+async function ask(text){
+ const url=endpoint.value.trim();
+ if(!url){status.textContent='Backend URL is missing. Connect the secure backend first.';return}
+ if(busy)return;
+ busy=true;send.disabled=true;mic.disabled=true;status.textContent='AI is thinking…';
+ addMessage('user',text);history.push({role:'user',content:text});
+ try{
+  const response=await fetch(url.replace(/\/$/,'')+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history.slice(-12),language:langKey(),market:marketContext()})});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.error||'Backend request failed ('+response.status+')');
+  const answer=String(data.reply||'').trim();if(!answer)throw new Error('Assistant returned an empty reply.');
+  history.push({role:'assistant',content:answer});addMessage('assistant',answer);status.textContent='Connected · '+langKey()+' · conversation active';say(answer);
+ }catch(e){history.pop();status.textContent='Connection issue: '+e.message;addMessage('assistant','معذرت، ابھی AI backend سے رابطہ نہیں ہو سکا۔ Backend URL اور server settings چیک کریں۔');}
+ finally{busy=false;send.disabled=false;mic.disabled=false;input.focus()}
+}
+function startMic(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){status.textContent='This browser does not support speech recognition. You can still type your question.';return}
+ if(recognition){try{recognition.stop()}catch(e){}}
+ recognition=new SR();recognition.lang=langKey();recognition.continuous=false;recognition.interimResults=false;
+ recognition.onstart=()=>{mic.textContent='🎙 Listening…';status.textContent='Listening · '+langKey()};
+ recognition.onresult=e=>{const transcript=e.results?.[0]?.[0]?.transcript||'';if(transcript){input.value=transcript;ask(transcript)}};
+ recognition.onerror=e=>{status.textContent='Microphone: '+(e.error||'not available')};
+ recognition.onend=()=>{mic.textContent='🎙 Speak'};
+ try{recognition.start()}catch(e){status.textContent='Microphone could not start. Check browser permission.'}
+}
+send.addEventListener('click',()=>{const t=input.value.trim();if(!t)return;input.value='';ask(t)});
+input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();send.click()}});
+mic.addEventListener('click',startMic);
+stop.addEventListener('click',()=>{if(recognition)try{recognition.stop()}catch(e){};if('speechSynthesis'in window)window.speechSynthesis.cancel();speaking=false;status.textContent='Voice stopped.';mic.textContent='🎙 Speak'});
+$('vaConnect').addEventListener('click',()=>{const v=endpoint.value.trim();if(!/^https:\/\//i.test(v)){status.textContent='Enter a valid HTTPS backend URL.';return}try{localStorage.setItem('aiTradingVoiceEndpoint',v)}catch(e){}status.textContent='Backend address saved. Send a short test question to verify the connection.'});
+lang.addEventListener('change',()=>{if(recognition)try{recognition.stop()}catch(e){}status.textContent='Language set to '+langKey()+'.'});
+if(endpoint.value)status.textContent='Backend address loaded. Send a short test question to verify the connection.';
 })();
 </script>
 </body>
