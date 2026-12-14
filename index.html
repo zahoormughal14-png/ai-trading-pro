@@ -593,7 +593,10 @@ function renderLiquidityBoxes(a,api,rawLevels){
   if(level.key==='bsl'||level.key==='ssl')seenSide.add(level.key);
   const signature=level.key+'|'+Number(level.price).toFixed(8)+'|'+level.label+'|'+level.index;
   if(seen.has(signature))return;seen.add(signature);
-  const candle=a[Math.max(0,Math.min(a.length-1,level.index??a.length-2))];
+  // External high/low are reference levels: keep their labels beside the latest candles
+  // while retaining the exact price coordinate of the historical extreme.
+  const anchorIndex=level.key==='external'?a.length-1:Math.max(0,Math.min(a.length-1,level.index??a.length-2));
+  const candle=a[anchorIndex];
   if(!candle)return;
   const x=ts.timeToCoordinate(candle.time),y=series.priceToCoordinate(level.price);
   if(x===null||y===null||!Number.isFinite(x)||!Number.isFinite(y)||y<0||y>h||x<0||x>w)return;
