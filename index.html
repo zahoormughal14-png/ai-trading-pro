@@ -559,9 +559,20 @@ function compute(a){
  if(turtleEvent)add('turtle',turtleEvent.price,turtleEvent.label,turtleEvent.index);
  if(runEvent)add('runs',runEvent.price,runEvent.label,runEvent.index);
 
- const range=a.slice(-101,-1),hi=Math.max(...range.map(x=>x.high)),lo=Math.min(...range.map(x=>x.low));
- add('external',hi,'EXTERNAL HIGH',n-2,2);add('external',lo,'EXTERNAL LOW',n-2,2);
- add('internal',(hi+lo)/2,'INTERNAL EQ',n-2,1);
+ const rangeStart=Math.max(0,n-101),range=a.slice(rangeStart,n-1);
+ const hi=Math.max(...range.map(x=>x.high)),lo=Math.min(...range.map(x=>x.low));
+ const hiIndex=rangeStart+range.findIndex(x=>x.high===hi);
+ const loIndex=rangeStart+range.findIndex(x=>x.low===lo);
+ const eq=(hi+lo)/2;
+ let eqIndex=rangeStart,bestEqDistance=Infinity;
+ range.forEach((c,i)=>{
+  const d=Math.abs(((c.high+c.low)/2)-eq);
+  if(d<bestEqDistance){bestEqDistance=d;eqIndex=rangeStart+i;}
+ });
+ // Anchor liquidity boxes to the candle that created or best represents each level.
+ add('external',hi,'EXTERNAL HIGH',hiIndex,2);
+ add('external',lo,'EXTERNAL LOW',loIndex,2);
+ add('internal',eq,'INTERNAL EQ',eqIndex,1);
  for(let i=n-2;i>=Math.max(2,n-35);i--){
   const p=a[i-2],c=a[i];
   if(c.low>p.high){add('void',(c.low+p.high)/2,'BULLISH LIQUIDITY VOID',i,3);break;}
