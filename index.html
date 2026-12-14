@@ -120,7 +120,7 @@
   <div class="note" id="drawStatus">Choose a marking tool, then tap/click the chart. Select the tool again to turn it off.</div>
  </div>
  <div class="toolbar"><button class="toolbtn" id="resetBtn">Fit Chart</button><button class="toolbtn" id="chartOnlyBtn" aria-pressed="false">Chart View</button><button class="toolbtn" id="fullscreenBtn">Full Screen</button></div>
- <div class="chartbox"><div id="chart"></div><div class="zone-overlay" id="zoneOverlay"></div><div class="zone-overlay" id="liquidityV2Overlay" aria-label="Advanced liquidity bullish and bearish boxes"></div><div class="drawing-overlay" id="drawingOverlay"></div></div>
+ <div class="chartbox"><div id="chart"></div><div id="chartSignalBadge" class="wait">1H MARKET BIAS · WAIT — LOADING</div><div class="zone-overlay" id="zoneOverlay"></div><div class="zone-overlay" id="liquidityV2Overlay" aria-label="Advanced liquidity bullish and bearish boxes"></div><div class="drawing-overlay" id="drawingOverlay"></div></div>
  <div class="legend"><span><i style="background:#20c997"></i>Bullish FVG</span><span><i style="background:#ff647c"></i>Bearish FVG</span><span><i style="background:#4b9cff"></i>Bullish OB</span><span><i style="background:#b58cff"></i>Bearish OB</span></div><div class="indicator-panel" id="rsiPanel" style="display:none"><h4>RSI 14 <span class="indicator-value" id="rsiChartValue">Waiting for data</span></h4><div id="rsiChart" class="indicator-chart"></div></div><div class="indicator-panel" id="macdPanel" style="display:none"><h4>MACD 12, 26, 9 <span class="indicator-value" id="macdChartValue">Waiting for data</span></h4><div id="macdChart" class="indicator-chart"></div></div>
 </section>
 <aside class="rightcol">
@@ -146,6 +146,7 @@
 #h1SignalAnalyzer .sa-good{color:#20c997}#h1SignalAnalyzer .sa-warn{color:#f3bd55}#h1SignalAnalyzer .sa-bad{color:#ff647c}
 #h1SignalAnalyzer .sa-row{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid #1b293b;font-size:11px}
 #h1SignalAnalyzer .sa-row:last-child{border:0}
+#chartSignalBadge{position:absolute;z-index:20;top:12px;left:12px;max-width:calc(100% - 24px);padding:7px 10px;border:1px solid #526176;border-radius:7px;background:rgba(8,13,22,.94);font-size:11px;font-weight:850;pointer-events:none;box-shadow:0 2px 9px #0008}#chartSignalBadge.bull{color:#20c997;border-color:#20c997}#chartSignalBadge.bear{color:#ff647c;border-color:#ff647c}#chartSignalBadge.wait{color:#f3bd55;border-color:#f3bd55}
 @media(max-width:600px){#h1SignalAnalyzer .sa-grid{grid-template-columns:1fr}}
 </style>
 <section class="panel" id="h1SignalAnalyzer">
@@ -725,7 +726,7 @@ function analyze(a){
  let bias='WAIT',why='Conditions are mixed or not strong enough. Wait for clearer completed 1H confirmation.',cls='sa-warn';
  if(bull>=3&&bull>bear){bias='BULLISH BIAS';why='Several completed-candle conditions lean bullish. This is context, not a trade instruction.';cls='sa-good';}
  else if(bear>=3&&bear>bull){bias='BEARISH BIAS';why='Several completed-candle conditions lean bearish. This is context, not a trade instruction.';cls='sa-bad';}
- $('saBias').textContent=bias;$('saBias').className='sa-value '+cls;$('saReason').textContent=why;
+ $('saBias').textContent=bias;$('saBias').className='sa-value '+cls;$('saReason').textContent=why;const badge=$('chartSignalBadge');if(badge){badge.className=cls==='sa-good'?'bull':cls==='sa-bad'?'bear':'wait';badge.textContent=(symbol==='PAXGUSDT'?'PAXG GOLD PROXY':'BTC / CRYPTO')+' · 1H ANALYSIS · '+bias;}
  $('saTags').innerHTML=['Liquidity '+(sweepSide||'neutral'),'Structure '+(structureSide||'neutral'),'FVG '+(fvgSide||'none'),'OB '+(obSide||'none')].map(t=>'<span class="sa-chip">'+t+'</span>').join('');
  $('saBsl').textContent=sh?fmt(sh.p):'—';$('saSsl').textContent=sl?fmt(sl.p):'—';
  $('saEqual').textContent=(eqh?'EQH':'')+(eqh&&eql?' / ':'')+(eql?'EQL':'')||'No equal pair';
@@ -743,7 +744,7 @@ async function refresh(){
   const now=Date.now();const a=kl.filter(k=>Number(k[6])<now).map(k=>({time:Math.floor(k[0]/1000),open:+k[1],high:+k[2],low:+k[3],close:+k[4],volume:+k[5]}));
   if(a.length<55)throw Error('Not enough completed 1H candles');
   analyze(a);$('saStatus').textContent=sym+' · '+a.length+' completed 1H candles · updated '+new Date().toLocaleTimeString();
- }catch(e){$('saStatus').textContent='Analyzer unavailable: '+e.message;$('saBias').textContent='WAIT';$('saReason').textContent='No fresh data; no bias is calculated.';}
+ }catch(e){$('saStatus').textContent='Analyzer unavailable: '+e.message;$('saBias').textContent='WAIT';$('saReason').textContent='No fresh data; no bias is calculated.';const badge=$('chartSignalBadge');if(badge){badge.className='wait';badge.textContent='1H ANALYSIS · WAIT — DATA UNAVAILABLE';}}
  finally{busy=false;}
 }
 $('saRefresh').addEventListener('click',refresh);$('symbol').addEventListener('change',refresh);refresh();setInterval(refresh,60000);
