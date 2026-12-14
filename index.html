@@ -39,9 +39,9 @@
 .drawing-overlay{touch-action:none}
 .draw-item.editable-drawing{pointer-events:auto;touch-action:none;cursor:grab}
 .draw-item.editable-drawing:active{cursor:grabbing}
-.draw-item.draw-horizontal{background:#f3bd55;box-shadow:0 0 3px #000}
+.draw-item.draw-horizontal{background:linear-gradient(to bottom,transparent 7px,#f3bd55 7px,#f3bd55 9px,transparent 9px);}
 .draw-item.draw-rectangle{border:2px solid #f3bd55;background:rgba(243,189,85,.08);min-width:2px;min-height:2px}
-.draw-item.draw-vector{background:#f3bd55;transform-origin:0 50%;box-shadow:0 0 3px #000}
+.draw-item.draw-vector{background:linear-gradient(to bottom,transparent 7px,#f3bd55 7px,#f3bd55 9px,transparent 9px);transform-origin:0 50%;}
 .draw-handle{position:absolute;width:14px;height:14px;border:2px solid #080d16;border-radius:50%;background:#f3bd55;transform:translate(-50%,-50%);z-index:3;touch-action:none}
 .draw-item:not(:hover) .draw-handle{opacity:.9}
 .draw-arrow-head{position:absolute;color:#f3bd55;font-size:18px;line-height:18px;transform:translate(-50%,-50%);pointer-events:none}
@@ -416,8 +416,8 @@ function redrawDrawings(){
  drawings.forEach((d,index)=>{
   const el=document.createElement('div');el.className='draw-item editable-drawing';el.dataset.index=index;
   if(d.type==='horizontal'){
-   el.classList.add('draw-horizontal');el.style.left='0';el.style.top=d.y+'px';el.style.width='100%';el.style.height='2px';
-   addHandle(el,index,'move',Math.max(12,ov.clientWidth/2),0);
+   el.classList.add('draw-horizontal');el.style.left='0';el.style.top=(d.y-8)+'px';el.style.width='100%';el.style.height='16px';
+   addHandle(el,index,'move',Math.max(12,ov.clientWidth/2),8);
   }else if(d.type==='text'||d.type==='fib'){
    el.classList.add('draw-label');el.style.left=d.x+'px';el.style.top=d.y+'px';el.textContent=d.type==='text'?d.text:'Fib reference '+fmt(d.price);
    addHandle(el,index,'move',Math.max(8,el.offsetWidth/2),Math.max(8,el.offsetHeight/2));
@@ -428,9 +428,9 @@ function redrawDrawings(){
     addHandle(el,index,'p1',x1-Math.min(x1,x2),y1-Math.min(y1,y2));addHandle(el,index,'p2',x2-Math.min(x1,x2),y2-Math.min(y1,y2));
     addHandle(el,index,'move',Math.abs(dx)/2,Math.abs(dy)/2);
    }else{
-    el.classList.add('draw-vector');el.style.left=x1+'px';el.style.top=y1+'px';el.style.width=Math.max(1,Math.hypot(dx,dy))+'px';el.style.height='2px';el.style.transform='rotate('+Math.atan2(dy,dx)+'rad)';
-    if(d.type==='arrow'){const a=document.createElement('span');a.className='draw-arrow-head';a.textContent='➤';a.style.left=Math.hypot(dx,dy)+'px';a.style.top='-10px';el.appendChild(a);}
-    addHandle(el,index,'p1',0,0);addHandle(el,index,'p2',Math.hypot(dx,dy),0);
+    el.classList.add('draw-vector');el.style.left=x1+'px';el.style.top=y1+'px';el.style.width=Math.max(1,Math.hypot(dx,dy))+'px';el.style.height='16px';el.style.transform='rotate('+Math.atan2(dy,dx)+'rad)';
+    if(d.type==='arrow'){const a=document.createElement('span');a.className='draw-arrow-head';a.textContent='➤';a.style.left=Math.hypot(dx,dy)+'px';a.style.top='-2px';el.appendChild(a);}
+    addHandle(el,index,'p1',0,8);addHandle(el,index,'p2',Math.hypot(dx,dy),8);
    }
   }
   el.addEventListener('pointerdown',e=>{
