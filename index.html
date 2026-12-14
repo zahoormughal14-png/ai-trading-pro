@@ -544,31 +544,31 @@ function compute(a){
 }
 function renderLiquidityBoxes(a,api,rawLevels){
  const overlay=$('liquidityV2Overlay');if(!overlay)return;
- overlay.innerHTML='';
- const series=api?.candleSeries;
- if(!series||!a.length)return;
- const h=overlay.clientHeight,w=overlay.clientWidth;
+ overlay.replaceChildren();
+ const series=api?.candleSeries,chart=api?.chart;
+ if(!series||!chart||!a.length)return;
+ const ts=chart.timeScale(),h=overlay.clientHeight,w=overlay.clientWidth;
  const palette={bsl:'#ff647c',ssl:'#20c997',equal:'#b58cff',sweeps:'#f3bd55',internal:'#b58cff',external:'#7bd3ff',void:'#c39bff',sfp:'#f3bd55',turtle:'#ffbd69',runs:'#7bd3ff'};
- const placed=[],seenSide=new Set();
+ const placed=[],seen=new Set(),seenSide=new Set();
  rawLevels.forEach(level=>{
-  // BSL and SSL are single-level concepts here: never render duplicate boxes.
   if((level.key==='bsl'||level.key==='ssl')&&seenSide.has(level.key))return;
   if(level.key==='bsl'||level.key==='ssl')seenSide.add(level.key);
-  const y=series.priceToCoordinate(level.price);
-  if(y===null||!Number.isFinite(y)||y<0||y>h)return;
-  // Separate concepts keep their own compact box. Slightly offset boxes
-  // at the same price so overlapping labels remain readable.
-  const nearby=placed.filter(v=>Math.abs(v.y-y)<9).length;
-  const top=Math.max(0,Math.min(h-12,y-6+(nearby%3)*12));
+  const signature=level.key+'|'+Number(level.price).toFixed(8)+'|'+level.label+'|'+level.index;
+  if(seen.has(signature))return;seen.add(signature);
+  const candle=a[Math.max(0,Math.min(a.length-1,level.index??a.length-2))];
+  if(!candle)return;
+  const x=ts.timeToCoordinate(candle.time),y=series.priceToCoordinate(level.price);
+  if(x===null||y===null||!Number.isFinite(x)||!Number.isFinite(y)||y<0||y>h||x<0||x>w)return;
+  const width=Math.min(136,Math.max(94,w-8));
+  const nearby=placed.filter(v=>Math.abs(v.y-y)<20&&Math.abs(v.x-x)<width*.72).length;
+  const left=Math.max(2,Math.min(w-width-2,x+Math.min(12,nearby*7)));
+  const top=Math.max(1,Math.min(h-19,y-9+(nearby%3)*7));
   const color=palette[level.key]||'#7bd3ff';
-  const box=document.createElement('div');box.className='liq-box';
-  box.style.left='2px';box.style.top=top+'px';
-  box.style.width=Math.max(0,Math.min(w-8,w*.68))+'px';box.style.height='12px';
-  box.style.boxSizing='border-box';box.style.borderColor=color;
-  box.style.background=color+'30';box.style.color=color;
-  const tag=document.createElement('span');tag.textContent=level.label;
-  box.appendChild(tag);overlay.appendChild(box);
-  placed.push({y,top,key:level.key});
+  const box=document.createElement('div');box.className='liq-box '+(level.label.includes('BULLISH')?'bull':level.label.includes('BEARISH')?'bear':'');
+  box.style.cssText='position:absolute;left:'+left+'px;top:'+top+'px;width:'+width+'px;height:18px;max-width:calc(100% - 4px);box-sizing:border-box;border:1px solid '+color+';border-radius:4px;background:'+color+'24;color:'+color+';overflow:hidden;z-index:11;pointer-events:none';
+  const tag=document.createElement('span');tag.textContent=level.label;tag.title=level.label+' · '+Number(level.price).toFixed(2);
+  tag.style.cssText='display:block;padding:2px 4px;font-size:9px;line-height:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px #000';
+  box.appendChild(tag);overlay.appendChild(box);placed.push({x,y});
  });
 }
 function update(){
