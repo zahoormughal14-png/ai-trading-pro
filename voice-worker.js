@@ -48,7 +48,7 @@ export default {
       const upstream = await fetch("https://api.openai.com/v1/responses", {
         method: "POST",
         headers: { "Authorization": "Bearer " + env.OPENAI_API_KEY, "Content-Type": "application/json" },
-        body: JSON.stringify({ model: env.OPENAI_MODEL, instructions, input, max_output_tokens: 500 })
+        body: JSON.stringify({ model: env.OPENAI_MODEL, instructions: instructions + "\\n" + safeContext, input, max_output_tokens: 500 })
       });
       const result = await upstream.json();
       if (!upstream.ok) return Response.json({ error: result.error?.message || "AI provider request failed." }, { status: 502, headers: cors });
