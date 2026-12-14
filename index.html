@@ -35,6 +35,17 @@
 .tool-folder{scroll-margin-top:68px}.market-context{margin:0 0 10px}.context-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.context-cell{background:#0a1320;border:1px solid #1d2a3d;border-radius:8px;padding:10px;min-width:0}.context-cell small{display:block;color:var(--muted);font-size:10px;margin-bottom:5px}.context-cell b{font-size:13px;overflow-wrap:anywhere}@media(max-width:600px){.context-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.market-context h3{font-size:12px}.chartbox{height:420px}}@media(max-width:380px){.context-cell{padding:8px}.context-cell b{font-size:12px}}
 #advancedLiquidity .al-btn.on{box-shadow:inset 0 0 0 1px #65aef0}
 </style>
+<style id="editable-marking-tools">
+.drawing-overlay{touch-action:none}
+.draw-item.editable-drawing{pointer-events:auto;touch-action:none;cursor:grab}
+.draw-item.editable-drawing:active{cursor:grabbing}
+.draw-item.draw-horizontal{background:#f3bd55;box-shadow:0 0 3px #000}
+.draw-item.draw-rectangle{border:2px solid #f3bd55;background:rgba(243,189,85,.08);min-width:2px;min-height:2px}
+.draw-item.draw-vector{background:#f3bd55;transform-origin:0 50%;box-shadow:0 0 3px #000}
+.draw-handle{position:absolute;width:14px;height:14px;border:2px solid #080d16;border-radius:50%;background:#f3bd55;transform:translate(-50%,-50%);z-index:3;touch-action:none}
+.draw-item:not(:hover) .draw-handle{opacity:.9}
+.draw-arrow-head{position:absolute;color:#f3bd55;font-size:18px;line-height:18px;transform:translate(-50%,-50%);pointer-events:none}
+</style>
 </head>
 <body>
 <header class="top"><div class="brand">AI TRADING <span>PRO</span></div><div class="live" id="status">● CONNECTING</div></header>
@@ -377,21 +388,70 @@ async function allCoins(){try{let r=await fetch('https://data-api.binance.vision
 async function watch(){document.querySelectorAll('.watchitem[data-symbol]').forEach(async el=>{try{let s=el.dataset.symbol,r=await fetch(`https://data-api.binance.vision/api/v3/ticker/price?symbol=${s}`),t=await r.json();el.lastElementChild.textContent=fmt(+t.price)}catch(e){}})}
 function setupDrawing(){
  const ov=$('drawingOverlay');
- document.querySelectorAll('[data-draw]').forEach(btn=>btn.addEventListener('click',()=>{let type=btn.dataset.draw;activeDraw=activeDraw===type?null:type;document.querySelectorAll('[data-draw]').forEach(x=>x.classList.toggle('active',x.dataset.draw===activeDraw));ov.classList.toggle('active',!!activeDraw);$('drawStatus').textContent=activeDraw?'Selected: '+activeDraw+'. Tap/click chart to mark.':'Choose a marking tool.'}));
- $('cancelDraw').onclick=()=>{activeDraw=null;drawStart=null;ov.classList.remove('active');document.querySelectorAll('[data-draw]').forEach(x=>x.classList.remove('active'))};
- $('clearDraw').onclick=()=>{drawings=[];drawStart=null;activeDraw=null;ov.classList.remove('active');document.querySelectorAll('[data-draw]').forEach(x=>x.classList.remove('active'));redrawDrawings();$('drawStatus').textContent='All drawings cleared.'};
- $('undoDraw').onclick=()=>{drawings.pop()redrawDrawings();$('drawStatus').textContent='Last drawing step removed.'};
- ov.addEventListener('pointerdown',e=>{if(!activeDraw)return;let r=ov.getBoundingClientRect(),p={x:e.clientX-r.left,y:e.clientY-r.top};if(activeDraw==='horizontal'){drawings.push({type:'horizontal',x:p.x,y:p.y});redrawDrawings();return}if(activeDraw==='text'){let t=prompt('Enter chart note:','Note');if(t)drawings.push({type:'text',x:p.x,y:p.y,text:t});redrawDrawings();return}if(activeDraw==='fib'){let price=candleSeries.coordinateToPrice(p.y);if(price===null)return;drawings.push({type:'fib',x:p.x,y:p.y,price});redrawDrawings();return}if(!drawStart){drawStart=p;return}drawings.push({type:activeDraw,x1:drawStart.x,y1:drawStart.y,x2:p.x,y2:p.y});drawStart=null;redrawDrawings()});
+ document.querySelectorAll('[data-draw]').forEach(btn=>btn.addEventListener('click',()=>{
+  const type=btn.dataset.draw;activeDraw=activeDraw===type?null:type;drawStart=null;
+  document.querySelectorAll('[data-draw]').forEach(x=>x.classList.toggle('active',x.dataset.draw===activeDraw));
+  ov.classList.toggle('active',!!activeDraw);
+  $('drawStatus').textContent=activeDraw?'Selected: '+activeDraw+'. Tap twice to place line/box; existing marks can be dragged and resized.':'Select a tool or drag an existing mark.';
+ }));
+ $('cancelDraw').onclick=()=>{activeDraw=null;drawStart=null;ov.classList.remove('active');document.querySelectorAll('[data-draw]').forEach(x=>x.classList.remove('active'));$('drawStatus').textContent='Drawing tool cancelled. Existing marks can still be edited.';};
+ $('clearDraw').onclick=()=>{drawings=[];drawStart=null;activeDraw=null;ov.classList.remove('active');document.querySelectorAll('[data-draw]').forEach(x=>x.classList.remove('active'));redrawDrawings();$('drawStatus').textContent='All drawings cleared.';};
+ $('undoDraw').onclick=()=>{drawings.pop();redrawDrawings();$('drawStatus').textContent='Last drawing removed.';};
+ ov.addEventListener('pointerdown',e=>{
+  if(!activeDraw||e.target!==ov)return;
+  const r=ov.getBoundingClientRect(),p={x:e.clientX-r.left,y:e.clientY-r.top};
+  if(activeDraw==='horizontal'){drawings.push({type:'horizontal',x:p.x,y:p.y});redrawDrawings();return;}
+  if(activeDraw==='text'){const t=prompt('Enter chart note:','Note');if(t)drawings.push({type:'text',x:p.x,y:p.y,text:t});redrawDrawings();return;}
+  if(activeDraw==='fib'){const price=candleSeries.coordinateToPrice(p.y);if(price===null)return;drawings.push({type:'fib',x:p.x,y:p.y,price});redrawDrawings();return;}
+  if(!drawStart){drawStart=p;$('drawStatus').textContent='First point set. Tap the chart again to finish '+activeDraw+'.';return;}
+  drawings.push({type:activeDraw,x1:drawStart.x,y1:drawStart.y,x2:p.x,y2:p.y});drawStart=null;redrawDrawings();
+ });
 }
 function redrawDrawings(){
  const ov=$('drawingOverlay');ov.innerHTML='';
- drawings.forEach(d=>{
-  if(d.type==='horizontal'){let el=document.createElement('div');el.className='draw-item draw-line';el.style.left='0';el.style.top=d.y+'px';el.style.width='100%';ov.appendChild(el);return}
-  if(d.type==='text'){let el=document.createElement('div');el.className='draw-item draw-label';el.style.left=d.x+'px';el.style.top=d.y+'px';el.textContent=d.text;ov.appendChild(el);return}
-  if(d.type==='fib'){let el=document.createElement('div');el.className='draw-item draw-label';el.style.left=d.x+'px';el.style.top=d.y+'px';el.textContent='Fib reference '+fmt(d.price);ov.appendChild(el);return}
-  if(d.type==='rectangle'){let el=document.createElement('div');el.className='draw-item';el.style.left=Math.min(d.x1,d.x2)+'px';el.style.top=Math.min(d.y1,d.y2)+'px';el.style.width=Math.abs(dx)+'px';el.style.height=Math.abs(dy)+'px';el.style.border='2px solid #f3bd55';el.style.background='rgba(243,189,85,.08)';ov.appendChild(el);return}
-  let line=document.createElement('div');line.className='draw-item draw-line';line.style.left=d.x1+'px';line.style.top=d.y1+'px';line.style.width=Math.hypot(dx,dy)+'px';line.style.transform='rotate('+Math.atan2(dy,dx)+'rad)';ov.appendChild(line);
-  if(d.type==='arrow'){let a=document.createElement('div');a.className='draw-item draw-label';a.style.left=d.x2+'px';a.style.top=(d.y2-9)+'px';a.textContent='➤';ov.appendChild(a)}
+ const addHandle=(el,index,which,x,y)=>{
+  const h=document.createElement('span');h.className='draw-handle';h.dataset.handle=which;
+  h.style.left=x+'px';h.style.top=y+'px';el.appendChild(h);
+ };
+ drawings.forEach((d,index)=>{
+  const el=document.createElement('div');el.className='draw-item editable-drawing';el.dataset.index=index;
+  if(d.type==='horizontal'){
+   el.classList.add('draw-horizontal');el.style.left='0';el.style.top=d.y+'px';el.style.width='100%';el.style.height='2px';
+   addHandle(el,index,'move',Math.max(12,ov.clientWidth/2),0);
+  }else if(d.type==='text'||d.type==='fib'){
+   el.classList.add('draw-label');el.style.left=d.x+'px';el.style.top=d.y+'px';el.textContent=d.type==='text'?d.text:'Fib reference '+fmt(d.price);
+   addHandle(el,index,'move',Math.max(8,el.offsetWidth/2),Math.max(8,el.offsetHeight/2));
+  }else{
+   const x1=d.x1,y1=d.y1,x2=d.x2,y2=d.y2,dx=x2-x1,dy=y2-y1;
+   if(d.type==='rectangle'){
+    el.classList.add('draw-rectangle');el.style.left=Math.min(x1,x2)+'px';el.style.top=Math.min(y1,y2)+'px';el.style.width=Math.max(2,Math.abs(dx))+'px';el.style.height=Math.max(2,Math.abs(dy))+'px';
+    addHandle(el,index,'p1',x1-Math.min(x1,x2),y1-Math.min(y1,y2));addHandle(el,index,'p2',x2-Math.min(x1,x2),y2-Math.min(y1,y2));
+    addHandle(el,index,'move',Math.abs(dx)/2,Math.abs(dy)/2);
+   }else{
+    el.classList.add('draw-vector');el.style.left=x1+'px';el.style.top=y1+'px';el.style.width=Math.max(1,Math.hypot(dx,dy))+'px';el.style.height='2px';el.style.transform='rotate('+Math.atan2(dy,dx)+'rad)';
+    if(d.type==='arrow'){const a=document.createElement('span');a.className='draw-arrow-head';a.textContent='➤';a.style.left=(dx)+'px';a.style.top=(dy-10)+'px';el.appendChild(a);}
+    addHandle(el,index,'p1',0,0);addHandle(el,index,'p2',dx,dy);
+   }
+  }
+  el.addEventListener('pointerdown',e=>{
+   if(activeDraw)return;
+   e.preventDefault();e.stopPropagation();
+   const handle=e.target.closest('[data-handle]'),mode=handle?handle.dataset.handle:'move';
+   const rect=ov.getBoundingClientRect(),start={x:e.clientX-rect.left,y:e.clientY-rect.top};
+   const original={...d};el.setPointerCapture?.(e.pointerId);
+   const move=ev=>{
+    const p={x:ev.clientX-rect.left,y:ev.clientY-rect.top},dx=p.x-start.x,dy=p.y-start.y;
+    if(d.type==='horizontal'){d.y=original.y+dy;}
+    else if(d.type==='text'||d.type==='fib'){d.x=original.x+dx;d.y=original.y+dy;}
+    else if(mode==='p1'){d.x1=original.x1+dx;d.y1=original.y1+dy;}
+    else if(mode==='p2'){d.x2=original.x2+dx;d.y2=original.y2+dy;}
+    else {d.x1=original.x1+dx;d.y1=original.y1+dy;d.x2=original.x2+dx;d.y2=original.y2+dy;}
+    redrawDrawings();
+   };
+   const done=()=>{el.removeEventListener('pointermove',move);el.removeEventListener('pointerup',done);el.removeEventListener('pointercancel',done);};
+   el.addEventListener('pointermove',move);el.addEventListener('pointerup',done);el.addEventListener('pointercancel',done);
+  });
+  ov.appendChild(el);
  });
 }
 $('symbol').addEventListener('change',e=>{symbol=e.target.value;load()});
