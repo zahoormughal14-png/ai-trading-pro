@@ -198,14 +198,14 @@
 @media(max-width:560px){#voiceAssistant .va-compose{grid-template-columns:minmax(0,1fr) auto}#voiceAssistant #vaSend{grid-column:1/-1}#voiceAssistant .va-config{grid-template-columns:1fr}}
 </style>
 <section class="panel" id="voiceAssistant">
- <div class="va-head"><div><div class="va-title">AI VOICE ASSISTANT · CONVERSATION MODE</div><div class="note">Talk naturally about the chart and market concepts</div></div>
+ <div class="va-head"><div><div class="va-title">AI VOICE ASSISTANT · CONVERSATION MODE</div><div class="note">Ask about SMC learning concepts by voice or text</div></div>
   <div class="va-tools"><label class="note">Language <select id="vaLanguage"><option value="ur-PK">اردو</option><option value="hi-IN">हिन्दी</option><option value="en-US">English</option></select></label><button class="va-btn" id="vaMic" type="button">🎙 Speak</button></div>
  </div>
- <div class="va-status" id="vaStatus">Backend not connected. Enter the secure assistant service address below.</div>
- <div class="va-chat" id="vaChat" aria-live="polite"><div class="va-msg assistant">السلام علیکم! میں آپ کا تعلیمی AI اسسٹنٹ ہوں۔ Backend کنیکٹ ہونے کے بعد آپ مجھ سے اردو، ہندی یا انگلش میں مارکیٹ اور SMC concepts کے بارے میں بات کر سکیں گے۔</div></div>
+ <div class="va-status" id="vaStatus">Free offline educational voice mode is ready.</div>
+ <div class="va-chat" id="vaChat" aria-live="polite"><div class="va-msg assistant">السلام علیکم! میں آپ کا تعلیمی AI اسسٹنٹ ہوں۔ آپ اردو، ہندی یا انگلش میں SMC concepts کے بارے میں سوال کر سکتے ہیں۔</div></div>
  <div class="va-compose"><input id="vaMessage" type="text" maxlength="1200" placeholder="اپنا سوال لکھیں یا مائیک سے بولیں…" autocomplete="off"><button class="va-btn primary" id="vaSend" type="button">Send</button><button class="va-btn" id="vaStop" type="button">Stop voice</button></div>
- <div class="va-config"><input id="vaEndpoint" type="url" placeholder="Secure backend URL (provided after setup)" autocomplete="url"><button class="va-btn" id="vaConnect" type="button">Connect</button></div>
- <div class="va-note">Voice recognition and spoken replies depend on browser/device support. API usage may have separate costs. Never enter an API secret here. Educational explanations only; no trade execution or guaranteed signals.</div>
+
+ <div class="va-note">Free offline educational answers. Microphone recognition and spoken replies depend on browser/device language support and permissions. No API key or paid backend is required. No live trading analysis or trade instructions.</div>
 </section>
 </main>
 <script>
@@ -800,109 +800,40 @@ $('saRefresh').addEventListener('click',refresh);$('symbol').addEventListener('c
 </script>
 
 <script id="voiceAssistantEngine">
-(()=>{
-'use strict';
+(()=>{'use strict';
 const $=id=>document.getElementById(id);
-const chat=$('vaChat'),status=$('vaStatus'),input=$('vaMessage'),mic=$('vaMic'),send=$('vaSend'),stop=$('vaStop'),lang=$('vaLanguage'),endpoint=$('vaEndpoint');
-if(!chat||!status)return;
-let history=[],busy=false,recognition=null,speaking=false;
-const langKey=()=>lang.value||'ur-PK';
-const savedEndpoint=()=>{try{return localStorage.getItem('aiTradingVoiceEndpoint')||''}catch(e){return ''}};
-endpoint.value=savedEndpoint();
-function addMessage(role,text){
- const node=document.createElement('div');node.className='va-msg '+role;node.textContent=text;chat.appendChild(node);chat.scrollTop=chat.scrollHeight;
-}
-function say(text){
- if(!('speechSynthesis'in window))return;
- window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=langKey();u.rate=1;u.pitch=1;
- const voices=window.speechSynthesis.getVoices();const prefix=langKey().split('-')[0];const v=voices.find(x=>x.lang.toLowerCase()===langKey().toLowerCase())||voices.find(x=>x.lang.toLowerCase().startsWith(prefix));
- if(v)u.voice=v;u.onstart=()=>{speaking=true};u.onend=()=>{speaking=false};window.speechSynthesis.speak(u);
-}
-function marketContext(){
- const api=window.__aiTradingChartApi?.(),a=api?.candles||[],last=a.at(-1);
- return {
-  symbol:api?.symbol||$('symbol')?.value||'unknown',
-  timeframe:api?.timeframe||'unknown',
-  lastDisplayedPrice:last?.close??null,
-  selectedTimeframeContext:{
-   ema20:$('emaValue')?.textContent||'unavailable',
-   rsi:$('rsi')?.textContent||'unavailable',
-   macd:$('macdValue')?.textContent||'unavailable',
-   structure:$('structure')?.textContent||'unavailable',
-   bullishFvg:$('bullFvg')?.textContent||'unavailable',
-   bearishFvg:$('bearFvg')?.textContent||'unavailable',
-   orderBlock:$('orderBlock')?.textContent||'unavailable'
-  },
-  multiTimeframe:{
-   oneHour:$('ctx1h')?.textContent||'unavailable',
-   fourHour:$('ctx4h')?.textContent||'unavailable',
-   oneDay:$('ctx1d')?.textContent||'unavailable'
-  },
-  oneHourEducationalBias:$('saBias')?.textContent||'unavailable',
-  liquidityReadout:$('alReadout')?.textContent||'unavailable'
- };
-}
-function offlineAnswer(question){
- const q=String(question||'').toLowerCase();
- const language=langKey().split('-')[0];
- const answers=[
-  {keys:['liquidity','لیکویڈیٹی','لیکویڈٹی','लिक्विडिटी'],ur:'لیکویڈیٹی سے مراد وہ قیمت والے علاقے ہیں جہاں بہت سے مارکیٹ شرکاء کے اسٹاپ یا زیرِ التوا آرڈرز جمع ہو سکتے ہیں۔ چارٹ پر یہ صرف اندازے ہوتے ہیں؛ اصل آرڈرز نظر نہیں آتے۔',hi:'लिक्विडिटी वे मूल्य-क्षेत्र हैं जहाँ कई बाजार प्रतिभागियों के स्टॉप या लंबित ऑर्डर हो सकते हैं। चार्ट पर यह केवल अनुमान है; असली ऑर्डर दिखाई नहीं देते।',en:'Liquidity refers to price areas where many participants may cluster stops or pending orders. Chart markings are estimates; actual orders are not visible.'},
-  {keys:['internal','انٹرنل','आंतरिक'],ur:'Internal liquidity عموماً موجودہ رینج یا سوئنگ کے اندر بننے والی چھوٹی highs اور lows کو کہتے ہیں۔',hi:'Internal liquidity आमतौर पर मौजूदा रेंज या स्विंग के भीतर बने छोटे highs और lows को कहते हैं।',en:'Internal liquidity usually refers to smaller highs and lows formed inside the current range or swing.'},
-  {keys:['external','ایکسٹرنل','बाहरी'],ur:'External liquidity عموماً موجودہ رینج کے باہر موجود نمایاں swing high یا swing low کے آس پاس سمجھی جاتی ہے۔',hi:'External liquidity आमतौर पर मौजूदा रेंज के बाहर मौजूद प्रमुख swing high या swing low के आसपास मानी जाती है।',en:'External liquidity is commonly discussed around significant swing highs or lows outside the current range.'},
-  {keys:['bsl','buy side','buy-side','بی ایس ایل'],ur:'BSL یعنی Buy-Side Liquidity: نمایاں highs کے اوپر والا ممکنہ liquidity area۔ یہ خودکار buy signal نہیں ہے۔',hi:'BSL यानी Buy-Side Liquidity: प्रमुख highs के ऊपर का संभावित liquidity area। यह अपने आप में buy signal नहीं है।',en:'BSL means Buy-Side Liquidity: a potential liquidity area above notable highs. It is not a buy signal.'},
-  {keys:['ssl','sell side','sell-side','ایس ایس ایل'],ur:'SSL یعنی Sell-Side Liquidity: نمایاں lows کے نیچے والا ممکنہ liquidity area۔ یہ خودکار sell signal نہیں ہے۔',hi:'SSL यानी Sell-Side Liquidity: प्रमुख lows के नीचे का संभावित liquidity area। यह अपने आप में sell signal नहीं है।',en:'SSL means Sell-Side Liquidity: a potential liquidity area below notable lows. It is not a sell signal.'},
-  {keys:['fvg','fair value gap'],ur:'FVG یعنی Fair Value Gap تین candles کے درمیان قیمت کا ایسا خلا ہے جہاں ایک طرفہ تیز حرکت ہوئی ہو۔ قیمت بعد میں اس علاقے میں واپس آ سکتی ہے، مگر واپسی یقینی نہیں۔',hi:'FVG यानी Fair Value Gap तीन कैंडल के बीच का ऐसा खाली क्षेत्र है जहाँ तेज एकतरफा चाल हुई हो। कीमत बाद में लौट सकती है, लेकिन इसकी गारंटी नहीं।',en:'FVG (Fair Value Gap) is an imbalance zone identified across three candles after a strong one-sided move. Price may revisit it, but that is not guaranteed.'},
-  {keys:['order block','آرڈر بلاک','ऑर्डर ब्लॉक'],ur:'Order Block عموماً اس آخری مخالف سمت والی candle کا علاقہ ہوتا ہے جس کے بعد مضبوط حرکت یا structure break آئے۔ ہر نشان زدہ OB معتبر نہیں ہوتا۔',hi:'Order Block आमतौर पर उस आखिरी विपरीत दिशा वाली candle का क्षेत्र है जिसके बाद तेज चाल या structure break आए। हर चिन्हित OB भरोसेमंद नहीं होता।',en:'An Order Block is commonly marked around the last opposing candle before a strong move or structure break. Not every detected OB is meaningful.'},
-  {keys:['bos','break of structure'],ur:'BOS یعنی Break of Structure: قیمت کا پچھلے اہم swing high یا low کو توڑنا۔ candle close سے تصدیق زیادہ واضح ہو سکتی ہے۔',hi:'BOS यानी Break of Structure: कीमत का पिछले महत्वपूर्ण swing high या low को तोड़ना। candle close से पुष्टि अधिक स्पष्ट हो सकती है।',en:'BOS (Break of Structure) is a move through a previous significant swing high or low. A candle close can provide clearer confirmation.'},
-  {keys:['choch','change of character','چوچ'],ur:'CHoCH یعنی Change of Character: مارکیٹ کے موجودہ structure میں ممکنہ تبدیلی کا ابتدائی اشارہ؛ یہ اکیلا trend reversal ثابت نہیں کرتا۔',hi:'CHoCH यानी Change of Character: मौजूदा market structure में संभावित बदलाव का शुरुआती संकेत; यह अकेले trend reversal साबित नहीं करता।',en:'CHoCH (Change of Character) is an early sign of a possible shift in market structure; alone, it does not prove a reversal.'},
-  {keys:['sweep','liquidity sweep','سوئپ','स्वीप'],ur:'Liquidity Sweep اس وقت کہا جاتا ہے جب قیمت کسی نمایاں high یا low سے آگے جا کر واپس اس کے اندر بند ہو۔ یہ صرف ایک ممکنہ pattern ہے۔',hi:'Liquidity Sweep तब कहा जाता है जब कीमत किसी प्रमुख high या low से आगे जाकर वापस उसके अंदर बंद हो। यह केवल एक संभावित pattern है।',en:'A liquidity sweep is when price moves beyond a notable high or low and then closes back inside. It is a possible pattern, not proof of intent.'},
-  {keys:['turtle soup','fake breakout','فیک بریکआؤٹ','فیک بریک آؤٹ'],ur:'Turtle Soup یا Fake Breakout میں قیمت پچھلا high/low توڑتی ہے مگر پھر واپس رینج میں آ جاتی ہے۔ ہر false break پر ایک جیسا ردعمل نہیں ہوتا۔',hi:'Turtle Soup या Fake Breakout में कीमत पिछला high/low तोड़ती है और फिर रेंज में लौट आती है। हर false break का परिणाम एक जैसा नहीं होता।',en:'Turtle Soup or a fake breakout describes price breaking a prior high/low and then returning into the range. Outcomes vary.'},
-  {keys:['premium','discount','پریمیم','ڈسکاؤنٹ'],ur:'Premium/Discount کسی منتخب رینج کے midpoint کے مقابلے میں قیمت کی جگہ بتاتا ہے: midpoint سے اوپر premium اور نیچے discount۔ رینج بدلنے سے نتیجہ بھی بدلتا ہے۔',hi:'Premium/Discount चुनी हुई रेंज के midpoint के मुकाबले कीमत की स्थिति बताता है: ऊपर premium और नीचे discount। रेंज बदलने पर निष्कर्ष भी बदलता है।',en:'Premium/Discount describes price relative to the midpoint of a chosen range: above is premium, below is discount. The result depends on the range selected.'},
-  {keys:['market','chart','analysis','مارکیٹ','چارٹ','مارکیٹ انیلیسس','बाजार','चार्ट'],ur:'میں اس مفت موڈ میں بنیادی SMC اصطلاحات سمجھا سکتا ہوں۔ موجودہ چارٹ کا خلاصہ دیکھنے کے لیے symbol اور timeframe بتائیں؛ میں صرف تعلیمی وضاحت دوں گا، خرید/فروخت کی ہدایت نہیں۔',hi:'मैं इस मुफ्त मोड में बुनियादी SMC शब्द समझा सकता हूँ। मौजूदा चार्ट का सार देखने के लिए symbol और timeframe बताएं; मैं केवल शैक्षिक जानकारी दूँगा, खरीद/बिक्री निर्देश नहीं।',en:'In this free mode I can explain core SMC concepts. Tell me the symbol and timeframe for an educational chart summary; I cannot provide personalized buy/sell instructions.'}
- ];
- const hit=answers.find(a=>a.keys.some(k=>q.includes(k)));
- if(hit)return hit[language]||hit.en;
- if(language==='hi')return 'मैं अभी बिना AI सर्वर के सीमित ऑफलाइन मोड में हूँ। आप liquidity, BSL, SSL, FVG, Order Block, BOS, CHoCH या sweep के बारे में पूछ सकते हैं।';
- if(language==='en')return 'I am in limited offline mode without an AI server. Ask about liquidity, BSL, SSL, FVG, Order Blocks, BOS, CHoCH, or sweeps.';
- return 'میں ابھی AI سرور کے بغیر محدود مفت آف لائن موڈ میں ہوں۔ آپ Liquidity، BSL، SSL، FVG، Order Block، BOS، CHoCH یا Sweep کے بارے میں پوچھ سکتے ہیں۔';
-}
-async function ask(text){
- const url=endpoint.value.trim();
- if(!url){
-  addMessage('user',text);history.push({role:'user',content:text});
-  const answer=offlineAnswer(text);history.push({role:'assistant',content:answer});
-  addMessage('assistant',answer);status.textContent='Free offline mode · محدود سوالات · '+langKey();say(answer);return;
- }
- if(busy)return;
- busy=true;send.disabled=true;mic.disabled=true;status.textContent='AI is thinking…';
- addMessage('user',text);history.push({role:'user',content:text});
- try{
-  const response=await fetch(url.replace(/\/$/,'')+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history.slice(-12),language:langKey(),market:marketContext()})});
-  const data=await response.json().catch(()=>({}));
-  if(!response.ok)throw new Error(data.error||'Backend request failed ('+response.status+')');
-  const answer=String(data.reply||'').trim();if(!answer)throw new Error('Assistant returned an empty reply.');
-  history.push({role:'assistant',content:answer});addMessage('assistant',answer);status.textContent='Connected · '+langKey()+' · conversation active';say(answer);
- }catch(e){history.pop();status.textContent='Connection issue: '+e.message;addMessage('assistant','معذرت، ابھی AI backend سے رابطہ نہیں ہو سکا۔ Backend URL اور server settings چیک کریں۔');}
- finally{busy=false;send.disabled=false;mic.disabled=false;input.focus()}
-}
-function startMic(){
- const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SR){status.textContent='This browser does not support speech recognition. You can still type your question.';return}
- if(recognition){try{recognition.stop()}catch(e){}}
- recognition=new SR();recognition.lang=langKey();recognition.continuous=false;recognition.interimResults=false;
- recognition.onstart=()=>{mic.textContent='🎙 Listening…';status.textContent='Listening · '+langKey()};
- recognition.onresult=e=>{const transcript=e.results?.[0]?.[0]?.transcript||'';if(transcript){input.value=transcript;ask(transcript)}};
- recognition.onerror=e=>{status.textContent='Microphone: '+(e.error||'not available')};
- recognition.onend=()=>{mic.textContent='🎙 Speak'};
- try{recognition.start()}catch(e){status.textContent='Microphone could not start. Check browser permission.'}
-}
-send.addEventListener('click',()=>{const t=input.value.trim();if(!t)return;input.value='';ask(t)});
-input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();send.click()}});
-mic.addEventListener('click',startMic);
-stop.addEventListener('click',()=>{if(recognition)try{recognition.stop()}catch(e){};if('speechSynthesis'in window)window.speechSynthesis.cancel();speaking=false;status.textContent='Voice stopped.';mic.textContent='🎙 Speak'});
-$('vaConnect').addEventListener('click',()=>{const v=endpoint.value.trim();if(!/^https:\/\//i.test(v)){status.textContent='Enter a valid HTTPS backend URL.';return}try{localStorage.setItem('aiTradingVoiceEndpoint',v)}catch(e){}status.textContent='Backend address saved. Send a short test question to verify the connection.'});
-lang.addEventListener('change',()=>{if(recognition)try{recognition.stop()}catch(e){}status.textContent='Language set to '+langKey()+'.'});
-if(endpoint.value)status.textContent='Backend address loaded. Send a short test question to verify the connection.';
+const chat=$('vaChat'),status=$('vaStatus'),input=$('vaMessage'),mic=$('vaMic'),send=$('vaSend'),stop=$('vaStop'),lang=$('vaLanguage');
+if(!chat||!status||!input||!mic||!send||!stop||!lang)return;
+let recognition=null,voiceActive=false;
+const language=()=>lang.value||'ur-PK';
+const dictionary=[
+{keys:['liquidity','لیکویڈیٹی','लिक्विडिटी'],ur:'لیکویڈیٹی سے مراد قیمت کے وہ علاقے ہیں جہاں مارکیٹ کے شرکاء کے آرڈرز جمع ہو سکتے ہیں۔ چارٹ پر بنائی گئی لیکویڈیٹی صرف اندازہ ہوتی ہے، اصل آرڈرز نظر نہیں آتے۔',hi:'लिक्विडिटी उन मूल्य क्षेत्रों को कहते हैं जहाँ बाजार प्रतिभागियों के ऑर्डर जमा हो सकते हैं। चार्ट पर दिखाई गई लिक्विडिटी केवल अनुमान है; असली ऑर्डर दिखाई नहीं देते।',en:'Liquidity refers to price areas where market participants’ orders may cluster. Chart markings are estimates; actual orders are not visible.'},
+{keys:['internal liquidity','انٹرنل لیکویڈیٹی','आंतरिक लिक्विडिटी'],ur:'Internal liquidity موجودہ رینج یا سوئنگ کے اندر بننے والی نسبتاً چھوٹی highs اور lows کو کہتے ہیں۔',hi:'Internal liquidity मौजूदा रेंज या स्विंग के भीतर बने अपेक्षाकृत छोटे highs और lows को कहते हैं।',en:'Internal liquidity refers to relatively minor highs and lows formed inside the current range or swing.'},
+{keys:['external liquidity','ایکسٹرنل لیکویڈیٹی','बाहरी लिक्विडिटी'],ur:'External liquidity موجودہ رینج کے باہر موجود نمایاں swing high یا swing low کے آس پاس کا علاقہ ہے۔',hi:'External liquidity मौजूदा रेंज के बाहर मौजूद प्रमुख swing high या swing low के आसपास का क्षेत्र है।',en:'External liquidity is the area around a significant swing high or low outside the current range.'},
+{keys:['bsl','buy side liquidity','buy-side liquidity'],ur:'BSL کا مطلب Buy-Side Liquidity ہے۔ یہ نمایاں highs کے اوپر ممکنہ liquidity area کو کہتے ہیں۔ یہ خریدنے کا اشارہ نہیں۔',hi:'BSL का अर्थ Buy-Side Liquidity है। यह प्रमुख highs के ऊपर संभावित liquidity area है। यह खरीदने का संकेत नहीं है।',en:'BSL means Buy-Side Liquidity, a potential liquidity area above notable highs. It is not a buy instruction.'},
+{keys:['ssl','sell side liquidity','sell-side liquidity'],ur:'SSL کا مطلب Sell-Side Liquidity ہے۔ یہ نمایاں lows کے نیچے ممکنہ liquidity area کو کہتے ہیں۔ یہ فروخت کا اشارہ نہیں۔',hi:'SSL का अर्थ Sell-Side Liquidity है। यह प्रमुख lows के नीचे संभावित liquidity area है। यह बेचने का संकेत नहीं है।',en:'SSL means Sell-Side Liquidity, a potential liquidity area below notable lows. It is not a sell instruction.'},
+{keys:['fvg','fair value gap'],ur:'FVG یعنی Fair Value Gap تین candles کے درمیان بننے والا imbalance area ہے، جو عموماً تیز یک طرفہ حرکت کے بعد نشان زد ہوتا ہے۔ قیمت کا واپس آنا یقینی نہیں۔',hi:'FVG यानी Fair Value Gap तीन candles के बीच बनने वाला imbalance area है, जो तेज एकतरफा चाल के बाद दिख सकता है। कीमत का लौटना निश्चित नहीं।',en:'FVG, or Fair Value Gap, is an imbalance area identified across three candles, often after a sharp one-sided move. A revisit is not guaranteed.'},
+{keys:['order block','آرڈر بلاک','ऑर्डर ब्लॉक'],ur:'Order Block عموماً اس آخری مخالف سمت والی candle کا علاقہ ہے جس کے بعد مضبوط حرکت یا structure break آئے۔ ہر نشان زدہ بلاک درست نہیں ہوتا۔',hi:'Order Block आमतौर पर आखिरी विपरीत दिशा वाली candle का क्षेत्र है जिसके बाद तेज चाल या structure break आए। हर चिह्नित ब्लॉक सही नहीं होता।',en:'An Order Block is commonly marked around the last opposing candle before a strong move or structure break. Not every marked block is valid.'},
+{keys:['bos','break of structure'],ur:'BOS یعنی Break of Structure، قیمت کا پچھلے اہم swing high یا swing low سے آگے نکلنا ہے۔ یہ مارکیٹ اسٹرکچر کی وضاحت ہے، ٹریڈ سگنل نہیں۔',hi:'BOS यानी Break of Structure, कीमत का पिछले महत्वपूर्ण swing high या swing low से आगे निकलना है। यह market structure की व्याख्या है, ट्रेड संकेत नहीं।',en:'BOS means Break of Structure: price moving beyond a prior significant swing high or low. It describes structure; it is not a trade signal.'},
+{keys:['choch','change of character'],ur:'CHoCH یعنی Change of Character، موجودہ market structure میں ممکنہ تبدیلی کا ابتدائی اشارہ ہے۔ یہ اکیلا reversal ثابت نہیں کرتا۔',hi:'CHoCH यानी Change of Character, मौजूदा market structure में संभावित बदलाव का शुरुआती संकेत है। यह अकेले reversal साबित नहीं करता।',en:'CHoCH means Change of Character, an early indication of a possible shift in market structure. It does not prove a reversal by itself.'},
+{keys:['sweep','liquidity sweep'],ur:'Liquidity Sweep اس pattern کو کہتے ہیں جب قیمت کسی نمایاں high یا low سے آگے جا کر دوبارہ اس کے اندر بند ہو۔ یہ صرف candle pattern ہے۔',hi:'Liquidity Sweep उस pattern को कहते हैं जब कीमत किसी प्रमुख high या low से आगे जाकर फिर उसके अंदर बंद हो। यह केवल candle pattern है।',en:'A liquidity sweep is a pattern where price moves beyond a notable high or low and then closes back inside. It is only a candle pattern.'},
+{keys:['turtle soup','fake breakout','false breakout'],ur:'Turtle Soup یا Fake Breakout میں قیمت پچھلا high یا low توڑ کر دوبارہ رینج کے اندر آ جاتی ہے۔ اس pattern کا نتیجہ یقینی نہیں ہوتا۔',hi:'Turtle Soup या Fake Breakout में कीमत पिछला high या low तोड़कर फिर रेंज के अंदर आ जाती है। इसका परिणाम निश्चित नहीं होता।',en:'Turtle Soup or a fake breakout describes price breaking a prior high or low and then returning into the range. The outcome is uncertain.'},
+{keys:['premium','discount'],ur:'Premium اور Discount منتخب رینج کے midpoint کے مقابلے میں قیمت کی جگہ بتاتے ہیں۔ midpoint سے اوپر Premium اور نیچے Discount کہا جاتا ہے۔',hi:'Premium और Discount चुनी हुई रेंज के midpoint के मुकाबले कीमत की स्थिति बताते हैं। midpoint से ऊपर Premium और नीचे Discount कहते हैं।',en:'Premium and Discount describe price relative to a selected range midpoint: above is Premium and below is Discount.'},
+{keys:['equal highs','eqh','برابر ہائی'],ur:'Equal Highs یعنی تقریباً ایک جیسی سطح پر بننے والی دو یا زیادہ highs۔ چارٹ میں انہیں ممکنہ liquidity area کے طور پر پڑھایا جاتا ہے۔',hi:'Equal Highs यानी लगभग एक ही स्तर पर बने दो या अधिक highs। चार्ट में इन्हें संभावित liquidity area के रूप में समझाया जाता है।',en:'Equal Highs are two or more highs formed around a similar price level. They are often taught as a possible liquidity area.'},
+{keys:['equal lows','eql','برابر لو'],ur:'Equal Lows یعنی تقریباً ایک جیسی سطح پر بننے والی دو یا زیادہ lows۔ انہیں ممکنہ liquidity area کے طور پر نشان زد کیا جا سکتا ہے۔',hi:'Equal Lows यानी लगभग एक ही स्तर पर बने दो या अधिक lows। इन्हें संभावित liquidity area के रूप में चिह्नित किया जा सकता है।',en:'Equal Lows are two or more lows formed around a similar price level. They may be marked as a possible liquidity area.'},
+{keys:['mitigation'],ur:'Mitigation سے مراد قیمت کا پہلے نشان زدہ Order Block یا imbalance area میں واپس آنا ہے۔ مختلف SMC طریقوں میں اس کی تعریف کچھ بدل سکتی ہے۔',hi:'Mitigation का अर्थ कीमत का पहले चिह्नित Order Block या imbalance area में लौटना है। अलग-अलग SMC तरीकों में इसकी परिभाषा बदल सकती है।',en:'Mitigation refers to price returning to a previously marked Order Block or imbalance area. Definitions vary across SMC methods.'},
+{keys:['breaker block','breaker'],ur:'Breaker Block ایک ایسا سابقہ zone ہے جس کی اہمیت اس وقت بدلتی ہے جب قیمت اس کے پار structure توڑ دے۔ اس کی شناخت طریقۂ کار کے مطابق مختلف ہو سکتی ہے۔',hi:'Breaker Block ऐसा पुराना zone है जिसकी भूमिका तब बदलती है जब कीमत उसके पार structure तोड़ती है। इसकी पहचान पद्धति के अनुसार बदल सकती है।',en:'A Breaker Block is a prior zone whose role changes after price breaks structure through it. Identification varies by methodology.'},
+{keys:['displacement'],ur:'Displacement سے مراد بڑی body والی مضبوط candle یا candles کی تیز حرکت ہے، جو واضح رفتار دکھاتی ہے۔',hi:'Displacement का अर्थ बड़ी body वाली मजबूत candle या candles की तेज चाल है, जो स्पष्ट गति दिखाती है।',en:'Displacement refers to a strong, fast move made by one or more large-bodied candles.'},
+{keys:['inducement'],ur:'Inducement ایک SMC اصطلاح ہے جس میں کسی چھوٹی سطح یا swing کو ممکنہ طور پر liquidity جمع ہونے کی جگہ سمجھا جاتا ہے۔ یہ صرف تشریحی تصور ہے۔',hi:'Inducement एक SMC शब्द है जिसमें किसी छोटे स्तर या swing को संभावित liquidity जमा होने की जगह माना जाता है। यह केवल एक व्याख्यात्मक अवधारणा है।',en:'Inducement is an SMC term for a minor level or swing that may attract liquidity. It is an interpretive concept.'}
+];
+function add(role,text){const n=document.createElement('div');n.className='va-msg '+role;n.textContent=text;chat.appendChild(n);chat.scrollTop=chat.scrollHeight;}
+function answer(q){const v=String(q).toLowerCase();const hit=dictionary.find(x=>x.keys.some(k=>v.includes(k)));if(hit)return hit[language().startsWith('ur')?'ur':language().startsWith('hi')?'hi':'en'];if(/help|مدد|मदद|کیا پوچھ|क्या पूछ|what can/.test(v)){return language().startsWith('ur')?'آپ Liquidity، BSL، SSL، FVG، Order Block، BOS، CHoCH، Sweep، Turtle Soup، Premium/Discount یا Equal Highs/Lows کے بارے میں پوچھ سکتے ہیں۔':language().startsWith('hi')?'आप Liquidity, BSL, SSL, FVG, Order Block, BOS, CHoCH, Sweep, Turtle Soup, Premium/Discount या Equal Highs/Lows के बारे में पूछ सकते हैं।':'You can ask about Liquidity, BSL, SSL, FVG, Order Blocks, BOS, CHoCH, Sweeps, Turtle Soup, Premium/Discount, or Equal Highs/Lows.';}return language().startsWith('ur')?'میں مفت آف لائن تعلیمی موڈ میں ہوں۔ میں SMC اصطلاحات سمجھا سکتا ہوں، مگر live market analysis، خرید و فروخت کے سگنلز یا ٹریڈنگ کی ہدایات نہیں دیتا۔ سوال میں Liquidity، FVG، Order Block، BOS یا CHoCH لکھیں۔':language().startsWith('hi')?'मैं मुफ्त ऑफलाइन शैक्षिक मोड में हूँ। मैं SMC शब्द समझा सकता हूँ, लेकिन live market analysis, buy/sell signals या trading निर्देश नहीं देता। Liquidity, FVG, Order Block, BOS या CHoCH के बारे में पूछें।':'I am in free offline learning mode. I can explain SMC concepts, but I do not provide live market analysis, buy/sell signals, or trading instructions. Ask about Liquidity, FVG, Order Blocks, BOS, or CHoCH.';}
+function speak(text){if(!('speechSynthesis'in window)||!window.SpeechSynthesisUtterance){status.textContent='Spoken output is not supported on this browser. Text replies still work.';return;}window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=language();u.rate=0.94;u.pitch=1;const voices=window.speechSynthesis.getVoices();const prefix=language().split('-')[0];const v=voices.find(x=>x.lang.toLowerCase()===language().toLowerCase())||voices.find(x=>x.lang.toLowerCase().startsWith(prefix));if(v)u.voice=v;u.onstart=()=>{voiceActive=true;status.textContent='Speaking · '+language();};u.onend=()=>{voiceActive=false;status.textContent='Free offline voice ready · '+language();};u.onerror=()=>{voiceActive=false;status.textContent='Text reply ready; this device may not have a voice for the selected language.';};window.speechSynthesis.speak(u);}
+function ask(q){const t=String(q||'').trim();if(!t)return;add('user',t);const a=answer(t);add('assistant',a);status.textContent='Free offline educational mode · '+language();speak(a);}
+function startMic(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){status.textContent='Speech recognition is not supported here. Type your question instead.';return;}if(recognition){try{recognition.abort();}catch(e){}}recognition=new SR();recognition.lang=language();recognition.continuous=false;recognition.interimResults=false;recognition.onstart=()=>{mic.textContent='🎙 Listening…';status.textContent='Listening · '+language();};recognition.onresult=e=>{const t=e.results&&e.results[0]&&e.results[0][0]?e.results[0][0].transcript:'';if(t){input.value=t;ask(t);input.value='';}};recognition.onerror=e=>{status.textContent='Microphone unavailable: '+(e.error||'check browser permission');};recognition.onend=()=>{mic.textContent='🎙 Speak';};try{recognition.start();}catch(e){status.textContent='Allow microphone permission and try again.';}}
+send.addEventListener('click',()=>{ask(input.value);input.value='';});input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();send.click();}});mic.addEventListener('click',startMic);stop.addEventListener('click',()=>{if(recognition)try{recognition.abort();}catch(e){}if('speechSynthesis'in window)window.speechSynthesis.cancel();voiceActive=false;mic.textContent='🎙 Speak';status.textContent='Voice stopped.';});lang.addEventListener('change',()=>{if(recognition)try{recognition.abort();}catch(e){}if('speechSynthesis'in window)window.speechSynthesis.cancel();status.textContent='Language selected · '+language();});
+if('speechSynthesis'in window)window.speechSynthesis.onvoiceschanged=()=>{};
+status.textContent='Free offline educational voice ready · اردو / हिन्दी / English';
 })();
 </script>
 </body>
