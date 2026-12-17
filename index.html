@@ -61,6 +61,20 @@
 .draw-item:not(:hover) .draw-handle{opacity:.9}
 .draw-arrow-head{position:absolute;color:#f3bd55;font-size:18px;line-height:18px;transform:translate(-50%,-50%);pointer-events:none}
 </style>
+
+<style id="urdu-indicator-library">
+.indicator-grid{display:grid;grid-template-columns:1fr;gap:8px}
+.indicator-group{padding:9px;background:#0a1320;border:1px solid var(--line);border-radius:8px}
+.indicator-group>b{display:block;color:#9bd0ff;font-size:11px;margin-bottom:8px}
+.indicator-buttons{display:flex;gap:6px;flex-wrap:wrap}
+.indicator-buttons>span{display:inline-flex;gap:3px;align-items:center}
+.indicator-buttons .gear{padding:6px 7px;min-width:31px}
+.indicator-buttons .toolbtn.active{background:#174b43;border-color:#20c997;color:#a5f3d7}
+.pro-osc-panel{display:none;border-top:1px solid var(--line);padding:8px 0;margin-top:8px}
+.pro-osc-panel h4{font-size:11px;color:#b9c8da;margin:0 0 5px}
+.pro-osc-chart{height:125px;width:100%}
+@media(max-width:480px){.indicator-buttons{gap:5px}.indicator-buttons .toolbtn{font-size:11px;padding:7px}.indicator-buttons .gear{padding:6px}}
+</style>
 </head>
 <body>
 <header class="top"><div class="brand">AI TRADING <span>PRO</span></div><div class="live" id="status">● CONNECTING</div></header>
@@ -98,14 +112,52 @@
   <div class="note" id="smcStatus">Structure shifts, momentum displacement and inducement candidates are estimated from candle data.</div>
 
  </div>
- <div class="tool-folder">
-  <div class="folder-title">📁 INDICATORS</div>
-  <div class="folder-tools">
-   <button class="toolbtn" id="emaBtn">EMA 20</button><button class="toolbtn" id="ema50Btn">EMA 50</button>
-   <button class="toolbtn" id="smaBtn">SMA 20</button><button class="toolbtn" id="bbBtn">Bollinger Bands</button>
-   <button class="toolbtn" id="rsiBtn">RSI 14</button><button class="toolbtn" id="macdBtn">MACD</button><button class="toolbtn" id="volumeBtn">Volume</button>
+ <div class="tool-folder" id="indicatorLibrary">
+  <div class="folder-title">📁 اِنڈیکیٹرز · INDICATORS</div>
+  <div class="note" style="margin:4px 0 9px">نام پر کلک کریں: ON / دوبارہ کلک: OFF۔ ⚙️ سے سیٹنگ تبدیل کریں۔ تمام اِنڈیکیٹرز شروع میں بند ہیں۔</div>
+  <div class="indicator-grid" id="indicatorGrid">
+   <div class="indicator-group"><b>رجحان · TREND</b><div class="indicator-buttons">
+    <span><button class="toolbtn small" data-pro-ind="ema9">EMA 9</button><button class="toolbtn gear" data-pro-settings="ema9">⚙️</button></span>
+    <span><button class="toolbtn small" data-pro-ind="ema20">EMA 20</button><button class="toolbtn gear" data-pro-settings="ema20">⚙️</button></span>
+    <span><button class="toolbtn small" data-pro-ind="ema50">EMA 50</button><button class="toolbtn gear" data-pro-settings="ema50">⚙️</button></span>
+    <span><button class="toolbtn small" data-pro-ind="ema200">EMA 200</button><button class="toolbtn gear" data-pro-settings="ema200">⚙️</button></span>
+    <span><button class="toolbtn small" data-pro-ind="sma20">SMA 20</button><button class="toolbtn gear" data-pro-settings="sma20">⚙️</button></span>
+    <span><button class="toolbtn small" data-pro-ind="sma50">SMA 50</button><button class="toolbtn gear" data-pro-settings="sma50">⚙️</button></span>
+    <span><button class="toolbtn small" data-pro-ind="wma">WMA</button><button class="toolbtn gear" data-pro-settings="wma">⚙️</button></span>
+    <span><button class="toolbtn small" data-pro-ind="vwma">VWMA</button><button class="toolbtn gear" data-pro-settings="vwma">⚙️</button></span>
+    <span><button class="toolbtn small" data-pro-ind="hma">HMA</button><button class="toolbtn gear" data-pro-settings="hma">⚙️</button></span>
+    <span><button class="toolbtn small" data-pro-ind="ichimoku">Ichimoku</button><button class="toolbtn gear" data-pro-settings="ichimoku">⚙️</button></span>
+    <span><button class="toolbtn small" data-pro-ind="supertrend">Supertrend</button><button class="toolbtn gear" data-pro-settings="supertrend">⚙️</button></span>
+    <span><button class="toolbtn small" data-pro-ind="psar">Parabolic SAR</button><button class="toolbtn gear" data-pro-settings="psar">⚙️</button></span>
+   </div></div>
+   <div class="indicator-group"><b>اتار چڑھاؤ · VOLATILITY</b><div class="indicator-buttons">
+    <span><button class="toolbtn small" data-pro-ind="bb">Bollinger Bands</button><button class="toolbtn gear" data-pro-settings="bb">⚙️</button></span>
+    <span><button class="toolbtn small" data-pro-ind="atr">ATR</button><button class="toolbtn gear" data-pro-settings="atr">⚙️</button></span>
+    <span><button class="toolbtn small" data-pro-ind="keltner">Keltner Channels</button><button class="toolbtn gear" data-pro-settings="keltner">⚙️</button></span>
+    <span><button class="toolbtn small" data-pro-ind="donchian">Donchian Channels</button><button class="toolbtn gear" data-pro-settings="donchian">⚙️</button></span>
+   </div></div>
+   <div class="indicator-group"><b>مومنٹم · MOMENTUM</b><div class="indicator-buttons">
+    <span><button class="toolbtn small" data-pro-ind="rsi">RSI</button><button class="toolbtn gear" data-pro-settings="rsi">⚙️</button></span>
+    <span><button class="toolbtn small" data-pro-ind="stoch">Stochastic</button><button class="toolbtn gear" data-pro-settings="stoch">⚙️</button></span>
+    <span><button class="toolbtn small" data-pro-ind="stochrsi">Stoch RSI</button><button class="toolbtn gear" data-pro-settings="stochrsi">⚙️</button></span>
+    <span><button class="toolbtn small" data-pro-ind="cci">CCI</button><button class="toolbtn gear" data-pro-settings="cci">⚙️</button></span>
+    <span><button class="toolbtn small" data-pro-ind="adx">ADX</button><button class="toolbtn gear" data-pro-settings="adx">⚙️</button></span>
+    <span><button class="toolbtn small" data-pro-ind="willr">Williams %R</button><button class="toolbtn gear" data-pro-settings="willr">⚙️</button></span>
+    <span><button class="toolbtn small" data-pro-ind="roc">ROC</button><button class="toolbtn gear" data-pro-settings="roc">⚙️</button></span>
+   </div></div>
+   <div class="indicator-group"><b>حجم · VOLUME</b><div class="indicator-buttons">
+    <span><button class="toolbtn small" data-pro-ind="volume">Volume</button><button class="toolbtn gear" data-pro-settings="volume">⚙️</button></span>
+    <span><button class="toolbtn small" data-pro-ind="vwap">VWAP</button><button class="toolbtn gear" data-pro-settings="vwap">⚙️</button></span>
+    <span><button class="toolbtn small" data-pro-ind="obv">OBV</button><button class="toolbtn gear" data-pro-settings="obv">⚙️</button></span>
+    <span><button class="toolbtn small" data-pro-ind="mfi">MFI</button><button class="toolbtn gear" data-pro-settings="mfi">⚙️</button></span>
+    <span><button class="toolbtn small" data-pro-ind="ad">A/D Line</button><button class="toolbtn gear" data-pro-settings="ad">⚙️</button></span>
+   </div></div>
+   <div class="indicator-group"><b>اضافی · OTHER</b><div class="indicator-buttons">
+    <span><button class="toolbtn small" data-pro-ind="macd">MACD</button><button class="toolbtn gear" data-pro-settings="macd">⚙️</button></span>
+   </div></div>
   </div>
-  <div class="note" id="indicatorStatus">EMA/SMA/Bollinger are overlaid on the price chart. RSI and MACD values appear in the analysis panel.</div>
+  <div class="note" id="indicatorStatus">اِنڈیکیٹر آن/آف کرنے کے لیے نام دبائیں۔ ⚙️ سے Length اور دیگر parameters تبدیل کریں۔</div>
+  <div id="proOscillatorPanels"></div>
  </div>
  <div class="tool-folder" id="liquidityV2Folder">
   <div class="folder-title">📁 ADVANCED LIQUIDITY V2</div>
@@ -487,6 +539,84 @@ init();allCoins().then(load);watch();setInterval(ticker,15000);setInterval(watch
 window.addEventListener('resize',()=>requestAnimationFrame(()=>{drawZones();redrawDrawings();try{rsiChart.applyOptions({width:$('rsiChart').clientWidth});macdChart.applyOptions({width:$('macdChart').clientWidth})}catch(e){}}));
 })();
 </script>
+<script id="urduIndicatorEngine">
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const api=()=>window.__aiTradingChartApi&&window.__aiTradingChartApi();
+const defs={
+ ema9:{label:'EMA 9',kind:'overlay',period:9,color:'#f3bd55'},ema20:{label:'EMA 20',kind:'overlay',period:20,color:'#55b8ff'},
+ ema50:{label:'EMA 50',kind:'overlay',period:50,color:'#d58cff'},ema200:{label:'EMA 200',kind:'overlay',period:200,color:'#20c997'},
+ sma20:{label:'SMA 20',kind:'overlay',period:20,color:'#ff9f68'},sma50:{label:'SMA 50',kind:'overlay',period:50,color:'#c5d86d'},
+ wma:{label:'WMA',kind:'overlay',period:20,color:'#f0a6ca'},vwma:{label:'VWMA',kind:'overlay',period:20,color:'#7bdff2'},hma:{label:'HMA',kind:'overlay',period:20,color:'#f7b267'},
+ ichimoku:{label:'Ichimoku',kind:'overlay',period:9,color:'#66d9e8'},supertrend:{label:'Supertrend',kind:'overlay',period:10,mult:3,color:'#20c997'},
+ psar:{label:'Parabolic SAR',kind:'overlay',period:14,step:.02,max:.2,color:'#f3bd55'},
+ bb:{label:'Bollinger Bands',kind:'overlay',period:20,mult:2,color:'#aab8ca'},
+ atr:{label:'ATR',kind:'osc',period:14,color:'#f3bd55'},keltner:{label:'Keltner Channels',kind:'overlay',period:20,mult:2,color:'#b58cff'},
+ donchian:{label:'Donchian Channels',kind:'overlay',period:20,color:'#8fd3ff'},
+ rsi:{label:'RSI',kind:'osc',period:14,color:'#d58cff'},stoch:{label:'Stochastic',kind:'osc',period:14,smooth:3,color:'#55b8ff'},
+ stochrsi:{label:'Stoch RSI',kind:'osc',period:14,smooth:3,color:'#f3bd55'},cci:{label:'CCI',kind:'osc',period:20,color:'#20c997'},
+ adx:{label:'ADX',kind:'osc',period:14,color:'#ff9f68'},willr:{label:'Williams %R',kind:'osc',period:14,color:'#b58cff'},
+ roc:{label:'ROC',kind:'osc',period:12,color:'#55b8ff'},volume:{label:'Volume',kind:'volume',color:'#55b8ff'},
+ vwap:{label:'VWAP',kind:'overlay',period:1,color:'#f3bd55'},obv:{label:'OBV',kind:'osc',period:1,color:'#20c997'},
+ mfi:{label:'MFI',kind:'osc',period:14,color:'#d58cff'},ad:{label:'A/D Line',kind:'osc',period:1,color:'#55b8ff'},
+ macd:{label:'MACD',kind:'macd',fast:12,slow:26,signal:9,color:'#55b8ff'}
+};
+const enabled={},settings={},series={},panels={},charts={};let lastKey='';
+const stored=(()=>{try{return JSON.parse(localStorage.getItem('aiTradingProIndicatorsV1')||'{}')}catch(e){return{}}})();
+Object.keys(defs).forEach(k=>{enabled[k]=false;settings[k]={...defs[k],...(stored[k]||{})}});
+function save(){try{localStorage.setItem('aiTradingProIndicatorsV1',JSON.stringify(settings))}catch(e){}}
+function avg(arr){return arr.reduce((a,b)=>a+b,0)/arr.length}
+function emaVals(vals,p){let out=[],k=2/(p+1),v;vals.forEach((x,i)=>{v=i?v*k+x*(1-k):x;out.push(v)});return out}
+function smaVals(vals,p){return vals.map((_,i)=>i<p-1?null:avg(vals.slice(i-p+1,i+1)))}
+function wmaVals(vals,p){return vals.map((_,i)=>{if(i<p-1)return null;let s=0,d=0;for(let j=0;j<p;j++){s+=vals[i-p+1+j]*(j+1);d+=j+1}return s/d})}
+function tr(c,i){return i?Math.max(c[i].high-c[i].low,Math.abs(c[i].high-c[i-1].close),Math.abs(c[i].low-c[i-1].close)):c[i].high-c[i].low}
+function atrVals(c,p){let t=c.map((_,i)=>tr(c,i));return emaVals(t,p)}
+function hiLo(c,i,p){let a=c.slice(Math.max(0,i-p+1),i+1);return {hi:Math.max(...a.map(x=>x.high)),lo:Math.min(...a.map(x=>x.low))}}
+function points(c,vals){return vals.map((v,i)=>v===null||!Number.isFinite(v)?null:{time:c[i].time,value:v}).filter(Boolean)}
+function calc(id,c,s){
+ const p=Math.max(2,Math.min(500,Number(s.period)||14)),cl=c.map(x=>x.close),out={lines:[]},line=(name,vals,color=s.color)=>out.lines.push({name,data:points(c,vals),color});
+ if(['ema9','ema20','ema50','ema200'].includes(id)){line(id,emaVals(cl,p));}
+ else if(id==='sma20'||id==='sma50')line(id,smaVals(cl,p));
+ else if(id==='wma')line(id,wmaVals(cl,p));
+ else if(id==='vwma'){let v=cl.map((_,i)=>{if(i<p-1)return null;let a=c.slice(i-p+1,i+1),den=a.reduce((z,x)=>z+x.volume,0);return den?a.reduce((z,x)=>z+x.close*x.volume,0)/den:null});line(id,v)}
+ else if(id==='hma'){let half=Math.max(1,Math.floor(p/2)),root=Math.max(1,Math.floor(Math.sqrt(p))),w1=wmaVals(cl,half),w2=wmaVals(cl,p),diff=cl.map((_,i)=>w1[i]===null||w2[i]===null?null:2*w1[i]-w2[i]);let vals=wmaVals(diff.map(x=>x??0),root).map((x,i)=>diff[i]===null?null:x);line(id,vals)}
+ else if(id==='bb'){let mid=smaVals(cl,p),upper=[],lower=[];for(let i=0;i<c.length;i++){if(mid[i]===null){upper.push(null);lower.push(null);continue}let a=cl.slice(i-p+1,i+1),sd=Math.sqrt(avg(a.map(x=>(x-mid[i])**2)));upper.push(mid[i]+(Number(s.mult)||2)*sd);lower.push(mid[i]-(Number(s.mult)||2)*sd)}line('Basis',mid);line('Upper',upper);line('Lower',lower)}
+ else if(id==='ichimoku'){let ten=[],kij=[],sa=[],sb=[];for(let i=0;i<c.length;i++){let a=hiLo(c,i,9),b=hiLo(c,i,26),d=hiLo(c,i,52);ten.push((a.hi+a.lo)/2);kij.push((b.hi+b.lo)/2);sa.push(((a.hi+a.lo)/2+(b.hi+b.lo)/2)/2);sb.push((d.hi+d.lo)/2)}line('Tenkan',ten);line('Kijun',kij);line('Senkou A',sa,'#20c997');line('Senkou B',sb,'#ff647c')}
+ else if(id==='supertrend'){let av=atrVals(c,p),upper=[],lower=[],trend=[],dir=1;for(let i=0;i<c.length;i++){let mid=(c[i].high+c[i].low)/2,u=mid+(Number(s.mult)||3)*av[i],l=mid-(Number(s.mult)||3)*av[i];if(i){u=Math.min(u,upper[i-1]||u);l=Math.max(l,lower[i-1]||l);if(c[i].close>upper[i-1])dir=1;else if(c[i].close<lower[i-1])dir=-1;}upper.push(u);lower.push(l);trend.push(dir===1?l:u)}line('Trend',trend)}
+ else if(id==='psar'){let vals=Array(c.length).fill(null);if(c.length>1){let bull=c[1].close>=c[0].close,af=Number(s.step)||.02,step=af,max=Number(s.max)||.2,sar=bull?c[0].low:c[0].high,ep=bull?c[0].high:c[0].low;for(let i=1;i<c.length;i++){sar=sar+af*(ep-sar);if(bull){sar=Math.min(sar,c[i-1].low,i>1?c[i-2].low:sar);if(c[i].low<sar){bull=false;sar=ep;ep=c[i].low;af=step}else if(c[i].high>ep){ep=c[i].high;af=Math.min(max,af+step)}}else{sar=Math.max(sar,c[i-1].high,i>1?c[i-2].high:sar);if(c[i].high>sar){bull=true;sar=ep;ep=c[i].high;af=step}else if(c[i].low<ep){ep=c[i].low;af=Math.min(max,af+step)}}vals[i]=sar}}line('SAR',vals)}
+ else if(id==='atr')line('ATR',atrVals(c,p));
+ else if(id==='keltner'){let mid=emaVals(cl,p),a=atrVals(c,p),m=Number(s.mult)||2;line('Middle',mid);line('Upper',mid.map((x,i)=>x+m*a[i]));line('Lower',mid.map((x,i)=>x-m*a[i]))}
+ else if(id==='donchian'){let hi=[],lo=[];for(let i=0;i<c.length;i++){let x=hiLo(c,i,p);hi.push(x.hi);lo.push(x.lo)}line('Upper',hi);line('Lower',lo);line('Middle',hi.map((x,i)=>(x+lo[i])/2))}
+ else if(id==='rsi'||id==='stochrsi'){let r=[];let ups=0,dns=0;for(let i=1;i<c.length;i++){let d=cl[i]-cl[i-1];if(i<=p){ups+=Math.max(d,0);dns+=Math.max(-d,0)}if(i===p)r[i]=dns===0?100:100-100/(1+(ups/p)/(dns/p));else if(i>p){ups=(ups*(p-1)+Math.max(d,0))/p;dns=(dns*(p-1)+Math.max(-d,0))/p;r[i]=dns===0?100:100-100/(1+ups/dns)}}if(id==='rsi')line('RSI',r);else{let vals=r.map((_,i)=>{let a=r.slice(Math.max(0,i-p+1),i+1).filter(Number.isFinite);if(!Number.isFinite(r[i])||!a.length)return null;let lo=Math.min(...a),hi=Math.max(...a);return hi===lo?50:(r[i]-lo)/(hi-lo)*100});line('Stoch RSI',vals)}}
+ else if(id==='stoch'){let k=[];for(let i=0;i<c.length;i++){let x=hiLo(c,i,p);k.push(x.hi===x.lo?50:(c[i].close-x.lo)/(x.hi-x.lo)*100)}line('%K',k);line('%D',smaVals(k,Number(s.smooth)||3))}
+ else if(id==='willr'){let v=[];for(let i=0;i<c.length;i++){let x=hiLo(c,i,p);v.push(x.hi===x.lo?0:(x.hi-c[i].close)/(x.hi-x.lo)*-100)}line('Williams %R',v)}
+ else if(id==='cci'){let tp=c.map(x=>(x.high+x.low+x.close)/3),v=tp.map((x,i)=>{if(i<p-1)return null;let a=tp.slice(i-p+1,i+1),m=avg(a),md=avg(a.map(z=>Math.abs(z-m)));return md?(x-m)/(.015*md):0});line('CCI',v)}
+ else if(id==='roc'){line('ROC',cl.map((x,i)=>i<p?null:(x/cl[i-p]-1)*100))}
+ else if(id==='adx'){let plus=[],minus=[],trs=[];for(let i=0;i<c.length;i++){let up=i?c[i].high-c[i-1].high:0,dn=i?c[i-1].low-c[i].low:0;plus.push(up>dn&&up>0?up:0);minus.push(dn>up&&dn>0?dn:0);trs.push(tr(c,i))}let at=emaVals(trs,p),pdi=emaVals(plus,p).map((x,i)=>at[i]?100*x/at[i]:0),mdi=emaVals(minus,p).map((x,i)=>at[i]?100*x/at[i]:0),dx=pdi.map((x,i)=>x+mdi[i]?100*Math.abs(x-mdi[i])/(x+mdi[i]):0);line('ADX',emaVals(dx,p));}
+ else if(id==='vwap'){let pv=0,vol=0,day=null,v=[];c.forEach(x=>{let d=new Date(x.time*1000).toISOString().slice(0,10);if(d!==day){day=d;pv=0;vol=0}let typical=(x.high+x.low+x.close)/3;pv+=typical*x.volume;vol+=x.volume;v.push(vol?pv/vol:typical)});line('VWAP',v)}
+ else if(id==='volume'){out.hist=c.map(x=>({time:x.time,value:x.volume,color:x.close>=x.open?'rgba(32,201,151,.65)':'rgba(255,100,124,.65)'}))}
+ else if(id==='obv'){let v=0,a=[];c.forEach((x,i)=>{if(i&&x.close>c[i-1].close)v+=x.volume;else if(i&&x.close<c[i-1].close)v-=x.volume;a.push(v)});line('OBV',a)}
+ else if(id==='ad'){let v=0,a=[];c.forEach(x=>{let m=x.high===x.low?0:((x.close-x.low)-(x.high-x.close))/(x.high-x.low);v+=m*x.volume;a.push(v)});line('A/D',a)}
+ else if(id==='mfi'){let tp=c.map(x=>(x.high+x.low+x.close)/3),pos=[],neg=[];for(let i=0;i<c.length;i++){let f=tp[i]*c[i].volume;pos.push(i&&tp[i]>tp[i-1]?f:0);neg.push(i&&tp[i]<tp[i-1]?f:0)}let v=pos.map((_,i)=>{if(i<p-1)return null;let a=pos.slice(i-p+1,i+1).reduce((x,y)=>x+y,0),b=neg.slice(i-p+1,i+1).reduce((x,y)=>x+y,0);return b===0?100:100-100/(1+a/b)});line('MFI',v)}
+ else if(id==='macd'){let a=emaVals(cl,Number(s.fast)||12),b=emaVals(cl,Number(s.slow)||26),m=cl.map((_,i)=>a[i]-b[i]),sig=emaVals(m,Number(s.signal)||9);line('MACD',m);line('Signal',sig);line('Histogram',m.map((x,i)=>x-sig[i]))}
+ return out;
+}
+function ensureSeries(id,out){const a=api();if(!a||!a.chart)return;let list=series[id]||[];if(!list.length){let n=out.lines?.length||1;for(let i=0;i<n;i++){list.push(a.chart.addLineSeries({color:i===0?settings[id].color:['#20c997','#ff647c','#f3bd55'][i%3],lineWidth:2,priceLineVisible:false,lastValueVisible:false}));}series[id]=list;}if(out.lines)out.lines.forEach((x,i)=>{if(list[i]){list[i].applyOptions({visible:enabled[id]});list[i].setData(x.data)}});if(out.hist){if(!series[id].length)series[id]=[a.chart.addHistogramSeries({priceLineVisible:false,lastValueVisible:false})];series[id][0].applyOptions({visible:enabled[id]});series[id][0].setData(out.hist)}}
+function ensurePanel(id){if(panels[id])return;let root=$('proOscillatorPanels'),box=document.createElement('section');box.className='pro-osc-panel';box.id='proPanel-'+id;let h=document.createElement('h4');h.textContent=defs[id].label+' · اِنڈیکیٹر پینل';let div=document.createElement('div');div.className='pro-osc-chart';div.id='proOsc-'+id;box.append(h,div);root.appendChild(box);panels[id]=box;charts[id]=LightweightCharts.createChart(div,{autoSize:true,height:125,layout:{background:{color:'#0d1724'},textColor:'#91a1b7'},grid:{vertLines:{color:'#182437'},horzLines:{color:'#182437'}},rightPriceScale:{borderColor:'#26364b'},timeScale:{visible:false},crosshair:{mode:0}});series[id]=[]}
+function refreshOne(id){let a=api();if(!a||!a.candles.length)return;let out=calc(id,a.candles,settings[id]);if(defs[id].kind==='osc'||defs[id].kind==='macd'){ensurePanel(id);let c=charts[id],list=series[id],n=out.lines?.length||1;while(list.length<n)list.push(c.addLineSeries({color:list.length===0?settings[id].color:['#f3bd55','#20c997'][list.length%2],lineWidth:2,priceLineVisible:false,lastValueVisible:false}));out.lines?.forEach((x,i)=>{list[i].applyOptions({visible:enabled[id]});list[i].setData(x.data)});panels[id].style.display=enabled[id]?'block':'none';requestAnimationFrame(()=>{try{c.applyOptions({width:panels[id].clientWidth,height:125});c.timeScale().fitContent()}catch(e){}})}else{ensureSeries(id,out)}}
+function refreshAll(){if(!api())return;Object.keys(defs).forEach(id=>{if(enabled[id])refreshOne(id)});}
+function toggle(id){enabled[id]=!enabled[id];let b=document.querySelector('[data-pro-ind="'+id+'"]');if(b)b.classList.toggle('active',enabled[id]);if(enabled[id])refreshOne(id);else{(series[id]||[]).forEach(s=>s.applyOptions({visible:false}));if(panels[id])panels[id].style.display='none'}$('indicatorStatus').textContent=defs[id].label+' '+(enabled[id]?'آن ہے · ON':'بند ہے · OFF')+'۔ سیٹنگ کے لیے ⚙️ دبائیں۔';}
+function configure(id){let s=settings[id],label=defs[id].label;let p=prompt(label+' — Period / Length',String(s.period||14));if(p===null)return;let n=Number(p);if(!Number.isInteger(n)||n<2||n>500){alert('Length 2 سے 500 کے درمیان عدد ہونا چاہیے۔');return}s.period=n;if(['bb','keltner','supertrend'].includes(id)){let m=prompt(label+' — Multiplier',String(s.mult||2));if(m===null)return;if(!Number.isFinite(Number(m))||Number(m)<=0||Number(m)>20){alert('Multiplier درست درج کریں۔');return}s.mult=Number(m)}if(id==='stoch'){let sm=prompt('Stochastic — %D smoothing',String(s.smooth||3));if(sm!==null&&Number.isInteger(Number(sm))&&Number(sm)>0&&Number(sm)<50)s.smooth=Number(sm)}if(id==='macd'){let f=prompt('MACD — Fast Length',String(s.fast)),sl=prompt('MACD — Slow Length',String(s.slow)),sg=prompt('MACD — Signal Length',String(s.signal));if(f===null||sl===null||sg===null)return;if([f,sl,sg].some(x=>!Number.isInteger(Number(x))||Number(x)<1||Number(x)>200)){alert('MACD values درست درج کریں۔');return}Object.assign(s,{fast:+f,slow:+sl,signal:+sg})}save();if(enabled[id])refreshOne(id);$('indicatorStatus').textContent=label+' کی سیٹنگ محفوظ ہوگئی۔';}
+document.querySelectorAll('[data-pro-ind]').forEach(b=>b.addEventListener('click',()=>toggle(b.dataset.proInd)));
+document.querySelectorAll('[data-pro-settings]').forEach(b=>b.addEventListener('click',()=>configure(b.dataset.proSettings)));
+$('emaBtn').onclick=()=>toggle('ema20');$('ema50Btn').onclick=()=>toggle('ema50');$('smaBtn').onclick=()=>toggle('sma20');$('bbBtn').onclick=()=>toggle('bb');$('rsiBtn').onclick=()=>toggle('rsi');$('macdBtn').onclick=()=>toggle('macd');$('volumeBtn').onclick=()=>toggle('volume');
+document.querySelectorAll('[data-pro-ind]').forEach(b=>{let id=b.dataset.proInd;if(enabled[id]){enabled[id]=false;b.classList.remove('active')}});
+setInterval(()=>{let a=api();if(!a||!a.candles.length)return;let k=a.symbol+'|'+a.timeframe+'|'+a.candles.length+'|'+a.candles.at(-1).close;if(k!==lastKey){lastKey=k;refreshAll()}},1800);
+window.__aiIndicatorSettings={toggle,configure,get enabled(){return {...enabled}},get settings(){return JSON.parse(JSON.stringify(settings))}};
+})();
+</script>
+
 <script id="professionalWorkstationEngine">
 (()=>{
 'use strict';
