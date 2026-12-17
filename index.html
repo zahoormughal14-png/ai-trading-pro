@@ -35,6 +35,21 @@
 .tool-folder{scroll-margin-top:68px}.market-context{margin:0 0 10px}.context-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.context-cell{background:#0a1320;border:1px solid #1d2a3d;border-radius:8px;padding:10px;min-width:0}.context-cell small{display:block;color:var(--muted);font-size:10px;margin-bottom:5px}.context-cell b{font-size:13px;overflow-wrap:anywhere}@media(max-width:600px){.context-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.market-context h3{font-size:12px}.chartbox{height:420px}}@media(max-width:380px){.context-cell{padding:8px}.context-cell b{font-size:12px}}
 #advancedLiquidity .al-btn.on{box-shadow:inset 0 0 0 1px #65aef0}
 </style>
+<style id="professional-workstation-upgrade">
+#proChartControls{display:flex;gap:6px;flex-wrap:wrap;padding:8px 9px;border-bottom:1px solid var(--line);background:#0b1421}
+#proChartControls .toolbtn{font-weight:700}
+#multiChartPanel{display:none;padding:10px;border-top:1px solid var(--line);background:#0b1421}
+#multiChartPanel.open{display:block}
+#multiChartPanel .multi-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:9px}
+#multiChartPanel .multi-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#multiChartPanel .multi-cell{min-width:0;height:260px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#0e1624}
+#multiChartPanel .multi-title{height:30px;padding:7px 9px;color:#9bd0ff;font-size:11px;font-weight:800;border-bottom:1px solid var(--line)}
+#multiChartPanel .multi-canvas{height:228px;width:100%}
+#multiChartPanel .multi-note{font-size:10px;color:var(--muted);margin-top:8px;line-height:1.5}
+#watchlist .watchitem.active-market{background:#142c43;border-radius:6px;padding-left:7px;padding-right:7px}
+#symbolSearch{min-width:135px}
+@media(max-width:600px){#multiChartPanel .multi-grid{grid-template-columns:1fr}#multiChartPanel .multi-cell{height:245px}#multiChartPanel .multi-canvas{height:213px}#proChartControls{gap:5px}#proChartControls .toolbtn{padding:7px}}
+</style>
 <style id="editable-marking-tools">
 .drawing-overlay{touch-action:none}
 .draw-item.editable-drawing{pointer-events:auto;touch-action:none;cursor:grab}
@@ -120,7 +135,17 @@
   <div class="note" id="drawStatus">Choose a marking tool, then tap/click the chart. Select the tool again to turn it off.</div>
  </div>
  <div class="toolbar"><button class="toolbtn" id="resetBtn">Fit Chart</button><button class="toolbtn" id="chartOnlyBtn" aria-pressed="false">Chart View</button><button class="toolbtn" id="fullscreenBtn">Full Screen</button></div>
+ <div id="proChartControls" aria-label="Professional chart controls">
+  <button class="toolbtn" id="saveLayoutBtn" type="button">Save Layout</button><button class="toolbtn" id="restoreLayoutBtn" type="button">Restore Layout</button>
+  <button class="toolbtn" id="exportChartBtn" type="button">Export PNG</button><button class="toolbtn" id="exportCsvBtn" type="button">Export CSV</button>
+  <button class="toolbtn" id="multi2Btn" type="button">2 Charts</button><button class="toolbtn" id="multi4Btn" type="button">4 Charts</button><button class="toolbtn" id="multiCloseBtn" type="button">Close Multi-chart</button>
+ </div>
  <div class="chartbox"><div id="chart"></div><div id="chartSignalBadge" class="wait">1H MARKET BIAS · WAIT — LOADING</div><div class="zone-overlay" id="zoneOverlay"></div><div class="zone-overlay" id="liquidityV2Overlay" aria-label="Advanced liquidity bullish and bearish boxes"></div><div class="drawing-overlay" id="drawingOverlay"></div></div>
+ <section id="multiChartPanel" aria-label="Multi timeframe chart comparison">
+  <div class="multi-head"><b>PROFESSIONAL MULTI-CHART · <span id="multiSymbol">BTCUSDT</span></b><span class="note" id="multiStatus">Choose 2 or 4 charts to compare timeframes.</span></div>
+  <div class="multi-grid" id="multiChartGrid"></div>
+  <div class="multi-note">All panels use the selected Binance Spot market and read-only public market data. Timeframes are fixed at 1H / 4H for two-chart mode and 15M / 1H / 4H / 1D for four-chart mode. PAXG is a tokenized-gold proxy, not a direct XAUUSD feed.</div>
+ </section>
  <div class="legend"><span><i style="background:#20c997"></i>Bullish FVG</span><span><i style="background:#ff647c"></i>Bearish FVG</span><span><i style="background:#4b9cff"></i>Bullish OB</span><span><i style="background:#b58cff"></i>Bearish OB</span></div><div class="indicator-panel" id="rsiPanel" style="display:none"><h4>RSI 14 <span class="indicator-value" id="rsiChartValue">Waiting for data</span></h4><div id="rsiChart" class="indicator-chart"></div></div><div class="indicator-panel" id="macdPanel" style="display:none"><h4>MACD 12, 26, 9 <span class="indicator-value" id="macdChartValue">Waiting for data</span></h4><div id="macdChart" class="indicator-chart"></div></div>
 </section>
 <aside class="rightcol">
@@ -457,9 +482,37 @@ function redrawDrawings(){
 $('symbol').addEventListener('change',e=>{symbol=e.target.value;$('symbolSearch').value=symbol;load()});$('symbolSearch').addEventListener('change',e=>{let q=e.target.value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(q&&!q.endsWith('USDT'))q+='USDT';if([...$('symbol').options].some(o=>o.value===q)){symbol=q;$('symbol').value=q;$('symbolSearch').value=q;load()}else{$('symbolSearch').value=symbol}});
 $('timeframes').addEventListener('click',e=>{let b=e.target.closest('[data-tf]');if(!b)return;tf=b.dataset.tf;document.querySelectorAll('[data-tf]').forEach(x=>x.classList.toggle('on',x===b));load()});
 $('watchlist').addEventListener('click',e=>{let r=e.target.closest('[data-symbol]');if(r){symbol=r.dataset.symbol;$('symbol').value=symbol;$('symbolSearch').value=symbol;load()}});
-window.__aiTradingChartApi=()=>({chart,candleSeries,get candles(){return candles},get symbol(){return symbol},get timeframe(){return tf}});
+window.__aiTradingChartApi=()=>({chart,candleSeries,get candles(){return candles},get symbol(){return symbol},get timeframe(){return tf},get settings(){return {symbol,tf,showFvg,showOb,showLevels,showSma,showBB,showVolume,showRSI,showMACD,smc:{...smc},drawings:drawings.map(d=>({...d}))}},restore(settings){if(!settings||typeof settings!=='object')return false;const validSymbol=/^[A-Z0-9]{5,20}$/.test(settings.symbol||'')&&(settings.symbol||'').endsWith('USDT');if(validSymbol)symbol=settings.symbol;if(intervals[settings.tf])tf=settings.tf;$('symbol').value=symbol;$('symbolSearch').value=symbol;document.querySelectorAll('[data-tf]').forEach(x=>x.classList.toggle('on',x.dataset.tf===tf));for(const [key,id,series] of [['showSma','smaBtn',sma20],['showBB','bbBtn',null],['showVolume','volumeBtn',volumeSeries],['showRSI','rsiBtn',rsiSeries],['showMACD','macdBtn',null]]){if(typeof settings[key]==='boolean'){if(key==='showSma')showSma=settings[key];if(key==='showBB')showBB=settings[key];if(key==='showVolume')showVolume=settings[key];if(key==='showRSI')showRSI=settings[key];if(key==='showMACD')showMACD=settings[key];$(id).classList.toggle('active',settings[key]);if(series)series.applyOptions({visible:settings[key]});}}if(typeof settings.showFvg==='boolean')showFvg=settings.showFvg;if(typeof settings.showOb==='boolean')showOb=settings.showOb;if(typeof settings.showLevels==='boolean')showLevels=settings.showLevels;$('fvgBtn').classList.toggle('active',showFvg);$('obBtn').classList.toggle('active',showOb);$('levelsBtn').classList.toggle('active',showLevels);bbUpper.applyOptions({visible:showBB});bbLower.applyOptions({visible:showBB});chart.priceScale('volume').applyOptions({visible:showVolume});$('rsiPanel').style.display=showRSI?'block':'none';$('macdPanel').style.display=showMACD?'block':'none';if(settings.smc&&typeof settings.smc==='object'){Object.keys(smc).forEach(k=>{if(typeof settings.smc[k]==='boolean'){smc[k]=settings.smc[k];const map={structure:'smcStructureBtn',mss:'smcMssBtn',displacement:'smcDispBtn',inducement:'smcInduceBtn'};$(map[k]).classList.toggle('active',smc[k]);}})}if(Array.isArray(settings.drawings))drawings=settings.drawings.slice(0,100).filter(d=>d&&typeof d.type==='string');redrawDrawings();load();return true;}});
 init();allCoins().then(load);watch();setInterval(ticker,15000);setInterval(watch,30000);
 window.addEventListener('resize',()=>requestAnimationFrame(()=>{drawZones();redrawDrawings();try{rsiChart.applyOptions({width:$('rsiChart').clientWidth});macdChart.applyOptions({width:$('macdChart').clientWidth})}catch(e){}}));
+})();
+</script>
+<script id="professionalWorkstationEngine">
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id),api=()=>window.__aiTradingChartApi&&window.__aiTradingChartApi();
+const KEY='aiTradingProProfessionalLayoutV1';
+let miniCharts=[],activeCount=0,lastSymbol='',refreshTimer=null;
+const intervals=[{label:'15 MIN',value:'15m'},{label:'1 HOUR',value:'1h'},{label:'4 HOURS',value:'4h'},{label:'1 DAY',value:'1d'}];
+function status(t){$('multiStatus').textContent=t;}
+function download(name,blob){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);}
+function saveLayout(){const a=api();if(!a){status('Chart is not ready yet.');return;}const data={version:1,savedAt:new Date().toISOString(),settings:a.settings,chartOnly:document.body.classList.contains('chart-only'),multi:activeCount};try{localStorage.setItem(KEY,JSON.stringify(data));status('Layout saved on this device.');$('saveLayoutBtn').textContent='Saved ✓';setTimeout(()=>$('saveLayoutBtn').textContent='Save Layout',1800);}catch(e){status('Could not save layout: device storage is unavailable.');}}
+function restoreLayout(){try{const raw=localStorage.getItem(KEY);if(!raw){status('No saved layout found on this device.');return;}const data=JSON.parse(raw);if(data.version!==1||!data.settings)throw Error('Unsupported layout');const a=api();if(!a)throw Error('Chart is not ready');a.restore(data.settings);document.body.classList.toggle('chart-only',!!data.chartOnly);$('chartOnlyBtn').setAttribute('aria-pressed',data.chartOnly?'true':'false');if(data.multi===2||data.multi===4)showMulti(data.multi);else hideMulti();status('Saved layout restored.');}catch(e){status('Could not restore saved layout: '+e.message);}}
+function exportPng(){try{const a=api();if(!a||!a.chart)throw Error('Chart is not ready');const canvas=a.chart.takeScreenshot();if(!canvas)throw Error('Screenshot is unavailable');canvas.toBlob(blob=>{if(blob)download((a.symbol||'chart')+'-'+(a.timeframe||'view')+'.png',blob);else status('PNG export failed in this browser.');},'image/png');}catch(e){status('PNG export unavailable: '+e.message);}}
+function exportCsv(){try{const a=api();if(!a||!a.candles.length)throw Error('No candle data loaded');const rows=[['time','open','high','low','close','volume'],...a.candles.map(c=>[new Date(c.time*1000).toISOString(),c.open,c.high,c.low,c.close,c.volume])];const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');download((a.symbol||'market')+'-'+(a.timeframe||'data')+'.csv',new Blob([csv],{type:'text/csv;charset=utf-8'}));status('Candles exported as CSV.');}catch(e){status('CSV export unavailable: '+e.message);}}
+async function getCandles(symbol,interval){const hosts=['https://data-api.binance.vision/api/v3/','https://api.binance.com/api/v3/'];let error;for(const host of hosts){try{const r=await fetch(host+'klines?symbol='+encodeURIComponent(symbol)+'&interval='+encodeURIComponent(interval)+'&limit=180',{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const d=await r.json();return d.map(k=>({time:Math.floor(k[0]/1000),open:+k[1],high:+k[2],low:+k[3],close:+k[4]}));}catch(e){error=e;}}throw error||Error('Market feed unavailable');}
+function destroyMini(){miniCharts.forEach(x=>{try{x.chart.remove()}catch(e){}});miniCharts=[];$('multiChartGrid').innerHTML='';}
+async function renderMini(symbol,chosen){destroyMini();$('multiSymbol').textContent=symbol;const selected=chosen===2?intervals.slice(1,3):intervals;activeCount=chosen;const grid=$('multiChartGrid');selected.forEach((it,i)=>{const cell=document.createElement('div');cell.className='multi-cell';const title=document.createElement('div');title.className='multi-title';title.textContent=it.label+' · '+symbol;const canvas=document.createElement('div');canvas.className='multi-canvas';canvas.id='multiCanvas'+i;cell.append(title,canvas);grid.appendChild(cell);const chart=LightweightCharts.createChart(canvas,{autoSize:true,layout:{background:{color:'#0e1624'},textColor:'#91a1b7'},grid:{vertLines:{color:'#182437'},horzLines:{color:'#182437'}},rightPriceScale:{borderColor:'#26364b'},timeScale:{borderColor:'#26364b',timeVisible:true},crosshair:{mode:0},handleScroll:{mouseWheel:true,pressedMouseMove:true,horzTouchDrag:true},handleScale:{mouseWheel:true,pinch:true}});const series=chart.addCandlestickSeries({upColor:'#20c997',downColor:'#ff647c',borderUpColor:'#20c997',borderDownColor:'#ff647c',wickUpColor:'#20c997',wickDownColor:'#ff647c'});miniCharts.push({chart,series,interval:it.value,symbol});});
+const request=miniCharts.slice();status('Loading comparison charts…');const results=await Promise.allSettled(request.map(x=>getCandles(symbol,x.interval)));results.forEach((r,i)=>{if(!miniCharts[i]||miniCharts[i]!==request[i])return;if(r.status==='fulfilled'){miniCharts[i].series.setData(r.value);miniCharts[i].chart.timeScale().fitContent();}else{status('Some comparison feeds are unavailable. Main chart remains active.');}});if(results.every(x=>x.status==='fulfilled'))status(chosen+' timeframe charts loaded · read-only data.');
+}
+function showMulti(n){$('multiChartPanel').classList.add('open');activeCount=n;const a=api();const symbol=a?a.symbol:'BTCUSDT';renderMini(symbol,n);requestAnimationFrame(()=>miniCharts.forEach(x=>{try{x.chart.applyOptions({width:document.getElementById(x.chart._id||'')?.clientWidth})}catch(e){}}));}
+function hideMulti(){$('multiChartPanel').classList.remove('open');destroyMini();activeCount=0;status('Multi-chart view closed.');}
+$('saveLayoutBtn').addEventListener('click',saveLayout);$('restoreLayoutBtn').addEventListener('click',restoreLayout);$('exportChartBtn').addEventListener('click',exportPng);$('exportCsvBtn').addEventListener('click',exportCsv);$('multi2Btn').addEventListener('click',()=>showMulti(2));$('multi4Btn').addEventListener('click',()=>showMulti(4));$('multiCloseBtn').addEventListener('click',hideMulti);
+document.addEventListener('keydown',e=>{if(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();saveLayout();}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='e'){e.preventDefault();exportPng();}else if(e.key==='Escape'&&activeCount)hideMulti();});
+try{const raw=localStorage.getItem(KEY);if(raw){const data=JSON.parse(raw);if(data.version===1&&data.settings){const a=api();if(a)a.restore(data.settings);if(data.chartOnly){document.body.classList.add('chart-only');$('chartOnlyBtn').setAttribute('aria-pressed','true');}}}}catch(e){console.warn('Saved layout restore skipped',e);}
+let previous='';refreshTimer=setInterval(()=>{if(!$('multiChartPanel').classList.contains('open'))return;const a=api();if(!a)return;if(a.symbol!==previous){previous=a.symbol;renderMini(a.symbol,activeCount||2);}},2500);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(!$('multiChartPanel').classList.contains('open'))return;const a=api();if(a)renderMini(a.symbol,activeCount||2);});
+window.addEventListener('beforeunload',()=>{if(refreshTimer)clearInterval(refreshTimer);});
 })();
 </script>
 <script>
