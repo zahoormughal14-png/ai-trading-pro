@@ -532,7 +532,9 @@ function renderExternalMarket(){
  const raw=$('symbol').value,tvSymbol=externalSymbols[raw]||raw;
  $('chart').style.display='none';$('externalMarketChart').style.display='block';$('externalMarketNote').style.display='block';
  $('chartSignalBadge').style.display='none';$('zoneOverlay').style.display='none';$('liquidityV2Overlay').style.display='none';$('drawingOverlay').style.display='none';
- document.querySelectorAll('.tool-folder,#proChartControls,#multiChartPanel,.rightcol,#marketContext,#h1SignalAnalyzer,#h1Detector').forEach(x=>x.style.display='none');
+ document.querySelectorAll('.tool-folder,#proChartControls,.rightcol').forEach(x=>x.style.display='');
+ document.querySelectorAll('#multiChartPanel,#marketContext,#h1SignalAnalyzer,#h1Detector').forEach(x=>x.style.display='none');
+ const externalToolNote=$('externalMarketNote');if(externalToolNote)externalToolNote.textContent='Gold Spot chart uses TradingView data. Use the chart toolbar for TradingView indicators and drawing tools. AI Trading Pro SMC overlays require the internal Binance candle feed and are not available on this external Gold chart.';
  $('pairName').textContent=$('symbol').selectedOptions[0]?.textContent||raw;
  $('priceChange').textContent='TradingView market data';
  $('marketStatus').textContent='Loading external chart…';$('status').textContent='● EXTERNAL MARKET VIEW';
