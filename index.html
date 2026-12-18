@@ -1615,3 +1615,36 @@ connect();
  #aiAssistantColumn>#aiFloatingToggle{font-size:9px!important;min-height:25px!important;padding:5px 8px!important}
 }
 </style>
+
+<style id="indicator-off-logo-style">
+#indicatorGrid .indicator-buttons>span{display:inline-flex!important;align-items:center!important;gap:3px!important}
+#indicatorGrid .indicator-off-logo{display:inline-grid!important;place-items:center!important;width:21px!important;height:21px!important;min-width:21px!important;padding:0!important;margin:0!important;border:1px solid #477da5!important;border-radius:6px!important;background:linear-gradient(145deg,#183b56,#101b2b)!important;color:#9ed8ff!important;font-size:9px!important;font-weight:900!important;line-height:1!important;cursor:pointer!important;box-shadow:0 1px 4px #0006!important}
+#indicatorGrid .indicator-off-logo:hover{border-color:#8ed4ff!important;background:#214c6b!important}
+#indicatorGrid .indicator-off-logo:focus-visible{outline:2px solid #9ed8ff!important;outline-offset:2px!important}
+#indicatorGrid .indicator-off-logo:disabled{opacity:.35!important;cursor:default!important}
+@media(max-width:700px){#indicatorGrid .indicator-off-logo{width:18px!important;height:18px!important;min-width:18px!important;font-size:8px!important}}
+</style>
+<script id="indicator-off-logo-system">
+(()=>{
+ const grid=document.getElementById('indicatorGrid');
+ if(!grid)return;
+ grid.querySelectorAll('[data-pro-ind]').forEach(main=>{
+   const id=main.dataset.proInd;
+   if(!id||main.parentElement.querySelector('.indicator-off-logo'))return;
+   const label=(main.textContent||id).trim();
+   const parts=label.split(/\\s+/);
+   const mark=(parts.length>1?parts[0].slice(0,1)+parts[1].slice(0,1):label.slice(0,2)).toUpperCase();
+   const off=document.createElement('button');
+   off.type='button';
+   off.className='indicator-off-logo';
+   off.textContent=mark;
+   off.title=label+' — click logo to turn OFF';
+   off.setAttribute('aria-label',label+' indicator OFF');
+   off.addEventListener('click',()=>{
+     const api=window.__aiIndicatorSettings;
+     if(api&&api.enabled&&api.enabled[id])api.toggle(id);
+   });
+   main.insertAdjacentElement('beforebegin',off);
+ });
+})();
+</script>
