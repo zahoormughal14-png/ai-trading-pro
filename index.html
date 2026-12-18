@@ -372,7 +372,7 @@
 </section>
 
 <section class="panel market-context" id="marketContext"><h3>PROFESSIONAL MARKET ANALYSIS · MULTI-TIMEFRAME</h3><div class="panelbody context-grid"><div class="context-cell"><small>1H STRUCTURE</small><b id="ctx1h">Loading…</b></div><div class="context-cell"><small>4H STRUCTURE</small><b id="ctx4h">Loading…</b></div><div class="context-cell"><small>1D STRUCTURE</small><b id="ctx1d">Loading…</b></div><div class="context-cell"><small>TIMEFRAME AGREEMENT</small><b id="ctxAgreement">Calculating…</b></div></div><p class="note" id="ctxNote">Candle-based educational context only. Higher-timeframe readings are not trade signals.</p></section>
-<div class="indicator-toggle-bar"><button type="button" id="indicatorPanelToggle" aria-expanded="true" aria-controls="indicatorLibrary">▾ Indicators · ON</button><span id="indicatorPanelHint">Tap to hide indicators and expand chart</span></div>
+<div class="indicator-toggle-bar"><button type="button" id="indicatorPanelToggle" aria-expanded="true" aria-controls="indicatorLibrary">▾ Indicators · ON</button><span id="indicatorPanelHint">Tap to hide indicators and expand chart</span><button type="button" id="aiPanelToggle" aria-expanded="true" aria-controls="aiAssistantColumn">▾ AI · ON</button><span id="aiPanelHint">Tap to hide AI and expand chart</span></div>
 <div class="layout">
 <section class="maincol panel">
  <div class="charthead"><div><div class="symbol" id="pairName">BTCUSDT</div><div class="price" id="lastPrice">—</div></div><div class="muted" id="priceChange">Binance Spot</div></div>
@@ -1576,6 +1576,24 @@ connect();
  .layout.indicators-hidden{grid-template-columns:minmax(0,1fr) 64px!important;grid-template-areas:"chart assistant"!important}
 }
 </style>
+
+
+<style id="ai-sidebar-toggle-layout">
+#aiPanelToggle{font-weight:700;padding:8px 13px;border-radius:7px;border:1px solid var(--border,#536174);background:var(--panel,#172033);color:inherit;cursor:pointer}
+#aiPanelHint{font-size:12px;color:var(--muted,#9aa4b2)}
+.layout.ai-hidden{grid-template-columns:96px minmax(0,1fr)!important;grid-template-areas:"tools chart"!important}
+.layout.ai-hidden > #aiAssistantColumn{display:none!important}
+.layout.indicators-hidden.ai-hidden{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"chart"!important}
+@media(max-width:700px){
+ #aiPanelToggle{font-size:12px;padding:7px 10px}
+ #aiPanelHint{font-size:10px}
+ .layout.ai-hidden{grid-template-columns:58px minmax(0,1fr)!important;grid-template-areas:"tools chart"!important}
+ .layout.indicators-hidden.ai-hidden{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"chart"!important}
+}
+</style>
+<script id="ai-sidebar-toggle-logic">
+(()=>{const layout=document.querySelector('.layout'),btn=document.getElementById('aiPanelToggle'),hint=document.getElementById('aiPanelHint');if(!layout||!btn)return;const update=()=>{const hidden=layout.classList.contains('ai-hidden');btn.textContent=hidden?'▸ AI · OFF':'▾ AI · ON';btn.setAttribute('aria-expanded',String(!hidden));if(hint)hint.textContent=hidden?'Chart expanded · tap to show AI':'Tap to hide AI and expand chart';};btn.addEventListener('click',()=>{layout.classList.toggle('ai-hidden');update();});update();})();
+</script>
 
 </body>
 </html>
