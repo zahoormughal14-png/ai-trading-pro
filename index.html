@@ -580,7 +580,7 @@ function arrangeAssistantLayout(){
  if(!layout||!main||!left||!right||layout.dataset.rearranged==='yes')return;
  layout.dataset.rearranged='yes';
  const ticker=document.querySelector('.ticker'),live=document.getElementById('liveMarket'),context=document.getElementById('marketContext');
- const leftHeading=document.createElement('div');leftHeading.className='tool-folder';leftHeading.id='marketDataToolsHeading';leftHeading.innerHTML='<div class="folder-title">📊 MARKET DATA & TOOLS</div><div class="note">قیمتیں · مارکیٹ ڈیٹا · چارٹ ٹولز</div>';left.appendChild(leftHeading);
+ const leftHeading=null;
  [ticker,live,context].forEach(el=>{if(el)left.appendChild(el);});
  Array.from(main.querySelectorAll(':scope > .tool-folder')).forEach(el=>left.appendChild(el));
  const voice=document.getElementById('voiceAssistant');
@@ -1602,13 +1602,5 @@ connect();
 (()=>{const layout=document.querySelector('.layout'),btn=document.getElementById('aiPanelToggle'),hint=document.getElementById('aiPanelHint');if(!layout||!btn)return;const update=()=>{const hidden=layout.classList.contains('ai-hidden');btn.textContent=hidden?'▸ AI · OFF':'▾ AI · ON';btn.setAttribute('aria-expanded',String(!hidden));if(hint)hint.textContent=hidden?'Chart expanded · tap to show AI':'Tap to hide AI and expand chart';};btn.addEventListener('click',()=>{layout.classList.toggle('ai-hidden');update();});update();})();
 </script>
 
-<style id="market-data-tools-heading-fix">
-/* Keep the MARKET DATA & TOOLS label readable in the narrow tools sidebar. */
-#marketDataToolsHeading{display:block!important;visibility:visible!important;opacity:1!important;min-height:46px!important;padding:6px 5px!important;border:1px solid #397fba!important;border-radius:8px!important;background:#102238!important;overflow:visible!important}
-#marketDataToolsHeading>.folder-title{display:flex!important;align-items:center!important;justify-content:center!important;gap:2px!important;width:100%!important;text-align:center!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;font-size:10px!important;line-height:1.25!important;color:#b8ddff!important;margin:0!important;padding:3px 1px!important}
-#marketDataToolsHeading>.folder-title:after{content:'⌄'!important;flex:0 0 auto!important;font-size:11px!important}
-#marketDataToolsHeading>.note{display:block!important;text-align:center!important;font-size:8px!important;line-height:1.25!important;overflow-wrap:anywhere!important;margin:3px 0 0!important}
-@media(max-width:700px){#marketDataToolsHeading{min-height:54px!important;padding:4px 2px!important}#marketDataToolsHeading>.folder-title{font-size:8px!important;line-height:1.2!important;display:block!important}#marketDataToolsHeading>.folder-title:after{display:block!important;margin:2px auto 0!important}#marketDataToolsHeading>.note{font-size:7px!important;line-height:1.15!important}}
-</style>
 </body>
 </html>
