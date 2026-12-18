@@ -516,13 +516,13 @@ async function ticker(){try{let r=await fetch(`https://data-api.binance.vision/a
 const marketFolders={
  crypto:{label:'📁 CRYPTO · Binance Spot',items:[['BTCUSDT','BTC / USDT'],['ETHUSDT','ETH / USDT'],['BNBUSDT','BNB / USDT'],['SOLUSDT','SOL / USDT'],['XRPUSDT','XRP / USDT'],['PAXGUSDT','PAXG Gold / USDT'],['ADAUSDT','ADA / USDT'],['DOGEUSDT','DOGE / USDT']]},
  forex:{label:'📁 FOREX · Major pairs',items:[['EURUSD','EUR / USD'],['GBPUSD','GBP / USD'],['USDJPY','USD / JPY'],['AUDUSD','AUD / USD'],['USDCAD','USD / CAD'],['USDCHF','USD / CHF'],['NZDUSD','NZD / USD']]},
- metals:{label:'📁 GOLD & METALS',items:[['FX_IDC:XAUUSD','Gold Spot · XAU / USD'],['OANDA:XAGUSD','Silver · XAG / USD']]},
+ metals:{label:'📁 GOLD & METALS',items:[['OANDA:XAUUSD','Gold Spot · XAU / USD · OANDA'],['OANDA:XAGUSD','Silver · XAG / USD']]},
  indices:{label:'📁 INDICES',items:[['US30','Dow Jones · US30'],['NAS100','Nasdaq 100 · NAS100'],['SPX500','S&P 500 · SPX500'],['GER40','DAX · GER40'],['UK100','FTSE 100 · UK100']]},
  commodities:{label:'📁 COMMODITIES',items:[['USOIL','WTI Crude Oil'],['UKOIL','Brent Crude Oil'],['NATGAS','Natural Gas']]}
 };
 const externalSymbols={
  'EURUSD':'FX:EURUSD','GBPUSD':'FX:GBPUSD','USDJPY':'FX:USDJPY','AUDUSD':'FX:AUDUSD','USDCAD':'FX:USDCAD','USDCHF':'FX:USDCHF','NZDUSD':'FX:NZDUSD',
- 'FX_IDC:XAUUSD':'FX_IDC:XAUUSD','OANDA:XAGUSD':'OANDA:XAGUSD',
+ 'OANDA:XAUUSD':'OANDA:XAUUSD','OANDA:XAGUSD':'OANDA:XAGUSD',
  'US30':'FOREXCOM:DJI','NAS100':'FOREXCOM:NSXUSD','SPX500':'FOREXCOM:SPXUSD','GER40':'INDEX:DEU40','UK100':'FOREXCOM:UKXGBP',
  'USOIL':'TVC:USOIL','UKOIL':'TVC:UKOIL','NATGAS':'NYMEX:NG1!'
 };
@@ -1092,7 +1092,7 @@ function analyze(a){
  let bias='WAIT',why='Conditions are mixed or not strong enough. Wait for clearer completed 1H confirmation.',cls='sa-warn';
  if(bull>=3&&bull>bear){bias='BULLISH BIAS';why='Several completed-candle conditions lean bullish. This is context, not a trade instruction.';cls='sa-good';}
  else if(bear>=3&&bear>bull){bias='BEARISH BIAS';why='Several completed-candle conditions lean bearish. This is context, not a trade instruction.';cls='sa-bad';}
- $('saBias').textContent=bias;$('saBias').className='sa-value '+cls;$('saReason').textContent=why;const badge=$('chartSignalBadge');if(badge){badge.className=cls==='sa-good'?'bull':cls==='sa-bad'?'bear':'wait';badge.textContent=(symbol==='PAXGUSDT'?'PAXG GOLD PROXY':'BTC / CRYPTO')+' · 1H ANALYSIS · '+bias;}
+ $('saBias').textContent=bias;$('saBias').className='sa-value '+cls;$('saReason').textContent=why;const badge=$('chartSignalBadge');if(badge){badge.className=cls==='sa-good'?'bull':cls==='sa-bad'?'bear':'wait';const selectedNow=$('symbol')?.value||symbol;const selectedLabel=selectedNow==='PAXGUSDT'?'PAXG GOLD PROXY':selectedNow==='OANDA:XAUUSD'?'GOLD SPOT · XAU/USD':selectedNow==='BTCUSDT'?'BTC / CRYPTO':selectedNow.replace('USDT',' / USDT');badge.textContent=selectedLabel+' · 1H ANALYSIS · '+bias;}
  $('saTags').innerHTML=['Liquidity '+(sweepSide||'neutral'),'Structure '+(structureSide||'neutral'),'FVG '+(fvgSide||'none'),'OB '+(obSide||'none')].map(t=>'<span class="sa-chip">'+t+'</span>').join('');
  $('saBsl').textContent=sh?fmt(sh.p):'—';$('saSsl').textContent=sl?fmt(sl.p):'—';
  $('saEqual').textContent=(eqh?'EQH':'')+(eqh&&eql?' / ':'')+(eql?'EQL':'')||'No equal pair';
