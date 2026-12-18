@@ -354,6 +354,12 @@
 }
 </style>
 
+<style id="belowMarketPanelsStyle">
+#belowMarketPanels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px;}
+#belowMarketPanels>.market-context{grid-column:1/-1;margin:0;}
+#belowMarketPanels>.panel{min-width:0;margin:0;}
+@media(max-width:650px){#belowMarketPanels{grid-template-columns:minmax(0,1fr);}}
+</style>
 </head>
 <body>
 <header class="top"><div class="brand">AI Trading Pro</div><div class="live" id="status">● CONNECTING</div></header>
@@ -371,7 +377,7 @@
  <div class="live-market-note">Crypto prices update from Binance's live ticker. Gold Spot XAU/USD is listed separately under Gold & Metals. Other markets update inside their TradingView chart.</div>
 </section>
 
-<section class="panel market-context" id="marketContext"><h3>PROFESSIONAL MARKET ANALYSIS · MULTI-TIMEFRAME</h3><div class="panelbody context-grid"><div class="context-cell"><small>1H STRUCTURE</small><b id="ctx1h">Loading…</b></div><div class="context-cell"><small>4H STRUCTURE</small><b id="ctx4h">Loading…</b></div><div class="context-cell"><small>1D STRUCTURE</small><b id="ctx1d">Loading…</b></div><div class="context-cell"><small>TIMEFRAME AGREEMENT</small><b id="ctxAgreement">Calculating…</b></div></div><p class="note" id="ctxNote">Candle-based educational context only. Higher-timeframe readings are not trade signals.</p></section>
+
 <div class="indicator-toggle-bar"><button type="button" id="indicatorPanelToggle" aria-expanded="true" aria-controls="indicatorLibrary">▾ Indicators · ON</button><span id="indicatorPanelHint">Tap to hide indicators and expand chart</span></div>
 <div class="layout">
 <section class="maincol panel">
@@ -488,12 +494,8 @@
   <div id="proOscillatorPanels"></div>
  </div>
 
- <section class="panel"><h3>SMART MARKET ANALYSIS</h3><div class="panelbody">
-  <div class="rowline"><span class="muted">Price vs EMA 20</span><b id="bias">—</b></div><div class="rowline"><span class="muted">RSI (14)</span><b id="rsi">—</b></div><div class="rowline"><span class="muted">MACD</span><b id="macdValue">—</b></div><div class="rowline"><span class="muted">EMA 20</span><b id="emaValue">—</b></div><div class="rowline"><span class="muted">Trend distance</span><b id="trend">—</b></div><p class="note" id="analysisText">Waiting for candle data.</p>
- </div></section>
- <section class="panel"><h3>SMC MARKET LEVELS</h3><div class="panelbody">
-  <div class="rowline"><span class="muted">Swing high</span><b id="swingHigh">—</b></div><div class="rowline"><span class="muted">Swing low</span><b id="swingLow">—</b></div><div class="rowline"><span class="muted">Bullish FVG</span><b id="bullFvg">—</b></div><div class="rowline"><span class="muted">Bearish FVG</span><b id="bearFvg">—</b></div><div class="rowline"><span class="muted">Structure</span><b id="structure">—</b></div><div class="rowline"><span class="muted">Order block</span><b id="orderBlock">—</b></div><p class="note">SMC zones are simplified candle-pattern estimates for education, not verified institutional orders or trading instructions.</p>
- </div></section>
+ 
+ 
 
 </aside>
 <aside class="rightcol" id="aiAssistantColumn"><button type="button" id="aiFloatingToggle" aria-controls="aiAssistantColumn" aria-expanded="true">AI · HIDE</button><section class="panel" id="voiceAssistant">
@@ -506,6 +508,16 @@
 
  <div class="va-note">Free offline educational answers. Microphone recognition and spoken replies depend on browser/device language support and permissions. No API key or paid backend is required. No live trading analysis or trade instructions.</div>
 </section></aside>
+</div>
+
+<div class="below-market-panels" id="belowMarketPanels">
+<section class="panel market-context" id="marketContext"><h3>PROFESSIONAL MARKET ANALYSIS · MULTI-TIMEFRAME</h3><div class="panelbody context-grid"><div class="context-cell"><small>1H STRUCTURE</small><b id="ctx1h">Loading…</b></div><div class="context-cell"><small>4H STRUCTURE</small><b id="ctx4h">Loading…</b></div><div class="context-cell"><small>1D STRUCTURE</small><b id="ctx1d">Loading…</b></div><div class="context-cell"><small>TIMEFRAME AGREEMENT</small><b id="ctxAgreement">Calculating…</b></div></div><p class="note" id="ctxNote">Candle-based educational context only. Higher-timeframe readings are not trade signals.</p></section>
+<section class="panel"><h3>SMART MARKET ANALYSIS</h3><div class="panelbody">
+  <div class="rowline"><span class="muted">Price vs EMA 20</span><b id="bias">—</b></div><div class="rowline"><span class="muted">RSI (14)</span><b id="rsi">—</b></div><div class="rowline"><span class="muted">MACD</span><b id="macdValue">—</b></div><div class="rowline"><span class="muted">EMA 20</span><b id="emaValue">—</b></div><div class="rowline"><span class="muted">Trend distance</span><b id="trend">—</b></div><p class="note" id="analysisText">Waiting for candle data.</p>
+ </div></section>
+<section class="panel"><h3>SMC MARKET LEVELS</h3><div class="panelbody">
+  <div class="rowline"><span class="muted">Swing high</span><b id="swingHigh">—</b></div><div class="rowline"><span class="muted">Swing low</span><b id="swingLow">—</b></div><div class="rowline"><span class="muted">Bullish FVG</span><b id="bullFvg">—</b></div><div class="rowline"><span class="muted">Bearish FVG</span><b id="bearFvg">—</b></div><div class="rowline"><span class="muted">Structure</span><b id="structure">—</b></div><div class="rowline"><span class="muted">Order block</span><b id="orderBlock">—</b></div><p class="note">SMC zones are simplified candle-pattern estimates for education, not verified institutional orders or trading instructions.</p>
+ </div></section>
 </div>
 
 <style id="h1SignalAnalyzerStyle">
