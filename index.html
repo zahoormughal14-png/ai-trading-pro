@@ -310,6 +310,50 @@
 }
 </style>
 
+
+<style id="extra-small-sidebars-chart-wide">
+/* Narrow both sidebars so the central chart receives substantially more width. */
+@media(min-width:701px){
+ .layout{
+  grid-template-columns:minmax(135px,155px) minmax(0,1fr) minmax(140px,160px)!important;
+  gap:6px!important;
+ }
+ #aiAssistantColumn,#marketToolsColumn{min-width:0!important;width:auto!important}
+}
+#aiAssistantColumn #voiceAssistant{width:100%!important;min-width:0!important}
+#voiceAssistant .va-head{padding:7px 6px!important;gap:5px!important}
+#voiceAssistant .va-logo{width:34px!important;height:34px!important;flex-basis:34px!important;font-size:20px!important;border-radius:10px!important}
+#voiceAssistant .va-title{font-size:10px!important;letter-spacing:.2px!important}
+#voiceAssistant .va-brandmark .note{font-size:8px!important}
+#voiceAssistant .va-tools{padding:4px!important;gap:3px!important;flex-wrap:wrap!important}
+#voiceAssistant .va-status{padding:4px!important;font-size:9px!important}
+#voiceAssistant .va-chat{min-height:75px!important;max-height:115px!important;margin:0 4px 4px!important}
+#voiceAssistant .va-compose{padding:4px!important}
+#voiceAssistant .va-compose input,#voiceAssistant .va-compose button{font-size:9px!important;padding:5px!important;min-width:0!important}
+#voiceAssistant .va-note{font-size:8px!important}
+#marketToolsColumn .tool-folder{padding:4px!important;margin-bottom:3px!important}
+#marketToolsColumn .folder-title{font-size:9px!important;margin-bottom:3px!important}
+#marketToolsColumn .folder-tools{gap:3px!important}
+#marketToolsColumn .toolbtn,#marketToolsColumn .al-btn{font-size:8px!important;padding:4px!important;min-height:22px!important}
+#marketToolsColumn .indicator-group{padding:4px!important;margin-bottom:3px!important}
+#marketToolsColumn .indicator-group>b{font-size:9px!important;margin-bottom:3px!important}
+#marketToolsColumn .indicator-buttons{gap:2px!important}
+#marketToolsColumn .indicator-buttons .toolbtn{font-size:8px!important;padding:3px 4px!important;min-height:21px!important}
+#marketToolsColumn .indicator-buttons .gear{min-width:19px!important;padding:2px 3px!important}
+#marketToolsColumn .note,#marketToolsColumn .panelbody{font-size:8px!important;line-height:1.25!important;padding:4px!important}
+@media(max-width:700px){
+ .layout{
+  grid-template-columns:125px minmax(410px,1fr) 135px!important;
+  min-width:680px!important;
+  gap:5px!important;
+ }
+ #aiAssistantColumn{width:125px!important}
+ #marketToolsColumn{width:135px!important}
+ .maincol{min-width:410px!important}
+ #voiceAssistant .va-chat{min-height:65px!important;max-height:100px!important}
+}
+</style>
+
 </head>
 <body>
 <header class="top"><div class="brand">AI TRADING <span>PRO</span></div><div class="live" id="status">● CONNECTING</div></header>
