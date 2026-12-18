@@ -1159,7 +1159,7 @@ status.textContent='Free offline educational voice ready · اردو / हिन
 const track=document.getElementById('liveMarketTrack'),status=document.getElementById('liveMarketStatus');
 if(!track||!status)return;
 const fmtPrice=n=>{const v=Number(n);return v>=1000?v.toLocaleString('en-US',{maximumFractionDigits:2}):v>=1?v.toLocaleString('en-US',{maximumFractionDigits:4}):v.toLocaleString('en-US',{maximumFractionDigits:8});};
-const wanted=['BTCUSDT','ETHUSDT','BNBUSDT','SOLUSDT','XRPUSDT','ADAUSDT','DOGEUSDT','PAXGUSDT','TRXUSDT','LINKUSDT','AVAXUSDT','TONUSDT'];
+const pinned=['BTCUSDT','ETHUSDT','BNBUSDT','SOLUSDT','XRPUSDT','PAXGUSDT'];
 let latest=new Map(),socket=null,retry=null,renderAt=0;
 function render(){
  const selected=(document.getElementById('symbol')?.value||'').toUpperCase();
