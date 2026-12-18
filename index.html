@@ -516,13 +516,13 @@ async function ticker(){try{let r=await fetch(`https://data-api.binance.vision/a
 const marketFolders={
  crypto:{label:'📁 CRYPTO · Binance Spot',items:[['BTCUSDT','BTC / USDT'],['ETHUSDT','ETH / USDT'],['BNBUSDT','BNB / USDT'],['SOLUSDT','SOL / USDT'],['XRPUSDT','XRP / USDT'],['PAXGUSDT','PAXG Gold / USDT'],['ADAUSDT','ADA / USDT'],['DOGEUSDT','DOGE / USDT']]},
  forex:{label:'📁 FOREX · Major pairs',items:[['EURUSD','EUR / USD'],['GBPUSD','GBP / USD'],['USDJPY','USD / JPY'],['AUDUSD','AUD / USD'],['USDCAD','USD / CAD'],['USDCHF','USD / CHF'],['NZDUSD','NZD / USD']]},
- metals:{label:'📁 GOLD & METALS',items:[['OANDA:XAUUSD','Gold · XAU / USD'],['OANDA:XAGUSD','Silver · XAG / USD']]},
+ metals:{label:'📁 GOLD & METALS',items:[['FX_IDC:XAUUSD','Gold Spot · XAU / USD'],['OANDA:XAGUSD','Silver · XAG / USD']]},
  indices:{label:'📁 INDICES',items:[['US30','Dow Jones · US30'],['NAS100','Nasdaq 100 · NAS100'],['SPX500','S&P 500 · SPX500'],['GER40','DAX · GER40'],['UK100','FTSE 100 · UK100']]},
  commodities:{label:'📁 COMMODITIES',items:[['USOIL','WTI Crude Oil'],['UKOIL','Brent Crude Oil'],['NATGAS','Natural Gas']]}
 };
 const externalSymbols={
  'EURUSD':'FX:EURUSD','GBPUSD':'FX:GBPUSD','USDJPY':'FX:USDJPY','AUDUSD':'FX:AUDUSD','USDCAD':'FX:USDCAD','USDCHF':'FX:USDCHF','NZDUSD':'FX:NZDUSD',
- 'OANDA:XAUUSD':'OANDA:XAUUSD','OANDA:XAGUSD':'OANDA:XAGUSD',
+ 'FX_IDC:XAUUSD':'FX_IDC:XAUUSD','OANDA:XAGUSD':'OANDA:XAGUSD',
  'US30':'FOREXCOM:DJI','NAS100':'FOREXCOM:NSXUSD','SPX500':'FOREXCOM:SPXUSD','GER40':'INDEX:DEU40','UK100':'FOREXCOM:UKXGBP',
  'USOIL':'TVC:USOIL','UKOIL':'TVC:UKOIL','NATGAS':'NYMEX:NG1!'
 };
@@ -538,10 +538,10 @@ function renderExternalMarket(){
  $('marketStatus').textContent='Loading external chart…';$('status').textContent='● EXTERNAL MARKET VIEW';
  const host=$('externalMarketChart');host.innerHTML='';
  const widget=document.createElement('tv-advanced-chart');
- widget.setAttribute('symbol',tvSymbol);widget.setAttribute('interval',tf==='1m'?'1':tf==='3m'?'3':tf==='5m'?'5':tf==='15m'?'15':tf==='1h'?'60':tf==='4h'?'240':tf==='1d'?'1D':tf==='1w'?'1W':'1M');
+ const tvIntervals={'1m':'1','3m':'3','5m':'5','15m':'15','1h':'60','4h':'240','1d':'1D','1w':'1W','1M':'1M'};\n widget.setAttribute('symbol',tvSymbol);widget.setAttribute('interval',tvIntervals[tf]||'1');
  widget.setAttribute('timezone','Etc/UTC');widget.setAttribute('theme','dark');widget.setAttribute('autosize','true');widget.setAttribute('allow-symbol-change','false');widget.setAttribute('hide-side-toolbar','true');widget.setAttribute('hide-top-toolbar','false');widget.style.cssText='display:block;width:100%;height:100%;min-height:390px';
  host.appendChild(widget);
- $('marketStatus').textContent='External chart requested · TradingView data';
+ $('marketStatus').textContent='TradingView · '+(tf==='1m'?'1-minute':tf)+' chart requested';
 }
 function showCryptoChart(){
  $('chart').style.display='block';$('externalMarketChart').style.display='none';$('externalMarketNote').style.display='none';
