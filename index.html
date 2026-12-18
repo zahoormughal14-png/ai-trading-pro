@@ -372,6 +372,7 @@
 </section>
 
 <section class="panel market-context" id="marketContext"><h3>PROFESSIONAL MARKET ANALYSIS · MULTI-TIMEFRAME</h3><div class="panelbody context-grid"><div class="context-cell"><small>1H STRUCTURE</small><b id="ctx1h">Loading…</b></div><div class="context-cell"><small>4H STRUCTURE</small><b id="ctx4h">Loading…</b></div><div class="context-cell"><small>1D STRUCTURE</small><b id="ctx1d">Loading…</b></div><div class="context-cell"><small>TIMEFRAME AGREEMENT</small><b id="ctxAgreement">Calculating…</b></div></div><p class="note" id="ctxNote">Candle-based educational context only. Higher-timeframe readings are not trade signals.</p></section>
+<div class="indicator-toggle-bar"><button type="button" id="indicatorPanelToggle" aria-expanded="true" aria-controls="indicatorLibrary">▾ Indicators · ON</button><span id="indicatorPanelHint">Tap to hide indicators and expand chart</span></div>
 <div class="layout">
 <section class="maincol panel">
  <div class="charthead"><div><div class="symbol" id="pairName">BTCUSDT</div><div class="price" id="lastPrice">—</div></div><div class="muted" id="priceChange">Binance Spot</div></div>
@@ -1502,5 +1503,37 @@ connect();
  #marketToolsColumn .indicator-buttons .toolbtn{font-size:7px!important;padding:3px 2px!important;min-height:18px!important}
 }
 </style>
+
+<style id="correct-three-column-layout-and-indicator-toggle">
+/* Correct the real DOM order: chart, indicator library, AI assistant. */
+.layout{
+ display:grid!important;
+ grid-template-columns:minmax(112px,132px) minmax(0,1fr) minmax(125px,145px)!important;
+ grid-template-areas:"tools chart assistant"!important;
+ gap:6px!important; width:100%!important; max-width:100%!important; min-width:0!important;
+ align-items:start!important;
+}
+.layout > .maincol{grid-area:chart!important;min-width:0!important;width:100%!important}
+.layout > .leftcol{grid-area:tools!important;min-width:0!important;width:auto!important;max-width:none!important}
+.layout > #aiAssistantColumn{grid-area:assistant!important;min-width:0!important;width:auto!important;max-width:none!important}
+.indicator-toggle-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0;padding:7px 9px;border:1px solid var(--border,#344054);border-radius:9px}
+#indicatorPanelToggle{font-weight:700;padding:8px 13px;border-radius:7px;border:1px solid var(--border,#536174);background:var(--panel,#172033);color:inherit;cursor:pointer}
+#indicatorPanelHint{font-size:12px;color:var(--muted,#9aa4b2)}
+.layout.indicators-hidden{grid-template-columns:minmax(0,1fr) minmax(125px,145px)!important;grid-template-areas:"chart assistant"!important}
+.layout.indicators-hidden > .leftcol{display:none!important}
+@media(max-width:700px){
+ .layout{grid-template-columns:76px minmax(0,1fr) 82px!important;grid-template-areas:"tools chart assistant"!important;gap:3px!important;min-width:0!important;width:100%!important}
+ .layout > .leftcol,.layout > #aiAssistantColumn{max-width:none!important;max-height:calc(100vh - 90px)!important;overflow:auto!important;padding:2px!important}
+ .layout > .maincol{min-width:0!important}
+ .layout.indicators-hidden{grid-template-columns:minmax(0,1fr) 82px!important;grid-template-areas:"chart assistant"!important}
+ .indicator-toggle-bar{margin:5px 0;padding:5px}
+ #indicatorPanelToggle{font-size:12px;padding:7px 10px}
+ #indicatorPanelHint{font-size:10px}
+}
+</style>
+<script id="indicator-panel-toggle-logic">
+(()=>{const layout=document.querySelector('.layout'),btn=document.getElementById('indicatorPanelToggle'),hint=document.getElementById('indicatorPanelHint');if(!layout||!btn)return;const update=()=>{const hidden=layout.classList.contains('indicators-hidden');btn.textContent=hidden?'▸ Indicators · OFF':'▾ Indicators · ON';btn.setAttribute('aria-expanded',String(!hidden));if(hint)hint.textContent=hidden?'Chart expanded · tap to show indicators':'Tap to hide indicators and expand chart';};btn.addEventListener('click',()=>{layout.classList.toggle('indicators-hidden');update();});update();})();
+</script>
+
 </body>
 </html>
