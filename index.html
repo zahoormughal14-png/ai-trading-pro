@@ -512,7 +512,7 @@ function renderExternalMarket(){
  const raw=$('symbol').value,tvSymbol=externalSymbols[raw]||raw;
  $('chart').style.display='none';$('externalMarketChart').style.display='block';$('externalMarketNote').style.display='block';
  $('chartSignalBadge').style.display='none';$('zoneOverlay').style.display='none';$('liquidityV2Overlay').style.display='none';$('drawingOverlay').style.display='none';
- document.querySelectorAll('.tool-folder,#proChartControls,#multiChartPanel').forEach(x=>x.style.display='none');
+ document.querySelectorAll('.tool-folder,#proChartControls,#multiChartPanel,.rightcol,#marketContext,#h1SignalAnalyzer,#h1Detector').forEach(x=>x.style.display='none');
  $('pairName').textContent=$('symbol').selectedOptions[0]?.textContent||raw;
  $('priceChange').textContent='TradingView market data';
  $('marketStatus').textContent='Loading external chart…';$('status').textContent='● EXTERNAL MARKET VIEW';
@@ -521,12 +521,12 @@ function renderExternalMarket(){
  widget.setAttribute('symbol',tvSymbol);widget.setAttribute('interval',tf==='1m'?'1':tf==='3m'?'3':tf==='5m'?'5':tf==='15m'?'15':tf==='1h'?'60':tf==='4h'?'240':tf==='1d'?'1D':tf==='1w'?'1W':'1M');
  widget.setAttribute('timezone','Etc/UTC');widget.setAttribute('theme','dark');widget.setAttribute('autosize','true');widget.setAttribute('allow-symbol-change','false');widget.setAttribute('hide-side-toolbar','true');widget.setAttribute('hide-top-toolbar','false');widget.style.cssText='display:block;width:100%;height:100%;min-height:390px';
  host.appendChild(widget);
- $('marketStatus').textContent='External chart loaded · source by TradingView';
+ $('marketStatus').textContent='External chart requested · TradingView data';
 }
 function showCryptoChart(){
  $('chart').style.display='block';$('externalMarketChart').style.display='none';$('externalMarketNote').style.display='none';
  $('chartSignalBadge').style.display='';$('zoneOverlay').style.display='';$('liquidityV2Overlay').style.display='';$('drawingOverlay').style.display='';
- document.querySelectorAll('.tool-folder,#proChartControls,#multiChartPanel').forEach(x=>x.style.display='');
+ document.querySelectorAll('.tool-folder,#proChartControls,#multiChartPanel,.rightcol,#marketContext,#h1SignalAnalyzer,#h1Detector').forEach(x=>x.style.display='');
 }
 function setMarketFolder(folder){
  const cfg=marketFolders[folder]||marketFolders.crypto,sel=$('symbol'),group=document.createElement('optgroup');
