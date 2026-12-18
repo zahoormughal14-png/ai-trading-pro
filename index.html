@@ -356,7 +356,7 @@
 
 </head>
 <body>
-<header class="top"><button type="button" id="aiFloatingToggle" aria-controls="aiAssistantColumn" aria-expanded="true">AI · ON</button><div class="live" id="status">● CONNECTING</div></header>
+<header class="top"><div class="brand">AI Trading Pro</div><div class="live" id="status">● CONNECTING</div></header>
 <main class="wrap">
 <section class="ticker">
  <div class="tile"><small>SELECTED PRICE</small><strong id="btcPrice">—</strong><small id="btcChange">Loading market…</small></div>
@@ -372,7 +372,7 @@
 </section>
 
 <section class="panel market-context" id="marketContext"><h3>PROFESSIONAL MARKET ANALYSIS · MULTI-TIMEFRAME</h3><div class="panelbody context-grid"><div class="context-cell"><small>1H STRUCTURE</small><b id="ctx1h">Loading…</b></div><div class="context-cell"><small>4H STRUCTURE</small><b id="ctx4h">Loading…</b></div><div class="context-cell"><small>1D STRUCTURE</small><b id="ctx1d">Loading…</b></div><div class="context-cell"><small>TIMEFRAME AGREEMENT</small><b id="ctxAgreement">Calculating…</b></div></div><p class="note" id="ctxNote">Candle-based educational context only. Higher-timeframe readings are not trade signals.</p></section>
-<div class="indicator-toggle-bar"><button type="button" id="indicatorPanelToggle" aria-expanded="true" aria-controls="indicatorLibrary">▾ Indicators · ON</button><span id="indicatorPanelHint">Tap to hide indicators and expand chart</span><button type="button" id="aiPanelToggle" aria-expanded="true" aria-controls="aiAssistantColumn">▾ AI · ON</button><span id="aiPanelHint">Tap to hide AI and expand chart</span></div>
+<div class="indicator-toggle-bar"><button type="button" id="indicatorPanelToggle" aria-expanded="true" aria-controls="indicatorLibrary">▾ Indicators · ON</button><span id="indicatorPanelHint">Tap to hide indicators and expand chart</span></div>
 <div class="layout">
 <section class="maincol panel">
  <div class="charthead"><div><div class="symbol" id="pairName">BTCUSDT</div><div class="price" id="lastPrice">—</div></div><div class="muted" id="priceChange">Binance Spot</div></div>
@@ -496,7 +496,7 @@
  </div></section>
 
 </aside>
-<aside class="rightcol" id="aiAssistantColumn"><section class="panel" id="voiceAssistant">
+<aside class="rightcol" id="aiAssistantColumn"><button type="button" id="aiFloatingToggle" aria-controls="aiAssistantColumn" aria-expanded="true">AI · HIDE</button><section class="panel" id="voiceAssistant">
  <div class="va-head"><div><div class="va-title">AI VOICE ASSISTANT · CONVERSATION MODE</div><div class="note">Ask about SMC learning concepts by voice or text</div></div>
   <div class="va-tools"><label class="note">Language <select id="vaLanguage"><option value="ur-PK">اردو</option><option value="hi-IN">हिन्दी</option><option value="en-US">English</option></select></label><button class="va-btn" id="vaMic" type="button">🎙 Speak</button></div>
  </div>
@@ -1604,3 +1604,14 @@ connect();
 
 </body>
 </html>
+
+<style id="ai-toggle-position-final">
+/* Keep the AI hide control directly above its panel and align the panel slightly higher. */
+#aiAssistantColumn{align-self:start!important;gap:4px!important;margin-top:-4px!important}
+#aiAssistantColumn>#aiFloatingToggle{position:relative!important;align-self:flex-start!important;margin:0 0 2px!important;width:auto!important;min-width:0!important}
+#aiAssistantColumn>#voiceAssistant{margin-top:0!important}
+@media(max-width:700px){
+ #aiAssistantColumn{margin-top:-3px!important;gap:3px!important}
+ #aiAssistantColumn>#aiFloatingToggle{font-size:9px!important;min-height:25px!important;padding:5px 8px!important}
+}
+</style>
