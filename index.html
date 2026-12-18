@@ -75,6 +75,36 @@
 .pro-osc-chart{height:125px;width:100%}
 @media(max-width:480px){.indicator-buttons{gap:5px}.indicator-buttons .toolbtn{font-size:11px;padding:7px}.indicator-buttons .gear{padding:6px}}
 </style>
+
+<style id="tradingview-layout-refresh">
+/* TradingView-inspired responsive workstation layout */
+@media(min-width:901px){
+ .rightcol{position:sticky;top:70px;align-self:start;max-height:calc(100vh - 82px);overflow-y:auto;overscroll-behavior:contain;padding-right:2px}
+ .rightcol::-webkit-scrollbar{width:5px}.rightcol::-webkit-scrollbar-thumb{background:#26364d;border-radius:8px}
+ .chartbox{height:min(62vh,650px);min-height:430px}
+}
+@media(max-width:900px){
+ .layout{grid-template-columns:minmax(0,1fr)}
+ .rightcol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:8px}
+ #indicatorLibrary{grid-column:1/-1}
+ .chartbox{height:min(58vh,560px);min-height:360px}
+}
+@media(max-width:600px){
+ .layout{grid-template-columns:minmax(0,1fr)}
+ .rightcol{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+ #indicatorLibrary{grid-column:auto}
+ .chartbox{height:55vh;min-height:340px;max-height:520px}
+ .charthead{padding:10px}
+ .toolbar{align-items:center}
+ .tool-folder{border-radius:8px;margin-bottom:2px}
+ .indicator-group{padding:9px}
+ .indicator-buttons .toolbtn{min-height:34px}
+ .indicator-buttons .gear{min-height:34px;min-width:34px}
+}
+.tool-folder>.folder-title{cursor:pointer;user-select:none}
+.tool-folder.collapsed{border-radius:8px}
+#indicatorLibrary{scroll-margin-top:70px}
+</style>
 </head>
 <body>
 <header class="top"><div class="brand">AI TRADING <span>PRO</span></div><div class="live" id="status">● CONNECTING</div></header>
