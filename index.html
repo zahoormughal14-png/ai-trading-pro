@@ -176,7 +176,7 @@
   <button class="toolbtn" id="exportChartBtn" type="button">Export PNG</button><button class="toolbtn" id="exportCsvBtn" type="button">Export CSV</button>
   <button class="toolbtn" id="multi2Btn" type="button">2 Charts</button><button class="toolbtn" id="multi4Btn" type="button">4 Charts</button><button class="toolbtn" id="multiCloseBtn" type="button">Close Multi-chart</button>
  </div>
- <div class="chartbox"><div id="chart"></div><div id="chartSignalBadge" class="wait">1H MARKET BIAS · WAIT — LOADING</div><div class="zone-overlay" id="zoneOverlay"></div><div class="zone-overlay" id="liquidityV2Overlay" aria-label="Advanced liquidity bullish and bearish boxes"></div><div class="drawing-overlay" id="drawingOverlay"></div></div>
+ <div class="chartbox"><div id="chart"></div><div id="externalMarketChart" style="display:none;width:100%;height:100%;min-height:390px"></div><div id="externalMarketNote" style="display:none;padding:10px 12px;color:#aab8ca;font-size:11px;line-height:1.5">External market chart powered by TradingView. Data availability, exchange delay and symbol coverage depend on the selected market. Educational display only.</div><div id="chartSignalBadge" class="wait">1H MARKET BIAS · WAIT — LOADING</div><div class="zone-overlay" id="zoneOverlay"></div><div class="zone-overlay" id="liquidityV2Overlay" aria-label="Advanced liquidity bullish and bearish boxes"></div><div class="drawing-overlay" id="drawingOverlay"></div></div>
  <section id="multiChartPanel" aria-label="Multi timeframe chart comparison">
   <div class="multi-head"><b>PROFESSIONAL MULTI-CHART · <span id="multiSymbol">BTCUSDT</span></b><span class="note" id="multiStatus">Choose 2 or 4 charts to compare timeframes.</span></div>
   <div class="multi-grid" id="multiChartGrid"></div>
@@ -496,16 +496,46 @@ async function ticker(){try{let r=await fetch(`https://data-api.binance.vision/a
 const marketFolders={
  crypto:{label:'📁 CRYPTO · Binance Spot',items:[['BTCUSDT','BTC / USDT'],['ETHUSDT','ETH / USDT'],['BNBUSDT','BNB / USDT'],['SOLUSDT','SOL / USDT'],['XRPUSDT','XRP / USDT'],['PAXGUSDT','PAXG Gold / USDT'],['ADAUSDT','ADA / USDT'],['DOGEUSDT','DOGE / USDT']]},
  forex:{label:'📁 FOREX · Major pairs',items:[['EURUSD','EUR / USD'],['GBPUSD','GBP / USD'],['USDJPY','USD / JPY'],['AUDUSD','AUD / USD'],['USDCAD','USD / CAD'],['USDCHF','USD / CHF'],['NZDUSD','NZD / USD']]},
- metals:{label:'📁 GOLD & METALS',items:[['XAUUSD','Gold · XAU / USD'],['XAGUSD','Silver · XAG / USD'],['PAXGUSDT','PAXG Gold token / USDT']]},
+ metals:{label:'📁 GOLD & METALS',items:[['OANDA:XAUUSD','Gold · XAU / USD'],['OANDA:XAGUSD','Silver · XAG / USD']]},
  indices:{label:'📁 INDICES',items:[['US30','Dow Jones · US30'],['NAS100','Nasdaq 100 · NAS100'],['SPX500','S&P 500 · SPX500'],['GER40','DAX · GER40'],['UK100','FTSE 100 · UK100']]},
  commodities:{label:'📁 COMMODITIES',items:[['USOIL','WTI Crude Oil'],['UKOIL','Brent Crude Oil'],['NATGAS','Natural Gas']]}
 };
+const externalSymbols={
+ 'EURUSD':'FX:EURUSD','GBPUSD':'FX:GBPUSD','USDJPY':'FX:USDJPY','AUDUSD':'FX:AUDUSD','USDCAD':'FX:USDCAD','USDCHF':'FX:USDCHF','NZDUSD':'FX:NZDUSD',
+ 'OANDA:XAUUSD':'OANDA:XAUUSD','OANDA:XAGUSD':'OANDA:XAGUSD',
+ 'US30':'FOREXCOM:DJI','NAS100':'FOREXCOM:NSXUSD','SPX500':'FOREXCOM:SPXUSD','GER40':'INDEX:DEU40','UK100':'FOREXCOM:UKXGBP',
+ 'USOIL':'TVC:USOIL','UKOIL':'TVC:UKOIL','NATGAS':'NYMEX:NG1!'
+};
+function isCryptoFolder(){return $('marketCategory').value==='crypto';}
+function isPaxg(){return $('marketCategory').value==='metals'&&$('symbol').value==='PAXGUSDT';}
+function renderExternalMarket(){
+ const raw=$('symbol').value,tvSymbol=externalSymbols[raw]||raw;
+ $('chart').style.display='none';$('externalMarketChart').style.display='block';$('externalMarketNote').style.display='block';
+ $('chartSignalBadge').style.display='none';$('zoneOverlay').style.display='none';$('liquidityV2Overlay').style.display='none';$('drawingOverlay').style.display='none';
+ document.querySelectorAll('.tool-folder,#proChartControls,#multiChartPanel').forEach(x=>x.style.display='none');
+ $('pairName').textContent=$('symbol').selectedOptions[0]?.textContent||raw;
+ $('priceChange').textContent='TradingView market data';
+ $('marketStatus').textContent='Loading external chart…';$('status').textContent='● EXTERNAL MARKET VIEW';
+ const host=$('externalMarketChart');host.innerHTML='';
+ const widget=document.createElement('tv-advanced-chart');
+ widget.setAttribute('symbol',tvSymbol);widget.setAttribute('interval',tf==='1m'?'1':tf==='3m'?'3':tf==='5m'?'5':tf==='15m'?'15':tf==='1h'?'60':tf==='4h'?'240':tf==='1d'?'1D':tf==='1w'?'1W':'1M');
+ widget.setAttribute('timezone','Etc/UTC');widget.setAttribute('theme','dark');widget.setAttribute('autosize','true');widget.setAttribute('allow-symbol-change','false');widget.setAttribute('hide-side-toolbar','true');widget.setAttribute('hide-top-toolbar','false');widget.style.cssText='display:block;width:100%;height:100%;min-height:390px';
+ host.appendChild(widget);
+ $('marketStatus').textContent='External chart loaded · source by TradingView';
+}
+function showCryptoChart(){
+ $('chart').style.display='block';$('externalMarketChart').style.display='none';$('externalMarketNote').style.display='none';
+ $('chartSignalBadge').style.display='';$('zoneOverlay').style.display='';$('liquidityV2Overlay').style.display='';$('drawingOverlay').style.display='';
+ document.querySelectorAll('.tool-folder,#proChartControls,#multiChartPanel').forEach(x=>x.style.display='');
+}
 function setMarketFolder(folder){
  const cfg=marketFolders[folder]||marketFolders.crypto,sel=$('symbol'),group=document.createElement('optgroup');
  sel.innerHTML='';group.label=cfg.label;cfg.items.forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;group.appendChild(o)});sel.appendChild(group);
- const crypto=folder==='crypto'||folder==='metals';const preferred=folder==='crypto'?'BTCUSDT':folder==='metals'?'PAXGUSDT':cfg.items[0][0];
+ const preferred=folder==='crypto'?'BTCUSDT':cfg.items[0][0];
  sel.value=preferred;$('symbolSearch').value=preferred;
- if(crypto){symbol=preferred;load();}else{$('marketStatus').textContent='External data feed not connected';$('status').textContent='● '+cfg.label.replace('📁 ','')+' · FEED REQUIRED';$('pairName').textContent=cfg.items[0][1];$('analysisText').textContent='This market folder is ready, but a licensed/reliable Forex, index and commodities data provider must be connected before live candles can display.';}
+ if(folder==='crypto'){symbol=preferred;showCryptoChart();load();}
+ else if(folder==='metals'&&preferred==='PAXGUSDT'){symbol=preferred;showCryptoChart();load();}
+ else{renderExternalMarket();}
 }
 async function allCoins(){try{let r=await fetch('https://data-api.binance.vision/api/v3/exchangeInfo');if(!r.ok)throw Error('exchangeInfo unavailable');let d=await r.json();let pairs=d.symbols.filter(x=>x.status==='TRADING'&&x.quoteAsset==='USDT'&&x.isSpotTradingAllowed!==false).map(x=>x.symbol).sort();const cfg=marketFolders.crypto;cfg.items=pairs.map(p=>[p,p.replace('USDT',' / USDT')]);const dl=$('symbolSuggestions');if(dl){dl.innerHTML='';pairs.forEach(p=>{let o=document.createElement('option');o.value=p;o.label=p.replace('USDT',' / USDT');dl.appendChild(o)})}if($('marketCategory').value==='crypto'){const sel=$('symbol');sel.innerHTML='';const g=document.createElement('optgroup');g.label=cfg.label;cfg.items.forEach(([v,t])=>{let o=document.createElement('option');o.value=v;o.textContent=t;g.appendChild(o)});sel.appendChild(g);sel.value=symbol;$('symbolSearch').value=symbol;}}catch(e){console.warn('Crypto exchange list unavailable; popular markets remain available',e)}}
 async function watch(){document.querySelectorAll('.watchitem[data-symbol]').forEach(async el=>{try{let s=el.dataset.symbol,r=await fetch(`https://data-api.binance.vision/api/v3/ticker/price?symbol=${s}`),t=await r.json();el.lastElementChild.textContent=fmt(+t.price)}catch(e){}})}
@@ -577,9 +607,9 @@ function redrawDrawings(){
   ov.appendChild(el);
  });
 }
-$('marketCategory').addEventListener('change',e=>setMarketFolder(e.target.value));$('symbol').addEventListener('change',e=>{const folder=$('marketCategory').value;if(folder!=='crypto'&&!(folder==='metals'&&e.target.value==='PAXGUSDT')){$('marketStatus').textContent='External data feed not connected';$('status').textContent='● EXTERNAL FEED REQUIRED';$('pairName').textContent=e.target.selectedOptions[0]?.textContent||e.target.value;$('analysisText').textContent='This instrument is listed, but its live market-data provider is not connected yet.';return;}symbol=e.target.value;$('symbolSearch').value=symbol;load()});$('symbolSearch').addEventListener('change',e=>{let q=e.target.value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(q&&!q.endsWith('USDT'))q+='USDT';if([...$('symbol').options].some(o=>o.value===q)){symbol=q;$('symbol').value=q;$('symbolSearch').value=q;load()}else{$('symbolSearch').value=symbol}});
-$('timeframes').addEventListener('click',e=>{let b=e.target.closest('[data-tf]');if(!b)return;tf=b.dataset.tf;document.querySelectorAll('[data-tf]').forEach(x=>x.classList.toggle('on',x===b));load()});
-$('watchlist').addEventListener('click',e=>{let r=e.target.closest('[data-symbol]');if(r){symbol=r.dataset.symbol;$('symbol').value=symbol;$('symbolSearch').value=symbol;load()}});
+$('marketCategory').addEventListener('change',e=>setMarketFolder(e.target.value));$('symbol').addEventListener('change',e=>{const folder=$('marketCategory').value;$('symbolSearch').value=e.target.value;if(folder==='crypto'||(folder==='metals'&&e.target.value==='PAXGUSDT')){symbol=e.target.value;showCryptoChart();load();}else{renderExternalMarket();}});$('symbolSearch').addEventListener('change',e=>{let q=e.target.value.trim().toUpperCase().replace(/[^A-Z0-9:]/g,'');if([...$('symbol').options].some(o=>o.value===q)){ $('symbol').value=q;if(isCryptoFolder()||isPaxg()){symbol=q;showCryptoChart();load();}else{renderExternalMarket();} }else{$('symbolSearch').value=$('symbol').value;}});
+$('timeframes').addEventListener('click',e=>{let b=e.target.closest('[data-tf]');if(!b)return;tf=b.dataset.tf;document.querySelectorAll('[data-tf]').forEach(x=>x.classList.toggle('on',x===b));if(isCryptoFolder()||isPaxg())load();else renderExternalMarket();});
+$('watchlist').addEventListener('click',e=>{let r=e.target.closest('[data-symbol]');if(r){$('marketCategory').value='crypto';setMarketFolder('crypto');symbol=r.dataset.symbol;$('symbol').value=symbol;$('symbolSearch').value=symbol;load()}});
 window.__aiTradingChartApi=()=>({chart,candleSeries,get candles(){return candles},get symbol(){return symbol},get timeframe(){return tf},get settings(){return {symbol,tf,showEma20:ema20.options().visible,showEma50:ema50.options().visible,showFvg,showOb,showLevels,showSma,showBB,showVolume,showRSI,showMACD,smc:{...smc},drawings:drawings.map(d=>({...d}))}},restore(settings){if(!settings||typeof settings!=='object')return false;const validSymbol=/^[A-Z0-9]{5,20}$/.test(settings.symbol||'')&&(settings.symbol||'').endsWith('USDT');if(validSymbol)symbol=settings.symbol;if(intervals[settings.tf])tf=settings.tf;$('symbol').value=symbol;$('symbolSearch').value=symbol;document.querySelectorAll('[data-tf]').forEach(x=>x.classList.toggle('on',x.dataset.tf===tf));for(const [key,id,series] of [['showEma20','emaBtn',ema20],['showEma50','ema50Btn',ema50],['showSma','smaBtn',sma20],['showBB','bbBtn',null],['showVolume','volumeBtn',volumeSeries],['showRSI','rsiBtn',rsiSeries],['showMACD','macdBtn',null]]){if(typeof settings[key]==='boolean'){if(key==='showSma')showSma=settings[key];if(key==='showBB')showBB=settings[key];if(key==='showVolume')showVolume=settings[key];if(key==='showRSI')showRSI=settings[key];if(key==='showMACD')showMACD=settings[key];$(id).classList.toggle('active',settings[key]);if(series)series.applyOptions({visible:settings[key]});}}if(typeof settings.showFvg==='boolean')showFvg=settings.showFvg;if(typeof settings.showOb==='boolean')showOb=settings.showOb;if(typeof settings.showLevels==='boolean')showLevels=settings.showLevels;$('fvgBtn').classList.toggle('active',showFvg);$('obBtn').classList.toggle('active',showOb);$('levelsBtn').classList.toggle('active',showLevels);bbUpper.applyOptions({visible:showBB});bbLower.applyOptions({visible:showBB});chart.priceScale('volume').applyOptions({visible:showVolume});$('rsiPanel').style.display=showRSI?'block':'none';$('macdPanel').style.display=showMACD?'block':'none';if(settings.smc&&typeof settings.smc==='object'){Object.keys(smc).forEach(k=>{if(typeof settings.smc[k]==='boolean'){smc[k]=settings.smc[k];const map={structure:'smcStructureBtn',mss:'smcMssBtn',displacement:'smcDispBtn',inducement:'smcInduceBtn'};$(map[k]).classList.toggle('active',smc[k]);}})}if(Array.isArray(settings.drawings))drawings=settings.drawings.slice(0,100).filter(d=>d&&typeof d.type==='string');redrawDrawings();load();return true;}});
 init();load();allCoins();watch();setInterval(ticker,15000);setInterval(watch,30000);
 window.addEventListener('resize',()=>requestAnimationFrame(()=>{drawZones();redrawDrawings();try{rsiChart.applyOptions({width:$('rsiChart').clientWidth});macdChart.applyOptions({width:$('macdChart').clientWidth})}catch(e){}}));
@@ -1103,5 +1133,6 @@ if('speechSynthesis'in window)window.speechSynthesis.onvoiceschanged=()=>{};
 status.textContent='Free offline educational voice ready · اردو / हिन्दी / English';
 })();
 </script>
+<script type="module" src="https://widgets.tradingview-widget.com/w/en/tv-advanced-chart.js"></script>
 </body>
 </html>
