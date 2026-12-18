@@ -392,12 +392,13 @@ function arrangeAssistantLayout(){
  }
  const oldChildren=Array.from(left.children);
  oldChildren.forEach(el=>{if(el!==leftHeading&&el.parentElement!==left)left.appendChild(el);});
- layout.insertBefore(left,main);
- layout.appendChild(right);
- // Move AI to the LEFT and restore the indicators/tools to the RIGHT.
- const toolItems=Array.from(left.children),aiItems=Array.from(right.children);
- left.replaceChildren(...aiItems);right.replaceChildren(...toolItems);
- left.id='aiAssistantColumn';right.id='marketToolsColumn';
+ // Reposition the actual columns (not just their contents):
+ // AI panel becomes the first/left grid column; tools become the last/right column.
+ layout.insertBefore(right,main);
+ layout.appendChild(left);
+ right.classList.remove('rightcol');right.classList.add('leftcol');
+ left.classList.remove('leftcol');left.classList.add('rightcol');
+ right.id='aiAssistantColumn';left.id='marketToolsColumn';
 }
 arrangeAssistantLayout();
 const aiColumn=document.getElementById('aiAssistantColumn');
