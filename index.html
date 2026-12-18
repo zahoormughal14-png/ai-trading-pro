@@ -147,7 +147,16 @@
 @media(max-width:700px){.layout{grid-template-columns:minmax(0,1fr);gap:8px}.leftcol,.rightcol{position:static;max-height:none;overflow:visible;padding:0}.leftcol{order:1}.maincol{order:2}.rightcol{order:3;display:flex}.leftcol .indicator-grid{grid-template-columns:1fr 1fr}.leftcol .indicator-group{min-width:0}.leftcol .indicator-buttons .toolbtn{font-size:10px}.chartbox{height:54vh;min-height:330px}.rightcol #voiceAssistant{width:100%}#voiceAssistant .va-chat{max-height:280px}}
 @media(max-width:420px){.leftcol .indicator-grid{grid-template-columns:1fr}.leftcol .indicator-buttons .toolbtn{font-size:11px}}
 </style>
-</head>
+<style id="mobile-ai-drawer-fix">
+#mobileAiLauncher,#mobileAiClose{display:none}
+@media(max-width:700px){
+ #mobileAiLauncher{display:block;position:fixed;right:12px;bottom:18px;z-index:1001;border:1px solid #55b8ff;border-radius:999px;background:linear-gradient(135deg,#174b70,#142033);color:#fff;font-weight:800;padding:13px 17px;box-shadow:0 5px 22px #000b}
+ #aiAssistantColumn.rightcol{display:flex!important;position:fixed!important;z-index:1000;right:0;top:0;bottom:0;width:min(88vw,360px);max-height:100dvh!important;height:100dvh;overflow-y:auto;background:#080d16;border-left:1px solid #397fba;padding:58px 10px 18px;box-shadow:-12px 0 35px #0009;transform:translateX(105%);transition:transform .25s ease;grid-column:auto!important}
+ body.ai-drawer-open #aiAssistantColumn.rightcol{transform:translateX(0)}
+ #mobileAiClose{display:block;position:absolute;top:12px;right:12px;background:#142033;color:#fff;border:1px solid #26364d;border-radius:7px;padding:8px 11px}
+ #aiAssistantColumn #voiceAssistant{width:100%}
+}
+</style></head>
 <body>
 <header class="top"><div class="brand">AI TRADING <span>PRO</span></div><div class="live" id="status">● CONNECTING</div></header>
 <main class="wrap">
@@ -388,6 +397,14 @@ function arrangeAssistantLayout(){
  layout.appendChild(right);
 }
 arrangeAssistantLayout();
+const aiColumn=document.getElementById('aiAssistantColumn');
+if(aiColumn&&!document.getElementById('mobileAiLauncher')){
+ const launcher=document.createElement('button');launcher.id='mobileAiLauncher';launcher.type='button';launcher.innerHTML='✦ AI Assistant';launcher.setAttribute('aria-label','Open AI Assistant');
+ const close=document.createElement('button');close.id='mobileAiClose';close.type='button';close.textContent='✕ بند کریں';
+ close.addEventListener('click',()=>document.body.classList.remove('ai-drawer-open'));
+ launcher.addEventListener('click',()=>document.body.classList.add('ai-drawer-open'));
+ aiColumn.prepend(close);document.body.appendChild(launcher);
+}
 let symbol='BTCUSDT',tf='15m',candles=[],chart,candleSeries,ema20,ema50,sma20,bbUpper,bbLower,volumeSeries,rsiChart,rsiSeries,macdChart,macdLineSeries,macdSignalSeries,macdHistSeries,ws=null,loadId=0,lines=[],goldTimer=null,goldBusy=false;
 let showFvg=false,showOb=false,showLevels=false,showSma=false,showBB=false,showVolume=false,showRSI=false,showMACD=false;
 let liquidityLines=[],liq={bsl:false,ssl:false,eq:false,sweep:false,pd:false,session:false,prev:false};
