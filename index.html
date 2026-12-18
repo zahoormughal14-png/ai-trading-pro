@@ -121,7 +121,7 @@
 @media(max-width:600px){.live-coin{flex-basis:132px;min-width:132px}.live-market{padding:8px}}
 </style>
 <style id="ai-three-column-layout">
-.layout{display:grid;grid-template-columns:minmax(220px,250px) minmax(0,1fr) minmax(270px,310px);gap:10px;align-items:start}
+.layout{display:grid;grid-template-columns:minmax(270px,310px) minmax(0,1fr) minmax(220px,250px);gap:10px;align-items:start}
 .leftcol,.rightcol{display:flex;flex-direction:column;gap:9px;min-width:0;max-height:calc(100vh - 76px);overflow:auto;overscroll-behavior:contain;position:sticky;top:66px;padding:0 2px 8px}
 .leftcol::-webkit-scrollbar,.rightcol::-webkit-scrollbar{width:5px}
 .leftcol::-webkit-scrollbar-thumb,.rightcol::-webkit-scrollbar-thumb{background:#26364d;border-radius:8px}
@@ -132,7 +132,7 @@
 .leftcol .indicator-buttons .toolbtn{font-size:10px;padding:6px}
 .leftcol .watchitem{cursor:pointer}
 .maincol{min-width:0}
-.rightcol #voiceAssistant{margin-top:0;position:relative}
+.leftcol #voiceAssistant{margin-top:0;position:relative}
 #voiceAssistant .va-brandmark{display:flex;align-items:center;gap:9px}
 #voiceAssistant .va-logo{width:39px;height:39px;flex:0 0 39px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(145deg,#173e60,#142033);border:1px solid #397fba;color:#9bd0ff;font-size:19px;font-weight:900;box-shadow:0 0 18px #397fba33}
 #voiceAssistant .va-title{font-size:13px}
@@ -143,7 +143,7 @@
 #voiceAssistant #vaSend{grid-column:1/-1}
 #voiceAssistant .va-note{font-size:10px}
 .market-context{margin:0}
-@media(max-width:1050px){.layout{grid-template-columns:minmax(190px,225px) minmax(0,1fr)}.rightcol{grid-column:1/-1;position:static;max-height:none;display:grid;grid-template-columns:minmax(0,1fr)}#voiceAssistant .va-chat{max-height:300px}}
+@media(max-width:850px){.layout{grid-template-columns:minmax(220px,270px) minmax(0,1fr)}.rightcol{grid-column:1/-1;position:static;max-height:none;display:grid;grid-template-columns:minmax(0,1fr)}#voiceAssistant .va-chat{max-height:300px}}
 @media(max-width:700px){.layout{grid-template-columns:minmax(0,1fr);gap:8px}.leftcol,.rightcol{position:static;max-height:none;overflow:visible;padding:0}.leftcol{order:1}.maincol{order:2}.rightcol{order:3;display:flex}.leftcol .indicator-grid{grid-template-columns:1fr 1fr}.leftcol .indicator-group{min-width:0}.leftcol .indicator-buttons .toolbtn{font-size:10px}.chartbox{height:54vh;min-height:330px}.rightcol #voiceAssistant{width:100%}#voiceAssistant .va-chat{max-height:280px}}
 @media(max-width:420px){.leftcol .indicator-grid{grid-template-columns:1fr}.leftcol .indicator-buttons .toolbtn{font-size:11px}}
 </style>
@@ -151,7 +151,7 @@
 #mobileAiLauncher,#mobileAiClose{display:none}
 @media(max-width:700px){
  #mobileAiLauncher{display:block;position:fixed;right:12px;bottom:18px;z-index:1001;border:1px solid #55b8ff;border-radius:999px;background:linear-gradient(135deg,#174b70,#142033);color:#fff;font-weight:800;padding:13px 17px;box-shadow:0 5px 22px #000b}
- #aiAssistantColumn.rightcol{display:flex!important;position:static!important;width:100%;height:auto;max-height:none!important;overflow:visible;background:transparent;border:0;padding:0;box-shadow:none;transform:none!important;grid-column:auto!important}
+ #aiAssistantColumn.leftcol{display:flex!important;position:static!important;width:100%;height:auto;max-height:none!important;overflow:visible;background:transparent;border:0;padding:0;box-shadow:none;transform:none!important;grid-column:auto!important}
  #mobileAiClose{display:none}
  #aiAssistantColumn #voiceAssistant{width:100%}
 }
@@ -394,6 +394,10 @@ function arrangeAssistantLayout(){
  oldChildren.forEach(el=>{if(el!==leftHeading&&el.parentElement!==left)left.appendChild(el);});
  layout.insertBefore(left,main);
  layout.appendChild(right);
+ // Put the AI assistant to the LEFT of the candle chart; keep market tools on the RIGHT.
+ const aiItems=Array.from(right.children),toolItems=Array.from(left.children);
+ left.replaceChildren(...aiItems);right.replaceChildren(...toolItems);
+ left.id='aiAssistantColumn';right.id='marketToolsColumn';
 }
 arrangeAssistantLayout();
 const aiColumn=document.getElementById('aiAssistantColumn');
