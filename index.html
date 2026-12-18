@@ -134,7 +134,7 @@
 <section class="live-market" id="liveMarket">
  <div class="live-market-head"><b><span class="live-dot">●</span> LIVE MARKET PRICES</b><small id="liveMarketStatus">Connecting to crypto feed…</small></div>
  <div class="live-market-track" id="liveMarketTrack"><div class="live-coin"><small>Loading markets</small><strong>—</strong><em>Waiting for feed</em></div></div>
- <div class="live-market-note">Crypto prices update from Binance's live ticker. Gold is shown as PAXG/USDT (a tokenized-gold market proxy), not the exact XAU/USD spot quote. Other markets update inside their TradingView chart.</div>
+ <div class="live-market-note">Crypto prices update from Binance's live ticker. Gold Spot XAU/USD is listed separately under Gold & Metals. Other markets update inside their TradingView chart.</div>
 </section>
 
 <section class="panel market-context" id="marketContext"><h3>PROFESSIONAL MARKET ANALYSIS · MULTI-TIMEFRAME</h3><div class="panelbody context-grid"><div class="context-cell"><small>1H STRUCTURE</small><b id="ctx1h">Loading…</b></div><div class="context-cell"><small>4H STRUCTURE</small><b id="ctx4h">Loading…</b></div><div class="context-cell"><small>1D STRUCTURE</small><b id="ctx1d">Loading…</b></div><div class="context-cell"><small>TIMEFRAME AGREEMENT</small><b id="ctxAgreement">Calculating…</b></div></div><p class="note" id="ctxNote">Candle-based educational context only. Higher-timeframe readings are not trade signals.</p></section>
@@ -142,7 +142,7 @@
 <section class="maincol panel">
  <div class="charthead"><div><div class="symbol" id="pairName">BTCUSDT</div><div class="price" id="lastPrice">—</div></div><div class="muted" id="priceChange">Binance Spot</div></div>
  <div class="toolbar">
-  <select id="marketCategory" aria-label="Market folder"><option value="crypto">📁 Crypto</option><option value="forex">📁 Forex</option><option value="metals">📁 Gold & Metals</option><option value="indices">📁 Indices</option><option value="commodities">📁 Commodities</option></select><input id="symbolSearch" type="search" list="symbolSuggestions" value="BTCUSDT" placeholder="Search market…" aria-label="Search trading pair"><datalist id="symbolSuggestions"></datalist><select id="symbol" aria-label="Trading pair"><optgroup label="📁 CRYPTO"><option value="BTCUSDT">BTC / USDT</option><option value="ETHUSDT">ETH / USDT</option><option value="BNBUSDT">BNB / USDT</option><option value="SOLUSDT">SOL / USDT</option><option value="XRPUSDT">XRP / USDT</option><option value="PAXGUSDT">PAXG Gold / USDT</option></optgroup></select>
+  <select id="marketCategory" aria-label="Market folder"><option value="crypto">📁 Crypto</option><option value="forex">📁 Forex</option><option value="metals">📁 Gold & Metals</option><option value="indices">📁 Indices</option><option value="commodities">📁 Commodities</option></select><input id="symbolSearch" type="search" list="symbolSuggestions" value="BTCUSDT" placeholder="Search market…" aria-label="Search trading pair"><datalist id="symbolSuggestions"></datalist><select id="symbol" aria-label="Trading pair"><optgroup label="📁 CRYPTO"><option value="BTCUSDT">BTC / USDT</option><option value="ETHUSDT">ETH / USDT</option><option value="BNBUSDT">BNB / USDT</option><option value="SOLUSDT">SOL / USDT</option><option value="XRPUSDT">XRP / USDT</option></optgroup></select>
   <div class="tabs" id="timeframes">
    <button class="tab" data-tf="1m">1m</button><button class="tab" data-tf="3m">3m</button><button class="tab" data-tf="5m">5m</button><button class="tab on" data-tf="15m">15m</button><button class="tab" data-tf="1h">1H</button><button class="tab" data-tf="4h">4H</button><button class="tab" data-tf="1d">1D</button><button class="tab" data-tf="1w">1W</button><button class="tab" data-tf="1M">1M</button>
   </div>
@@ -259,7 +259,7 @@
  <section class="panel"><h3>SMC MARKET LEVELS</h3><div class="panelbody">
   <div class="rowline"><span class="muted">Swing high</span><b id="swingHigh">—</b></div><div class="rowline"><span class="muted">Swing low</span><b id="swingLow">—</b></div><div class="rowline"><span class="muted">Bullish FVG</span><b id="bullFvg">—</b></div><div class="rowline"><span class="muted">Bearish FVG</span><b id="bearFvg">—</b></div><div class="rowline"><span class="muted">Structure</span><b id="structure">—</b></div><div class="rowline"><span class="muted">Order block</span><b id="orderBlock">—</b></div><p class="note">SMC zones are simplified candle-pattern estimates for education, not verified institutional orders or trading instructions.</p>
  </div></section>
- <section class="panel"><h3>WATCHLIST</h3><div class="panelbody" id="watchlist"><div class="watchitem" data-symbol="BTCUSDT"><div><b>BTC / USDT</b><small>Bitcoin</small></div><b>—</b></div><div class="watchitem" data-symbol="ETHUSDT"><div><b>ETH / USDT</b><small>Ethereum</small></div><b>—</b></div><div class="watchitem" data-symbol="BNBUSDT"><div><b>BNB / USDT</b><small>BNB</small></div><b>—</b></div><div class="watchitem" data-symbol="SOLUSDT"><div><b>SOL / USDT</b><small>Solana</small></div><b>—</b></div><div class="watchitem" data-symbol="XRPUSDT"><div><b>XRP / USDT</b><small>XRP</small></div><b>—</b></div><div class="watchitem" data-symbol="PAXGUSDT"><div><b>PAXG / USDT</b><small>Tokenized gold proxy</small></div><b>—</b></div><div class="watchitem" data-symbol="ADAUSDT"><div><b>ADA / USDT</b><small>Cardano</small></div><b>—</b></div><div class="watchitem" data-symbol="DOGEUSDT"><div><b>DOGE / USDT</b><small>Dogecoin</small></div><b>—</b></div></div></section>
+ <section class="panel"><h3>WATCHLIST</h3><div class="panelbody" id="watchlist"><div class="watchitem" data-symbol="BTCUSDT"><div><b>BTC / USDT</b><small>Bitcoin</small></div><b>—</b></div><div class="watchitem" data-symbol="ETHUSDT"><div><b>ETH / USDT</b><small>Ethereum</small></div><b>—</b></div><div class="watchitem" data-symbol="BNBUSDT"><div><b>BNB / USDT</b><small>BNB</small></div><b>—</b></div><div class="watchitem" data-symbol="SOLUSDT"><div><b>SOL / USDT</b><small>Solana</small></div><b>—</b></div><div class="watchitem" data-symbol="XRPUSDT"><div><b>XRP / USDT</b><small>XRP</small></div><b>—</b></div><div class="watchitem" data-symbol="ADAUSDT"><div><b>ADA / USDT</b><small>Cardano</small></div><b>—</b></div><div class="watchitem" data-symbol="DOGEUSDT"><div><b>DOGE / USDT</b><small>Dogecoin</small></div><b>—</b></div></div></section>
 </aside>
 </div>
 
@@ -286,7 +286,7 @@
   <div class="sa-card"><h4>SMART MONEY CONFLUENCE</h4><div class="sa-row"><span>Market structure</span><b id="saStructure">—</b></div><div class="sa-row"><span>Fair Value Gap</span><b id="saFvg">—</b></div><div class="sa-row"><span>Order block candidate</span><b id="saOb">—</b></div><div class="sa-row"><span>Premium / Discount</span><b id="saPd">—</b></div></div>
   <div class="sa-card"><h4>CONFIRMATION CHECK</h4><div class="sa-value" id="saConfirm">WAIT FOR DATA</div><div class="sa-note" id="saChecklist">Only closed 1H candles are used. Conflicting or weak conditions remain WAIT.</div></div>
  </div>
- <p class="note" style="padding:0 12px 12px">Educational analysis only, not a buy/sell instruction or guaranteed forecast. No orders are placed. Binance Spot pairs only; PAXGUSDT is a tokenized-gold proxy, not XAUUSD spot. A separate XAUUSD feed is not connected in this version.</p>
+ <p class="note" style="padding:0 12px 12px">Educational analysis only, not a buy/sell instruction or guaranteed forecast. No orders are placed. Binance Spot crypto pairs only. Gold Spot XAU/USD is shown separately in Gold & Metals.</p>
 </section>
 <section class="panel h1-detector" id="h1Detector"><div class="panelhead h1-panelhead"><span>H1 MARKET FORMULA DETECTOR · COMPLETED 1H CANDLES</span><label style="display:flex;align-items:center;gap:5px;font-size:12px">Language <select id="h1-language" class="toolbtn" style="padding:6px"><option value="en" selected>English</option><option value="ur">اردو</option><option value="hi">हिन्दी</option></select></label><span class="h1-status" id="h1-status">Waiting for H1 data…</span><button class="toolbtn" id="h1-refresh">Refresh H1</button></div><div class="h1-content">
 <div class="h1-cards">
@@ -302,7 +302,7 @@
  <section class="panel" style="margin-top:10px"><div class="panelhead">H1 DETECTION LOG</div><div id="h1-events" class="h1-log"><div class="muted">Waiting for live data…</div></div></section>
 <p class="h1-foot">Educational analysis only. These are simplified candle-based estimates, not proof of market intent or guaranteed future movement. No trade execution.</p></div></section>
 
-<div class="footer">AI Trading Pro is an independent educational market dashboard using public Binance Spot data. PAXGUSDT, if listed by Binance, is a tokenized-gold proxy and is not XAUUSD spot; crude oil data is not currently supported. SMC, FVG, order blocks and market structure are simplified estimates only. No account connection or trade execution.</div>
+<div class="footer">AI Trading Pro is an independent educational market dashboard using public Binance Spot data. Gold Spot XAU/USD is separate from crypto markets; crude oil data is not currently supported. SMC, FVG, order blocks and market structure are simplified estimates only. No account connection or trade execution.</div>
 
 <style id="voiceAssistantStyles">
 #voiceAssistant{margin-top:12px;overflow:hidden}
@@ -514,7 +514,7 @@ async function load(){
 function connect(){let stream=symbol.toLowerCase()+'@kline_'+tf;try{ws=new WebSocket('wss://stream.binance.com:9443/ws/'+stream);ws.onmessage=e=>{let k=JSON.parse(e.data).k,c={time:Math.floor(k.t/1000),open:+k.o,high:+k.h,low:+k.l,close:+k.c,volume:+k.v};if(candles.at(-1)?.time===c.time)candles[candles.length-1]=c;else candles.push(c);candleSeries.update(c);$('lastPrice').textContent=fmt(c.close);$('btcPrice').textContent=fmt(c.close);let e20=ema(candles,20).at(-1),e50=ema(candles,50).at(-1);ema20.update(e20);ema50.update(e50);if(!window._analysisTick||Date.now()-window._analysisTick>3500){sma20.setData(sma(candles,20));let b=bands(candles);bbUpper.setData(b.upper);bbLower.setData(b.lower);volumeSeries.update({time:c.time,value:c.volume,color:c.close>=c.open?'rgba(32,201,151,.45)':'rgba(255,100,124,.45)'});analysis();window._analysisTick=Date.now()}};ws.onopen=()=>{$('marketStatus').textContent='Connected · Live'};ws.onerror=()=>{$('marketStatus').textContent='Reconnecting…'}}catch(e){console.warn(e)}}
 async function ticker(){try{let r=await fetch(`https://data-api.binance.vision/api/v3/ticker/24hr?symbol=${symbol}`),t=await r.json();$('lastPrice').textContent=fmt(+t.lastPrice);$('btcPrice').textContent=fmt(+t.lastPrice);$('btcChange').textContent=(+t.priceChangePercent).toFixed(2)+'% · 24h';$('btcChange').className=+t.priceChangePercent>=0?'positive':'negative';$('priceChange').textContent=(+t.priceChangePercent).toFixed(2)+'% · 24h';$('priceChange').className=+t.priceChangePercent>=0?'positive':'negative';$('dayHigh').textContent=fmt(+t.highPrice);$('dayLow').textContent=fmt(+t.lowPrice);$('dayVol').textContent=(+t.volume).toLocaleString('en-US',{maximumFractionDigits:0})}catch(e){}}
 const marketFolders={
- crypto:{label:'📁 CRYPTO · Binance Spot',items:[['BTCUSDT','BTC / USDT'],['ETHUSDT','ETH / USDT'],['BNBUSDT','BNB / USDT'],['SOLUSDT','SOL / USDT'],['XRPUSDT','XRP / USDT'],['PAXGUSDT','PAXG Gold / USDT'],['ADAUSDT','ADA / USDT'],['DOGEUSDT','DOGE / USDT']]},
+ crypto:{label:'📁 CRYPTO · Binance Spot',items:[['BTCUSDT','BTC / USDT'],['ETHUSDT','ETH / USDT'],['BNBUSDT','BNB / USDT'],['SOLUSDT','SOL / USDT'],['XRPUSDT','XRP / USDT'],['ADAUSDT','ADA / USDT'],['DOGEUSDT','DOGE / USDT']]},
  forex:{label:'📁 FOREX · Major pairs',items:[['EURUSD','EUR / USD'],['GBPUSD','GBP / USD'],['USDJPY','USD / JPY'],['AUDUSD','AUD / USD'],['USDCAD','USD / CAD'],['USDCHF','USD / CHF'],['NZDUSD','NZD / USD']]},
  metals:{label:'📁 GOLD & METALS',items:[['OANDA:XAUUSD','Gold Spot · XAU / USD · OANDA'],['OANDA:XAGUSD','Silver · XAG / USD']]},
  indices:{label:'📁 INDICES',items:[['US30','Dow Jones · US30'],['NAS100','Nasdaq 100 · NAS100'],['SPX500','S&P 500 · SPX500'],['GER40','DAX · GER40'],['UK100','FTSE 100 · UK100']]},
@@ -1160,7 +1160,7 @@ status.textContent='Free offline educational voice ready · اردو / हिन
 const track=document.getElementById('liveMarketTrack'),status=document.getElementById('liveMarketStatus');
 if(!track||!status)return;
 const fmtPrice=n=>{const v=Number(n);return v>=1000?v.toLocaleString('en-US',{maximumFractionDigits:2}):v>=1?v.toLocaleString('en-US',{maximumFractionDigits:4}):v.toLocaleString('en-US',{maximumFractionDigits:8});};
-const pinned=['BTCUSDT','ETHUSDT','BNBUSDT','SOLUSDT','XRPUSDT','PAXGUSDT'];
+const pinned=['BTCUSDT','ETHUSDT','BNBUSDT','SOLUSDT','XRPUSDT'];
 let latest=new Map(),socket=null,retry=null,renderAt=0;
 function render(){
  const selected=(document.getElementById('symbol')?.value||'').toUpperCase();
@@ -1171,7 +1171,7 @@ function render(){
  track.innerHTML='';
  rows.forEach(t=>{
   const card=document.createElement('div');card.className='live-coin';
-  const name=t.s==='PAXGUSDT'?'PAXG · Gold proxy':t.s.replace('USDT',' / USDT');
+  const name=t.s.replace('USDT',' / USDT');
   const change=Number(t.P),up=change>=0;
   const label=document.createElement('small');label.textContent=name;
   const price=document.createElement('strong');price.textContent=fmtPrice(t.c);
