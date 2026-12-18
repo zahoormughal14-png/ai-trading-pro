@@ -206,6 +206,70 @@
   .chartbox{height:390px!important;min-height:390px!important}
 }
 </style>
+
+<style id="va-brain-hero-design">
+/* Visual refresh is intentionally scoped to the AI assistant panel only. */
+#voiceAssistant{
+ position:relative!important;overflow:hidden!important;
+ border:1px solid #24547a!important;
+ background:radial-gradient(ellipse at 50% -8%,rgba(38,143,230,.22),transparent 42%),linear-gradient(155deg,#101d31 0%,#091321 58%,#0c1728 100%)!important;
+ box-shadow:0 12px 34px rgba(0,0,0,.34),inset 0 1px 0 rgba(145,205,255,.08)!important;
+}
+#voiceAssistant:before{
+ content:"";position:absolute;inset:0 0 auto;height:2px;
+ background:linear-gradient(90deg,transparent,#42b9ff,#9c7bff,#42b9ff,transparent);
+ opacity:.95;pointer-events:none;
+}
+#voiceAssistant .va-head{
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;
+ gap:15px!important;padding:22px 15px 15px!important;
+ background:radial-gradient(circle at 50% 18%,rgba(51,153,255,.12),transparent 48%);
+ border-bottom:1px solid rgba(85,160,220,.18)!important;
+}
+#voiceAssistant .va-brandmark{
+ width:100%!important;display:flex!important;flex-direction:column!important;
+ align-items:center!important;justify-content:center!important;gap:9px!important;text-align:center!important;
+}
+#voiceAssistant .va-logo{
+ width:88px!important;height:88px!important;flex:0 0 88px!important;border-radius:26px!important;
+ display:grid!important;place-items:center!important;
+ background:radial-gradient(circle at 34% 22%,#2b78b8 0%,#17416b 42%,#101d35 78%)!important;
+ border:1px solid rgba(111,197,255,.72)!important;
+ color:#d8f3ff!important;font-size:49px!important;line-height:1!important;
+ box-shadow:0 0 0 6px rgba(54,151,226,.07),0 0 28px rgba(50,166,255,.38),inset 0 2px 14px rgba(202,235,255,.22)!important;
+ text-shadow:0 3px 10px rgba(0,0,0,.55)!important;
+}
+#voiceAssistant .va-title{
+ font-size:17px!important;font-weight:900!important;letter-spacing:1.5px!important;
+ color:#d9efff!important;text-shadow:0 0 15px rgba(65,174,255,.38)!important;
+}
+#voiceAssistant .va-brandmark .note{
+ margin-top:3px!important;color:#8daac6!important;font-size:10px!important;letter-spacing:.65px!important;
+}
+#voiceAssistant .va-tools{
+ width:100%!important;display:flex!important;justify-content:space-between!important;
+ align-items:center!important;gap:8px!important;padding:10px!important;
+ border:1px solid rgba(75,151,211,.22)!important;border-radius:12px!important;
+ background:rgba(5,14,27,.52)!important;
+}
+#voiceAssistant .va-status{color:#91b8d8!important;padding:10px 13px!important}
+#voiceAssistant .va-chat{
+ margin:0 10px 8px!important;min-height:170px!important;
+ border:1px solid rgba(65,126,177,.22)!important;border-radius:12px!important;
+ background:rgba(4,12,23,.42)!important;
+}
+#voiceAssistant .va-msg.assistant{border-color:#24547a!important;background:linear-gradient(135deg,#132b45,#101d30)!important}
+#voiceAssistant .va-msg.user{background:linear-gradient(135deg,#153e5d,#14263d)!important;border-color:#327bb0!important}
+#voiceAssistant .va-compose{background:rgba(4,12,23,.32)!important}
+#voiceAssistant .va-btn.primary{background:linear-gradient(135deg,#176da7,#254c91)!important;border-color:#55b8ff!important;color:#fff!important;box-shadow:0 0 12px rgba(48,150,230,.18)!important}
+#voiceAssistant .va-note{color:#7893ad!important}
+@media(max-width:700px){
+ #voiceAssistant .va-head{padding:18px 12px 13px!important}
+ #voiceAssistant .va-logo{width:76px!important;height:76px!important;flex-basis:76px!important;font-size:43px!important}
+ #voiceAssistant .va-title{font-size:15px!important;letter-spacing:1.1px!important}
+}
+</style>
+
 </head>
 <body>
 <header class="top"><div class="brand">AI TRADING <span>PRO</span></div><div class="live" id="status">● CONNECTING</div></header>
@@ -437,7 +501,7 @@ function arrangeAssistantLayout(){
  const voice=document.getElementById('voiceAssistant');
  if(voice){
   const head=voice.querySelector('.va-head');
-  if(head){const brand=head.querySelector(':scope > div');if(brand){brand.classList.add('va-brandmark');const logo=document.createElement('div');logo.className='va-logo';logo.textContent='AI';brand.prepend(logo);}}
+  if(head){const brand=head.querySelector(':scope > div');if(brand){brand.classList.add('va-brandmark');const logo=document.createElement('div');logo.className='va-logo';logo.textContent='🧠';logo.setAttribute('aria-label','AI brain logo');brand.prepend(logo);const title=brand.querySelector('.va-title');if(title)title.textContent='AI MARKET ANALYSIS';const sub=brand.querySelector('.note');if(sub)sub.textContent='INTELLIGENT MARKET COMPANION · VOICE & CHAT';}}
   const note=voice.querySelector('.va-note');if(note)note.textContent='آپ چارٹ کے H1 تجزیے اور SMC تعلیمی تصورات کے بارے میں پوچھ سکتے ہیں۔ مائیک صرف بٹن دبانے پر فعال ہوتا ہے۔';
   right.appendChild(voice);
  }
