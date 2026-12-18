@@ -155,7 +155,36 @@
  #mobileAiClose{display:none}
  #aiAssistantColumn #voiceAssistant{width:100%}
 }
-</style></head>
+</style>
+<style id="final-ai-left-chart-center-tools-right">
+/* Final, explicit workstation column placement */
+@media(min-width:701px){
+  .layout{
+    display:grid!important;
+    grid-template-columns:minmax(245px,285px) minmax(420px,1fr) minmax(220px,265px)!important;
+    grid-template-areas:"assistant chart tools"!important;
+    align-items:start!important;
+    gap:10px!important;
+  }
+  #aiAssistantColumn{grid-area:assistant!important;display:flex!important}
+  .maincol{grid-area:chart!important;min-width:0!important}
+  #marketToolsColumn{grid-area:tools!important;display:flex!important}
+}
+@media(max-width:700px){
+  .layout{
+    display:flex!important;
+    flex-direction:column!important;
+    gap:10px!important;
+    width:100%!important;
+  }
+  #aiAssistantColumn{order:1!important;display:flex!important;position:static!important;width:100%!important;max-height:none!important;overflow:visible!important}
+  .maincol{order:2!important;width:100%!important;min-width:0!important}
+  #marketToolsColumn{order:3!important;display:flex!important;position:static!important;width:100%!important;max-height:none!important;overflow:visible!important}
+  #mobileAiLauncher,#mobileAiClose{display:none!important}
+  #aiAssistantColumn #voiceAssistant{display:block!important;width:100%!important}
+}
+</style>
+</head>
 <body>
 <header class="top"><div class="brand">AI TRADING <span>PRO</span></div><div class="live" id="status">● CONNECTING</div></header>
 <main class="wrap">
