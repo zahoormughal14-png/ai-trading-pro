@@ -381,7 +381,7 @@
 <div class="indicator-toggle-bar"><button type="button" id="indicatorPanelToggle" aria-expanded="true" aria-controls="indicatorLibrary">▾ Indicators · ON</button><span id="indicatorPanelHint">Tap to hide indicators and expand chart</span></div>
 <div class="layout">
 <section class="maincol panel">
- <div class="charthead"><div><div class="symbol" id="pairName">BTCUSDT</div><div class="price" id="lastPrice">—</div></div><div class="muted" id="priceChange">Binance Spot</div></div>
+ <div class="charthead"><div><div class="symbol" id="pairName">BTCUSDT</div><div class="price" id="lastPrice">—</div></div><div class="charthead-market-meta"><div class="ai-market-label">AI MARKET ANALYST</div><div class="muted" id="priceChange">Binance Spot</div></div></div>
  <div class="toolbar">
   <select id="marketCategory" aria-label="Market folder"><option value="crypto">📁 Crypto</option><option value="forex">📁 Forex</option><option value="metals">📁 Gold & Metals</option><option value="indices">📁 Indices</option><option value="commodities">📁 Commodities</option></select><input id="symbolSearch" type="search" list="symbolSuggestions" value="BTCUSDT" placeholder="Search market…" aria-label="Search trading pair"><datalist id="symbolSuggestions"></datalist><select id="symbol" aria-label="Trading pair"><optgroup label="📁 CRYPTO"><option value="BTCUSDT">BTC / USDT</option><option value="ETHUSDT">ETH / USDT</option><option value="BNBUSDT">BNB / USDT</option><option value="SOLUSDT">SOL / USDT</option><option value="XRPUSDT">XRP / USDT</option></optgroup></select>
   <div class="tabs" id="timeframes">
@@ -498,8 +498,8 @@
  
 
 </aside>
-<aside class="rightcol" id="aiAssistantColumn"><button type="button" id="aiFloatingToggle" aria-controls="aiAssistantColumn" aria-expanded="true">AI · HIDE</button><section class="panel" id="voiceAssistant">
- <div class="va-head"><div><div class="va-title">AI VOICE ASSISTANT · CONVERSATION MODE</div><div class="note">Ask about SMC learning concepts by voice or text</div></div>
+<aside class="rightcol" id="aiAssistantColumn"><button type="button" id="aiFloatingToggle" aria-controls="aiAssistantColumn" aria-expanded="true">AI · ON</button><section class="panel" id="voiceAssistant">
+ <div class="va-head"><div><div class="note">Ask about SMC learning concepts by voice or text</div></div>
   <div class="va-tools"><label class="note">Language <select id="vaLanguage"><option value="ur-PK">اردو</option><option value="hi-IN">हिन्दी</option><option value="en-US">English</option></select></label><button class="va-btn" id="vaMic" type="button">🎙 Speak</button></div>
  </div>
  <div class="va-status" id="vaStatus">Free offline educational voice mode is ready.</div>
@@ -1615,7 +1615,7 @@ connect();
 #aiFloatingToggle:focus-visible{outline:3px solid #fff;outline-offset:3px}
 </style>
 <script id="ai-floating-toggle-logic">
-(()=>{const layout=document.querySelector('.layout'),btn=document.getElementById('aiFloatingToggle');if(!layout||!btn)return;const update=()=>{const hidden=layout.classList.contains('ai-hidden');btn.textContent=hidden?'AI · SHOW':'AI · HIDE';btn.setAttribute('aria-expanded',String(!hidden));};btn.addEventListener('click',()=>{layout.classList.toggle('ai-hidden');update();});update();})();
+(()=>{const layout=document.querySelector('.layout'),btn=document.getElementById('aiFloatingToggle');if(!layout||!btn)return;const update=()=>{const hidden=layout.classList.contains('ai-hidden');btn.textContent=hidden?'AI · OFF':'AI · ON';btn.setAttribute('aria-expanded',String(!hidden));};btn.addEventListener('click',()=>{layout.classList.toggle('ai-hidden');update();});update();})();
 </script>
 <script id="ai-sidebar-toggle-logic">
 (()=>{const layout=document.querySelector('.layout'),btn=document.getElementById('aiPanelToggle'),hint=document.getElementById('aiPanelHint');if(!layout||!btn)return;const update=()=>{const hidden=layout.classList.contains('ai-hidden');btn.textContent=hidden?'▸ AI · OFF':'▾ AI · ON';btn.setAttribute('aria-expanded',String(!hidden));if(hint)hint.textContent=hidden?'Chart expanded · tap to show AI':'Tap to hide AI and expand chart';};btn.addEventListener('click',()=>{layout.classList.toggle('ai-hidden');update();});update();})();
@@ -1625,7 +1625,7 @@ connect();
 </html>
 
 <style id="ai-toggle-position-final">
-/* Keep the AI hide control directly above its panel and align the panel slightly higher. */
+/* Keep the AI on/off control directly above its panel. */
 #aiAssistantColumn{align-self:start!important;gap:4px!important;margin-top:-4px!important}
 #aiAssistantColumn>#aiFloatingToggle{position:relative!important;align-self:flex-start!important;margin:0 0 2px!important;width:auto!important;min-width:0!important}
 #aiAssistantColumn>#voiceAssistant{margin-top:0!important}
@@ -1681,4 +1681,11 @@ connect();
 <style id="indicator-logo-toggle-state">
 #indicatorGrid .indicator-off-logo.is-on{background:linear-gradient(145deg,#146b45,#0d3b2c)!important;border-color:#39d98a!important;color:#d7ffe9!important;box-shadow:0 0 0 1px #39d98a55,0 0 8px #22c87955!important}
 #indicatorGrid .indicator-off-logo:not(.is-on){background:linear-gradient(145deg,#183b56,#101b2b)!important;border-color:#477da5!important;color:#9ed8ff!important}
+</style>
+
+<style id="ai-market-analyst-header-style">
+.charthead-market-meta{display:flex;flex-direction:column;align-items:flex-end;gap:3px;text-align:right}
+.ai-market-label{font-size:12px;font-weight:900;letter-spacing:.06em;color:var(--accent,#62c5ff);white-space:nowrap}
+#aiFloatingToggle{font-size:12px!important;min-width:76px!important;min-height:30px!important;padding:6px 10px!important}
+@media(max-width:650px){.ai-market-label{font-size:9px;letter-spacing:0}.charthead-market-meta{gap:2px}}
 </style>
