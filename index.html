@@ -1475,5 +1475,32 @@ connect();
 </script>
 
 <script type="module" src="https://widgets.tradingview-widget.com/w/en/tv-advanced-chart.js"></script>
+
+<style id="force-narrow-side-columns-v3">
+/* Shrink the actual side columns; reserve the available width for the chart. */
+@media (min-width:701px){
+ .layout{display:grid!important;grid-template-columns: minmax(88px,105px) minmax(0,1fr) minmax(92px,110px)!important;grid-template-areas:"assistant chart tools"!important;gap:5px!important;width:100%!important;max-width:100%!important}
+ #aiAssistantColumn{grid-area:assistant!important;width:auto!important;min-width:0!important;max-width:105px!important}
+ #marketToolsColumn{grid-area:tools!important;width:auto!important;min-width:0!important;max-width:110px!important}
+ .maincol{grid-area:chart!important;min-width:0!important;width:100%!important}
+}
+@media (max-width:700px){
+ .layout{display:grid!important;grid-template-columns:72px minmax(270px,1fr) 76px!important;grid-template-areas:"assistant chart tools"!important;gap:3px!important;min-width:421px!important;width:100%!important}
+ #aiAssistantColumn{grid-area:assistant!important;display:flex!important;width:72px!important;min-width:0!important;max-width:72px!important;position:static!important;max-height:calc(100vh - 80px)!important;overflow:auto!important;padding:0!important}
+ #marketToolsColumn{grid-area:tools!important;display:flex!important;width:76px!important;min-width:0!important;max-width:76px!important;position:static!important;max-height:calc(100vh - 80px)!important;overflow:auto!important;padding:0!important}
+ .maincol{grid-area:chart!important;width:100%!important;min-width:270px!important}
+ #voiceAssistant .va-logo{width:24px!important;height:24px!important;flex-basis:24px!important;font-size:13px!important}
+ #voiceAssistant .va-title{font-size:8px!important;overflow-wrap:anywhere}
+ #voiceAssistant .va-head,#voiceAssistant .va-compose,#voiceAssistant .va-config{display:flex!important;flex-direction:column!important;gap:3px!important;padding:3px!important}
+ #voiceAssistant .va-chat{min-height:55px!important;max-height:90px!important}
+ #voiceAssistant .va-status,#voiceAssistant .note,#voiceAssistant .va-note{font-size:7px!important;line-height:1.2!important;overflow-wrap:anywhere}
+ #aiAssistantColumn button,#aiAssistantColumn select,#aiAssistantColumn input{max-width:100%!important;min-width:0!important;font-size:7px!important;padding:3px!important}
+ #marketToolsColumn .panel,#marketToolsColumn .tool-folder{padding:3px!important;margin:0 0 3px!important;min-width:0!important}
+ #marketToolsColumn h3,#marketToolsColumn .folder-title{font-size:8px!important;line-height:1.15!important;overflow-wrap:anywhere}
+ #marketToolsColumn button,#marketToolsColumn select{font-size:7px!important;padding:3px!important;min-width:0!important;max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere}
+ #marketToolsColumn .indicator-buttons{display:flex!important;flex-direction:column!important;gap:2px!important}
+ #marketToolsColumn .indicator-buttons .toolbtn{font-size:7px!important;padding:3px 2px!important;min-height:18px!important}
+}
+</style>
 </body>
 </html>
