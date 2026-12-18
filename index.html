@@ -1640,11 +1640,26 @@ connect();
    off.textContent=mark;
    off.title=label+' — click logo to turn OFF';
    off.setAttribute('aria-label',label+' indicator OFF');
+   const syncLogo=()=>{
+     const api=window.__aiIndicatorSettings;
+     const isOn=!!(api&&api.enabled&&api.enabled[id]);
+     off.classList.toggle('is-on',isOn);
+     off.textContent=isOn?'✓':mark;
+     off.title=label+(isOn?' — ON, click to turn OFF':' — OFF, click to turn ON');
+     off.setAttribute('aria-label',label+(isOn?' indicator ON, click to turn OFF':' indicator OFF, click to turn ON'));
+   };
    off.addEventListener('click',()=>{
      const api=window.__aiIndicatorSettings;
-     if(api&&api.enabled&&api.enabled[id])api.toggle(id);
+     if(api&&typeof api.toggle==='function'){api.toggle(id);syncLogo();}
    });
+   main.addEventListener('click',()=>setTimeout(syncLogo,0));
+   syncLogo();
    main.insertAdjacentElement('beforebegin',off);
  });
 })();
 </script>
+
+<style id="indicator-logo-toggle-state">
+#indicatorGrid .indicator-off-logo.is-on{background:linear-gradient(145deg,#146b45,#0d3b2c)!important;border-color:#39d98a!important;color:#d7ffe9!important;box-shadow:0 0 0 1px #39d98a55,0 0 8px #22c87955!important}
+#indicatorGrid .indicator-off-logo:not(.is-on){background:linear-gradient(145deg,#183b56,#101b2b)!important;border-color:#477da5!important;color:#9ed8ff!important}
+</style>
