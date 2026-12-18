@@ -15,7 +15,7 @@
 
 .h1-detector{margin-top:12px;overflow:hidden}.h1-panelhead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.h1-status{font-size:10px;color:var(--muted);font-weight:500}.h1-content{padding:10px}.h1-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.h1-info{background:#101b2a;border:1px solid var(--line);border-radius:9px;padding:11px;min-width:0}.h1-info h2{font-size:11px;color:var(--muted);margin:0 0 9px;font-weight:700}.h1-value{font-size:15px;font-weight:750;line-height:1.4;overflow-wrap:anywhere}.h1-desc{font-size:11px;color:var(--muted);line-height:1.5;margin-top:6px;overflow-wrap:anywhere}.h1-levelrow{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #1b293b;font-size:12px}.h1-levelrow:last-child{border:0}.h1-levelrow span:first-child{color:var(--muted)}.h1-levelrow b{text-align:right}.h1-pill{display:inline-block;padding:4px 7px;border-radius:20px;background:#1b2c42;color:#c8d9ee;font-size:10px;margin:3px 3px 0 0}.h1-log{display:grid;gap:7px;padding:10px}.h1-event{background:#142338;border-left:3px solid var(--blue);padding:9px;border-radius:6px;font-size:11px;line-height:1.5}.h1-foot{padding:5px 2px 2px;color:var(--muted);font-size:10px;line-height:1.5}
 @media(max-width:600px){.h1-cards{grid-template-columns:1fr}.h1-panelhead{align-items:flex-start}.h1-status{width:100%;order:3}}
-</style><style id="ADVANCED_LIQUIDITY_ENGINE_V2">
+.toolbtn.small .ind-logo{display:inline-flex;align-items:center;justify-content:center;min-width:23px;height:21px;padding:0 3px;margin-right:6px;border-radius:6px;background:linear-gradient(145deg,#203c59,#14263a);border:1px solid #426587;color:#8fd5ff;font-size:8px;font-weight:900;letter-spacing:-.4px;line-height:1;vertical-align:middle;box-shadow:inset 0 1px 0 #ffffff18}.toolbtn.small[data-pro-ind="rsi"] .ind-logo,.toolbtn.small[data-pro-ind="macd"] .ind-logo,.toolbtn.small[data-pro-ind="stoch"] .ind-logo{color:#d7b4ff;border-color:#7657a6;background:linear-gradient(145deg,#392753,#211a36)}.toolbtn.small[data-pro-ind="volume"] .ind-logo,.toolbtn.small[data-pro-ind="obv"] .ind-logo,.toolbtn.small[data-pro-ind="mfi"] .ind-logo{color:#8de5b7;border-color:#367b60;background:linear-gradient(145deg,#1d463b,#142d29)}</style><style id="ADVANCED_LIQUIDITY_ENGINE_V2">
 #advancedLiquidity{border-top:1px solid var(--line);padding:10px;background:#0b1522}
 #advancedLiquidity .al-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 #advancedLiquidity .al-title{font-weight:800;color:#9bd0ff}
@@ -452,41 +452,41 @@
   <div class="note" style="margin:4px 0 9px">نام پر کلک کریں: ON / دوبارہ کلک: OFF۔ ⚙️ سے سیٹنگ تبدیل کریں۔ تمام اِنڈیکیٹرز شروع میں بند ہیں۔</div>
   <div class="indicator-grid" id="indicatorGrid">
    <div class="indicator-group"><b>رجحان · TREND</b><div class="indicator-buttons">
-    <span><button class="toolbtn small" data-pro-ind="ema9">EMA 9</button><button class="toolbtn gear" data-pro-settings="ema9">⚙️</button></span>
-    <span><button class="toolbtn small" data-pro-ind="ema20">EMA 20</button><button class="toolbtn gear" data-pro-settings="ema20">⚙️</button></span>
-    <span><button class="toolbtn small" data-pro-ind="ema50">EMA 50</button><button class="toolbtn gear" data-pro-settings="ema50">⚙️</button></span>
-    <span><button class="toolbtn small" data-pro-ind="ema200">EMA 200</button><button class="toolbtn gear" data-pro-settings="ema200">⚙️</button></span>
-    <span><button class="toolbtn small" data-pro-ind="sma20">SMA 20</button><button class="toolbtn gear" data-pro-settings="sma20">⚙️</button></span>
-    <span><button class="toolbtn small" data-pro-ind="sma50">SMA 50</button><button class="toolbtn gear" data-pro-settings="sma50">⚙️</button></span>
-    <span><button class="toolbtn small" data-pro-ind="wma">WMA</button><button class="toolbtn gear" data-pro-settings="wma">⚙️</button></span>
-    <span><button class="toolbtn small" data-pro-ind="vwma">VWMA</button><button class="toolbtn gear" data-pro-settings="vwma">⚙️</button></span>
-    <span><button class="toolbtn small" data-pro-ind="hma">HMA</button><button class="toolbtn gear" data-pro-settings="hma">⚙️</button></span>
-    <span><button class="toolbtn small" data-pro-ind="ichimoku">Ichimoku</button><button class="toolbtn gear" data-pro-settings="ichimoku">⚙️</button></span>
-    <span><button class="toolbtn small" data-pro-ind="supertrend">Supertrend</button><button class="toolbtn gear" data-pro-settings="supertrend">⚙️</button></span>
-    <span><button class="toolbtn small" data-pro-ind="psar">Parabolic SAR</button><button class="toolbtn gear" data-pro-settings="psar">⚙️</button></span>
+    <span><button class="toolbtn small" data-pro-ind="ema9"><span class="ind-logo" aria-hidden="true">E9</span><span>EMA 9</span></button><button class="toolbtn gear" data-pro-settings="ema9">⚙️</button></span>
+    <span><button class="toolbtn small" data-pro-ind="ema20"><span class="ind-logo" aria-hidden="true">E20</span><span>EMA 20</span></button><button class="toolbtn gear" data-pro-settings="ema20">⚙️</button></span>
+    <span><button class="toolbtn small" data-pro-ind="ema50"><span class="ind-logo" aria-hidden="true">E50</span><span>EMA 50</span></button><button class="toolbtn gear" data-pro-settings="ema50">⚙️</button></span>
+    <span><button class="toolbtn small" data-pro-ind="ema200"><span class="ind-logo" aria-hidden="true">E2</span><span>EMA 200</span></button><button class="toolbtn gear" data-pro-settings="ema200">⚙️</button></span>
+    <span><button class="toolbtn small" data-pro-ind="sma20"><span class="ind-logo" aria-hidden="true">S20</span><span>SMA 20</span></button><button class="toolbtn gear" data-pro-settings="sma20">⚙️</button></span>
+    <span><button class="toolbtn small" data-pro-ind="sma50"><span class="ind-logo" aria-hidden="true">S50</span><span>SMA 50</span></button><button class="toolbtn gear" data-pro-settings="sma50">⚙️</button></span>
+    <span><button class="toolbtn small" data-pro-ind="wma"><span class="ind-logo" aria-hidden="true">W</span><span>WMA</span></button><button class="toolbtn gear" data-pro-settings="wma">⚙️</button></span>
+    <span><button class="toolbtn small" data-pro-ind="vwma"><span class="ind-logo" aria-hidden="true">VW</span><span>VWMA</span></button><button class="toolbtn gear" data-pro-settings="vwma">⚙️</button></span>
+    <span><button class="toolbtn small" data-pro-ind="hma"><span class="ind-logo" aria-hidden="true">H</span><span>HMA</span></button><button class="toolbtn gear" data-pro-settings="hma">⚙️</button></span>
+    <span><button class="toolbtn small" data-pro-ind="ichimoku"><span class="ind-logo" aria-hidden="true">IC</span><span>Ichimoku</span></button><button class="toolbtn gear" data-pro-settings="ichimoku">⚙️</button></span>
+    <span><button class="toolbtn small" data-pro-ind="supertrend"><span class="ind-logo" aria-hidden="true">ST</span><span>Supertrend</span></button><button class="toolbtn gear" data-pro-settings="supertrend">⚙️</button></span>
+    <span><button class="toolbtn small" data-pro-ind="psar"><span class="ind-logo" aria-hidden="true">SAR</span><span>Parabolic SAR</span></button><button class="toolbtn gear" data-pro-settings="psar">⚙️</button></span>
    </div></div>
    <div class="indicator-group"><b>اتار چڑھاؤ · VOLATILITY</b><div class="indicator-buttons">
-    <span><button class="toolbtn small" data-pro-ind="bb">Bollinger Bands</button><button class="toolbtn gear" data-pro-settings="bb">⚙️</button></span>
-    <span><button class="toolbtn small" data-pro-ind="atr">ATR</button><button class="toolbtn gear" data-pro-settings="atr">⚙️</button></span>
-    <span><button class="toolbtn small" data-pro-ind="keltner">Keltner Channels</button><button class="toolbtn gear" data-pro-settings="keltner">⚙️</button></span>
-    <span><button class="toolbtn small" data-pro-ind="donchian">Donchian Channels</button><button class="toolbtn gear" data-pro-settings="donchian">⚙️</button></span>
+    <span><button class="toolbtn small" data-pro-ind="bb"><span class="ind-logo" aria-hidden="true">BB</span><span>Bollinger Bands</span></button><button class="toolbtn gear" data-pro-settings="bb">⚙️</button></span>
+    <span><button class="toolbtn small" data-pro-ind="atr"><span class="ind-logo" aria-hidden="true">ATR</span><span>ATR</span></button><button class="toolbtn gear" data-pro-settings="atr">⚙️</button></span>
+    <span><button class="toolbtn small" data-pro-ind="keltner"><span class="ind-logo" aria-hidden="true">KC</span><span>Keltner Channels</span></button><button class="toolbtn gear" data-pro-settings="keltner">⚙️</button></span>
+    <span><button class="toolbtn small" data-pro-ind="donchian"><span class="ind-logo" aria-hidden="true">DC</span><span>Donchian Channels</span></button><button class="toolbtn gear" data-pro-settings="donchian">⚙️</button></span>
    </div></div>
    <div class="indicator-group"><b>مومنٹم · MOMENTUM</b><div class="indicator-buttons">
-    <span><button class="toolbtn small" data-pro-ind="rsi">RSI</button><button class="toolbtn gear" data-pro-settings="rsi">⚙️</button></span>
-    <span><button class="toolbtn small" data-pro-ind="stoch">Stochastic</button><button class="toolbtn gear" data-pro-settings="stoch">⚙️</button></span>
-    <span><button class="toolbtn small" data-pro-ind="stochrsi">Stoch RSI</button><button class="toolbtn gear" data-pro-settings="stochrsi">⚙️</button></span>
-    <span><button class="toolbtn small" data-pro-ind="cci">CCI</button><button class="toolbtn gear" data-pro-settings="cci">⚙️</button></span>
-    <span><button class="toolbtn small" data-pro-ind="adx">ADX</button><button class="toolbtn gear" data-pro-settings="adx">⚙️</button></span>
-    <span><button class="toolbtn small" data-pro-ind="willr">Williams %R</button><button class="toolbtn gear" data-pro-settings="willr">⚙️</button></span>
-    <span><button class="toolbtn small" data-pro-ind="roc">ROC</button><button class="toolbtn gear" data-pro-settings="roc">⚙️</button></span>
-    <span><button class="toolbtn small" data-pro-ind="macd">MACD</button><button class="toolbtn gear" data-pro-settings="macd">⚙️</button></span>
+    <span><button class="toolbtn small" data-pro-ind="rsi"><span class="ind-logo" aria-hidden="true">RSI</span><span>RSI</span></button><button class="toolbtn gear" data-pro-settings="rsi">⚙️</button></span>
+    <span><button class="toolbtn small" data-pro-ind="stoch"><span class="ind-logo" aria-hidden="true">STO</span><span>Stochastic</span></button><button class="toolbtn gear" data-pro-settings="stoch">⚙️</button></span>
+    <span><button class="toolbtn small" data-pro-ind="stochrsi"><span class="ind-logo" aria-hidden="true">SR</span><span>Stoch RSI</span></button><button class="toolbtn gear" data-pro-settings="stochrsi">⚙️</button></span>
+    <span><button class="toolbtn small" data-pro-ind="cci"><span class="ind-logo" aria-hidden="true">CCI</span><span>CCI</span></button><button class="toolbtn gear" data-pro-settings="cci">⚙️</button></span>
+    <span><button class="toolbtn small" data-pro-ind="adx"><span class="ind-logo" aria-hidden="true">ADX</span><span>ADX</span></button><button class="toolbtn gear" data-pro-settings="adx">⚙️</button></span>
+    <span><button class="toolbtn small" data-pro-ind="willr"><span class="ind-logo" aria-hidden="true">WR</span><span>Williams %R</span></button><button class="toolbtn gear" data-pro-settings="willr">⚙️</button></span>
+    <span><button class="toolbtn small" data-pro-ind="roc"><span class="ind-logo" aria-hidden="true">ROC</span><span>ROC</span></button><button class="toolbtn gear" data-pro-settings="roc">⚙️</button></span>
+    <span><button class="toolbtn small" data-pro-ind="macd"><span class="ind-logo" aria-hidden="true">MACD</span><span>MACD</span></button><button class="toolbtn gear" data-pro-settings="macd">⚙️</button></span>
    </div></div>
    <div class="indicator-group"><b>حجم · VOLUME</b><div class="indicator-buttons">
-    <span><button class="toolbtn small" data-pro-ind="volume">Volume</button><button class="toolbtn gear" data-pro-settings="volume">⚙️</button></span>
-    <span><button class="toolbtn small" data-pro-ind="vwap">VWAP</button><button class="toolbtn gear" data-pro-settings="vwap">⚙️</button></span>
-    <span><button class="toolbtn small" data-pro-ind="obv">OBV</button><button class="toolbtn gear" data-pro-settings="obv">⚙️</button></span>
-    <span><button class="toolbtn small" data-pro-ind="mfi">MFI</button><button class="toolbtn gear" data-pro-settings="mfi">⚙️</button></span>
-    <span><button class="toolbtn small" data-pro-ind="ad">A/D Line</button><button class="toolbtn gear" data-pro-settings="ad">⚙️</button></span>
+    <span><button class="toolbtn small" data-pro-ind="volume"><span class="ind-logo" aria-hidden="true">VOL</span><span>Volume</span></button><button class="toolbtn gear" data-pro-settings="volume">⚙️</button></span>
+    <span><button class="toolbtn small" data-pro-ind="vwap"><span class="ind-logo" aria-hidden="true">VWAP</span><span>VWAP</span></button><button class="toolbtn gear" data-pro-settings="vwap">⚙️</button></span>
+    <span><button class="toolbtn small" data-pro-ind="obv"><span class="ind-logo" aria-hidden="true">OBV</span><span>OBV</span></button><button class="toolbtn gear" data-pro-settings="obv">⚙️</button></span>
+    <span><button class="toolbtn small" data-pro-ind="mfi"><span class="ind-logo" aria-hidden="true">MFI</span><span>MFI</span></button><button class="toolbtn gear" data-pro-settings="mfi">⚙️</button></span>
+    <span><button class="toolbtn small" data-pro-ind="ad"><span class="ind-logo" aria-hidden="true">AD</span><span>A/D Line</span></button><button class="toolbtn gear" data-pro-settings="ad">⚙️</button></span>
    </div></div>
   </div>
   <div class="note" id="indicatorStatus">اِنڈیکیٹر آن/آف کرنے کے لیے نام دبائیں۔ ⚙️ سے Length اور دیگر parameters تبدیل کریں۔</div>
