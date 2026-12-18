@@ -540,9 +540,9 @@ function renderExternalMarket(){
  const widget=document.createElement('tv-advanced-chart');
  const tvIntervals={'1m':'1','3m':'3','5m':'5','15m':'15','1h':'60','4h':'240','1d':'1D','1w':'1W','1M':'1M'};
  widget.setAttribute('symbol',tvSymbol);widget.setAttribute('interval',tvIntervals[tf]||'1');
- widget.setAttribute('timezone','Etc/UTC');widget.setAttribute('theme','dark');widget.setAttribute('autosize','true');widget.setAttribute('allow-symbol-change','false');widget.setAttribute('hide-side-toolbar','true');widget.setAttribute('hide-top-toolbar','false');widget.style.cssText='display:block;width:100%;height:100%;min-height:390px';
+ widget.setAttribute('timezone','Etc/UTC');widget.setAttribute('theme','dark');widget.setAttribute('autosize','true');widget.setAttribute('allow-symbol-change','false');widget.setAttribute('hide-side-toolbar','false');widget.setAttribute('hide-top-toolbar','false');widget.style.cssText='display:block;width:100%;height:100%;min-height:390px';
  host.appendChild(widget);
- $('marketStatus').textContent='TradingView · '+(tf==='1m'?'1-minute':tf)+' chart requested';
+ $('marketStatus').textContent='TradingView · '+(tf==='1m'?'1-minute':tf)+' chart requested · toolbar enabled';
 }
 function showCryptoChart(){
  $('chart').style.display='block';$('externalMarketChart').style.display='none';$('externalMarketNote').style.display='none';
