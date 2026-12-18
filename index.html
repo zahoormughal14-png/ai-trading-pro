@@ -356,7 +356,7 @@
 
 </head>
 <body>
-<header class="top"><div class="brand">AI TRADING <span>PRO</span></div><div class="live" id="status">● CONNECTING</div></header>
+<header class="top"><button type="button" id="aiFloatingToggle" aria-controls="aiAssistantColumn" aria-expanded="true">AI · ON</button><div class="live" id="status">● CONNECTING</div></header>
 <main class="wrap">
 <section class="ticker">
  <div class="tile"><small>SELECTED PRICE</small><strong id="btcPrice">—</strong><small id="btcChange">Loading market…</small></div>
@@ -1592,11 +1592,9 @@ connect();
 }
 </style>
 <style id="ai-floating-toggle-style">
-#aiFloatingToggle{position:fixed;right:14px;bottom:18px;z-index:99999;display:block;border:2px solid #62c5ff;border-radius:999px;background:#123b5c;color:#fff;font-weight:800;font-size:14px;padding:13px 18px;min-width:92px;box-shadow:0 4px 18px #0009;cursor:pointer}
+#aiFloatingToggle{position:static;display:block;border:2px solid #62c5ff;border-radius:999px;background:#123b5c;color:#fff;font-weight:800;font-size:14px;padding:13px 18px;min-width:92px;box-shadow:0 4px 18px #0009;cursor:pointer}
 #aiFloatingToggle:focus-visible{outline:3px solid #fff;outline-offset:3px}
-@media(min-width:701px){#aiFloatingToggle{right:22px;bottom:22px}}
 </style>
-<button type="button" id="aiFloatingToggle" aria-controls="aiAssistantColumn" aria-expanded="true">AI · ON</button>
 <script id="ai-floating-toggle-logic">
 (()=>{const layout=document.querySelector('.layout'),btn=document.getElementById('aiFloatingToggle');if(!layout||!btn)return;const update=()=>{const hidden=layout.classList.contains('ai-hidden');btn.textContent=hidden?'AI · SHOW':'AI · HIDE';btn.setAttribute('aria-expanded',String(!hidden));};btn.addEventListener('click',()=>{layout.classList.toggle('ai-hidden');update();});update();})();
 </script>
