@@ -105,6 +105,21 @@
 .tool-folder.collapsed{border-radius:8px}
 #indicatorLibrary{scroll-margin-top:70px}
 </style>
+
+<style id="live-market-strip">
+.live-market{margin:0 0 10px;padding:10px;background:#0e1624;border:1px solid #1d2a3d;border-radius:10px;overflow:hidden}
+.live-market-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.live-market-head b{font-size:12px;color:#9bd0ff}
+.live-market-head small{font-size:10px;color:#8493a8}
+.live-market-track{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.live-coin{flex:0 0 145px;min-width:145px;padding:9px;background:#0a1320;border:1px solid #1d2a3d;border-radius:8px}
+.live-coin small{display:block;color:#8493a8;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.live-coin strong{display:block;font-size:14px;margin:5px 0 3px;font-variant-numeric:tabular-nums}
+.live-coin em{font-style:normal;font-size:10px;font-weight:700}
+.live-market-note{font-size:10px;color:#8493a8;margin-top:5px;line-height:1.4}
+.live-dot{color:#20c997}
+@media(max-width:600px){.live-coin{flex-basis:132px;min-width:132px}.live-market{padding:8px}}
+</style>
 </head>
 <body>
 <header class="top"><div class="brand">AI TRADING <span>PRO</span></div><div class="live" id="status">● CONNECTING</div></header>
@@ -115,6 +130,11 @@
  <div class="tile"><small>24H LOW</small><strong id="dayLow">—</strong></div>
  <div class="tile"><small>24H VOLUME</small><strong id="dayVol">—</strong></div>
  <div class="tile"><small>MARKET FEED</small><strong id="marketStatus">Connecting</strong></div>
+</section>
+<section class="live-market" id="liveMarket">
+ <div class="live-market-head"><b><span class="live-dot">●</span> LIVE MARKET PRICES</b><small id="liveMarketStatus">Connecting to crypto feed…</small></div>
+ <div class="live-market-track" id="liveMarketTrack"><div class="live-coin"><small>Loading markets</small><strong>—</strong><em>Waiting for feed</em></div></div>
+ <div class="live-market-note">Crypto prices update from Binance's live ticker. Gold is shown as PAXG/USDT (a tokenized-gold market proxy), not the exact XAU/USD spot quote. Other markets update inside their TradingView chart.</div>
 </section>
 
 <section class="panel market-context" id="marketContext"><h3>PROFESSIONAL MARKET ANALYSIS · MULTI-TIMEFRAME</h3><div class="panelbody context-grid"><div class="context-cell"><small>1H STRUCTURE</small><b id="ctx1h">Loading…</b></div><div class="context-cell"><small>4H STRUCTURE</small><b id="ctx4h">Loading…</b></div><div class="context-cell"><small>1D STRUCTURE</small><b id="ctx1d">Loading…</b></div><div class="context-cell"><small>TIMEFRAME AGREEMENT</small><b id="ctxAgreement">Calculating…</b></div></div><p class="note" id="ctxNote">Candle-based educational context only. Higher-timeframe readings are not trade signals.</p></section>
@@ -1133,6 +1153,51 @@ if('speechSynthesis'in window)window.speechSynthesis.onvoiceschanged=()=>{};
 status.textContent='Free offline educational voice ready · اردو / हिन्दी / English';
 })();
 </script>
+
+<script id="live-market-stream">
+(()=>{'use strict';
+const track=document.getElementById('liveMarketTrack'),status=document.getElementById('liveMarketStatus');
+if(!track||!status)return;
+const fmtPrice=n=>{const v=Number(n);return v>=1000?v.toLocaleString('en-US',{maximumFractionDigits:2}):v>=1?v.toLocaleString('en-US',{maximumFractionDigits:4}):v.toLocaleString('en-US',{maximumFractionDigits:8});};
+const wanted=['BTCUSDT','ETHUSDT','BNBUSDT','SOLUSDT','XRPUSDT','ADAUSDT','DOGEUSDT','PAXGUSDT','TRXUSDT','LINKUSDT','AVAXUSDT','TONUSDT'];
+let latest=new Map(),socket=null,retry=null,renderAt=0;
+function render(){
+ const selected=(document.getElementById('symbol')?.value||'').toUpperCase();
+ const list=wanted.slice();
+ if(selected.endsWith('USDT')&&!list.includes(selected))list.unshift(selected);
+ const rows=list.map(sym=>latest.get(sym)).filter(Boolean);
+ if(!rows.length)return;
+ track.innerHTML='';
+ rows.forEach(t=>{
+  const card=document.createElement('div');card.className='live-coin';
+  const name=t.s==='PAXGUSDT'?'PAXG · Gold proxy':t.s.replace('USDT',' / USDT');
+  const change=Number(t.P),up=change>=0;
+  const label=document.createElement('small');label.textContent=name;
+  const price=document.createElement('strong');price.textContent=fmtPrice(t.c);
+  const pct=document.createElement('em');pct.className=up?'positive':'negative';pct.textContent=(up?'+':'')+change.toFixed(2)+'% · 24h';
+  card.append(label,price,pct);track.appendChild(card);
+ });
+ status.textContent='● LIVE · '+new Date().toLocaleTimeString();
+}
+function connect(){
+ try{
+  socket=new WebSocket('wss://stream.binance.com:9443/ws/!ticker@arr');
+  socket.onopen=()=>{status.textContent='● Connected · live updates';};
+  socket.onmessage=e=>{
+   let data;try{data=JSON.parse(e.data)}catch(_){return}
+   if(!Array.isArray(data))return;
+   data.forEach(t=>{if(t.s&&t.s.endsWith('USDT')&&wanted.includes(t.s))latest.set(t.s,t)});
+   if(Date.now()-renderAt>700){render();renderAt=Date.now()}
+  };
+  socket.onerror=()=>{status.textContent='Feed reconnecting…';};
+  socket.onclose=()=>{status.textContent='Feed disconnected · reconnecting';retry=setTimeout(connect,4000)};
+ }catch(e){status.textContent='Live feed unavailable';retry=setTimeout(connect,7000)}
+}
+document.getElementById('symbol')?.addEventListener('change',render);
+connect();
+})();
+</script>
+
 <script type="module" src="https://widgets.tradingview-widget.com/w/en/tv-advanced-chart.js"></script>
 </body>
 </html>
