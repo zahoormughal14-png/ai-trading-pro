@@ -360,6 +360,11 @@
 #belowMarketPanels>.panel{min-width:0;margin:0;}
 @media(max-width:650px){#belowMarketPanels{grid-template-columns:minmax(0,1fr);}}
 </style>
+
+<style id="remove-empty-advanced-liquidity-boxes">
+/* Keep SMC FVG/OB/SR zones; hide only the separate advanced-liquidity overlay boxes. */
+#liquidityV2Overlay .liq-box{display:none!important}
+</style>
 </head>
 <body>
 <header class="top"><div class="brand">AI Trading Pro</div><div class="live" id="status">● CONNECTING</div></header>
@@ -483,10 +488,6 @@
    </div></div>
    <div class="indicator-group"><b>حجم · VOLUME</b><div class="indicator-buttons">
     <span><button class="toolbtn small" data-pro-ind="volume"><span class="ind-icon" aria-hidden="true"><svg viewBox="0 0 26 21" focusable="false"><path d="M3 18 V11 H6 V18 M9 18 V5 H12 V18 M15 18 V9 H18 V18 M21 18 V3 H24 V18"/></svg></span><span>Volume</span></button><button class="toolbtn gear" data-pro-settings="volume">⚙️</button></span>
-    <span><button class="toolbtn small" data-pro-ind="vwap"><span class="ind-icon" aria-hidden="true"><svg viewBox="0 0 26 21" focusable="false"><path d="M2 12 C8 12 10 10 14 9 S20 6 24 5"/><path d="M2 16 C8 16 10 14 14 13 S20 10 24 9" opacity=".5"/></svg></span><span>VWAP</span></button><button class="toolbtn gear" data-pro-settings="vwap">⚙️</button></span>
-    <span><button class="toolbtn small" data-pro-ind="obv"><span class="ind-icon" aria-hidden="true"><svg viewBox="0 0 26 21" focusable="false"><path d="M2 15 L6 12 L10 14 L14 8 L18 10 L24 3"/></svg></span><span>OBV</span></button><button class="toolbtn gear" data-pro-settings="obv">⚙️</button></span>
-    <span><button class="toolbtn small" data-pro-ind="mfi"><span class="ind-icon" aria-hidden="true"><svg viewBox="0 0 26 21" focusable="false"><path d="M2 11 H24" stroke-dasharray="2 2" opacity=".5"/><path d="M2 14 L6 7 L10 9 L14 4 L18 15 L24 8"/></svg></span><span>MFI</span></button><button class="toolbtn gear" data-pro-settings="mfi">⚙️</button></span>
-    <span><button class="toolbtn small" data-pro-ind="ad"><span class="ind-icon" aria-hidden="true"><svg viewBox="0 0 26 21" focusable="false"><path d="M2 15 L7 13 L12 8 L17 10 L24 4"/><path d="M2 18 H24" opacity=".4"/></svg></span><span>A/D Line</span></button><button class="toolbtn gear" data-pro-settings="ad">⚙️</button></span>
    </div></div>
   </div>
   <div class="note" id="indicatorStatus">اِنڈیکیٹر آن/آف کرنے کے لیے نام دبائیں۔ ⚙️ سے Length اور دیگر parameters تبدیل کریں۔</div>
@@ -509,7 +510,7 @@
 </div>
 
 <div class="below-market-panels" id="belowMarketPanels">
-<section class="panel market-context" id="marketContext"><h3>PROFESSIONAL MARKET ANALYSIS · MULTI-TIMEFRAME</h3><div class="panelbody context-grid"><div class="context-cell"><small>1H STRUCTURE</small><b id="ctx1h">Loading…</b></div><div class="context-cell"><small>4H STRUCTURE</small><b id="ctx4h">Loading…</b></div><div class="context-cell"><small>1D STRUCTURE</small><b id="ctx1d">Loading…</b></div><div class="context-cell"><small>TIMEFRAME AGREEMENT</small><b id="ctxAgreement">Calculating…</b></div></div><p class="note" id="ctxNote">Candle-based educational context only. Higher-timeframe readings are not trade signals.</p></section>
+
 <section class="panel"><h3>SMART MARKET ANALYSIS</h3><div class="panelbody">
   <div class="rowline"><span class="muted">Price vs EMA 20</span><b id="bias">—</b></div><div class="rowline"><span class="muted">RSI (14)</span><b id="rsi">—</b></div><div class="rowline"><span class="muted">MACD</span><b id="macdValue">—</b></div><div class="rowline"><span class="muted">EMA 20</span><b id="emaValue">—</b></div><div class="rowline"><span class="muted">Trend distance</span><b id="trend">—</b></div><p class="note" id="analysisText">Waiting for candle data.</p>
  </div></section>
