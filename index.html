@@ -478,7 +478,7 @@ function drawChart(){
  ctx.font='11px system-ui';ctx.textBaseline='middle';
  for(let g=0;g<=6;g++){const p=lo+(hi-lo)*g/6,y=Y(p);
   ctx.strokeStyle='#182a42';ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(padL+pw,y);ctx.stroke();
-  ctx.fillStyle='#91a7c2';ctx.fillText(fmt(p),padL+pw+7,y)}
+  ctx.fillStyle='#91a7c2';ctx.fillText(fmt(p),padL+pw+7,Math.max(padT+7,Math.min(y,padT+ph-7)))}
  const step=Math.ceil(vis.length/6);
  vis.forEach((x,i)=>{if(i%step)return;const d=new Date(x.time*1000);
   ctx.fillStyle='#7187a3';ctx.fillText(d.toLocaleDateString([],{day:'2-digit',month:'short'})+' '+
@@ -561,7 +561,18 @@ function drawChart(){
   const x1=padL+pw*0.52,yE=Y(pos.entry),yS=Y(pos.stop),yT=Y(pos.target);
   chip('Target '+fmt(pos.target),x1+8,(yE+yT)/2,'rgba(13,92,70,.92)','#d8fff1');
   chip('Stop Loss '+fmt(pos.stop),x1+8,(yE+yS)/2,'rgba(109,36,52,.92)','#ffe1e7');
-  chip('Entry '+fmt(pos.entry),x1+8,yE-13,'rgba(23,69,110,.95)','#e3f2ff')}
+  chip('Entry '+fmt(pos.entry),x1+8,yE-13,'rgba(23,69,110,.95)','#e3f2ff');
+  const axisChip=(label,price,bg)=>{
+   const yy=Y(price),edge=yy<padT?'▲ ':yy>padT+ph?'▼ ':'';
+   const txt=edge+label+' '+fmt(price);
+   ctx.font='bold 11px system-ui';const tw=ctx.measureText(txt).width;
+   const cy=Math.max(padT+11,Math.min(yy,padT+ph-11));
+   ctx.fillStyle=bg;ctx.beginPath();
+   ctx.roundRect(Math.max(padL+pw-tw-6,padL+4),cy-11,tw+12,22,6);ctx.fill();
+   ctx.fillStyle='#ffffff';ctx.fillText(txt,Math.max(padL+pw-tw,padL+10),cy);ctx.font='11px system-ui'};
+  axisChip('Target',pos.target,'rgba(13,92,70,.95)');
+  axisChip('Stop',pos.stop,'rgba(109,36,52,.95)');
+  axisChip('Entry',pos.entry,'rgba(23,69,110,.95)')}
  const lastC=vis.at(-1),curPrice=(S.ticker&&S.ticker.last)||lastC.close;
  if(Number.isFinite(curPrice)){
   const yC=Math.max(padT+2,Math.min(Y(curPrice),padT+ph-2));
@@ -575,7 +586,7 @@ function drawChart(){
   ctx.fillStyle='#ffffff';ctx.fillText(pt,padL+pw+8,cy);ctx.font='11px system-ui'}
  // redraw right axis numbers above zones
  ctx.fillStyle='rgba(10,20,34,.75)';ctx.fillRect(padL+pw+1,padT,padR-2,ph);
- for(let g=0;g<=6;g++){const p=lo+(hi-lo)*g/6;ctx.fillStyle='#c7d6ea';ctx.fillText(fmt(p),padL+pw+7,Y(p))}
+ for(let g=0;g<=6;g++){const p=lo+(hi-lo)*g/6;ctx.fillStyle='#c7d6ea';ctx.fillText(fmt(p),padL+pw+7,Math.max(padT+7,Math.min(Y(p),padT+ph-7)))}
  if(Number.isFinite(curPrice)){const yC=Math.max(padT+2,Math.min(Y(curPrice),padT+ph-2));
   const up=(S.ticker&&S.ticker.change!=null)?S.ticker.change>=0:lastC.close>=lastC.open;
   ctx.font='bold 12px system-ui';const pt=fmt(curPrice),tw=ctx.measureText(pt).width;
