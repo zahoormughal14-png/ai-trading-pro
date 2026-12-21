@@ -22,8 +22,8 @@ select,input{background:#0a1626;color:var(--text);border:1px solid var(--line);b
 .market-strip{display:flex;gap:9px;overflow-x:auto;padding:2px 1px 12px}
 .market-card{flex:0 0 154px;text-align:left;background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:14px;padding:11px;min-height:76px}
 .market-card.active{border-color:var(--blue);background:#14365a}.market-card b,.market-card span{display:block}.market-card span{color:var(--muted);margin-top:4px}
-.layout{display:grid;grid-template-columns:300px minmax(0,1fr) 340px;gap:12px;align-items:start}
-.analysis>.panel{margin-bottom:12px}.panel h3{margin:2px 0 11px}.panel h4{margin:18px 0 8px;color:var(--muted);font-size:12px}
+.layout{display:grid;grid-template-columns:280px minmax(0,1fr) 280px;gap:12px;align-items:start}.left-controls,.right-controls{max-height:calc(100vh - 24px);overflow-y:auto;position:sticky;top:12px;min-width:0;scrollbar-width:thin}.left-controls>.panel,.right-controls>.panel{margin-bottom:12px}.side-label{color:var(--muted);font-size:12px;font-weight:900;margin:2px 2px 8px}.analysis{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.analysis>.panel{margin:0}
+.panel h3{margin:2px 0 11px}.panel h4{margin:18px 0 8px;color:var(--muted);font-size:12px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .tool{width:100%;text-align:left;background:#0a1626;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px;min-height:46px;font-weight:700}
 .tool .state{float:right;color:var(--muted);font-size:11px}.tool.active .state{color:var(--green)}
@@ -50,18 +50,21 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 .disclaimer{border-color:#6b5320;background:#211a0d;color:#f5dfae;line-height:1.75}footer{color:var(--muted);text-align:center;padding:22px 10px;font-size:13px;line-height:1.7}
 .collapse-head{width:100%;display:flex;justify-content:space-between;align-items:center;background:none;border:0;color:var(--text);padding:0;min-height:46px;text-align:left}.collapse-head h3{margin:0}
 :fullscreen .chart-card{height:100%;display:flex;flex-direction:column}:fullscreen #chartWrap{flex:1;height:auto}
-@media(max-width:1280px) and (min-width:1101px){.layout{grid-template-columns:240px minmax(0,1fr) 300px}.h1-grid{grid-template-columns:1fr 1fr}}
-@media(max-width:1100px){html,body{overflow-x:hidden}.wrap{padding:9px;width:100%;display:flex;flex-direction:column}
-.wrap>*{order:10;min-width:0;width:100%}.wrap>header{order:0}.wrap>.stats{order:1}.wrap>.market-strip{order:2}
+@media(max-width:1280px) and (min-width:900px){.layout{grid-template-columns:205px minmax(0,1fr) 205px;gap:9px}.h1-grid{grid-template-columns:1fr 1fr}.tool{font-size:12px;padding:8px}.tf-grid{grid-template-columns:repeat(3,1fr)}#chartWrap{height:min(62vh,620px);min-height:360px}.stats .stat strong{font-size:17px}}
+@media(max-width:899px){html,body{overflow-x:hidden}.wrap{padding:9px;width:100%;display:flex;flex-wrap:wrap;column-gap:12px}
+.wrap>*{order:20;min-width:0;width:100%}.wrap>header{order:0}.wrap>.stats{order:1}.wrap>.market-strip{order:2}
 .layout{display:contents}.chart-area{order:3;width:100%;min-width:0;margin-bottom:12px}
-#trapSection{margin-top:12px}.analysis{display:contents}.analysis>.panel{width:100%;margin-bottom:12px}
-#positionPanel{order:4}#smartPanel{order:5}#levelsPanel{order:6}#checklistPanel{order:7}
-.wrap>#h1Section{order:8;margin-bottom:12px}
-.controls{display:contents}.controls>.panel{order:9;width:100%;margin:0 0 12px!important}
-.wrap>#learnSection{order:10}.wrap>#disclaimerSection{order:11}.wrap>footer{order:12}
+.left-controls{order:4;width:calc(50% - 6px);max-height:none;overflow:visible;position:static}
+.right-controls{order:4;width:calc(50% - 6px);max-height:none;overflow:visible;position:static}
+.left-controls>.panel,.right-controls>.panel{width:100%;margin:0 0 12px!important;padding:10px}
+.left-controls .grid2,.right-controls .grid2{grid-template-columns:1fr 1fr;gap:6px}
+.tool{font-size:11px;padding:7px;overflow-wrap:anywhere}.tool .state{float:none;display:block;margin-top:2px}
+.wrap>#trapSection{order:5;margin-top:0}.analysis{display:contents}.analysis>.panel{width:100%;margin-bottom:12px}
+#positionPanel{order:6}#smartPanel{order:7}#levelsPanel{order:8}#checklistPanel{order:9}
+.wrap>#h1Section{order:10;margin-bottom:12px}
+.wrap>#learnSection{order:11}.wrap>#disclaimerSection{order:12}.wrap>footer{order:13}
 .tf-grid{grid-template-columns:repeat(3,1fr)}
 .stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:1/-1}
-.controls .panel{width:100%}.tool{font-size:14px;overflow-wrap:anywhere}
 #chartWrap{height:min(58vh,560px);min-height:340px}.price{font-size:25px}.symbol{font-size:20px}.multi-grid,.h1-grid{grid-template-columns:1fr}
 .btn,.tool,select,input{min-height:48px}.toolbar .btn{flex:1 1 auto}.head-actions{width:100%}.head-actions>*{flex:1}}
 </style></head><body><div class="wrap">
@@ -80,7 +83,8 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 </section>
 <div id="marketStrip" class="market-strip"></div>
 <main class="layout">
-<aside class="controls">
+<aside class="left-controls" aria-label="بائیں پینل">
+<div class="side-label" data-ur="⬅ بائیں پینل · SMC اور نشان" data-en="⬅ Left panel · SMC and marking">⬅ بائیں پینل · SMC اور نشان</div>
 <section class="card panel"><h3 data-ur="مارکیٹ منتخب کریں" data-en="Select market">مارکیٹ منتخب کریں</h3>
 <select id="symbol" class="full"></select>
 <label class="field"><span data-ur="کوئی اور جوڑا لکھیں، مثلاً PEPEUSDT" data-en="Type another pair, e.g. PEPEUSDT">کوئی اور جوڑا لکھیں، مثلاً PEPEUSDT</span>
@@ -94,9 +98,6 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 <div id="markBody"><div class="grid2" id="markTools"></div>
 <div class="grid2" style="margin-top:8px"><button class="btn" id="undoDraw" data-ur="واپس" data-en="Undo">واپس</button><button class="btn" id="clearDraw" data-ur="سب صاف" data-en="Clear">سب صاف</button></div>
 <p class="note" id="markHint" data-ur="ٹول منتخب کرکے چارٹ پر ٹیپ کریں۔" data-en="Choose a tool, then tap the chart.">ٹول منتخب کرکے چارٹ پر ٹیپ کریں۔</p></div></section>
-<section class="card panel" style="margin-top:12px"><button class="collapse-head" data-collapse="indBody"><h3 data-ur="اِنڈیکیٹرز" data-en="Indicators">اِنڈیکیٹرز</h3><span>▾</span></button>
-<div id="indBody"><div class="grid2" id="indicators"></div>
-<p class="note" data-ur="نام دبائیں: ON۔ دوبارہ دبائیں: OFF۔" data-en="Tap a name for ON. Tap again for OFF.">نام دبائیں: ON۔ دوبارہ دبائیں: OFF۔</p></div></section>
 </aside>
 <section class="chart-area">
 <div class="card chart-card" id="chartCard">
@@ -123,6 +124,14 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 <div class="row" style="justify-content:space-between"><h3 style="margin:0" data-ur="ملٹی چارٹ" data-en="Multi-chart">ملٹی چارٹ</h3>
 <button class="btn" id="closeMulti" data-ur="بند کریں" data-en="Close">بند کریں</button></div>
 <p class="note" id="multiNote">—</p><div class="multi-grid" id="multiGrid"></div></section>
+</section>
+<aside class="right-controls" aria-label="دائیں اِنڈیکیٹرز">
+<div class="side-label" data-ur="دائیں اِنڈیکیٹرز ➡" data-en="Right indicators ➡">دائیں اِنڈیکیٹرز ➡</div>
+<section class="card panel" id="indicatorsPanel"><button class="collapse-head" data-collapse="indBody"><h3 data-ur="اِنڈیکیٹرز" data-en="Indicators">اِنڈیکیٹرز</h3><span>▾</span></button>
+<div id="indBody"><div class="grid2" id="indicators"></div>
+<p class="note" data-ur="نام دبائیں: ON۔ دوبارہ دبائیں: OFF۔" data-en="Tap a name for ON. Tap again for OFF.">نام دبائیں: ON۔ دوبارہ دبائیں: OFF۔</p></div></section>
+</aside>
+</main>
 <section class="card section" id="trapSection" style="border-color:#7a5a1d">
 <div class="row" style="justify-content:space-between"><h2 style="margin:4px 0" data-ur="🪤 ٹریپ سگنل سسٹم · BTC 15m" data-en="🪤 Trap Signal System · BTC 15m">🪤 ٹریپ سگنل سسٹم · BTC 15m</h2>
 <button class="btn" id="trapRefresh" data-ur="ابھی چیک کریں" data-en="Check now">ابھی چیک کریں</button></div>
@@ -139,7 +148,6 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 <button class="btn" id="trapClearHistory" data-ur="سگنل ریکارڈ صاف کریں" data-en="Clear signal history">سگنل ریکارڈ صاف کریں</button></div>
 <h4 style="color:var(--muted)" data-ur="سگنلز کا ریکارڈ" data-en="Signal history">سگنلز کا ریکارڈ</h4>
 <div id="trapHistory"><p class="note">ابھی کوئی تصدیق شدہ ممکنہ ٹریپ ریکارڈ نہیں ہوا۔</p></div>
-</section>
 </section>
 <aside class="analysis">
 <section class="card panel" id="positionPanel"><h3 data-ur="Long / Short باکس" data-en="Long / Short Position Box">Long / Short باکس</h3>
@@ -160,7 +168,7 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 <section class="card panel" id="levelsPanel"><h3>SMC · Liquidity Levels</h3><div id="levelRows"></div>
 <p class="note" data-ur="Liquidity کینڈلز سے اندازہ ہے، اصل آرڈرز نظر نہیں آتے۔" data-en="Liquidity is inferred from candles; actual orders are not visible.">Liquidity کینڈلز سے اندازہ ہے، اصل آرڈرز نظر نہیں آتے۔</p></section>
 <section class="card panel" id="checklistPanel"><h3 data-ur="تصدیق کی فہرست" data-en="Confirmation checklist">تصدیق کی فہرست</h3><ul class="check" id="checkList"></ul></section>
-</aside></main>
+</aside>
 <section class="section" id="h1Section"><div class="row" style="justify-content:space-between"><h2 style="margin:8px 0">1H Smart Money + Liquidity Analyzer</h2>
 <button class="btn" id="refreshH1" data-ur="تازہ کریں" data-en="Refresh">تازہ کریں</button></div>
 <p class="note" id="h1Status">—</p><div class="h1-grid" id="h1Grid"></div></section>
