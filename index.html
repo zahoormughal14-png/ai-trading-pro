@@ -127,6 +127,7 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 <div id="chartWrap"><canvas id="chart"></canvas>
 <div id="chartMsg"><div><div class="spinner" id="chartSpinner"></div><strong id="chartMsgTitle">مارکیٹ لوڈ ہو رہی ہے…</strong>
 <p class="note" id="chartMsgText">براہ کرم تھوڑا انتظار کریں۔</p><button class="btn" id="retryChart" style="display:none">دوبارہ کوشش</button></div></div></div>
+<div id="chartReadout" class="note" style="min-height:20px;padding:4px 2px">—</div>
 <div id="oscWrap"><div id="oscLabel">RSI</div><canvas id="osc"></canvas></div>
 <div class="legend"><span><i class="dot" style="background:#20c99755;border:1px solid #20c997"></i>Bullish FVG / OB</span>
 <span><i class="dot" style="background:#ff647c55;border:1px solid #ff647c"></i>Bearish FVG / OB</span>
@@ -216,12 +217,12 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
-const POPULAR=['BTCUSDT','ETHUSDT','BNBUSDT','SOLUSDT','XRPUSDT','ADAUSDT','DOGEUSDT','AVAXUSDT','LINKUSDT','MATICUSDT','DOTUSDT','LTCUSDT','PAXGUSDT'];
+const POPULAR=['BTCUSDT','ETHUSDT','BNBUSDT','SOLUSDT','XRPUSDT','ADAUSDT','DOGEUSDT','AVAXUSDT','LINKUSDT','POLUSDT','DOTUSDT','LTCUSDT','PAXGUSDT'];
 const TFS=['1m','3m','5m','15m','1h','4h','1d','1w','1M'];
 const OKX_BAR={'1m':'1m','3m':'3m','5m':'5m','15m':'15m','1h':'1H','4h':'4H','1d':'1D','1w':'1W','1M':'1M'};
 const SMC=[['fvg','FVG Boxes'],['ob','Order Blocks'],['sr','S/R Levels'],['bos','BOS / CHoCH'],['liquidity','Liquidity BSL/SSL'],['sweep','Sweeps'],['eq','EQH / EQL'],['void','Liquidity Void']];
 const MARKS=[['trend','Trend Line'],['hline','Horizontal'],['rect','Rectangle'],['fib','Fibonacci'],['arrow','Arrow'],['text','Text']];
-const INDS=[['ema9','EMA 9'],['ema20','EMA 20'],['ema50','EMA 50'],['ema200','EMA 200'],['sma20','SMA 20'],['sma50','SMA 50'],['wma','WMA 20'],['vwma','VWMA 20'],['hma','HMA 20'],['ichimoku','Ichimoku'],['supertrend','Supertrend'],['sar','Parabolic SAR'],['bb','Bollinger Bands'],['keltner','Keltner'],['donchian','Donchian'],['volume','Volume'],['rsi','RSI'],['stoch','Stochastic'],['cci','CCI'],['adx','ADX'],['roc','ROC'],['atr','ATR'],['macd','MACD']];
+const INDS=[['ema9','EMA 9'],['ema20','EMA 20'],['ema50','EMA 50'],['ema200','EMA 200'],['sma20','SMA 20'],['sma50','SMA 50'],['wma','WMA 20'],['vwma','VWMA 20'],['hma','HMA 20'],['ichimoku','Ichimoku 9/26/52'],['supertrend','Supertrend 10/3'],['sar','Parabolic SAR'],['bb','Bollinger 20/2'],['keltner','Keltner 20'],['donchian','Donchian 20'],['volume','Volume'],['rsi','RSI 14'],['stoch','Stochastic 14/3/3'],['cci','CCI 20'],['adx','ADX 14'],['roc','ROC 12'],['atr','ATR 14'],['macd','MACD 12/26/9']];
 const OSC=['rsi','stoch','cci','adx','roc','atr','macd'];
 let S={symbol:'BTCUSDT',tf:'15m',candles:[],ticker:null,source:'—',lang:'ur',side:'long',
  smc:new Set(['fvg','ob','liquidity']),inds:new Set(['ema20','volume']),mark:null,drawings:[],pending:null,
@@ -241,13 +242,19 @@ async function fetchJSON(url,ms=9000){const c=new AbortController(),to=setTimeou
  try{const r=await fetch(url,{cache:'no-store',signal:c.signal});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}
  finally{clearTimeout(to)}}
 function okxId(sym){return sym.endsWith('USDT')?sym.slice(0,-4)+'-USDT':sym}
+function cleanCandles(list){const map=new Map();
+ (list||[]).forEach(x=>{const c={time:+x.time,open:+x.open,high:+x.high,low:+x.low,close:+x.close,volume:Math.max(0,+x.volume||0)};
+  if(![c.time,c.open,c.high,c.low,c.close].every(Number.isFinite)||c.open<=0||c.close<=0)return;
+  c.high=Math.max(c.high,c.open,c.close);c.low=Math.min(c.low,c.open,c.close);
+  if(c.low<=0)c.low=Math.min(c.open,c.close);map.set(c.time,c)});
+ return[...map.values()].sort((a,b)=>a.time-b.time)}
 async function getCandles(symbol,tf,limit=500){
  try{const d=await fetchJSON('https://data-api.binance.vision/api/v3/klines?symbol='+encodeURIComponent(symbol)+'&interval='+tf+'&limit='+limit);
   if(!Array.isArray(d)||!d.length)throw new Error('empty');
-  return{source:'Binance',candles:d.map(k=>({time:k[0]/1000,open:+k[1],high:+k[2],low:+k[3],close:+k[4],volume:+k[5]}))}}
+  const cs=cleanCandles(d.map(k=>({time:k[0]/1000,open:+k[1],high:+k[2],low:+k[3],close:+k[4],volume:+k[5]})));if(!cs.length)throw new Error('empty');return{source:'Binance',candles:cs}}
  catch(e1){const d=await fetchJSON('https://www.okx.com/api/v5/market/candles?instId='+okxId(symbol)+'&bar='+(OKX_BAR[tf]||'15m')+'&limit='+Math.min(limit,300));
   if(d.code!=='0'||!d.data?.length)throw new Error('OKX: '+(d.msg||'no data'));
-  return{source:'OKX',candles:d.data.map(k=>({time:+k[0]/1000,open:+k[1],high:+k[2],low:+k[3],close:+k[4],volume:+k[5]})).sort((a,b)=>a.time-b.time)}}}
+  const cs=cleanCandles(d.data.map(k=>({time:+k[0]/1000,open:+k[1],high:+k[2],low:+k[3],close:+k[4],volume:+k[5]})));if(!cs.length)throw new Error('OKX empty');return{source:'OKX',candles:cs}}}
 async function getTicker(symbol){
  try{const d=await fetchJSON('https://data-api.binance.vision/api/v3/ticker/24hr?symbol='+encodeURIComponent(symbol));
   return{source:'Binance',last:+d.lastPrice,change:+d.priceChangePercent,high:+d.highPrice,low:+d.lowPrice,volume:+d.volume}}
@@ -265,40 +272,61 @@ async function getMarketList(){
    return{symbol:s,last:+x.last,change:(+x.last/+x.open24h-1)*100}})}}}
 /* ---- indicator maths ---- */
 const closes=c=>c.map(x=>x.close);
-function emaArr(vals,p){const k=2/(p+1),out=[];let prev=null;
- vals.forEach((v,i)=>{prev=prev==null?v:v*k+prev*(1-k);out.push(i>=p-1?prev:null)});return out}
-function smaArr(vals,p){return vals.map((_,i)=>i<p-1?null:vals.slice(i-p+1,i+1).reduce((a,b)=>a+b,0)/p)}
+function emaArr(vals,p){const k=2/(p+1),out=Array(vals.length).fill(null);let prev=null,seed=0,seedN=0;
+ vals.forEach((v,i)=>{if(v==null||!Number.isFinite(v)){prev=null;seed=0;seedN=0;return}
+  if(prev==null){seed+=v;seedN++;if(seedN===p){prev=seed/p;out[i]=prev}}
+  else{prev=v*k+prev*(1-k);out[i]=prev}});return out}
+function smaArr(vals,p){return vals.map((_,i)=>{if(i<p-1)return null;const s=vals.slice(i-p+1,i+1);return s.every(Number.isFinite)?s.reduce((a,b)=>a+b,0)/p:null})}
 function wmaArr(vals,p){const den=p*(p+1)/2;return vals.map((_,i)=>{if(i<p-1)return null;let s=0;
- for(let j=0;j<p;j++)s+=vals[i-p+1+j]*(j+1);return s/den})}
+ for(let j=0;j<p;j++){const v=vals[i-p+1+j];if(!Number.isFinite(v))return null;s+=v*(j+1)}return s/den})}
 function rsiArr(c,p=14){const out=Array(c.length).fill(null);let g=0,l=0;
  for(let i=1;i<c.length;i++){const d=c[i].close-c[i-1].close;
-  if(i<=p){g+=Math.max(d,0)/p;l+=Math.max(-d,0)/p;if(i===p)out[i]=l===0?100:100-100/(1+g/l)}
-  else{g=(g*(p-1)+Math.max(d,0))/p;l=(l*(p-1)+Math.max(-d,0))/p;out[i]=l===0?100:100-100/(1+g/l)}}return out}
-function atrArr(c,p=14){const tr=c.map((x,i)=>i===0?x.high-x.low:Math.max(x.high-x.low,Math.abs(x.high-c[i-1].close),Math.abs(x.low-c[i-1].close)));
- const out=Array(c.length).fill(null);let a=null;tr.forEach((v,i)=>{a=a==null?v:(a*(p-1)+v)/p;if(i>=p-1)out[i]=a});return out}
+  if(i<=p){g+=Math.max(d,0)/p;l+=Math.max(-d,0)/p;if(i===p)out[i]=(g===0&&l===0)?50:l===0?100:100-100/(1+g/l)}
+  else{g=(g*(p-1)+Math.max(d,0))/p;l=(l*(p-1)+Math.max(-d,0))/p;out[i]=(g===0&&l===0)?50:l===0?100:100-100/(1+g/l)}}return out}
+function trArr(c){return c.map((x,i)=>i===0?x.high-x.low:Math.max(x.high-x.low,Math.abs(x.high-c[i-1].close),Math.abs(x.low-c[i-1].close)))}
+function atrArr(c,p=14){const tr=trArr(c),out=Array(c.length).fill(null);let a=null;
+ tr.forEach((v,i)=>{if(i<p-1)return;if(a==null)a=tr.slice(i-p+1,i+1).reduce((x,y)=>x+y,0)/p;
+  else a=(a*(p-1)+v)/p;out[i]=a});return out}
 function macdArr(c){const e12=emaArr(closes(c),12),e26=emaArr(closes(c),26);
  const line=c.map((_,i)=>e12[i]!=null&&e26[i]!=null?e12[i]-e26[i]:null);
- const sig=emaArr(line.map(v=>v??0),9).map((v,i)=>line[i]==null?null:v);
+ const sig=emaArr(line,9);
  return{line,signal:sig,hist:line.map((v,i)=>v!=null&&sig[i]!=null?v-sig[i]:null)}}
-function stochArr(c,p=14){return c.map((x,i)=>{if(i<p-1)return null;const s=c.slice(i-p+1,i+1);
- const hi=Math.max(...s.map(y=>y.high)),lo=Math.min(...s.map(y=>y.low));return hi===lo?50:(x.close-lo)/(hi-lo)*100})}
+function stochArr(c,p=14){const raw=c.map((x,i)=>{if(i<p-1)return null;const s=c.slice(i-p+1,i+1);
+ const hi=Math.max(...s.map(y=>y.high)),lo=Math.min(...s.map(y=>y.low));return hi===lo?50:(x.close-lo)/(hi-lo)*100});
+ const k=smaArr(raw.map(v=>v??NaN),3).map((v,i)=>raw[i]==null||!Number.isFinite(v)?null:v);
+ const d=smaArr(k.map(v=>v??NaN),3).map((v,i)=>k[i]==null||!Number.isFinite(v)?null:v);
+ return{k,d}}
 function cciArr(c,p=20){const tp=c.map(x=>(x.high+x.low+x.close)/3),ma=smaArr(tp,p);
  return tp.map((v,i)=>{if(ma[i]==null)return null;const md=tp.slice(i-p+1,i+1).reduce((a,y)=>a+Math.abs(y-ma[i]),0)/p;
   return md===0?0:(v-ma[i])/(0.015*md)})}
 function rocArr(c,p=12){return c.map((x,i)=>i<p?null:(x.close/c[i-p].close-1)*100)}
-function adxArr(c,p=14){const atr=atrArr(c,p);let pdm=0,mdm=0;const out=Array(c.length).fill(null);
+function adxArr(c,p=14){const out=Array(c.length).fill(null),pdiA=Array(c.length).fill(null),mdiA=Array(c.length).fill(null);
+ const tr=trArr(c);let str=0,sp=0,sm=0,adx=null,dxSeed=[];
  for(let i=1;i<c.length;i++){const up=c[i].high-c[i-1].high,dn=c[i-1].low-c[i].low;
-  pdm=(pdm*(p-1)+(up>dn&&up>0?up:0))/p;mdm=(mdm*(p-1)+(dn>up&&dn>0?dn:0))/p;
-  if(atr[i]){const pdi=100*pdm/atr[i],mdi=100*mdm/atr[i];out[i]=(pdi+mdi)===0?0:100*Math.abs(pdi-mdi)/(pdi+mdi)}}return out}
+  const pdm=up>dn&&up>0?up:0,mdm=dn>up&&dn>0?dn:0;
+  if(i<=p){str+=tr[i];sp+=pdm;sm+=mdm;if(i<p)continue}
+  else{str=str-str/p+tr[i];sp=sp-sp/p+pdm;sm=sm-sm/p+mdm}
+  if(!str)continue;const pdi=100*sp/str,mdi=100*sm/str;pdiA[i]=pdi;mdiA[i]=mdi;
+  const dx=(pdi+mdi)===0?0:100*Math.abs(pdi-mdi)/(pdi+mdi);
+  if(adx==null){dxSeed.push(dx);if(dxSeed.length===p){adx=dxSeed.reduce((a,b)=>a+b,0)/p;out[i]=adx}}
+  else{adx=(adx*(p-1)+dx)/p;out[i]=adx}}
+ return{adx:out,pdi:pdiA,mdi:mdiA}}
 function sarArr(c){const out=[];let up=true,ep=c[0]?.high||0,af=.02,sar=c[0]?.low||0;
  c.forEach((x,i)=>{if(i===0){out.push(sar);return}sar=sar+af*(ep-sar);
+  if(up)sar=Math.min(sar,c[i-1].low,i>1?c[i-2].low:sar);else sar=Math.max(sar,c[i-1].high,i>1?c[i-2].high:sar);
   if(up){if(x.low<sar){up=false;sar=ep;ep=x.low;af=.02}else if(x.high>ep){ep=x.high;af=Math.min(.2,af+.02)}}
   else{if(x.high>sar){up=true;sar=ep;ep=x.high;af=.02}else if(x.low<ep){ep=x.low;af=Math.min(.2,af+.02)}}
   out.push(sar)});return out}
-function supertrendArr(c,p=10,m=3){const atr=atrArr(c,p),out=Array(c.length).fill(null);let dir=1,prev=null;
- c.forEach((x,i)=>{if(!atr[i])return;const mid=(x.high+x.low)/2,up=mid+m*atr[i],dn=mid-m*atr[i];
-  if(prev!=null){if(x.close>prev&&dir<0)dir=1;else if(x.close<prev&&dir>0)dir=-1}
-  prev=dir>0?dn:up;out[i]=prev});return out}
+function supertrendArr(c,p=10,m=3){const atr=atrArr(c,p),out=Array(c.length).fill(null);
+ let fUp=null,fDn=null,dir=1;
+ c.forEach((x,i)=>{if(atr[i]==null)return;const mid=(x.high+x.low)/2;
+  const bUp=mid+m*atr[i],bDn=mid-m*atr[i];
+  if(fUp==null){fUp=bUp;fDn=bDn;dir=x.close>=mid?1:-1}
+  else{
+   fUp=(bUp<fUp||c[i-1].close>fUp)?bUp:fUp;
+   fDn=(bDn>fDn||c[i-1].close<fDn)?bDn:fDn;
+   if(dir>0&&x.close<fDn)dir=-1;else if(dir<0&&x.close>fUp)dir=1}
+  out[i]=dir>0?fDn:fUp});return out}
 function donchian(c,p=20){return{upper:c.map((_,i)=>i<p-1?null:Math.max(...c.slice(i-p+1,i+1).map(y=>y.high))),
  lower:c.map((_,i)=>i<p-1?null:Math.min(...c.slice(i-p+1,i+1).map(y=>y.low)))}}
 function bbArr(c,p=20,m=2){const ma=smaArr(closes(c),p);const up=[],lo=[];
@@ -308,12 +336,18 @@ function bbArr(c,p=20,m=2){const ma=smaArr(closes(c),p);const up=[],lo=[];
 function keltnerArr(c){const ma=emaArr(closes(c),20),atr=atrArr(c,10);
  return{upper:ma.map((v,i)=>v!=null&&atr[i]?v+2*atr[i]:null),lower:ma.map((v,i)=>v!=null&&atr[i]?v-2*atr[i]:null)}}
 function ichimokuArr(c){const mid=(i,p)=>i<p-1?null:(Math.max(...c.slice(i-p+1,i+1).map(y=>y.high))+Math.min(...c.slice(i-p+1,i+1).map(y=>y.low)))/2;
- return{tenkan:c.map((_,i)=>mid(i,9)),kijun:c.map((_,i)=>mid(i,26))}}
+ const tenkan=c.map((_,i)=>mid(i,9)),kijun=c.map((_,i)=>mid(i,26));
+ const shift=(arr,n)=>arr.map((_,i)=>{const j=i-n;return j>=0&&j<arr.length?arr[j]:null});
+ const senA=shift(tenkan.map((v,i)=>v!=null&&kijun[i]!=null?(v+kijun[i])/2:null),26);
+ const senB=shift(c.map((_,i)=>mid(i,52)),26);
+ const chikou=c.map((_,i)=>i+26<c.length?c[i+26].close:null);
+ return{tenkan,kijun,senA,senB,chikou}}
 function vwmaArr(c,p=20){return c.map((_,i)=>{if(i<p-1)return null;const s=c.slice(i-p+1,i+1);
  const v=s.reduce((a,y)=>a+y.volume,0);return v?s.reduce((a,y)=>a+y.close*y.volume,0)/v:null})}
-function hmaArr(c,p=20){const half=Math.round(p/2),root=Math.round(Math.sqrt(p));
- const diff=wmaArr(closes(c),half).map((v,i)=>{const w=wmaArr(closes(c),p)[i];return v!=null&&w!=null?2*v-w:null});
- return wmaArr(diff.map(v=>v??closes(c)[0]),root).map((v,i)=>diff[i]==null?null:v)}
+function hmaArr(c,p=20){const cl=closes(c),half=Math.max(1,Math.round(p/2)),root=Math.max(1,Math.round(Math.sqrt(p)));
+ const wHalf=wmaArr(cl,half),wFull=wmaArr(cl,p);
+ const diff=cl.map((_,i)=>wHalf[i]!=null&&wFull[i]!=null?2*wHalf[i]-wFull[i]:null);
+ return wmaArr(diff.map(v=>v??NaN),root).map((v,i)=>diff[i]==null||!Number.isFinite(v)?null:v)}
 /* ---- structure / SMC ---- */
 function swings(c,left=3,right=3){const hi=[],lo=[];
  for(let i=left;i<c.length-right;i++){const s=c.slice(i-left,i+right+1);
@@ -464,11 +498,42 @@ let chartGeom=null;
 function visibleCandles(){const c=S.candles;if(!c.length)return[];
  const end=S.view.end==null?c.length:Math.min(c.length,S.view.end);
  const start=Math.max(0,end-S.view.count);return c.slice(start,end).map((x,i)=>({...x,idx:start+i}))}
+let indCacheSig='',indCache={};
+function cachedInd(key,fn){const c=S.candles,last=c.at(-1);
+ const sig=S.symbol+'|'+S.tf+'|'+c.length+'|'+(last?last.time+':'+last.close+':'+last.high+':'+last.low:'');
+ if(sig!==indCacheSig){indCacheSig=sig;indCache={}}
+ if(!(key in indCache))indCache[key]=fn();return indCache[key]}
+function overlaySeries(){const c=S.candles,cl=closes(c),out=[];
+ const add=(key,label,arr,color,width)=>out.push({key,label,arr,color,width:width||1.6});
+ const defs={ema9:['EMA 9',()=>emaArr(cl,9),'#f3bd55'],ema20:['EMA 20',()=>emaArr(cl,20),'#55b8ff'],
+  ema50:['EMA 50',()=>emaArr(cl,50),'#c792ff'],ema200:['EMA 200',()=>emaArr(cl,200),'#ff9f68'],
+  sma20:['SMA 20',()=>smaArr(cl,20),'#8de5b7'],sma50:['SMA 50',()=>smaArr(cl,50),'#6ee7ff'],
+  wma:['WMA 20',()=>wmaArr(cl,20),'#ffd166'],vwma:['VWMA 20',()=>vwmaArr(c),'#a3e635'],
+  hma:['HMA 20',()=>hmaArr(c),'#f472b6'],supertrend:['Supertrend',()=>supertrendArr(c),'#20c997']};
+ Object.keys(defs).forEach(k=>{if(S.inds.has(k))add(k,defs[k][0],cachedInd(k,defs[k][1]),defs[k][2])});
+ if(S.inds.has('bb')){const b=cachedInd('bb',()=>bbArr(c));
+  add('bbU','BB Upper',b.upper,'#7dd3fc');add('bbM','BB Mid',b.mid,'#94a3b8');add('bbL','BB Lower',b.lower,'#7dd3fc')}
+ if(S.inds.has('keltner')){const b=cachedInd('keltner',()=>keltnerArr(c));
+  add('kcU','Keltner Upper',b.upper,'#c792ff');add('kcL','Keltner Lower',b.lower,'#c792ff')}
+ if(S.inds.has('donchian')){const b=cachedInd('donchian',()=>donchian(c));
+  add('dcU','Donchian Upper',b.upper,'#f3bd55');add('dcL','Donchian Lower',b.lower,'#f3bd55')}
+ if(S.inds.has('ichimoku')){const b=cachedInd('ichimoku',()=>ichimokuArr(c));
+  add('ichT','Tenkan',b.tenkan,'#ff647c');add('ichK','Kijun',b.kijun,'#55b8ff');
+  add('ichA','Senkou A',b.senA,'rgba(32,201,151,.8)');add('ichB','Senkou B',b.senB,'rgba(255,100,124,.8)');
+  add('ichC','Chikou',b.chikou,'#94a3b8')}
+ if(S.inds.has('sar'))out.push({key:'sar',label:'SAR',arr:cachedInd('sar',()=>sarArr(c)),color:'#f3bd55',points:true});
+ return out}
+let drawQueued=false;
+function requestDraw(){if(drawQueued)return;drawQueued=true;
+ requestAnimationFrame(()=>{drawQueued=false;drawChart()})}
 function drawChart(){
  const cv=$('chart');if(!cv||!S.candles.length)return;
  const{ctx,w,h}=fitCanvas(cv),vis=visibleCandles();if(!vis.length)return;
  const padR=74,padL=8,padT=16,padB=26,pw=w-padL-padR,ph=h-padT-padB;
  let hi=Math.max(...vis.map(x=>x.high)),lo=Math.min(...vis.map(x=>x.low));
+ const overlays=overlaySeries();
+ overlays.forEach(o=>vis.forEach(x=>{const v=o.arr[x.idx];
+  if(v!=null&&Number.isFinite(v)){if(v>hi)hi=v;if(v<lo)lo=v}}));
  const pos=positionValues();[pos.entry,pos.stop,pos.target].forEach(v=>{if(v){hi=Math.max(hi,v);lo=Math.min(lo,v)}});
  const pad=(hi-lo)*0.08||hi*0.01;hi+=pad;lo-=pad;
  const X=i=>padL+pw*(i+0.5)/vis.length,Y=p=>padT+ph*(hi-p)/(hi-lo);
@@ -520,23 +585,24 @@ function drawChart(){
   ctx.strokeStyle=col;ctx.beginPath();ctx.moveTo(X(i),Y(x.high));ctx.lineTo(X(i),Y(x.low));ctx.stroke();
   ctx.fillStyle=col;const y1=Y(Math.max(x.open,x.close)),y2=Y(Math.min(x.open,x.close));
   ctx.fillRect(X(i)-bw/2,y1,bw,Math.max(1.5,y2-y1))});
- // indicator lines
- const c=S.candles,cl=closes(c);
+ // indicator lines (gap-safe) + legend with live values
  const line=(arr,color,width=1.6)=>{ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();let started=false;
-  vis.forEach((x,i)=>{const v=arr[x.idx];if(v==null||!Number.isFinite(v))return;
+  vis.forEach((x,i)=>{const v=arr[x.idx];
+   if(v==null||!Number.isFinite(v)){started=false;return}
    if(!started){ctx.moveTo(X(i),Y(v));started=true}else ctx.lineTo(X(i),Y(v))});ctx.stroke();ctx.lineWidth=1};
- const lineDefs={ema9:()=>[emaArr(cl,9),'#f3bd55'],ema20:()=>[emaArr(cl,20),'#55b8ff'],
-  ema50:()=>[emaArr(cl,50),'#c792ff'],ema200:()=>[emaArr(cl,200),'#ff9f68'],
-  sma20:()=>[smaArr(cl,20),'#8de5b7'],sma50:()=>[smaArr(cl,50),'#6ee7ff'],
-  wma:()=>[wmaArr(cl,20),'#ffd166'],vwma:()=>[vwmaArr(c),'#a3e635'],hma:()=>[hmaArr(c),'#f472b6'],
-  supertrend:()=>[supertrendArr(c),'#20c997']};
- Object.keys(lineDefs).forEach(k=>{if(S.inds.has(k)){const[arr,col]=lineDefs[k]();line(arr,col)}});
- if(S.inds.has('bb')){const b=bbArr(c);line(b.upper,'#7dd3fc');line(b.mid,'#94a3b8');line(b.lower,'#7dd3fc')}
- if(S.inds.has('keltner')){const b=keltnerArr(c);line(b.upper,'#c792ff');line(b.lower,'#c792ff')}
- if(S.inds.has('donchian')){const b=donchian(c);line(b.upper,'#f3bd55');line(b.lower,'#f3bd55')}
- if(S.inds.has('ichimoku')){const b=ichimokuArr(c);line(b.tenkan,'#ff647c');line(b.kijun,'#55b8ff')}
- if(S.inds.has('sar')){ctx.fillStyle='#f3bd55';const arr=sarArr(c);
-  vis.forEach((x,i)=>{if(arr[x.idx]!=null){ctx.beginPath();ctx.arc(X(i),Y(arr[x.idx]),2,0,7);ctx.fill()}})}
+ overlays.forEach(o=>{
+  if(o.points){ctx.fillStyle=o.color;
+   vis.forEach((x,i)=>{const v=o.arr[x.idx];if(v!=null&&Number.isFinite(v)){
+    ctx.beginPath();ctx.arc(X(i),Y(v),2,0,7);ctx.fill()}})}
+  else line(o.arr,o.color,o.width)});
+ if(overlays.length){ctx.font='bold 11px system-ui';let ly=padT+9;
+  overlays.slice(0,8).forEach(o=>{let v=null;for(let j=o.arr.length-1;j>=0;j--){if(o.arr[j]!=null&&Number.isFinite(o.arr[j])){v=o.arr[j];break}}
+   const txt=o.label+' '+(v!=null&&Number.isFinite(v)?fmt(v):'—');
+   const tw=ctx.measureText(txt).width;
+   ctx.fillStyle='rgba(10,20,34,.78)';ctx.beginPath();ctx.roundRect(padL+5,ly-9,tw+16,18,5);ctx.fill();
+   ctx.fillStyle=o.color;ctx.fillRect(padL+10,ly-2,8,3);
+   ctx.fillStyle='#e6eef8';ctx.fillText(txt,padL+22,ly);ly+=21});
+  ctx.font='11px system-ui'}
  // drawings
  ctx.strokeStyle='#f3bd55';ctx.fillStyle='#f3bd55';ctx.lineWidth=1.8;
  S.drawings.forEach(d=>{
@@ -594,33 +660,63 @@ function drawChart(){
   ctx.fillStyle=up?'#0d5c46':'#6d2434';ctx.beginPath();
   ctx.roundRect(padL+pw+3,cy-11,Math.max(padR-6,tw+10),22,6);ctx.fill();
   ctx.fillStyle='#ffffff';ctx.fillText(pt,padL+pw+8,cy);ctx.font='11px system-ui'}
+ if(S.cross&&chartGeom){const ci=vis.findIndex(v=>v.idx===S.cross.idx);
+  if(ci>=0){ctx.strokeStyle='rgba(199,214,234,.55)';ctx.setLineDash([4,4]);
+   ctx.beginPath();ctx.moveTo(X(ci),padT);ctx.lineTo(X(ci),padT+ph);ctx.stroke();
+   const cy=Math.max(padT,Math.min(S.cross.y,padT+ph));
+   ctx.beginPath();ctx.moveTo(padL,cy);ctx.lineTo(padL+pw,cy);ctx.stroke();ctx.setLineDash([])}}
  drawOsc()}
 
 function drawOsc(){
  const active=OSC.filter(k=>S.inds.has(k)),wrap=$('oscWrap');
  if(!active.length||!S.candles.length){wrap.classList.remove('show');return}
  wrap.classList.add('show');const key=active[active.length-1],c=S.candles,vis=visibleCandles();
- const series={rsi:()=>[rsiArr(c),'#c792ff',0,100],stoch:()=>[stochArr(c),'#55b8ff',0,100],
-  cci:()=>[cciArr(c),'#f3bd55',-200,200],adx:()=>[adxArr(c),'#20c997',0,60],
-  roc:()=>[rocArr(c),'#6ee7ff',null,null],atr:()=>[atrArr(c),'#ff9f68',null,null],
-  macd:()=>{const m=macdArr(c);return[m.line,'#55b8ff',null,null]}}[key]();
- let[arr,color,lo,hi]=series;const vals=vis.map(x=>arr[x.idx]).filter(v=>v!=null&&Number.isFinite(v));
- if(!vals.length)return;if(lo==null){lo=Math.min(...vals);hi=Math.max(...vals);const p=(hi-lo)*.15||1;lo-=p;hi+=p}
- $('oscLabel').textContent=key.toUpperCase()+' · '+fmt(vals.at(-1),2);
+ let series=[],lo=null,hi=null,label='',guides=[];
+ if(key==='rsi'){const a=cachedInd('rsi',()=>rsiArr(c));series=[{arr:a,color:'#c792ff'}];lo=0;hi=100;guides=[30,70];
+  label='RSI 14 · '+fmt(a.at(-1),1)}
+ else if(key==='stoch'){const st=cachedInd('stoch',()=>stochArr(c));
+  series=[{arr:st.k,color:'#55b8ff'},{arr:st.d,color:'#f3bd55'}];lo=0;hi=100;guides=[20,80];
+  label='Stochastic 14/3/3 · %K '+fmt(st.k.at(-1),1)+' · %D '+fmt(st.d.at(-1),1)}
+ else if(key==='cci'){const a=cachedInd('cci',()=>cciArr(c));series=[{arr:a,color:'#f3bd55'}];guides=[-100,100];
+  label='CCI 20 · '+fmt(a.at(-1),1)}
+ else if(key==='adx'){const a=cachedInd('adx',()=>adxArr(c));
+  series=[{arr:a.adx,color:'#20c997',width:2},{arr:a.pdi,color:'#55b8ff'},{arr:a.mdi,color:'#ff647c'}];
+  lo=0;guides=[25];
+  label='ADX 14 · '+fmt(a.adx.at(-1),1)+' · +DI '+fmt(a.pdi.at(-1),1)+' · -DI '+fmt(a.mdi.at(-1),1)}
+ else if(key==='roc'){const a=cachedInd('roc',()=>rocArr(c));series=[{arr:a,color:'#6ee7ff'}];
+  label='ROC 12 · '+fmt(a.at(-1),2)+'%'}
+ else if(key==='atr'){const a=cachedInd('atr',()=>atrArr(c));series=[{arr:a,color:'#ff9f68'}];lo=0;
+  label='ATR 14 · '+fmt(a.at(-1))}
+ else if(key==='macd'){const m=cachedInd('macd',()=>macdArr(c));
+  series=[{arr:m.line,color:'#55b8ff',width:1.8},{arr:m.signal,color:'#f3bd55'}];
+  label='MACD 12/26/9 · '+fmt(m.line.at(-1),2)+' · Signal '+fmt(m.signal.at(-1),2)+' · Hist '+fmt(m.hist.at(-1),2)}
+ const vals=[];series.forEach(sr=>vis.forEach(x=>{const v=sr.arr[x.idx];
+  if(v!=null&&Number.isFinite(v))vals.push(v)}));
+ if(key==='macd'){const m=cachedInd('macd',()=>macdArr(c));
+  vis.forEach(x=>{const v=m.hist[x.idx];if(v!=null&&Number.isFinite(v))vals.push(v)})}
+ if(!vals.length){$('oscLabel').textContent=label+' · '+t('ڈیٹا کم ہے','not enough data');return}
+ if(lo==null)lo=Math.min(...vals,0);if(hi==null)hi=Math.max(...vals,0);
+ if(key==='cci'){lo=Math.min(lo,-120);hi=Math.max(hi,120)}
+ const padV=(hi-lo)*.12||1;if(key!=='rsi'&&key!=='stoch'){lo-=padV;hi+=padV}
+ if(hi<=lo)hi=lo+1;
+ $('oscLabel').textContent=label+(active.length>1?'  ('+active.map(k=>k.toUpperCase()).join(' + ')+' ON · '+t('آخری والا نظر آ رہا ہے','showing last')+')':'');
  const{ctx,w,h}=fitCanvas($('osc'));ctx.clearRect(0,0,w,h);ctx.fillStyle='#0a1422';ctx.fillRect(0,0,w,h);
  const X=i=>8+(w-82)*(i+.5)/vis.length,Y=v=>12+(h-24)*(hi-v)/(hi-lo);
+ ctx.font='10px system-ui';ctx.fillStyle='#91a7c2';
+ [hi,(hi+lo)/2,lo].forEach(v=>ctx.fillText(fmt(v,Math.abs(v)<10?2:0),w-70,Y(v)));
  if(lo<0&&hi>0){ctx.strokeStyle='#2b425f';ctx.beginPath();ctx.moveTo(8,Y(0));ctx.lineTo(w-74,Y(0));ctx.stroke()}
- if(key==='rsi'||key==='stoch'){[30,70].forEach(v=>{ctx.strokeStyle='#334155';ctx.setLineDash([4,4]);
-  ctx.beginPath();ctx.moveTo(8,Y(v));ctx.lineTo(w-74,Y(v));ctx.stroke();ctx.setLineDash([])})}
- if(key==='macd'){const m=macdArr(c);const bw=Math.max(2,(w-82)/vis.length*.6);
+ guides.forEach(v=>{if(v<lo||v>hi)return;ctx.strokeStyle='#334155';ctx.setLineDash([4,4]);
+  ctx.beginPath();ctx.moveTo(8,Y(v));ctx.lineTo(w-74,Y(v));ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle='#7187a3';ctx.fillText(String(v),10,Y(v)-7)});
+ if(key==='macd'){const m=cachedInd('macd',()=>macdArr(c));const bw=Math.max(2,(w-82)/vis.length*.6);
   vis.forEach((x,i)=>{const v=m.hist[x.idx];if(v==null)return;
    ctx.fillStyle=v>=0?'rgba(32,201,151,.55)':'rgba(255,100,124,.55)';
-   ctx.fillRect(X(i)-bw/2,Math.min(Y(0),Y(v)),bw,Math.max(1,Math.abs(Y(v)-Y(0))))});
-  const sig=m.signal;ctx.strokeStyle='#f3bd55';ctx.beginPath();let st=false;
-  vis.forEach((x,i)=>{const v=sig[x.idx];if(v==null)return;st?ctx.lineTo(X(i),Y(v)):ctx.moveTo(X(i),Y(v));st=true});ctx.stroke()}
- ctx.strokeStyle=color;ctx.lineWidth=1.8;ctx.beginPath();let started=false;
- vis.forEach((x,i)=>{const v=arr[x.idx];if(v==null)return;
-  started?ctx.lineTo(X(i),Y(v)):ctx.moveTo(X(i),Y(v));started=true});ctx.stroke();ctx.lineWidth=1}
+   ctx.fillRect(X(i)-bw/2,Math.min(Y(0),Y(v)),bw,Math.max(1,Math.abs(Y(v)-Y(0))))})}
+ series.forEach(sr=>{ctx.strokeStyle=sr.color;ctx.lineWidth=sr.width||1.6;ctx.beginPath();let started=false;
+  vis.forEach((x,i)=>{const v=sr.arr[x.idx];
+   if(v==null||!Number.isFinite(v)){started=false;return}
+   started?ctx.lineTo(X(i),Y(v)):ctx.moveTo(X(i),Y(v));started=true});ctx.stroke()});
+ ctx.lineWidth=1}
 function drawMini(canvas,candles){
  const{ctx,w,h}=fitCanvas(canvas);ctx.clearRect(0,0,w,h);ctx.fillStyle='#0a1422';ctx.fillRect(0,0,w,h);
  if(!candles.length)return;const vis=candles.slice(-90);
@@ -628,6 +724,10 @@ function drawMini(canvas,candles){
  const X=i=>6+(w-76)*(i+.5)/vis.length,Y=v=>12+(h-34)*(hi-v)/(hi-lo);
  ctx.font='11px system-ui';ctx.fillStyle='#91a7c2';
  [hi,(hi+lo)/2,lo].forEach(v=>ctx.fillText(fmt(v),w-68,Y(v)));
+ const mv=Math.max(...vis.map(x=>x.volume))||1;
+ vis.forEach((x,i)=>{const bh=(h-34)*0.14*x.volume/mv;
+  ctx.fillStyle=x.close>=x.open?'rgba(32,201,151,.35)':'rgba(255,100,124,.35)';
+  ctx.fillRect(X(i)-Math.max(1,(w-76)/vis.length*.32),h-22-bh,Math.max(2,(w-76)/vis.length*.64),bh)});
  const bw=Math.max(2,Math.min(10,(w-76)/vis.length*.62));
  vis.forEach((x,i)=>{const col=x.close>=x.open?'#20c997':'#ff647c';ctx.strokeStyle=col;ctx.fillStyle=col;
   ctx.beginPath();ctx.moveTo(X(i),Y(x.high));ctx.lineTo(X(i),Y(x.low));ctx.stroke();
@@ -869,10 +969,20 @@ function initEvents(){
  const cv=$('chart');let drag=null,pinch=null;
  cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);
   drag={...chartPoint(e),count:S.view.count,end:S.view.end??S.candles.length,moved:false}});
- cv.addEventListener('pointermove',e=>{if(!drag||!chartGeom)return;const p=chartPoint(e);
-  const dx=p.x-drag.x;if(Math.abs(dx)>6)drag.moved=true;
-  if(drag.moved&&!S.mark){const per=chartGeom.pw/S.view.count;
-   S.view.end=Math.max(S.view.count,Math.min(S.candles.length,Math.round(drag.end-dx/per)));drawChart()}});
+ cv.addEventListener('pointermove',e=>{if(!chartGeom)return;const p=chartPoint(e);
+  if(drag){const dx=p.x-drag.x;if(Math.abs(dx)>6)drag.moved=true;
+   if(drag.moved&&!S.mark){const per=chartGeom.pw/S.view.count;
+    S.view.end=Math.max(S.view.count,Math.min(S.candles.length,Math.round(drag.end-dx/per)));requestDraw();return}}
+  if(S.mark)return;
+  const vi=Math.max(0,Math.min(chartGeom.vis.length-1,chartGeom.indexAtX(p.x)));
+  const cd=chartGeom.vis[vi];if(!cd)return;
+  S.cross={idx:cd.idx,y:p.y};
+  const chg=cd.open?(cd.close/cd.open-1)*100:0;
+  $('chartReadout').textContent=new Date(cd.time*1000).toLocaleString()+' · O '+fmt(cd.open)+
+   ' · H '+fmt(cd.high)+' · L '+fmt(cd.low)+' · C '+fmt(cd.close)+' · '+pct(chg)+
+   ' · Vol '+fmtInt(cd.volume);
+  requestDraw()});
+ cv.addEventListener('pointerleave',()=>{S.cross=null;requestDraw()});
  cv.addEventListener('pointerup',e=>{const wasDrag=drag?.moved;drag=null;
   if(wasDrag||!S.mark||!chartGeom)return;const p=chartPoint(e);
   const vi=Math.max(0,Math.min(chartGeom.vis.length-1,chartGeom.indexAtX(p.x)));
@@ -892,8 +1002,32 @@ function initEvents(){
  cv.addEventListener('touchend',()=>pinch=null);
  let resizeT;window.addEventListener('resize',()=>{clearTimeout(resizeT);resizeT=setTimeout(drawChart,180)});
  // gentle auto-refresh: ticker 15s, candles+trap 60s
- S.timers.push(setInterval(async()=>{try{const x=await getTicker(S.symbol);S.ticker=x;renderTicker()}catch(e){}},15000));
- S.timers.push(setInterval(()=>{if(!document.hidden){loadMarket(S.symbol,S.tf)}},90000))}
+ S.timers.push(setInterval(async()=>{if(document.hidden)return;
+  try{const x=await getTicker(S.symbol);S.ticker=x;renderTicker();applyLivePrice(x.last)}catch(e){}},10000));
+ S.timers.push(setInterval(refreshCandlesSilent,60000))}
+const TF_SECONDS={'1m':60,'3m':180,'5m':300,'15m':900,'1h':3600,'4h':14400,'1d':86400,'1w':604800};
+function applyLivePrice(price){
+ if(!Number.isFinite(price)||price<=0||!S.candles.length)return;
+ const sec=TF_SECONDS[S.tf],now=Math.floor(Date.now()/1000),last=S.candles.at(-1);
+ if(sec&&now>=last.time+sec){ // new candle period started: roll over
+  const start=last.time+Math.floor((now-last.time)/sec)*sec;
+  S.candles.push({time:start,open:last.close,high:Math.max(last.close,price),
+   low:Math.min(last.close,price),close:price,volume:0});
+  if(S.candles.length>600)S.candles=S.candles.slice(-600);
+  if(S.view.end!=null&&S.view.end>=S.candles.length-1)S.view.end=null}
+ else if(now>=last.time){last.close=price;last.high=Math.max(last.high,price);last.low=Math.min(last.low,price)}
+ else return;
+ S.analysis=analyze(S.candles);renderAnalysis();requestDraw()}
+async function refreshCandlesSilent(){
+ if(document.hidden||!S.candles.length)return;
+ const sym=S.symbol,tf=S.tf,oldLen=S.candles.length,wasLive=S.view.end==null||S.view.end>=oldLen;
+ try{const r=await getCandles(sym,tf,500);
+  if(sym!==S.symbol||tf!==S.tf)return;
+  S.candles=cleanCandles([...S.candles,...r.candles]).slice(-600);S.source=r.source;
+  if(wasLive)S.view.end=null;
+  else S.view.end=Math.min(S.candles.length,S.view.end+(S.candles.length-oldLen));
+  S.analysis=analyze(S.candles);renderAnalysis();requestDraw();loadTrap()}
+ catch(e){/* keep showing last good candles */}}
 buildControls();initEvents();renderTrapHistory();updatePosition();
 loadMarket('BTCUSDT','15m');
 </script>
