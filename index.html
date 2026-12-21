@@ -59,19 +59,32 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 .left-controls>.panel,.right-controls>.panel{width:100%;margin:0 0 12px!important;padding:10px}
 .left-controls .grid2,.right-controls .grid2{grid-template-columns:1fr 1fr;gap:6px}
 .tool{font-size:11px;padding:7px;overflow-wrap:anywhere}.tool .state{float:none;display:block;margin-top:2px}
-.wrap>#trapSection{order:5;margin-top:0}.analysis{display:contents}.analysis>.panel{width:100%;margin-bottom:12px}
-#positionPanel{order:6}#smartPanel{order:7}#levelsPanel{order:8}#checklistPanel{order:9}
-.wrap>#h1Section{order:10;margin-bottom:12px}
-.wrap>#learnSection{order:11}.wrap>#disclaimerSection{order:12}.wrap>footer{order:13}
+.wrap>#trapSection{order:5;margin-top:0}.wrap>#voiceSection{order:6;margin-top:0}.analysis{display:contents}.analysis>.panel{width:100%;margin-bottom:12px}
+#positionPanel{order:7}#smartPanel{order:8}#levelsPanel{order:9}#checklistPanel{order:10}
+.wrap>#h1Section{order:11;margin-bottom:12px}
+.wrap>#learnSection{order:12}.wrap>#disclaimerSection{order:13}.wrap>footer{order:14}
 .tf-grid{grid-template-columns:repeat(3,1fr)}
 .stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:1/-1}
 #chartWrap{height:min(58vh,560px);min-height:340px}.price{font-size:25px}.symbol{font-size:20px}.multi-grid,.h1-grid{grid-template-columns:1fr}
 .btn,.tool,select,input{min-height:48px}.toolbar .btn{flex:1 1 auto}.head-actions{width:100%}.head-actions>*{flex:1}}
+.voice-top{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.voice-mic{background:#0d5c46;border-color:var(--green);color:#fff;font-size:17px;padding:13px 22px;border-radius:999px}
+.voice-mic.listening{background:#6d2434;border-color:var(--red);animation:voicePulse 1s infinite}
+@keyframes voicePulse{0%{box-shadow:0 0 0 0 #ff647c66}70%{box-shadow:0 0 0 14px #ff647c00}100%{box-shadow:0 0 0 0 #ff647c00}}
+.voice-chips{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}
+.voice-chip{min-height:42px;border-radius:999px;font-size:13px}
+.voice-log{display:flex;flex-direction:column;gap:8px;max-height:380px;overflow-y:auto;padding:4px 2px}
+.voice-msg{max-width:92%;padding:11px 13px;border-radius:14px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere}
+.voice-msg.user{align-self:flex-end;background:#17456e;border:1px solid var(--blue)}
+.voice-msg.bot{align-self:flex-start;background:#0a1626;border:1px solid var(--line)}
+.voice-msg .vsrc{display:block;color:var(--muted);font-size:12px;margin-top:5px}
+#voiceSection .grow{min-width:0}
 </style></head><body><div class="wrap">
 <header>
 <div><div class="brand">AI Trading <span>Pro</span></div><div class="sub" data-ur="تعلیمی مارکیٹ ڈیش بورڈ · SMC · Liquidity · Trap" data-en="Educational market dashboard · SMC · Liquidity · Trap">تعلیمی مارکیٹ ڈیش بورڈ · SMC · Liquidity · Trap</div></div>
 <div class="head-actions"><span id="statusPill" class="pill loading">● لوڈ ہو رہا ہے</span>
 <select id="language" aria-label="Language"><option value="ur">اردو</option><option value="en">English</option></select>
+<button class="btn" id="voiceJump">🎙 وائس اسسٹنٹ</button>
 <button class="btn" id="retryTop" data-ur="دوبارہ کوشش" data-en="Retry">دوبارہ کوشش</button></div>
 </header>
 <section class="stats">
@@ -148,6 +161,26 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 <button class="btn" id="trapClearHistory" data-ur="سگنل ریکارڈ صاف کریں" data-en="Clear signal history">سگنل ریکارڈ صاف کریں</button></div>
 <h4 style="color:var(--muted)" data-ur="سگنلز کا ریکارڈ" data-en="Signal history">سگنلز کا ریکارڈ</h4>
 <div id="trapHistory"><p class="note">ابھی کوئی تصدیق شدہ ممکنہ ٹریپ ریکارڈ نہیں ہوا۔</p></div>
+</section>
+<section class="card section" id="voiceSection" style="border-color:#1d6b55">
+<div class="row" style="justify-content:space-between"><h2 style="margin:4px 0" data-ur="🎙 وائس اسسٹنٹ" data-en="🎙 Voice Assistant">🎙 وائس اسسٹنٹ</h2>
+<div class="row"><button class="btn active" id="voiceLangUr">اردو</button><button class="btn" id="voiceLangEn">English</button></div></div>
+<p class="note" data-ur="مائیک دبا کر بولیں یا نیچے لکھیں۔ یہ قیمت، ٹریپ سگنل، لیول، خبریں اور ٹریڈنگ پلان آواز میں بتائے گا۔ یہ تعلیمی مدد ہے، منافع کی ضمانت نہیں۔" data-en="Tap the mic and speak, or type below. It speaks price, trap signal, levels, news and a trading plan. Educational help only, no profit guarantee.">مائیک دبا کر بولیں یا نیچے لکھیں۔ یہ قیمت، ٹریپ سگنل، لیول، خبریں اور ٹریڈنگ پلان آواز میں بتائے گا۔ یہ تعلیمی مدد ہے، منافع کی ضمانت نہیں۔</p>
+<div class="voice-top">
+<button class="btn voice-mic" id="voiceMic">🎙 <span data-ur="بولیں" data-en="Speak">بولیں</span></button>
+<button class="btn" id="voiceStop" data-ur="🔇 آواز روکیں" data-en="🔇 Stop voice">🔇 آواز روکیں</button>
+<span class="note" id="voiceStatus">—</span></div>
+<div class="voice-chips">
+<button class="btn voice-chip" data-q="BTC کی قیمت بتاؤ">BTC کی قیمت بتاؤ</button>
+<button class="btn voice-chip" data-q="ٹریپ سگنل بتاؤ">ٹریپ سگنل بتاؤ</button>
+<button class="btn voice-chip" data-q="خبریں بتاؤ">خبریں بتاؤ</button>
+<button class="btn voice-chip" data-q="ٹریڈنگ پلان بناؤ">ٹریڈنگ پلان بناؤ</button>
+<button class="btn voice-chip" data-q="سپورٹ اور رکاوٹ بتاؤ">سپورٹ اور رکاوٹ بتاؤ</button>
+</div>
+<div id="voiceLog" class="voice-log" aria-live="polite"></div>
+<div class="row" style="margin-top:10px"><input id="voiceText" class="grow" placeholder="یہاں لکھیں… / Type here…" autocomplete="off">
+<button class="btn" id="voiceSend" data-ur="بھیجیں" data-en="Send">بھیجیں</button></div>
+<p class="note" id="voiceMode"></p>
 </section>
 <aside class="analysis">
 <section class="card panel" id="positionPanel"><h3 data-ur="Long / Short باکس" data-en="Long / Short Position Box">Long / Short باکس</h3>
@@ -470,16 +503,12 @@ function drawChart(){
  if(pos.entry&&pos.stop&&pos.target){
   const x1=padL+pw*0.52,x2=padL+pw;
   const yE=Y(pos.entry),yS=Y(pos.stop),yT=Y(pos.target);
-  ctx.fillStyle='rgba(255,100,124,.24)';ctx.fillRect(x1,Math.min(yE,yS),x2-x1,Math.abs(yS-yE));
-  ctx.fillStyle='rgba(32,201,151,.24)';ctx.fillRect(x1,Math.min(yE,yT),x2-x1,Math.abs(yT-yE));
+  ctx.fillStyle='rgba(255,100,124,.15)';ctx.fillRect(x1,Math.min(yE,yS),x2-x1,Math.abs(yS-yE));
+  ctx.fillStyle='rgba(32,201,151,.15)';ctx.fillRect(x1,Math.min(yE,yT),x2-x1,Math.abs(yT-yE));
   ctx.strokeStyle='#ff647c';ctx.strokeRect(x1,Math.min(yE,yS),x2-x1,Math.abs(yS-yE));
   ctx.strokeStyle='#20c997';ctx.strokeRect(x1,Math.min(yE,yT),x2-x1,Math.abs(yT-yE));
   ctx.strokeStyle='#55b8ff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x1,yE);ctx.lineTo(x2,yE);ctx.stroke();ctx.lineWidth=1;
-  ctx.font='bold 12px system-ui';
-  ctx.fillStyle='#ffb3c0';ctx.fillText('Stop Loss '+fmt(pos.stop),x1+8,(yE+yS)/2);
-  ctx.fillStyle='#bfe5ff';ctx.fillText('Entry '+fmt(pos.entry),x1+8,yE-11);
-  ctx.fillStyle='#9bf0d4';ctx.fillText('Target '+fmt(pos.target),x1+8,(yE+yT)/2);
-  ctx.font='11px system-ui'}
+}
  // volume
  if(S.inds.has('volume')){const mv=Math.max(...vis.map(x=>x.volume))||1;
   vis.forEach((x,i)=>{const bh=ph*0.14*x.volume/mv;
@@ -522,7 +551,40 @@ function drawChart(){
   else{ctx.beginPath();ctx.moveTo(px(d.p1),Y(d.p1.price));ctx.lineTo(px(d.p2),Y(d.p2.price));ctx.stroke();
    if(d.type==='arrow'){ctx.beginPath();ctx.arc(px(d.p2),Y(d.p2.price),4,0,7);ctx.fill()}}});
  ctx.lineWidth=1;
+ // price labels on top of everything (always visible, clamped inside chart)
+ const chip=(text,x,y,bg,fg)=>{ctx.font='bold 12px system-ui';const tw=ctx.measureText(text).width;
+  const cx=Math.max(padL+4,Math.min(x,padL+pw-tw-14));
+  const cy=Math.max(padT+11,Math.min(y,padT+ph-11));
+  ctx.fillStyle=bg;ctx.beginPath();ctx.roundRect(cx,cy-10,tw+12,20,6);ctx.fill();
+  ctx.fillStyle=fg;ctx.fillText(text,cx+6,cy);ctx.font='11px system-ui';return cy};
+ if(pos.entry&&pos.stop&&pos.target){
+  const x1=padL+pw*0.52,yE=Y(pos.entry),yS=Y(pos.stop),yT=Y(pos.target);
+  chip('Target '+fmt(pos.target),x1+8,(yE+yT)/2,'rgba(13,92,70,.92)','#d8fff1');
+  chip('Stop Loss '+fmt(pos.stop),x1+8,(yE+yS)/2,'rgba(109,36,52,.92)','#ffe1e7');
+  chip('Entry '+fmt(pos.entry),x1+8,yE-13,'rgba(23,69,110,.95)','#e3f2ff')}
+ const lastC=vis.at(-1),curPrice=(S.ticker&&S.ticker.last)||lastC.close;
+ if(Number.isFinite(curPrice)){
+  const yC=Math.max(padT+2,Math.min(Y(curPrice),padT+ph-2));
+  const up=(S.ticker&&S.ticker.change!=null)?S.ticker.change>=0:lastC.close>=lastC.open;
+  ctx.strokeStyle=up?'#20c997':'#ff647c';ctx.setLineDash([5,4]);ctx.lineWidth=1.6;
+  ctx.beginPath();ctx.moveTo(padL,yC);ctx.lineTo(padL+pw,yC);ctx.stroke();ctx.setLineDash([]);ctx.lineWidth=1;
+  ctx.font='bold 12px system-ui';const pt=fmt(curPrice),tw=ctx.measureText(pt).width;
+  const cy=Math.max(padT+11,Math.min(yC,padT+ph-11));
+  ctx.fillStyle=up?'#0d5c46':'#6d2434';ctx.beginPath();
+  ctx.roundRect(padL+pw+3,cy-11,Math.max(padR-6,tw+10),22,6);ctx.fill();
+  ctx.fillStyle='#ffffff';ctx.fillText(pt,padL+pw+8,cy);ctx.font='11px system-ui'}
+ // redraw right axis numbers above zones
+ ctx.fillStyle='rgba(10,20,34,.75)';ctx.fillRect(padL+pw+1,padT,padR-2,ph);
+ for(let g=0;g<=6;g++){const p=lo+(hi-lo)*g/6;ctx.fillStyle='#c7d6ea';ctx.fillText(fmt(p),padL+pw+7,Y(p))}
+ if(Number.isFinite(curPrice)){const yC=Math.max(padT+2,Math.min(Y(curPrice),padT+ph-2));
+  const up=(S.ticker&&S.ticker.change!=null)?S.ticker.change>=0:lastC.close>=lastC.open;
+  ctx.font='bold 12px system-ui';const pt=fmt(curPrice),tw=ctx.measureText(pt).width;
+  const cy=Math.max(padT+11,Math.min(yC,padT+ph-11));
+  ctx.fillStyle=up?'#0d5c46':'#6d2434';ctx.beginPath();
+  ctx.roundRect(padL+pw+3,cy-11,Math.max(padR-6,tw+10),22,6);ctx.fill();
+  ctx.fillStyle='#ffffff';ctx.fillText(pt,padL+pw+8,cy);ctx.font='11px system-ui'}
  drawOsc()}
+
 function drawOsc(){
  const active=OSC.filter(k=>S.inds.has(k)),wrap=$('oscWrap');
  if(!active.length||!S.candles.length){wrap.classList.remove('show');return}
@@ -659,7 +721,8 @@ function renderTicker(){
  $('statHigh').textContent=fmt(x.high);$('statLow').textContent=fmt(x.low);
  $('statVol').textContent=fmtInt(x.volume);$('statVolUnit').textContent=S.symbol.replace('USDT','');
  $('statSource').textContent=x.source;$('statUpdated').textContent=new Date().toLocaleTimeString();
- $('lastPrice').textContent=fmt(x.last)}
+ $('lastPrice').textContent=fmt(x.last);
+ $('priceMeta').textContent=S.symbol.replace('USDT',' / USDT')+' · '+pct(x.change)+' · 24h · '+x.source+' · '+new Date().toLocaleTimeString()}
 async function renderMarketStrip(){
  try{const{rows,source}=await getMarketList();
   $('marketStrip').innerHTML=rows.map(r=>'<button class="market-card'+(r.symbol===S.symbol?' active':'')+'" data-symbol="'+r.symbol+'"><b>'+
@@ -822,5 +885,145 @@ function initEvents(){
  S.timers.push(setInterval(()=>{if(!document.hidden){loadMarket(S.symbol,S.tf)}},90000))}
 buildControls();initEvents();renderTrapHistory();updatePosition();
 loadMarket('BTCUSDT','15m');
+</script>
+<script>
+/* ---- Voice Assistant (free built-in mode + optional free AI worker) ---- */
+const VOICE_AI_ENDPOINT=''; // بعد میں Worker کا لنک یہاں لگے گا، مثلاً https://ai-trading-pro-voice.xxx.workers.dev
+let voiceLang='ur',voiceHistory=[],voiceNewsCache=null,voiceNewsAt=0,voiceRec=null,voiceListening=false;
+const vT=(ur,en)=>voiceLang==='ur'?ur:en;
+function voiceContext(){
+ const a=S.analysis,tr=S.trap,pv=(typeof positionValues==='function')?positionValues():{};
+ const tk=S.ticker||{};
+ return{symbol:S.symbol,timeframe:S.tf,source:S.source,
+  price:tk.last??S.candles.at(-1)?.close??null,change24h:tk.change??null,high24h:tk.high??null,low24h:tk.low??null,
+  bias:a?a.bias:null,rsi:a?a.rsi:null,ema20:a?a.ema20:null,atr:a?a.atr:null,structure:a?a.structure:null,
+  bsl:a?a.bsl:null,ssl:a?a.ssl:null,swingHigh:a?a.swingHigh:null,swingLow:a?a.swingLow:null,sweep:a?a.sweep:null,
+  trap:tr?{state:tr.state,side:tr.side||null,level:tr.level??null,support:tr.support??null,resistance:tr.resistance??null,
+   entry:tr.entry??null,stop:tr.stop??null,target:tr.target??null}:null,
+  position:{side:S.side,entry:pv.entry??null,stop:pv.stop??null,target:pv.target??null},
+  capital:+$('capital').value||null,riskPct:+$('riskPct').value||null}}
+function voiceAddMsg(who,text){
+ const log=$('voiceLog'),d=document.createElement('div');
+ d.className='voice-msg '+who;d.textContent=text;log.appendChild(d);
+ while(log.children.length>30)log.removeChild(log.firstChild);
+ log.scrollTop=log.scrollHeight;return d}
+function voiceSpeak(text){
+ try{if(!('speechSynthesis' in window))return;
+  speechSynthesis.cancel();
+  const clean=text.replace(/[*_#>`]/g,'').slice(0,900);
+  const u=new SpeechSynthesisUtterance(clean);
+  u.lang=voiceLang==='ur'?'ur-PK':'en-US';u.rate=0.95;
+  const voices=speechSynthesis.getVoices()||[];
+  const pick=voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(voiceLang==='ur'?'ur':'en'));
+  if(pick)u.voice=pick;
+  u.onstart=()=>{$('voiceStatus').textContent=vT('🔊 بول رہا ہے…','🔊 Speaking…')};
+  u.onend=u.onerror=()=>{$('voiceStatus').textContent='—'};
+  speechSynthesis.speak(u)}catch(e){}}
+async function voiceNews(){
+ if(voiceNewsCache&&Date.now()-voiceNewsAt<600000)return voiceNewsCache;
+ const feeds=[['Cointelegraph','https://cointelegraph.com/rss'],['CoinDesk','https://www.coindesk.com/arc/outboundfeeds/rss/']];
+ for(const[src,url]of feeds){
+  try{const r=await fetchJSON('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(url),10000);
+   const items=(r.items||[]).slice(0,5).map(i=>({title:i.title,source:src,time:i.pubDate,link:i.link}));
+   if(items.length){voiceNewsCache=items;voiceNewsAt=Date.now();return items}}catch(e){}}
+ if(VOICE_AI_ENDPOINT){try{const r=await fetchJSON(VOICE_AI_ENDPOINT.replace(/\/$/,'')+'/news',10000);
+  if(r.items&&r.items.length){voiceNewsCache=r.items;voiceNewsAt=Date.now();return r.items}}catch(e){}}
+ return[]}
+function voicePlanText(c){
+ const tr=c.trap,p=c.position;
+ const entry=tr&&tr.entry?tr.entry:p.entry,stop=tr&&tr.stop?tr.stop:p.stop,target=tr&&tr.target?tr.target:p.target;
+ const side=tr&&tr.side?tr.side:p.side;
+ if(!entry||!stop||!target)return vT('ابھی واضح پلان نہیں بن رہا۔ قیمت لیول کے قریب ہے، تصدیق کا انتظار کریں۔ کوئی ٹریڈ نہ کھولیں۔',
+  'No clear plan yet. Price is near a level; wait for confirmation. Do not open a trade.');
+ const risk=Math.abs(entry-stop),rr=risk?Math.abs(target-entry)/risk:0;
+ const cap=c.capital||100,rp=c.riskPct||1,maxLoss=cap*rp/100;
+ const size=risk?maxLoss/risk:0;
+ return vT('تعلیمی پلان: '+(side==='long'?'ممکنہ Long':'ممکنہ Short')+'۔ Entry '+fmt(entry)+'، Stop Loss '+fmt(stop)+'، Target '+fmt(target)+
+  '۔ رسک اور منافع کا تناسب تقریباً 1:'+rr.toFixed(2)+' ہے۔ سرمایہ '+fmt(cap,0)+' USDT پر '+rp+' فیصد رسک یعنی زیادہ سے زیادہ نقصان '+fmt(maxLoss)+' USDT، پوزیشن تقریباً '+size.toFixed(6)+' BTC۔ لیوریج زیادہ سے زیادہ 5x رکھیں۔ یہ منافع کی ضمانت نہیں، تصدیق کے بغیر ٹریڈ نہ کھولیں۔',
+  'Educational plan: possible '+(side==='long'?'Long':'Short')+'. Entry '+fmt(entry)+', Stop Loss '+fmt(stop)+', Target '+fmt(target)+
+  '. Risk to reward about 1:'+rr.toFixed(2)+'. On '+fmt(cap,0)+' USDT at '+rp+'% risk, max loss '+fmt(maxLoss)+' USDT, position about '+size.toFixed(6)+' BTC. Keep leverage at most 5x. No profit guarantee; do not trade without confirmation.')}
+async function voiceBuiltinAnswer(q){
+ const c=voiceContext(),s=q.toLowerCase();
+ const has=(...ws)=>ws.some(w=>s.includes(w));
+ if(has('خبر','خبریں','news','headline')){
+  const items=await voiceNews();
+  if(!items.length)return vT('خبریں ابھی نہیں مل رہیں۔ انٹرنیٹ چیک کرکے دوبارہ پوچھیں۔','News is unavailable right now. Check internet and ask again.');
+  return vT('تازہ کرپٹو خبریں: ','Latest crypto news: ')+items.slice(0,3).map((i,n)=>(n+1)+'. '+i.title+' ('+i.source+')').join(' ')}
+ if(has('پلان','plan','ٹریڈ','trade','entry','انٹری'))return voicePlanText(c);
+ if(has('ٹریپ','trap','سگنل','signal')){
+  const tr=c.trap;
+  if(!tr)return vT('ٹریپ ڈیٹا ابھی لوڈ ہو رہا ہے، تھوڑا انتظار کرکے دوبارہ پوچھیں۔','Trap data is still loading; wait a moment and ask again.');
+  if(tr.state==='beartrap')return vT('ممکنہ Bear Trap ہے، یعنی Long کی طرف اشارہ۔ لیول '+fmt(tr.level)+'، Entry '+fmt(tr.entry)+'، Stop Loss '+fmt(tr.stop)+'، Target '+fmt(tr.target)+'۔ تصدیق کے بغیر ٹریڈ نہ کھولیں، یہ منافع کی ضمانت نہیں۔',
+   'Possible Bear Trap, a Long-side hint. Level '+fmt(tr.level)+', Entry '+fmt(tr.entry)+', Stop Loss '+fmt(tr.stop)+', Target '+fmt(tr.target)+'. Do not trade without confirmation; no profit guarantee.');
+  if(tr.state==='bulltrap')return vT('ممکنہ Bull Trap ہے، یعنی Short کی طرف اشارہ۔ لیول '+fmt(tr.level)+'، Entry '+fmt(tr.entry)+'، Stop Loss '+fmt(tr.stop)+'، Target '+fmt(tr.target)+'۔ تصدیق کے بغیر ٹریڈ نہ کھولیں، یہ منافع کی ضمانت نہیں۔',
+   'Possible Bull Trap, a Short-side hint. Level '+fmt(tr.level)+', Entry '+fmt(tr.entry)+', Stop Loss '+fmt(tr.stop)+', Target '+fmt(tr.target)+'. Do not trade without confirmation; no profit guarantee.');
+  return vT('ابھی کوئی تصدیق شدہ ٹریپ نہیں، انتظار کریں۔ سپورٹ '+fmt(tr.support)+' اور رکاوٹ '+fmt(tr.resistance)+' ہے۔ قیمت لیول کے باہر جا کر واپس آئے اور 15 منٹ کینڈل بند ہو تو سگنل بنے گا۔',
+   'No confirmed trap yet; wait. Support '+fmt(tr.support)+', resistance '+fmt(tr.resistance)+'. A signal needs a sweep beyond a level, a return, and a closed 15-minute candle.')}
+ if(has('سپورٹ','رکاوٹ','support','resistance','لیول','level','liquidity','لیکویڈ')){
+  return vT('اہم لیول: اوپر BSL Liquidity '+fmt(c.bsl)+'، Swing High '+fmt(c.swingHigh)+'۔ نیچے SSL Liquidity '+fmt(c.ssl)+'، Swing Low '+fmt(c.swingLow)+'۔ یہ کینڈلز سے اندازہ ہیں، اصل آرڈرز نظر نہیں آتے۔',
+   'Key levels: above, BSL liquidity '+fmt(c.bsl)+', swing high '+fmt(c.swingHigh)+'. Below, SSL liquidity '+fmt(c.ssl)+', swing low '+fmt(c.swingLow)+'. These are candle estimates, not visible orders.')}
+ if(has('قیمت','price','btc','بٹ کوائن','bitcoin')){
+  if(c.price==null)return vT('قیمت ابھی لوڈ ہو رہی ہے۔','Price is still loading.');
+  return vT(c.symbol+' کی موجودہ قیمت '+fmt(c.price)+' USDT ہے۔ 24 گھنٹے میں تبدیلی '+pct(c.change24h)+'، اونچائی '+fmt(c.high24h)+' اور نیچائی '+fmt(c.low24h)+' ہے۔ ڈیٹا '+c.source+' سے آ رہا ہے۔',
+   c.symbol+' is at '+fmt(c.price)+' USDT. 24h change '+pct(c.change24h)+', high '+fmt(c.high24h)+', low '+fmt(c.low24h)+'. Data source: '+c.source+'.')}
+ if(has('rsi','ema','رجحان','trend','bias','wait')){
+  return vT('سمارٹ تجزیہ: رجحان '+(c.bias==='bull'?'ممکنہ اوپر':c.bias==='bear'?'ممکنہ نیچے':'WAIT، یعنی انتظار')+'۔ RSI '+(c.rsi==null?'—':c.rsi.toFixed(1))+'، EMA 20 '+fmt(c.ema20)+'، Structure '+(c.structure||'—')+'۔',
+   'Smart analysis: bias '+(c.bias||'wait')+'. RSI '+(c.rsi==null?'—':c.rsi.toFixed(1))+', EMA 20 '+fmt(c.ema20)+', structure '+(c.structure||'—')+'.')}
+ if(has('رسک','risk','لیوریج','leverage','پوزیشن','position')){
+  return voicePlanText(c)}
+ if(has('سلام','ہیلو','hello','hi','السلام')){
+  return vT('وعلیکم السلام ظہور! پوچھیں: قیمت بتاؤ، ٹریپ سگنل بتاؤ، خبریں بتاؤ، یا ٹریڈنگ پلان بناؤ۔',
+   'Hello Zahoor! Ask me for the price, trap signal, news, or a trading plan.')}
+ if(has('شکریہ','thanks','thank')){
+  return vT('خوش آمدید! اور کچھ پوچھنا ہو تو بولیں۔','You are welcome! Ask me anything else.')}
+ return vT('میں ابھی مفت والے طریقے میں ہوں۔ قیمت، ٹریپ سگنل، سپورٹ رکاوٹ، خبریں یا ٹریڈنگ پلان پوچھیں۔ مکمل AI بات چیت کے لیے مفت اکاؤنٹ جوڑنا ہوگا۔',
+  'I am in free built-in mode. Ask about price, trap signal, support/resistance, news, or a trading plan. Full AI conversation needs the free account connected.')}
+async function voiceAsk(q){
+ q=(q||'').trim();if(!q)return;
+ voiceAddMsg('user',q);$('voiceText').value='';
+ $('voiceStatus').textContent=vT('سوچ رہا ہے…','Thinking…');
+ let answer=null;
+ if(VOICE_AI_ENDPOINT){
+  try{const r=await fetch(VOICE_AI_ENDPOINT.replace(/\/$/,'')+'/chat',{method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({message:q,context:voiceContext(),language:voiceLang==='ur'?'ur-PK':'en-US',history:voiceHistory.slice(-8)})});
+   const j=await r.json();if(r.ok&&j.reply)answer=j.reply}catch(e){}}
+ if(!answer)answer=await voiceBuiltinAnswer(q);
+ voiceHistory.push({role:'user',content:q},{role:'assistant',content:answer});
+ voiceAddMsg('bot',answer);$('voiceStatus').textContent='—';voiceSpeak(answer)}
+function voiceSetLang(l){
+ voiceLang=l;
+ $('voiceLangUr').classList.toggle('active',l==='ur');
+ $('voiceLangEn').classList.toggle('active',l==='en');
+ $('voiceMode').textContent=VOICE_AI_ENDPOINT?
+  vT('مکمل AI جُڑا ہوا ہے۔','Full AI is connected.'):
+  vT('ابھی مفت والا طریقہ چل رہا ہے: قیمت، ٹریپ، لیول، خبریں اور پلان۔ مکمل AI بات چیت کے لیے مفت اکاؤنٹ جوڑیں گے۔',
+    'Free built-in mode: price, trap, levels, news and plan. Full AI chat connects after the free account setup.')}
+function voiceInit(){
+ const jump=$('voiceJump');if(jump)jump.onclick=()=>$('voiceSection').scrollIntoView({behavior:'smooth'});
+ $('voiceLangUr').onclick=()=>voiceSetLang('ur');
+ $('voiceLangEn').onclick=()=>voiceSetLang('en');
+ $('voiceSend').onclick=()=>voiceAsk($('voiceText').value);
+ $('voiceText').addEventListener('keydown',e=>{if(e.key==='Enter')voiceAsk($('voiceText').value)});
+ document.querySelectorAll('.voice-chip').forEach(b=>b.onclick=()=>voiceAsk(b.dataset.q));
+ $('voiceStop').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}$('voiceStatus').textContent='—'};
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ $('voiceMic').onclick=()=>{
+  if(!SR){voiceAddMsg('bot',vT('اس براؤزر میں آواز سننے کی سہولت نہیں ہے۔ نیچے لکھ کر پوچھیں، جواب آواز میں ملے گا۔',
+   'Speech recognition is not available in this browser. Type below; the reply will still be spoken.'));return}
+  if(voiceListening&&voiceRec){voiceRec.stop();return}
+  try{speechSynthesis.cancel()}catch(e){}
+  voiceRec=new SR();voiceRec.lang=voiceLang==='ur'?'ur-PK':'en-US';
+  voiceRec.interimResults=false;voiceRec.maxAlternatives=1;
+  voiceRec.onstart=()=>{voiceListening=true;$('voiceMic').classList.add('listening');
+   $('voiceStatus').textContent=vT('🎙 سن رہا ہے… بولیں','🎙 Listening… speak now')};
+  voiceRec.onresult=e=>{const txt=e.results[0][0].transcript;voiceAsk(txt)};
+  voiceRec.onerror=e=>{$('voiceStatus').textContent=vT('آواز نہیں سنی گئی، دوبارہ کوشش کریں یا لکھیں۔','Could not hear that; try again or type.')};
+  voiceRec.onend=()=>{voiceListening=false;$('voiceMic').classList.remove('listening')};
+  voiceRec.start()};
+ voiceSetLang(S.lang==='en'?'en':'ur');
+ voiceAddMsg('bot',vT('السلام علیکم ظہور! مائیک دبا کر بولیں یا نیچے لکھیں۔ مثلاً: ٹریپ سگنل بتاؤ، خبریں بتاؤ، ٹریڈنگ پلان بناؤ۔',
+  'Hello Zahoor! Tap the mic and speak, or type below. Try: trap signal, news, trading plan.'))}
+voiceInit();
 </script>
 </body></html>
