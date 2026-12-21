@@ -232,6 +232,17 @@ const fmt=(v,d)=>{v=+v;if(!Number.isFinite(v))return '—';if(d==null)d=Math.abs
  return v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})};
 const r2=v=>{v=+v;return Number.isFinite(v)?(Math.round(v*100)/100).toFixed(2):''};
 const fmtInt=v=>Number.isFinite(+v)?Math.round(+v).toLocaleString('en-US'):'—';
+/* Round price-axis ticks: nice step (1/2/2.5/5 x 10^n), e.g. 44,900 / 44,800 / 44,700 */
+function niceTicks(lo,hi,heightPx){
+ if(!Number.isFinite(lo)||!Number.isFinite(hi)||hi<=lo)return{step:1,ticks:[]};
+ const target=Math.max(4,Math.round((heightPx||420)/46)); /* a tick roughly every 46px */
+ const raw=(hi-lo)/target,mag=Math.pow(10,Math.floor(Math.log10(raw))),norm=raw/mag;
+ const step=(norm<=1.4?1:norm<=2.8?2:norm<=3.6?2.5:norm<=7?5:10)*mag;
+ const ticks=[],start=Math.ceil(lo/step)*step;
+ for(let p=start;p<=hi+step*1e-9;p+=step)ticks.push(Math.round(p/step)*step);
+ return{step,ticks}}
+function fmtTick(v,step){let d=0;while(d<10&&Math.abs(step*Math.pow(10,d)-Math.round(step*Math.pow(10,d)))>1e-9)d++;
+ return (+v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})}
 const pct=v=>Number.isFinite(+v)?(+v>=0?'+':'')+(+v).toFixed(2)+'%':'—';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function t(ur,en){return S.lang==='ur'?ur:en}
@@ -542,9 +553,10 @@ function drawChart(){
   priceAtY:y=>hi-(y-padT)/ph*(hi-lo),indexAtX:x=>Math.floor((x-padL)/pw*vis.length)};
  ctx.clearRect(0,0,w,h);ctx.fillStyle='#0a1422';ctx.fillRect(0,0,w,h);
  ctx.font='11px system-ui';ctx.textBaseline='middle';
- for(let g=0;g<=6;g++){const p=lo+(hi-lo)*g/6,y=Y(p);
+ const axis=niceTicks(lo,hi,ph);
+ axis.ticks.forEach(p=>{const y=Y(p);
   ctx.strokeStyle='#182a42';ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(padL+pw,y);ctx.stroke();
-  ctx.fillStyle='#91a7c2';ctx.fillText(fmt(p),padL+pw+7,Math.max(padT+7,Math.min(y,padT+ph-7)))}
+  ctx.fillStyle='#91a7c2';ctx.fillText(fmtTick(p,axis.step),padL+pw+7,Math.max(padT+7,Math.min(y,padT+ph-7)))})
  const step=Math.ceil(vis.length/6);
  vis.forEach((x,i)=>{if(i%step)return;const d=new Date(x.time*1000);
   ctx.fillStyle='#7187a3';ctx.fillText(d.toLocaleDateString([],{day:'2-digit',month:'short'})+' '+
@@ -627,8 +639,8 @@ function drawChart(){
   ctx.beginPath();ctx.moveTo(padL,yC);ctx.lineTo(padL+pw,yC);ctx.stroke();ctx.setLineDash([]);ctx.lineWidth=1}
  // right axis numbers (drawn before chips so chips sit above them)
  ctx.fillStyle='rgba(10,20,34,.75)';ctx.fillRect(padL+pw+1,padT,padR-2,ph);
- for(let g=0;g<=6;g++){const p=lo+(hi-lo)*g/6;ctx.fillStyle='#c7d6ea';
-  ctx.fillText(fmt(p),padL+pw+7,Math.max(padT+7,Math.min(Y(p),padT+ph-7)))}
+ axis.ticks.forEach(p=>{ctx.fillStyle='#c7d6ea';
+  ctx.fillText(fmtTick(p,axis.step),padL+pw+7,Math.max(padT+7,Math.min(Y(p),padT+ph-7)))})
  // collect labels: Entry / Stop Loss / Target inside right edge, current price in axis
  const priceLabels=[];
  if(pos.entry&&pos.stop&&pos.target){
@@ -726,7 +738,9 @@ function drawMini(canvas,candles){
  let hi=Math.max(...vis.map(x=>x.high)),lo=Math.min(...vis.map(x=>x.low));const p=(hi-lo)*.07;hi+=p;lo-=p;
  const X=i=>6+(w-76)*(i+.5)/vis.length,Y=v=>12+(h-34)*(hi-v)/(hi-lo);
  ctx.font='11px system-ui';ctx.fillStyle='#91a7c2';
- [hi,(hi+lo)/2,lo].forEach(v=>ctx.fillText(fmt(v),w-68,Y(v)));
+ const ax=niceTicks(lo,hi,h-34);
+ ax.ticks.forEach(v=>{ctx.strokeStyle='#182a42';ctx.beginPath();ctx.moveTo(6,Y(v));ctx.lineTo(w-70,Y(v));ctx.stroke();
+  ctx.fillStyle='#91a7c2';ctx.fillText(fmtTick(v,ax.step),w-68,Y(v))});
  const mv=Math.max(...vis.map(x=>x.volume))||1;
  vis.forEach((x,i)=>{const bh=(h-34)*0.14*x.volume/mv;
   ctx.fillStyle=x.close>=x.open?'rgba(32,201,151,.35)':'rgba(255,100,124,.35)';
