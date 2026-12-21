@@ -618,49 +618,51 @@ function drawChart(){
   else{ctx.beginPath();ctx.moveTo(px(d.p1),Y(d.p1.price));ctx.lineTo(px(d.p2),Y(d.p2.price));ctx.stroke();
    if(d.type==='arrow'){ctx.beginPath();ctx.arc(px(d.p2),Y(d.p2.price),4,0,7);ctx.fill()}}});
  ctx.lineWidth=1;
- // price labels on top of everything (always visible, clamped inside chart)
- const chip=(text,x,y,bg,fg)=>{ctx.font='bold 12px system-ui';const tw=ctx.measureText(text).width;
-  const cx=Math.max(padL+4,Math.min(x,padL+pw-tw-14));
-  const cy=Math.max(padT+11,Math.min(y,padT+ph-11));
-  ctx.fillStyle=bg;ctx.beginPath();ctx.roundRect(cx,cy-10,tw+12,20,6);ctx.fill();
-  ctx.fillStyle=fg;ctx.fillText(text,cx+6,cy);ctx.font='11px system-ui';return cy};
- if(pos.entry&&pos.stop&&pos.target){
-  const x1=padL+pw*0.52,yE=Y(pos.entry),yS=Y(pos.stop),yT=Y(pos.target);
-  chip('Target '+fmt(pos.target),x1+8,(yE+yT)/2,'rgba(13,92,70,.92)','#d8fff1');
-  chip('Stop Loss '+fmt(pos.stop),x1+8,(yE+yS)/2,'rgba(109,36,52,.92)','#ffe1e7');
-  chip('Entry '+fmt(pos.entry),x1+8,yE-13,'rgba(23,69,110,.95)','#e3f2ff');
-  const axisChip=(label,price,bg)=>{
-   const yy=Y(price),edge=yy<padT?'▲ ':yy>padT+ph?'▼ ':'';
-   const txt=edge+label+' '+fmt(price);
-   ctx.font='bold 11px system-ui';const tw=ctx.measureText(txt).width;
-   const cy=Math.max(padT+11,Math.min(yy,padT+ph-11));
-   ctx.fillStyle=bg;ctx.beginPath();
-   ctx.roundRect(Math.max(padL+pw-tw-6,padL+4),cy-11,tw+12,22,6);ctx.fill();
-   ctx.fillStyle='#ffffff';ctx.fillText(txt,Math.max(padL+pw-tw,padL+10),cy);ctx.font='11px system-ui'};
-  axisChip('Target',pos.target,'rgba(13,92,70,.95)');
-  axisChip('Stop',pos.stop,'rgba(109,36,52,.95)');
-  axisChip('Entry',pos.entry,'rgba(23,69,110,.95)')}
+ // ONE price label per price, on its own line at the right edge (TradingView style)
  const lastC=vis.at(-1),curPrice=(S.ticker&&S.ticker.last)||lastC.close;
+ const curUp=(S.ticker&&S.ticker.change!=null)?S.ticker.change>=0:lastC.close>=lastC.open;
  if(Number.isFinite(curPrice)){
   const yC=Math.max(padT+2,Math.min(Y(curPrice),padT+ph-2));
-  const up=(S.ticker&&S.ticker.change!=null)?S.ticker.change>=0:lastC.close>=lastC.open;
-  ctx.strokeStyle=up?'#20c997':'#ff647c';ctx.setLineDash([5,4]);ctx.lineWidth=1.6;
-  ctx.beginPath();ctx.moveTo(padL,yC);ctx.lineTo(padL+pw,yC);ctx.stroke();ctx.setLineDash([]);ctx.lineWidth=1;
-  ctx.font='bold 12px system-ui';const pt=fmt(curPrice),tw=ctx.measureText(pt).width;
-  const cy=Math.max(padT+11,Math.min(yC,padT+ph-11));
-  ctx.fillStyle=up?'#0d5c46':'#6d2434';ctx.beginPath();
-  ctx.roundRect(padL+pw+3,cy-11,Math.max(padR-6,tw+10),22,6);ctx.fill();
-  ctx.fillStyle='#ffffff';ctx.fillText(pt,padL+pw+8,cy);ctx.font='11px system-ui'}
- // redraw right axis numbers above zones
+  ctx.strokeStyle=curUp?'#20c997':'#ff647c';ctx.setLineDash([5,4]);ctx.lineWidth=1.6;
+  ctx.beginPath();ctx.moveTo(padL,yC);ctx.lineTo(padL+pw,yC);ctx.stroke();ctx.setLineDash([]);ctx.lineWidth=1}
+ // right axis numbers (drawn before chips so chips sit above them)
  ctx.fillStyle='rgba(10,20,34,.75)';ctx.fillRect(padL+pw+1,padT,padR-2,ph);
- for(let g=0;g<=6;g++){const p=lo+(hi-lo)*g/6;ctx.fillStyle='#c7d6ea';ctx.fillText(fmt(p),padL+pw+7,Math.max(padT+7,Math.min(Y(p),padT+ph-7)))}
- if(Number.isFinite(curPrice)){const yC=Math.max(padT+2,Math.min(Y(curPrice),padT+ph-2));
-  const up=(S.ticker&&S.ticker.change!=null)?S.ticker.change>=0:lastC.close>=lastC.open;
-  ctx.font='bold 12px system-ui';const pt=fmt(curPrice),tw=ctx.measureText(pt).width;
-  const cy=Math.max(padT+11,Math.min(yC,padT+ph-11));
-  ctx.fillStyle=up?'#0d5c46':'#6d2434';ctx.beginPath();
-  ctx.roundRect(padL+pw+3,cy-11,Math.max(padR-6,tw+10),22,6);ctx.fill();
-  ctx.fillStyle='#ffffff';ctx.fillText(pt,padL+pw+8,cy);ctx.font='11px system-ui'}
+ for(let g=0;g<=6;g++){const p=lo+(hi-lo)*g/6;ctx.fillStyle='#c7d6ea';
+  ctx.fillText(fmt(p),padL+pw+7,Math.max(padT+7,Math.min(Y(p),padT+ph-7)))}
+ // collect labels: Entry / Stop Loss / Target inside right edge, current price in axis
+ const priceLabels=[];
+ if(pos.entry&&pos.stop&&pos.target){
+  priceLabels.push({text:'Target '+fmt(pos.target),price:pos.target,bg:'rgba(13,92,70,.96)',axis:false});
+  priceLabels.push({text:'Entry '+fmt(pos.entry),price:pos.entry,bg:'rgba(23,69,110,.96)',axis:false});
+  priceLabels.push({text:'Stop Loss '+fmt(pos.stop),price:pos.stop,bg:'rgba(109,36,52,.96)',axis:false})}
+ if(Number.isFinite(curPrice))
+  priceLabels.push({text:fmt(curPrice),price:curPrice,bg:curUp?'#0d5c46':'#6d2434',axis:true});
+ // place each chip centred on its price line; nudge apart only if they would overlap
+ const chipH=22,minGap=24,topY=padT+chipH/2+1,botY=padT+ph-chipH/2-1;
+ priceLabels.forEach(L=>{L.yRaw=Y(L.price);
+  L.edge=L.yRaw<padT?'▲ ':L.yRaw>padT+ph?'▼ ':'';
+  if(L.edge&&!L.axis)L.text=L.edge+L.text;
+  L.cy=Math.max(topY,Math.min(L.yRaw,botY))});
+ const sorted=[...priceLabels].sort((a,b)=>a.cy-b.cy);
+ for(let i=1;i<sorted.length;i++)
+  if(sorted[i].cy-sorted[i-1].cy<minGap)sorted[i].cy=sorted[i-1].cy+minGap;
+ if(sorted.length&&sorted.at(-1).cy>botY){sorted.at(-1).cy=botY;
+  for(let i=sorted.length-2;i>=0;i--)
+   if(sorted[i+1].cy-sorted[i].cy<minGap)sorted[i].cy=sorted[i+1].cy-minGap}
+ if(sorted.length&&sorted[0].cy<topY){sorted[0].cy=topY;
+  for(let i=1;i<sorted.length;i++)
+   if(sorted[i].cy-sorted[i-1].cy<minGap)sorted[i].cy=sorted[i-1].cy+minGap}
+ priceLabels.forEach(L=>{
+  ctx.font='bold 11px system-ui';const tw=ctx.measureText(L.text).width;
+  let cx,cw;
+  if(L.axis){cx=padL+pw+3;cw=Math.max(padR-6,tw+10)}
+  else{cw=tw+12;cx=padL+pw-cw-2}
+  // leader tick from chip to the true price line when nudged or off-range
+  const lineY=Math.max(padT+2,Math.min(L.yRaw,padT+ph-2));
+  if(Math.abs(L.cy-lineY)>3){ctx.strokeStyle=L.bg;ctx.lineWidth=1.4;ctx.beginPath();
+   ctx.moveTo(L.axis?padL+pw:cx+cw,lineY);ctx.lineTo(L.axis?cx:cx+cw,L.cy);ctx.stroke();ctx.lineWidth=1}
+  ctx.fillStyle=L.bg;ctx.beginPath();ctx.roundRect(cx,L.cy-chipH/2,cw,chipH,6);ctx.fill();
+  ctx.fillStyle='#ffffff';ctx.fillText(L.text,cx+6,L.cy);ctx.font='11px system-ui'});
  if(S.cross&&chartGeom){const ci=vis.findIndex(v=>v.idx===S.cross.idx);
   if(ci>=0){ctx.strokeStyle='rgba(199,214,234,.55)';ctx.setLineDash([4,4]);
    ctx.beginPath();ctx.moveTo(X(ci),padT);ctx.lineTo(X(ci),padT+ph);ctx.stroke();
