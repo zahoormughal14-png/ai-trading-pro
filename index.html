@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<!-- AI Trading Pro version v2026.12.22-clean -->
+<!-- AI Trading Pro version v2026.12.22-clean2 -->
 <title>AI Trading Pro — Professional Market Workstation</title>
 <meta name="description" content="Educational crypto dashboard: SMC, liquidity, trap detection, indicators and Long/Short position boxes. No trade execution.">
 <style>
@@ -107,7 +107,7 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 .voice-msg.bot{align-self:flex-start;background:#0a1626;border:1px solid var(--line)}
 .voice-msg .vsrc{display:block;color:var(--muted);font-size:12px;margin-top:5px}
 #voiceSection .grow{min-width:0}
-/* v2026.12.22-clean: explicit mobile grid, tools left / chart centre / indicators right */
+/* v2026.12.22-clean2: explicit mobile grid, tools left / chart centre / indicators right */
 @media(max-width:1100px){
 .wrap{display:block!important}
 .layout{display:grid!important;grid-template-columns:62px minmax(0,1fr) 80px!important;gap:6px!important;align-items:start!important;width:100%!important}
@@ -127,7 +127,7 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 <div class="head-actions"><span id="statusPill" class="pill loading">● لوڈ ہو رہا ہے</span>
 <select id="language" aria-label="Language"><option value="ur">اردو</option><option value="en">English</option></select>
 <button class="btn" id="voiceJump">🎙 وائس اسسٹنٹ</button>
-<button class="btn" id="retryTop" data-ur="دوبارہ کوشش" data-en="Retry">دوبارہ کوشش</button></div>
+</div>
 </header>
 <section class="stats">
 <div class="card stat"><label data-ur="منتخب قیمت" data-en="SELECTED PRICE">منتخب قیمت</label><strong id="statPrice">—</strong><small id="statChange">—</small></div>
@@ -179,7 +179,7 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 <button class="btn" id="restoreLayout" data-ur="ترتیب واپس" data-en="Restore Layout">ترتیب واپس</button></div>
 <div id="chartWrap"><div id="chartScoreChip" class="wait">⭐ اسکور — انتظار کریں</div><canvas id="chart"></canvas>
 <div id="chartMsg"><div><div class="spinner" id="chartSpinner"></div><strong id="chartMsgTitle">مارکیٹ لوڈ ہو رہی ہے…</strong>
-<p class="note" id="chartMsgText">براہ کرم تھوڑا انتظار کریں۔</p><button class="btn" id="retryChart" style="display:none">دوبارہ کوشش</button></div></div></div>
+<p class="note" id="chartMsgText">براہ کرم تھوڑا انتظار کریں۔</p></div></div></div>
 <div id="chartReadout" class="note" style="min-height:20px;padding:4px 2px">—</div>
 <div id="oscWrap"><div id="oscLabel">RSI</div><canvas id="osc"></canvas></div>
 <div class="legend"><span><i class="dot" style="background:#20c99755;border:1px solid #20c997"></i>Bullish FVG / OB</span>
@@ -244,7 +244,7 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 <p class="note" id="learnA" data-ur="یہ آف لائن تعلیمی جواب ہے، لائیو ٹریڈ کا مشورہ نہیں۔" data-en="Offline educational answers only, not live trade advice.">یہ آف لائن تعلیمی جواب ہے، لائیو ٹریڈ کا مشورہ نہیں۔</p></section>
 <section class="card section disclaimer" id="disclaimerSection"><strong data-ur="ضروری بات:" data-en="Important:">ضروری بات:</strong>
 <span data-ur="یہ ویب سائٹ صرف تعلیم کے لیے ہے۔ سگنل، ٹریپ، SMC اور Liquidity اندازے ہیں، منافع کی ضمانت نہیں۔ یہ آپ کے اکاؤنٹ سے نہیں جُڑتی اور خود ٹریڈ نہیں کرتی۔ زیادہ لیوریج سے پورا سرمایہ ختم ہو سکتا ہے۔" data-en="Education only. Signals, traps, SMC and liquidity are estimates, not a profit guarantee. No account connection or trade execution. High leverage can wipe out capital.">یہ ویب سائٹ صرف تعلیم کے لیے ہے۔ سگنل، ٹریپ، SMC اور Liquidity اندازے ہیں، منافع کی ضمانت نہیں۔ یہ آپ کے اکاؤنٹ سے نہیں جُڑتی اور خود ٹریڈ نہیں کرتی۔ زیادہ لیوریج سے پورا سرمایہ ختم ہو سکتا ہے۔</span></section>
-<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.22-clean</small></footer>
+<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.22-clean2</small></footer>
 </div>
 <script>
 'use strict';
@@ -283,7 +283,7 @@ function t(ur,en){return S.lang==='ur'?ur:en}
 function setStatus(kind,text){const p=$('statusPill');p.className='pill '+kind;p.textContent=text}
 function showChartMsg(show,title,text,retry){$('chartMsg').classList.toggle('show',!!show);
  if(title)$('chartMsgTitle').textContent=title;if(text)$('chartMsgText').textContent=text;
- $('retryChart').style.display=retry?'inline-block':'none';$('chartSpinner').style.display=retry?'none':'block'}
+ const _rc=$('retryChart');if(_rc)_rc.style.display=retry?'inline-block':'none';$('chartSpinner').style.display=retry?'none':'block'}
 async function fetchJSON(url,ms=9000){const c=new AbortController(),to=setTimeout(()=>c.abort(),ms);
  try{const r=await fetch(url,{cache:'no-store',signal:c.signal});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}
  finally{clearTimeout(to)}}
@@ -1171,7 +1171,7 @@ function initEvents(){
  $('symbol').onchange=e=>loadMarket(e.target.value,S.tf);
  $('loadSymbol').onclick=()=>loadMarket($('symbolSearch').value||$('symbol').value,S.tf);
  $('symbolSearch').addEventListener('keydown',e=>{if(e.key==='Enter')$('loadSymbol').click()});
- $('retryTop').onclick=$('retryChart').onclick=()=>loadMarket(S.symbol,S.tf);
+ ['retryTop','retryChart'].forEach(id=>{const el=$(id);if(el)el.onclick=()=>loadMarket(S.symbol,S.tf)});
  $('language').onchange=applyLanguage;
  $('fitChart').onclick=()=>{S.view={count:90,end:null};drawChart()};
  $('liveChart').onclick=()=>{S.view.end=null;drawChart()};
