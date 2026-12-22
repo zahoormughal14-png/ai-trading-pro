@@ -45,6 +45,61 @@ async function news() {
   }
   return [];
 }
+
+// Gold / Silver / Oil / FX via Yahoo Finance chart API (free, no key), proxied for CORS.
+const MARKETS = {
+  XAUUSD: "GC=F", XAGUSD: "SI=F", WTIUSD: "CL=F", BRENTUSD: "BZ=F",
+  EURUSD: "EURUSD=X", GBPUSD: "GBPUSD=X", USDJPY: "JPY=X",
+  USDCHF: "CHF=X", AUDUSD: "AUDUSD=X", USDCAD: "CAD=X",
+};
+const TF_MAP = {
+  "1m": ["1m", "1d", 1], "3m": ["1m", "5d", 3], "5m": ["5m", "5d", 1],
+  "15m": ["15m", "1mo", 1], "1h": ["60m", "3mo", 1], "4h": ["60m", "6mo", 4],
+  "1d": ["1d", "2y", 1], "1w": ["1wk", "5y", 1], "1M": ["1mo", "10y", 1],
+};
+async function yahooChart(ySym, interval, range) {
+  const u = "https://query1.finance.yahoo.com/v8/finance/chart/" +
+    encodeURIComponent(ySym) + "?interval=" + interval + "&range=" + range;
+  const r = await fetch(u, { headers: { "User-Agent": "Mozilla/5.0" } });
+  if (!r.ok) throw new Error("market HTTP " + r.status);
+  const d = await r.json();
+  const res = d?.chart?.result?.[0];
+  if (!res) throw new Error("market empty");
+  return res;
+}
+function aggregate(candles, n) {
+  if (n <= 1) return candles;
+  const out = [];
+  for (let i = 0; i < candles.length; i += n) {
+    const g = candles.slice(i, i + n);
+    out.push({ time: g[0].time, open: g[0].open,
+      high: Math.max(...g.map(x => x.high)), low: Math.min(...g.map(x => x.low)),
+      close: g[g.length - 1].close, volume: g.reduce((a, x) => a + x.volume, 0) });
+  }
+  return out;
+}
+async function marketData(code, tf) {
+  const ySym = MARKETS[code];
+  if (!ySym) throw new Error("unknown symbol");
+  const [interval, range, agg] = TF_MAP[tf] || TF_MAP["15m"];
+  const res = await yahooChart(ySym, interval, range);
+  const ts = res.timestamp || [], q = res.indicators?.quote?.[0] || {};
+  let candles = ts.map((t, i) => ({ time: t, open: q.open?.[i], high: q.high?.[i],
+    low: q.low?.[i], close: q.close?.[i], volume: q.volume?.[i] || 0 }))
+    .filter(c => [c.open, c.high, c.low, c.close].every(v => Number.isFinite(v) && v > 0));
+  candles = aggregate(candles, agg);
+  if (!candles.length) throw new Error("market empty");
+  const m = res.meta || {};
+  const last = m.regularMarketPrice || candles[candles.length - 1].close;
+  const prev = m.chartPreviousClose || m.previousClose || last;
+  const day = candles.slice(-96);
+  return { candles: candles.slice(-600), ticker: { last,
+    change: prev ? (last / prev - 1) * 100 : 0,
+    high: m.regularMarketDayHigh || Math.max(...day.map(c => c.high)),
+    low: m.regularMarketDayLow || Math.min(...day.map(c => c.low)),
+    volume: day.reduce((a, c) => a + c.volume, 0) } };
+}
+
 const GEMINI_MODELS = ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-2.5-flash"];
 async function askGemini(key, prompt) {
   let lastStatus = 0;
@@ -87,6 +142,23 @@ export default {
     if (request.method === "OPTIONS") return new Response(null, { headers: cors(origin) });
     if (url.pathname === "/" || url.pathname === "/health") {
       return json({ ok: true, service: "ai-trading-pro voice", ai: !!(env.GEMINI_API_KEY || env.GROQ_API_KEY) }, 200, origin);
+    }
+
+    if (url.pathname === "/market") {
+      try {
+        const code = (url.searchParams.get("symbol") || "").toUpperCase();
+        const tf = url.searchParams.get("tf") || "15m";
+        const d = await marketData(code, tf);
+        return json({ ok: true, symbol: code, tf, candles: d.candles, ticker: d.ticker }, 200, origin);
+      } catch (e) { return json({ ok: false, error: String(e && e.message || e) }, 502, origin); }
+    }
+    if (url.pathname === "/markets") {
+      const rows = await Promise.all(Object.keys(MARKETS).map(async code => {
+        try { const d = await marketData(code, "15m");
+          return { symbol: code, last: d.ticker.last, change: d.ticker.change };
+        } catch (e) { return null; }
+      }));
+      return json({ ok: true, rows: rows.filter(Boolean) }, 200, origin);
     }
     if (url.pathname === "/news") {
       const headlines = await news();

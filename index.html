@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<!-- AI Trading Pro version v2026.12.22-hindi1 -->
+<!-- AI Trading Pro version v2026.12.22-markets1 -->
 <title>AI Trading Pro — Professional Market Workstation</title>
 <meta name="description" content="Educational crypto dashboard: SMC, liquidity, trap detection, indicators and Long/Short position boxes. No trade execution.">
 <style>
@@ -207,7 +207,7 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 <div class="alert-row"><button class="btn" id="trapAlertBtn">🔔 الرٹ آن کریں</button><button class="btn" id="trapMuteBtn" title="آواز">🔊</button><button class="btn" id="trapRefresh" data-ur="ابھی چیک کریں" data-en="Check now">ابھی چیک کریں</button></div></div>
 <div id="trapAlert" class="idle">⏳ لیول سے فاصلہ دیکھا جا رہا ہے<small id="trapAlertSub">—</small></div>
 <div class="trap-score" id="trapScore"><span class="trap-score-badge wait">⭐ اسکور — انتظار کریں</span></div>
-<p class="note" data-ur="یہ سسٹم BTC کی 15 منٹ کینڈلز دیکھتا ہے: پہلے Liquidity لیول، پھر Sweep، پھر واپسی (Reclaim/Reject) اور کینڈل بند ہونے کی تصدیق۔ یہ ممکنہ ٹریپ ہے، منافع کی ضمانت نہیں۔" data-en="Watches BTC 15-minute candles: liquidity level, sweep, then reclaim/reject with candle-close confirmation. Possible trap only, no profit guarantee.">یہ سسٹم BTC کی 15 منٹ کینڈلز دیکھتا ہے: پہلے Liquidity لیول، پھر Sweep، پھر واپسی (Reclaim/Reject) اور کینڈل بند ہونے کی تصدیق۔ یہ ممکنہ ٹریپ ہے، منافع کی ضمانت نہیں۔</p>
+<p class="note" data-ur="یہ سسٹم منتخب مارکیٹ کی 15 منٹ کینڈلز دیکھتا ہے: پہلے Liquidity لیول، پھر Sweep، پھر واپسی (Reclaim/Reject) اور کینڈل بند ہونے کی تصدیق۔ یہ ممکنہ ٹریپ ہے، منافع کی ضمانت نہیں۔" data-en="Watches BTC 15-minute candles: liquidity level, sweep, then reclaim/reject with candle-close confirmation. Possible trap only, no profit guarantee.">یہ سسٹم منتخب مارکیٹ کی 15 منٹ کینڈلز دیکھتا ہے: پہلے Liquidity لیول، پھر Sweep، پھر واپسی (Reclaim/Reject) اور کینڈل بند ہونے کی تصدیق۔ یہ ممکنہ ٹریپ ہے، منافع کی ضمانت نہیں۔</p>
 <div class="big-bias warn" id="trapState">انتظار کریں</div>
 <ul class="score-lines" id="trapScoreLines"></ul>
 <div class="h1-grid">
@@ -258,12 +258,28 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 <p class="note" id="learnA" data-ur="یہ آف لائن تعلیمی جواب ہے، لائیو ٹریڈ کا مشورہ نہیں۔" data-en="Offline educational answers only, not live trade advice.">یہ آف لائن تعلیمی جواب ہے، لائیو ٹریڈ کا مشورہ نہیں۔</p></section>
 <section class="card section disclaimer" id="disclaimerSection"><strong data-ur="ضروری بات:" data-en="Important:">ضروری بات:</strong>
 <span data-ur="یہ ویب سائٹ صرف تعلیم کے لیے ہے۔ سگنل، ٹریپ، SMC اور Liquidity اندازے ہیں، منافع کی ضمانت نہیں۔ یہ آپ کے اکاؤنٹ سے نہیں جُڑتی اور خود ٹریڈ نہیں کرتی۔ زیادہ لیوریج سے پورا سرمایہ ختم ہو سکتا ہے۔" data-en="Education only. Signals, traps, SMC and liquidity are estimates, not a profit guarantee. No account connection or trade execution. High leverage can wipe out capital.">یہ ویب سائٹ صرف تعلیم کے لیے ہے۔ سگنل، ٹریپ، SMC اور Liquidity اندازے ہیں، منافع کی ضمانت نہیں۔ یہ آپ کے اکاؤنٹ سے نہیں جُڑتی اور خود ٹریڈ نہیں کرتی۔ زیادہ لیوریج سے پورا سرمایہ ختم ہو سکتا ہے۔</span></section>
-<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.22-hindi1</small></footer>
+<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.22-markets1</small></footer>
 </div>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
-const POPULAR=['BTCUSDT','ETHUSDT','BNBUSDT','SOLUSDT','XRPUSDT','ADAUSDT','DOGEUSDT','AVAXUSDT','LINKUSDT','POLUSDT','DOTUSDT','LTCUSDT','PAXGUSDT'];
+const POPULAR=['BTCUSDT','ETHUSDT','BNBUSDT','SOLUSDT','XRPUSDT','ADAUSDT','DOGEUSDT','AVAXUSDT','LINKUSDT','POLUSDT','DOTUSDT','LTCUSDT','XAUUSD','XAGUSD','WTIUSD','BRENTUSD','EURUSD','GBPUSD','USDJPY','USDCHF','AUDUSD','USDCAD'];
+const EXTRA={XAUUSD:{label:'Gold · XAU/USD',ur:'سونا · XAU/USD',hi:'सोना · XAU/USD',dec:2,unit:'USD'},
+XAGUSD:{label:'Silver · XAG/USD',ur:'چاندی · XAG/USD',hi:'चाँदी · XAG/USD',dec:3,unit:'USD'},
+WTIUSD:{label:'Oil WTI · USD',ur:'تیل WTI · USD',hi:'तेल WTI · USD',dec:2,unit:'USD'},
+BRENTUSD:{label:'Oil Brent · USD',ur:'تیل Brent · USD',hi:'तेल Brent · USD',dec:2,unit:'USD'},
+EURUSD:{label:'EUR/USD',ur:'EUR/USD یورو',hi:'EUR/USD यूरो',dec:5,unit:'USD'},
+GBPUSD:{label:'GBP/USD',ur:'GBP/USD پاؤنڈ',hi:'GBP/USD पाउंड',dec:5,unit:'USD'},
+USDJPY:{label:'USD/JPY',ur:'USD/JPY ین',hi:'USD/JPY येन',dec:3,unit:'JPY'},
+USDCHF:{label:'USD/CHF',ur:'USD/CHF فرانک',hi:'USD/CHF फ्रैंक',dec:5,unit:'CHF'},
+AUDUSD:{label:'AUD/USD',ur:'AUD/USD آسٹریلوی ڈالر',hi:'AUD/USD ऑस्ट्रेलियाई डॉलर',dec:5,unit:'USD'},
+USDCAD:{label:'USD/CAD',ur:'USD/CAD کینیڈین ڈالر',hi:'USD/CAD कनाडाई डॉलर',dec:5,unit:'CAD'}};
+const isExtra=sym=>!!EXTRA[sym];
+const VOICE_API='https://ai-trading-pro.zahoor-mughal14.workers.dev';
+function symLabel(sym){const e=EXTRA[sym];if(e)return S.lang==='hi'?e.hi:S.lang==='ur'?e.ur:e.label;
+ return sym.replace('USDT',' / USDT')}
+function symUnit(sym){return EXTRA[sym]?EXTRA[sym].unit:'USDT'}
+function symDec(sym){return EXTRA[sym]?EXTRA[sym].dec:null}
 const TFS=['1m','3m','5m','15m','1h','4h','1d','1w','1M'];
 const OKX_BAR={'1m':'1m','3m':'3m','5m':'5m','15m':'15m','1h':'1H','4h':'4H','1d':'1D','1w':'1W','1M':'1M'};
 const SMC=[['fvg','FVG Boxes'],['ob','Order Blocks'],['sr','S/R Levels'],['bos','BOS / CHoCH'],['liquidity','Liquidity BSL/SSL'],['sweep','Sweeps'],['eq','EQH / EQL'],['void','Liquidity Void']];
@@ -276,7 +292,7 @@ let S={symbol:'BTCUSDT',tf:'15m',candles:[],ticker:null,source:'—',lang:'ur',s
  smc:new Set(['fvg','ob','liquidity']),inds:new Set(['ema20','volume']),mark:null,drawings:[],pending:null,preview:null,selDraw:null,drawColor:'#f3bd55',drawWidth:2.5,undoStack:[],redoStack:[],
  view:{count:90,end:null},analysis:null,h1:null,trap:null,loadSeq:0,timers:[],posMode:'waiting',posSource:'trap',posTrapKey:null,
  pos:{entry:null,stop:null,target:null},capital:100,riskPct:1};
-const fmt=(v,d)=>{v=+v;if(!Number.isFinite(v))return '—';if(d==null)d=Math.abs(v)>=1000?2:Math.abs(v)>=1?4:6;
+const fmt=(v,d)=>{v=+v;if(!Number.isFinite(v))return '—';if(d==null){const sd=typeof S!=='undefined'?symDec(S.symbol):null;d=sd!=null&&Math.abs(v)<1000?sd:Math.abs(v)>=1000?2:Math.abs(v)>=1?4:6}
  return v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})};
 const r2=v=>{v=+v;return Number.isFinite(v)?(Math.round(v*100)/100).toFixed(2):''};
 const fmtInt=v=>Number.isFinite(+v)?Math.round(+v).toLocaleString('en-US'):'—';
@@ -305,8 +321,8 @@ const HI_MAP={
 'ٹائم فریم':'टाइम फ्रेम','● لائیو':'● लाइव','چارٹ فِٹ کریں':'चार्ट फिट करें','⛶ فل اسکرین':'⛶ फुल स्क्रीन','ترتیب محفوظ':'सेटिंग सुरक्षित','ترتیب واپس':'सेटिंग वापस',
 'چارٹ گھسیٹیں · دو انگلیوں سے بڑا/چھوٹا کریں':'चार्ट खींचें · दो उंगलियों से बड़ा/छोटा करें','ملٹی چارٹ':'मल्टी चार्ट','بند کریں':'बंद करें',
 '🪤 ٹریپ سگنل سسٹم':'🪤 ट्रैप सिग्नल सिस्टम','ابھی چیک کریں':'अभी चेक करें',
-'یہ سسٹم BTC کی 15 منٹ کینڈلز دیکھتا ہے: پہلے Liquidity لیول، پھر Sweep، پھر واپسی (Reclaim/Reject) اور کینڈل بند ہونے کی تصدیق۔ یہ ممکنہ ٹریپ ہے، منافع کی ضمانت نہیں':
-'यह सिस्टम BTC की 15 मिनट कैंडल देखता है: पहले Liquidity लेवल, फिर Sweep, फिर वापसी (Reclaim/Reject) और कैंडल बंद होने की पुष्टि। यह संभव ट्रैप है, मुनाफ़े की गारंटी नहीं',
+'یہ سسٹم منتخب مارکیٹ کی 15 منٹ کینڈلز دیکھتا ہے: پہلے Liquidity لیول، پھر Sweep، پھر واپسی (Reclaim/Reject) اور کینڈل بند ہونے کی تصدیق۔ یہ ممکنہ ٹریپ ہے، منافع کی ضمانت نہیں':
+'यह सिस्टम चुनी हुई मार्केट की 15 मिनट कैंडल देखता है: पहले Liquidity लेवल, फिर Sweep, फिर वापसी (Reclaim/Reject) और कैंडल बंद होने की पुष्टि। यह संभव ट्रैप है, मुनाफ़े की गारंटी नहीं',
 'Liquidity لیول':'Liquidity लेवल','تصدیق':'पुष्टि','زیادہ سے زیادہ 5x لیوریج · فی ٹریڈ 1% رسک':'ज़्यादा से ज़्यादा 5x लीवरेज · हर ट्रेड पर 1% रिस्क',
 'اس سگنل کا باکس چارٹ پر لگائیں':'इस सिग्नल का बॉक्स चार्ट पर लगाएँ','سگنل ریکارڈ صاف کریں':'सिग्नल रिकॉर्ड साफ़ करें','سگنلز کا ریکارڈ':'सिग्नलों का रिकॉर्ड',
 'دائیں اِنڈیکیٹرز':'दाएँ इंडिकेटर','اِنڈیکیٹرز':'इंडिकेटर',
@@ -440,6 +456,10 @@ function cleanCandles(list){const map=new Map();
   if(c.low<=0)c.low=Math.min(c.open,c.close);map.set(c.time,c)});
  return[...map.values()].sort((a,b)=>a.time-b.time)}
 async function getCandles(symbol,tf,limit=500){
+ if(isExtra(symbol)){const d=await fetchJSON(VOICE_API+'/market?symbol='+encodeURIComponent(symbol)+'&tf='+encodeURIComponent(tf),15000);
+  if(!d.ok||!d.candles?.length)throw new Error(d.error||'no data');
+  const cs=cleanCandles(d.candles);if(!cs.length)throw new Error('empty');
+  return{source:'',candles:cs.slice(-limit),ticker:d.ticker||null}}
  try{const d=await fetchJSON('https://data-api.binance.vision/api/v3/klines?symbol='+encodeURIComponent(symbol)+'&interval='+tf+'&limit='+limit);
   if(!Array.isArray(d)||!d.length)throw new Error('empty');
   const cs=cleanCandles(d.map(k=>({time:k[0]/1000,open:+k[1],high:+k[2],low:+k[3],close:+k[4],volume:+k[5]})));if(!cs.length)throw new Error('empty');return{source:'',candles:cs}}
@@ -447,20 +467,25 @@ async function getCandles(symbol,tf,limit=500){
   if(d.code!=='0'||!d.data?.length)throw new Error(d.msg||'no data');
   const cs=cleanCandles(d.data.map(k=>({time:+k[0]/1000,open:+k[1],high:+k[2],low:+k[3],close:+k[4],volume:+k[5]})));if(!cs.length)throw new Error('empty');return{source:'',candles:cs}}}
 async function getTicker(symbol){
+ if(isExtra(symbol)){const d=await fetchJSON(VOICE_API+'/market?symbol='+encodeURIComponent(symbol)+'&tf=15m',15000);
+  if(!d.ok||!d.ticker)throw new Error('ticker unavailable');return{source:'',...d.ticker}}
  try{const d=await fetchJSON('https://data-api.binance.vision/api/v3/ticker/24hr?symbol='+encodeURIComponent(symbol));
   return{source:'',last:+d.lastPrice,change:+d.priceChangePercent,high:+d.highPrice,low:+d.lowPrice,volume:+d.volume}}
  catch(e){const d=await fetchJSON('https://www.okx.com/api/v5/market/ticker?instId='+okxId(symbol));
   if(d.code!=='0'||!d.data?.length)throw new Error('ticker unavailable');const x=d.data[0];
   return{source:'',last:+x.last,change:(+x.last/+x.open24h-1)*100,high:+x.high24h,low:+x.low24h,volume:+x.vol24h}}}
 async function getMarketList(){
- try{const q=encodeURIComponent(JSON.stringify(POPULAR));
+ const crypto=POPULAR.filter(x=>!isExtra(x));
+ const extraP=fetchJSON(VOICE_API+'/markets',15000).then(d=>d.ok?d.rows:[]).catch(()=>[]);
+ try{const q=encodeURIComponent(JSON.stringify(crypto));
   const d=await fetchJSON('https://data-api.binance.vision/api/v3/ticker/24hr?symbols='+q);
-  return{source:'',rows:d.map(x=>({symbol:x.symbol,last:+x.lastPrice,change:+x.priceChangePercent}))}}
+  const rows=d.map(x=>({symbol:x.symbol,last:+x.lastPrice,change:+x.priceChangePercent}));
+  return{source:'',rows:[...rows,...await extraP]}}
  catch(e){const d=await fetchJSON('https://www.okx.com/api/v5/market/tickers?instType=SPOT',12000);
   if(d.code!=='0')throw new Error('market list unavailable');
   const map=new Map(d.data.map(x=>[x.instId.replace('-',''),x]));
-  return{source:'',rows:POPULAR.filter(s=>map.has(s)).map(s=>{const x=map.get(s);
-   return{symbol:s,last:+x.last,change:(+x.last/+x.open24h-1)*100}})}}}
+  return{source:'',rows:[...crypto.filter(s=>map.has(s)).map(s=>{const x=map.get(s);
+   return{symbol:s,last:+x.last,change:(+x.last/+x.open24h-1)*100}}),...await extraP]}}}
 /* ---- indicator maths ---- */
 const closes=c=>c.map(x=>x.close);
 function emaArr(vals,p){const k=2/(p+1),out=Array(vals.length).fill(null);let prev=null,seed=0,seedN=0;
@@ -707,7 +732,7 @@ function trapOutcome(c,tr){
  if(Math.floor(Date.now()/1000)-tr.time>4*3600)return'expired';
  return null}
 async function loadTrap(force){
- try{const[r,h]=await Promise.all([getCandles('BTCUSDT','15m',300),getCandles('BTCUSDT','1h',240).catch(()=>null)]);
+ try{const sym=S.symbol;const[r,h]=await Promise.all([getCandles(sym,'15m',300),getCandles(sym,'1h',240).catch(()=>null)]);
   const trap=detectTrap(r.candles);trap.score=scoreTrap(r.candles,trap,h?h.candles:null);
   trap.result=trapOutcome(r.candles,trap);
   trap.distPts=Math.abs((trap.price||trap.level)-trap.level);
@@ -720,7 +745,7 @@ async function loadTrap(force){
    trap.formingScore=scoreTrap([...r.candles,{...cur,time:cur.time+900}],fake,h?h.candles:null)}
   else if(trap.distPct<=0.35)trap.stage='watch';
   else trap.stage='idle';
-  trap.source=r.source;trap.checkedAt=new Date();S.trap=trap;renderTrap();return trap}
+  trap.source=r.source;trap.checkedAt=new Date();trap.symbol=sym;if(sym!==S.symbol)return trap;S.trap=trap;renderTrap();return trap}
  catch(e){$('trapState').textContent=t('ڈیٹا نہیں ملا — دوبارہ کوشش کریں','Data unavailable — retry');
   $('trapState').className='big-bias negative';return null}}
 function trapHistory(){try{return JSON.parse(localStorage.getItem('atpTrapHistory')||'[]')}catch(e){return[]}}
@@ -737,7 +762,7 @@ function trapBeep(times=2){if(trapMuted())return;
    const t0=trapAudio.currentTime+i*0.35;o.start(t0);o.stop(t0+0.25)}}catch(e){}}
 function fireTrapAlert(tr,title,body){
  const day=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Dubai'});
- const key=day+'-'+tr.stage+'-'+tr.side+'-'+Math.round(tr.level);
+ const key=day+'-'+S.symbol+'-'+tr.stage+'-'+tr.side+'-'+tr.level.toFixed(symDec(S.symbol)??2);
  if(trapAlertFired.has(key))return;trapAlertFired.add(key);
  const el=$('trapAlert');if(el){el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}
  if(!trapAlertOn())return;
@@ -749,7 +774,7 @@ function candleCountdown(){const now=Math.floor(Date.now()/1000),rem=900-(now%90
 function renderTrapAlert(tr,sc){
  const el=$('trapAlert');if(!el)return;
  const sideTxt=tr.side==='long'?'Long':'Short';
- const dist=t('لیول سے فاصلہ ','Distance to level ')+Math.round(tr.distPts||0)+' '+t('پوائنٹ','pts')+' ('+(tr.distPct||0).toFixed(2)+'%)';
+ const dist=t('لیول سے فاصلہ ','Distance to level ')+fmt(tr.distPts||0)+' '+t('پوائنٹ','pts')+' ('+(tr.distPct||0).toFixed(2)+'%)';
  const zone=t('ممکنہ Entry ','Possible Entry ')+fmt(tr.entry)+' · Stop '+fmt(tr.stop)+' · '+(tr.tp1?'TP1 '+fmt(tr.tp1)+' · TP2 ':'Target ')+fmt(tr.target)+t(' (اگلی Liquidity)',' (next liquidity)');
  const cd=t('کینڈل بند ہونے میں ','Candle closes in ')+'<span id="trapCountdown">'+candleCountdown()+'</span>';
  let cls='idle',title='',sub='';
@@ -828,7 +853,7 @@ function renderTrap(){
    hist.unshift({key,state:tr.state,level:tr.level,sweep:tr.sweep,entry:tr.entry,stop:tr.stop,target:tr.target,time:tr.time,score:tr.score?tr.score.total:null});
    localStorage.setItem('atpTrapHistory',JSON.stringify(hist.slice(0,30)))}
   try{localStorage.setItem('atpConfirmedTrap',JSON.stringify({key,state:tr.state,side:tr.side,level:tr.level,sweep:tr.sweep,entry:tr.entry,stop:tr.stop,target:tr.target,time:tr.time,score:tr.score?tr.score.total:null}))}catch(e){}}
- if(S.symbol==='BTCUSDT')applyTrapBox(false);
+ applyTrapBox(false);
  renderTrapHistory()}
 function renderTrapHistory(){
  const hist=trapHistory(),box=$('trapHistory');
@@ -1207,7 +1232,7 @@ function drawMini(canvas,candles){
 /* ---- UI ---- */
 function kvRows(el,rows){el.innerHTML=rows.map(([k,v,cls])=>'<div class="kv"><span>'+esc(k)+'</span><b class="'+(cls||'')+'">'+esc(v)+'</b></div>').join('')}
 function buildControls(){
- $('symbol').innerHTML=POPULAR.map(s=>'<option value="'+s+'">'+s.replace('USDT',' / USDT')+'</option>').join('');
+ $('symbol').innerHTML=POPULAR.map(s=>'<option value="'+s+'">'+symLabel(s)+'</option>').join('');
  $('symbolSuggestions').innerHTML=POPULAR.map(s=>'<option value="'+s+'">').join('');
  $('timeframes').innerHTML=TFS.map(tf=>'<button class="btn tf'+(tf===S.tf?' active':'')+'" data-tf="'+tf+'">'+(tf.endsWith('m')?tf:tf.toUpperCase())+'</button>').join('');
  const toolBtn=(setName,[k,label])=>'<button class="tool'+(S[setName].has(k)?' active':'')+'" data-set="'+setName+'" data-key="'+k+'" aria-pressed="'+S[setName].has(k)+'"><span>'+label+'</span><span class="tick">✓</span></button>';
@@ -1223,7 +1248,7 @@ function setSide(side,fromTrap=false){S.side=side;const sl=$('sideLong'),ss=$('s
  if(!fromTrap)buildWatchBox(side);else{updatePosition();drawChart()}}
 function buildWatchBox(side){
  // Pinpoint only: entry sits at the watched liquidity/swing level, never at current price.
- const tr=S.symbol==='BTCUSDT'?S.trap:null,a=S.analysis;
+ const tr=S.trap,a=S.analysis;
  const support=tr?tr.support:(a?a.swingLow:null),resistance=tr?tr.resistance:(a?a.swingHigh:null);
  const atr=(tr&&tr.atr)||(a&&a.atr)||((a?a.last.close:0)*0.004);
  if(!support||!resistance||!atr)return false;
@@ -1236,9 +1261,9 @@ function buildWatchBox(side){
  setPositionValues(entry,stop,target,tp1);
  updatePosition();drawChart();return true}
 function autoPosition(){
- if(S.symbol==='BTCUSDT'&&S.trap){applyTrapBox(false,true);return}
+ if(S.trap){applyTrapBox(false,true);return}
  if(buildWatchBox(S.side))return;
- loadTrap().then(()=>{if(S.symbol==='BTCUSDT')applyTrapBox(false,true)})}
+ loadTrap().then(()=>applyTrapBox(false,true))}
 function updatePosition(){
  const{entry,stop,target}=positionValues(),vis=$('positionVisual');if(!vis)return;
  const stopZone='<div class="zone-stop">Stop Loss '+(stop?fmt(stop):'—')+'</div>';
@@ -1262,13 +1287,13 @@ function updatePosition(){
  const cap=+S.capital||0,rp=+S.riskPct||0,riskAmt=cap*rp/100;
  const qty=risk?riskAmt/risk:0,notional=qty*entry,lev=cap?notional/cap:0;
  kvRows($('riskRows'),[
-  [t('زیادہ سے زیادہ نقصان','Max loss'),fmt(riskAmt,2)+' USDT','negative'],
-  [t('پوزیشن سائز','Position size'),fmt(qty,6)+' '+(S.symbol.replace('USDT','')||'coin')],
-  [t('کل قیمت','Notional'),fmt(notional,2)+' USDT'],
+  [t('زیادہ سے زیادہ نقصان','Max loss'),fmt(riskAmt,2)+' '+symUnit(S.symbol),'negative'],
+  [t('پوزیشن سائز','Position size'),fmt(qty,6)+' '+(isExtra(S.symbol)?'unit':S.symbol.replace('USDT',''))],
+  [t('کل قیمت','Notional'),fmt(notional,2)+' '+symUnit(S.symbol)],
   [t('درکار لیوریج','Leverage needed'),lev.toFixed(2)+'x'+(lev>5?' ⚠ >5x':''),lev>5?'negative':'positive']])}
 function renderAnalysis(){
  const a=S.analysis;if(!a)return;const last=a.last;
- $('pairName').textContent=S.symbol.replace('USDT',' / USDT');
+ $('pairName').textContent=symLabel(S.symbol);
  $('lastPrice').textContent=fmt(S.ticker?.last??last.close);
  $('priceMeta').textContent=S.tf.toUpperCase()+' · '+new Date().toLocaleTimeString();
  const badge=$('biasBadge'),big=$('biasBig');
@@ -1309,9 +1334,9 @@ function renderTicker(){
  $('statChange').textContent=pct(x.change)+' · 24h';
  $('statChange').className=x.change>=0?'positive':'negative';
  $('statHigh').textContent=fmt(x.high);$('statLow').textContent=fmt(x.low);
- $('statVol').textContent=fmtInt(x.volume);$('statVolUnit').textContent=S.symbol.replace('USDT','');
+ $('statVol').textContent=fmtInt(x.volume);$('statVolUnit').textContent=symUnit(S.symbol);
  $('lastPrice').textContent=fmt(x.last);
- $('priceMeta').textContent=S.symbol.replace('USDT',' / USDT')+' · '+pct(x.change)+' · 24h · '+new Date().toLocaleTimeString()}
+ $('priceMeta').textContent=symLabel(S.symbol)+' · '+pct(x.change)+' · 24h · '+new Date().toLocaleTimeString()}
 async function renderMarketStrip(){
  try{const{rows}=await getMarketList();
   $('marketStrip').innerHTML=rows.map(r=>'<button class="market-card'+(r.symbol===S.symbol?' active':'')+'" data-symbol="'+r.symbol+'"><b>'+
@@ -1320,7 +1345,12 @@ async function renderMarketStrip(){
  catch(e){$('marketStrip').innerHTML='<div class="note">'+t('مارکیٹ لسٹ نہیں ملی۔ اوپر سے جوڑا منتخب کریں۔','Market list unavailable. Select a pair above.')+'</div>'}}
 async function loadMarket(symbol,tf){
  S.symbol=(symbol||'BTCUSDT').toUpperCase().replace(/[^A-Z0-9]/g,'');S.tf=tf||S.tf;
- if(!S.symbol.endsWith('USDT'))S.symbol+='USDT';
+ if(S.symbol==='GOLD'||S.symbol==='XAU')S.symbol='XAUUSD';
+ if(S.symbol==='SILVER'||S.symbol==='XAG')S.symbol='XAGUSD';
+ if(S.symbol==='OIL'||S.symbol==='WTI')S.symbol='WTIUSD';
+ if(S.symbol==='BRENT')S.symbol='BRENTUSD';
+ if(!isExtra(S.symbol)&&!S.symbol.endsWith('USDT'))S.symbol+='USDT';
+ S.trap=null;
  $('symbol').value=POPULAR.includes(S.symbol)?S.symbol:'BTCUSDT';
  $('symbolSearch').value=S.symbol;
  document.querySelectorAll('.tf').forEach(b=>b.classList.toggle('active',b.dataset.tf===S.tf));
@@ -1337,7 +1367,7 @@ async function loadMarket(symbol,tf){
   S.view={count:90,end:null};S.analysis=analyze(S.candles);loadDrawings();
   showChartMsg(false);setStatus('live','● LIVE');
   renderTicker();renderAnalysis();
-  if(S.symbol!=='BTCUSDT'&&S.posSource!=='manual')buildWatchBox(S.side);
+  if(S.posSource!=='manual')buildWatchBox(S.side);
   else{updatePosition();drawChart()}
   renderMarketStrip();loadTrap();
  }catch(e){if(seq!==S.loadSeq)return;console.error(e);
@@ -1631,7 +1661,7 @@ function voiceContext(){
  const vols=cs.slice(-21,-1).map(x=>x.volume||0),avgVol=vols.length?vols.reduce((x,y)=>x+y,0)/vols.length:null;
  const last8=cs.slice(-8),green=last8.filter(x=>x.close>x.open).length;
  const rangePos=(tk.high&&tk.low&&tk.high>tk.low&&tk.last)?Math.round((tk.last-tk.low)/(tk.high-tk.low)*100):null;
- return{symbol:S.symbol,timeframe:S.tf,note:'Live website data. Use these numbers; do not say unknown when data is present.',
+ return{symbol:symLabel(S.symbol),code:S.symbol,unit:symUnit(S.symbol),timeframe:S.tf,note:'Live website data. Use these numbers; do not say unknown when data is present.',
   price:rnd(tk.last??last.close),change24h:rnd(tk.change),high24h:rnd(tk.high),low24h:rnd(tk.low),volume24h:tk.volume?Math.round(tk.volume):null,
   distanceFrom24hLow:tk.last&&tk.low?rnd(tk.last-tk.low):null,distanceTo24hHigh:tk.last&&tk.high?rnd(tk.high-tk.last):null,positionIn24hRangePct:rangePos,
   bias:a?a.bias:null,trend:a?a.trend:null,rsi:a?rnd(a.rsi):null,ema20:a?rnd(a.ema20):null,ema50:rnd(ema50),
@@ -1714,8 +1744,8 @@ function voiceAnalysisText(c){
  const trapTxt=tr.state==='beartrap'?'Bear Trap بنا ہے: قیمت نیچے Liquidity صاف کرکے واپس اوپر آئی، اس لیے Long طرف اشارہ ہے۔ اسکور '+(tr.score??'—')+'/10، Entry '+fmt(tr.entry)+'، Stop Loss '+fmt(tr.stop)+'، Target '+fmt(tr.target)+(tr.tp1?'، TP1 '+fmt(tr.tp1):'')+'۔':
   tr.state==='bulltrap'?'Bull Trap بنا ہے: قیمت اوپر Liquidity صاف کرکے واپس نیچے آئی، اس لیے Short طرف اشارہ ہے۔ اسکور '+(tr.score??'—')+'/10، Entry '+fmt(tr.entry)+'، Stop Loss '+fmt(tr.stop)+'، Target '+fmt(tr.target)+(tr.tp1?'، TP1 '+fmt(tr.tp1):'')+'۔':
   'ابھی تصدیق شدہ ٹریپ نہیں بنا، اس لیے انتظار بہتر ہے۔ ممکنہ لیول '+fmt(tr.level||tr.entry)+' ہے۔';
- return vT('مکمل رپورٹ: '+c.symbol+' کی قیمت اب '+fmt(c.price)+' USDT ہے، 24 گھنٹے میں تبدیلی '+pct(c.change24h)+'، اونچائی '+fmt(c.high24h)+' اور نیچائی '+fmt(c.low24h)+' ہے۔ قیمت نیچائی سے '+fmt(c.distanceFrom24hLow)+' پوائنٹ اوپر آ چکی ہے۔ ایسی واپسی عام طور پر اس لیے ہوتی ہے کہ نیچے سپورٹ '+fmt(c.support)+' پر خریدار آتے ہیں، نیچے کے Stop Loss یعنی SSL Liquidity '+fmt(c.ssl)+' صاف ہوتی ہے، اور Short والے پوزیشن بند کرتے ہیں تو قیمت اوپر جاتی ہے۔ یہ اندازہ ہے، یقینی وجہ کوئی نہیں بتا سکتا۔ رجحان '+trendTxt+' ہے، Structure '+(c.structure||'—')+'، EMA 20 '+fmt(c.ema20)+'، EMA 50 '+fmt(c.ema50)+'، RSI '+rsiTxt+'۔ '+rsiNote+' اوپر رکاوٹ '+fmt(c.resistance)+' اور BSL Liquidity '+fmt(c.bsl)+' ہے؛ نیچے سپورٹ '+fmt(c.support)+' اور SSL '+fmt(c.ssl)+' ہے۔ '+trapTxt+' پلان: تصدیق کے بغیر قیمت کے پیچھے نہ بھاگیں، لیوریج زیادہ سے زیادہ 5x اور ایک ٹریڈ پر صرف 1 فیصد رسک رکھیں۔ یہ تعلیمی تجزیہ ہے، منافع کی ضمانت نہیں۔',
-  'Full report: '+c.symbol+' is at '+fmt(c.price)+' USDT, 24h change '+pct(c.change24h)+', high '+fmt(c.high24h)+', low '+fmt(c.low24h)+'. Trend '+(c.bias||'wait')+', RSI '+rsiTxt+', EMA20 '+fmt(c.ema20)+', EMA50 '+fmt(c.ema50)+'. Resistance '+fmt(c.resistance)+', support '+fmt(c.support)+'. Educational only, max 5x, 1% risk, no guarantee.')}
+ return vT('مکمل رپورٹ: '+c.symbol+' کی قیمت اب '+fmt(c.price)+' '+c.unit+' ہے، 24 گھنٹے میں تبدیلی '+pct(c.change24h)+'، اونچائی '+fmt(c.high24h)+' اور نیچائی '+fmt(c.low24h)+' ہے۔ قیمت نیچائی سے '+fmt(c.distanceFrom24hLow)+' پوائنٹ اوپر آ چکی ہے۔ ایسی واپسی عام طور پر اس لیے ہوتی ہے کہ نیچے سپورٹ '+fmt(c.support)+' پر خریدار آتے ہیں، نیچے کے Stop Loss یعنی SSL Liquidity '+fmt(c.ssl)+' صاف ہوتی ہے، اور Short والے پوزیشن بند کرتے ہیں تو قیمت اوپر جاتی ہے۔ یہ اندازہ ہے، یقینی وجہ کوئی نہیں بتا سکتا۔ رجحان '+trendTxt+' ہے، Structure '+(c.structure||'—')+'، EMA 20 '+fmt(c.ema20)+'، EMA 50 '+fmt(c.ema50)+'، RSI '+rsiTxt+'۔ '+rsiNote+' اوپر رکاوٹ '+fmt(c.resistance)+' اور BSL Liquidity '+fmt(c.bsl)+' ہے؛ نیچے سپورٹ '+fmt(c.support)+' اور SSL '+fmt(c.ssl)+' ہے۔ '+trapTxt+' پلان: تصدیق کے بغیر قیمت کے پیچھے نہ بھاگیں، لیوریج زیادہ سے زیادہ 5x اور ایک ٹریڈ پر صرف 1 فیصد رسک رکھیں۔ یہ تعلیمی تجزیہ ہے، منافع کی ضمانت نہیں۔',
+  'Full report: '+c.symbol+' is at '+fmt(c.price)+' '+c.unit+', 24h change '+pct(c.change24h)+', high '+fmt(c.high24h)+', low '+fmt(c.low24h)+'. Trend '+(c.bias||'wait')+', RSI '+rsiTxt+', EMA20 '+fmt(c.ema20)+', EMA50 '+fmt(c.ema50)+'. Resistance '+fmt(c.resistance)+', support '+fmt(c.support)+'. Educational only, max 5x, 1% risk, no guarantee.')}
 async function voiceBuiltinAnswer(q){
  const c=voiceContext(),s=q.toLowerCase();
  const has=(...ws)=>ws.some(w=>s.includes(w));
@@ -1739,7 +1769,7 @@ async function voiceBuiltinAnswer(q){
    'Key levels: above, BSL liquidity '+fmt(c.bsl)+', swing high '+fmt(c.swingHigh)+'. Below, SSL liquidity '+fmt(c.ssl)+', swing low '+fmt(c.swingLow)+'. These are candle estimates, not visible orders.')}
  if(has('قیمت','price','btc','بٹ کوائن','bitcoin','कीमत')){
   if(c.price==null)return vT('قیمت ابھی لوڈ ہو رہی ہے۔','Price is still loading.');
-  return vT(c.symbol+' کی موجودہ قیمت '+fmt(c.price)+' USDT ہے۔ 24 گھنٹے میں تبدیلی '+pct(c.change24h)+'، اونچائی '+fmt(c.high24h)+' اور نیچائی '+fmt(c.low24h)+' ہے۔',
+  return vT(c.symbol+' کی موجودہ قیمت '+fmt(c.price)+' '+c.unit+' ہے۔ 24 گھنٹے میں تبدیلی '+pct(c.change24h)+'، اونچائی '+fmt(c.high24h)+' اور نیچائی '+fmt(c.low24h)+' ہے۔',
    c.symbol+' is at '+fmt(c.price)+' USDT. 24h change '+pct(c.change24h)+', high '+fmt(c.high24h)+', low '+fmt(c.low24h)+'.')}
  if(has('rsi','ema','رجحان','trend','bias','wait')){
   return vT('سمارٹ تجزیہ: رجحان '+(c.bias==='bull'?'ممکنہ اوپر':c.bias==='bear'?'ممکنہ نیچے':'WAIT، یعنی انتظار')+'۔ RSI '+(c.rsi==null?'—':c.rsi.toFixed(1))+'، EMA 20 '+fmt(c.ema20)+'، Structure '+(c.structure||'—')+'۔',
