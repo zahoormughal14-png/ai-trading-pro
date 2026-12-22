@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<!-- AI Trading Pro version 2026-12-22-green-rows -->
+<!-- AI Trading Pro version 2026-12-22-green-rows-right-offset -->
 <title>AI Trading Pro — Professional Market Workstation</title>
 <meta name="description" content="Educational crypto dashboard: SMC, liquidity, trap detection, indicators and Long/Short position boxes. No trade execution.">
 <style>
@@ -140,6 +140,7 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 <span class="badge" id="biasBadge">WAIT — لوڈ ہو رہا ہے</span></div>
 <div class="tf-row"><div class="tf-label" data-ur="ٹائم فریم" data-en="TIMEFRAME">ٹائم فریم</div><div class="tf-grid" id="timeframes"></div></div>
 <div class="toolbar">
+<button class="btn" id="liveChart" data-ur="● لائیو" data-en="● Live">● لائیو</button>
 <button class="btn" id="fitChart" data-ur="چارٹ فِٹ کریں" data-en="Fit Chart">چارٹ فِٹ کریں</button>
 <button class="btn" id="fullScreen" data-ur="⛶ فل اسکرین" data-en="⛶ Full Screen">⛶ فل اسکرین</button>
 <button class="btn" id="twoCharts">2 Charts</button><button class="btn" id="fourCharts">4 Charts</button>
@@ -530,9 +531,13 @@ function fitCanvas(cv){const r=cv.getBoundingClientRect(),d=window.devicePixelRa
  cv.width=Math.max(50,Math.round(r.width*d));cv.height=Math.max(50,Math.round(r.height*d));
  const ctx=cv.getContext('2d');ctx.setTransform(d,0,0,d,0,0);return{ctx,w:r.width,h:r.height}}
 let chartGeom=null;
+function rightOffsetBars(){return Math.max(8,Math.min(30,Math.round(S.view.count*0.18)))}
+function maxFutureBars(){return Math.max(rightOffsetBars(),Math.round(S.view.count*0.6))}
+function viewEndRaw(){return S.view.end==null?S.candles.length+rightOffsetBars():S.view.end}
 function visibleCandles(){const c=S.candles;if(!c.length)return[];
- const end=S.view.end==null?c.length:Math.min(c.length,S.view.end);
- const start=Math.max(0,end-S.view.count);return c.slice(start,end).map((x,i)=>({...x,idx:start+i}))}
+ const endRaw=viewEndRaw(),end=Math.min(c.length,endRaw);
+ const start=Math.max(0,endRaw-S.view.count);
+ return c.slice(start,end).map((x,i)=>({...x,idx:start+i}))}
 let indCacheSig='',indCache={};
 function cachedInd(key,fn){const c=S.candles,last=c.at(-1);
  const sig=S.symbol+'|'+S.tf+'|'+c.length+'|'+(last?last.time+':'+last.close+':'+last.high+':'+last.low:'');
@@ -578,7 +583,7 @@ function restoreDrawings(json){try{S.drawings=JSON.parse(json)||[]}catch(e){S.dr
  S.selDraw=null;S.pending=null;S.preview=null;saveDrawings();drawChart()}
 function timeToX(time){const g=chartGeom;if(!g||!g.vis.length)return 0;
  const sec=(typeof TF_SECONDS!=='undefined'&&TF_SECONDS[S.tf])||900;
- return g.X(0)+(time-g.vis[0].time)/sec*(g.pw/g.vis.length)}
+ return g.X(0)+(time-g.vis[0].time)/sec*(g.pw/g.slots)}
 function pointXY(p){return{x:timeToX(p.time),y:chartGeom.Y(p.price)}}
 function snapPoint(x,y){const g=chartGeom;if(!g)return null;
  const vi=Math.max(0,Math.min(g.vis.length-1,g.indexAtX(x))),cd=g.vis[vi];
@@ -674,9 +679,10 @@ function drawChart(){
   if(v!=null&&Number.isFinite(v)){if(v>hi)hi=v;if(v<lo)lo=v}}));
  const pos=positionValues();[pos.entry,pos.stop,pos.target].forEach(v=>{if(v){hi=Math.max(hi,v);lo=Math.min(lo,v)}});
  const pad=(hi-lo)*0.08||hi*0.01;hi+=pad;lo-=pad;
- const X=i=>padL+pw*(i+0.5)/vis.length,Y=p=>padT+ph*(hi-p)/(hi-lo);
- chartGeom={vis,padL,padR,padT,padB,pw,ph,hi,lo,w,h,X,Y,
-  priceAtY:y=>hi-(y-padT)/ph*(hi-lo),indexAtX:x=>Math.floor((x-padL)/pw*vis.length)};
+ const slots=Math.max(S.view.count,vis.length);
+ const X=i=>padL+pw*(i+0.5)/slots,Y=p=>padT+ph*(hi-p)/(hi-lo);
+ chartGeom={vis,slots,padL,padR,padT,padB,pw,ph,hi,lo,w,h,X,Y,
+  priceAtY:y=>hi-(y-padT)/ph*(hi-lo),indexAtX:x=>Math.floor((x-padL)/pw*slots)};
  ctx.clearRect(0,0,w,h);ctx.fillStyle='#0a1422';ctx.fillRect(0,0,w,h);
  ctx.font='11px system-ui';ctx.textBaseline='middle';
  const axis=niceTicks(lo,hi,ph);
@@ -717,9 +723,9 @@ function drawChart(){
  if(S.inds.has('volume')){const mv=Math.max(...vis.map(x=>x.volume))||1;
   vis.forEach((x,i)=>{const bh=ph*0.14*x.volume/mv;
    ctx.fillStyle=x.close>=x.open?'rgba(32,201,151,.4)':'rgba(255,100,124,.4)';
-   ctx.fillRect(X(i)-Math.max(1,pw/vis.length*0.32),padT+ph-bh,Math.max(2,pw/vis.length*0.64),bh)})}
+   ctx.fillRect(X(i)-Math.max(1,pw/slots*0.32),padT+ph-bh,Math.max(2,pw/slots*0.64),bh)})}
  // candles
- const bw=Math.max(2,Math.min(14,pw/vis.length*0.62));
+ const bw=Math.max(2,Math.min(14,pw/slots*0.62));
  vis.forEach((x,i)=>{const up=x.close>=x.open,col=up?'#20c997':'#ff647c';
   ctx.strokeStyle=col;ctx.beginPath();ctx.moveTo(X(i),Y(x.high));ctx.lineTo(X(i),Y(x.low));ctx.stroke();
   ctx.fillStyle=col;const y1=Y(Math.max(x.open,x.close)),y2=Y(Math.min(x.open,x.close));
@@ -830,14 +836,14 @@ function drawOsc(){
  if(hi<=lo)hi=lo+1;
  $('oscLabel').textContent=label+(active.length>1?'  ('+active.map(k=>k.toUpperCase()).join(' + ')+' ON · '+t('آخری والا نظر آ رہا ہے','showing last')+')':'');
  const{ctx,w,h}=fitCanvas($('osc'));ctx.clearRect(0,0,w,h);ctx.fillStyle='#0a1422';ctx.fillRect(0,0,w,h);
- const X=i=>8+(w-82)*(i+.5)/vis.length,Y=v=>12+(h-24)*(hi-v)/(hi-lo);
+ const X=i=>8+(w-82)*(i+.5)/Math.max(S.view.count,vis.length),Y=v=>12+(h-24)*(hi-v)/(hi-lo);
  ctx.font='10px system-ui';ctx.fillStyle='#91a7c2';
  [hi,(hi+lo)/2,lo].forEach(v=>ctx.fillText(fmt(v,Math.abs(v)<10?2:0),w-70,Y(v)));
  if(lo<0&&hi>0){ctx.strokeStyle='#2b425f';ctx.beginPath();ctx.moveTo(8,Y(0));ctx.lineTo(w-74,Y(0));ctx.stroke()}
  guides.forEach(v=>{if(v<lo||v>hi)return;ctx.strokeStyle='#334155';ctx.setLineDash([4,4]);
   ctx.beginPath();ctx.moveTo(8,Y(v));ctx.lineTo(w-74,Y(v));ctx.stroke();ctx.setLineDash([]);
   ctx.fillStyle='#7187a3';ctx.fillText(String(v),10,Y(v)-7)});
- if(key==='macd'){const m=cachedInd('macd',()=>macdArr(c));const bw=Math.max(2,(w-82)/vis.length*.6);
+ if(key==='macd'){const m=cachedInd('macd',()=>macdArr(c));const bw=Math.max(2,(w-82)/Math.max(S.view.count,vis.length)*.6);
   vis.forEach((x,i)=>{const v=m.hist[x.idx];if(v==null)return;
    ctx.fillStyle=v>=0?'rgba(32,201,151,.55)':'rgba(255,100,124,.55)';
    ctx.fillRect(X(i)-bw/2,Math.min(Y(0),Y(v)),bw,Math.max(1,Math.abs(Y(v)-Y(0))))})}
@@ -1067,6 +1073,7 @@ function initEvents(){
  $('retryTop').onclick=$('retryChart').onclick=()=>loadMarket(S.symbol,S.tf);
  $('language').onchange=applyLanguage;
  $('fitChart').onclick=()=>{S.view={count:90,end:null};drawChart()};
+ $('liveChart').onclick=()=>{S.view.end=null;drawChart()};
  $('fullScreen').onclick=async()=>{try{
    if(document.fullscreenElement)await document.exitFullscreen();
    else await $('chartCard').requestFullscreen();
@@ -1119,7 +1126,7 @@ function initEvents(){
  const cv=$('chart');let drag=null,pinch=null,drawDrag=null;
  cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catch(err){}
   const p=chartPoint(e);
-  drag={...p,count:S.view.count,end:S.view.end??S.candles.length,moved:false};
+  drag={...p,count:S.view.count,end:viewEndRaw(),moved:false};
   if(!chartGeom)return;
   if(S.mark){const pt=snapPoint(p.x,p.y);
    drawDrag={kind:'tool',start:p,hadPending:!!S.pending,moved:false};
@@ -1149,8 +1156,9 @@ function initEvents(){
     if(o.p2)drawDrag.d.p2={time:o.p2.time+dt,price:o.p2.price+dp};
     requestDraw();return}}
   if(drag){const dx=p.x-drag.x;if(Math.abs(dx)>6)drag.moved=true;
-   if(drag.moved&&!S.mark){const per=chartGeom.pw/S.view.count;
-    S.view.end=Math.max(S.view.count,Math.min(S.candles.length,Math.round(drag.end-dx/per)));requestDraw();return}}
+   if(drag.moved&&!S.mark){const per=chartGeom.pw/chartGeom.slots;
+    S.view.end=Math.max(S.view.count,Math.min(S.candles.length+maxFutureBars(),Math.round(drag.end-dx/per)));
+    requestDraw();return}}
   if(S.mark&&S.pending){S.preview=snapPoint(p.x,p.y);requestDraw()}
   const vi=Math.max(0,Math.min(chartGeom.vis.length-1,chartGeom.indexAtX(p.x)));
   const cd=chartGeom.vis[vi];if(!cd)return;
@@ -1234,18 +1242,18 @@ function applyLivePrice(price){
   S.candles.push({time:start,open:last.close,high:Math.max(last.close,price),
    low:Math.min(last.close,price),close:price,volume:0});
   if(S.candles.length>600)S.candles=S.candles.slice(-600);
-  if(S.view.end!=null&&S.view.end>=S.candles.length-1)S.view.end=null}
+  }
  else if(now>=last.time){last.close=price;last.high=Math.max(last.high,price);last.low=Math.min(last.low,price)}
  else return;
  S.analysis=analyze(S.candles);renderAnalysis();requestDraw()}
 async function refreshCandlesSilent(){
  if(document.hidden||!S.candles.length)return;
- const sym=S.symbol,tf=S.tf,oldLen=S.candles.length,wasLive=S.view.end==null||S.view.end>=oldLen;
+ const sym=S.symbol,tf=S.tf,oldLen=S.candles.length,wasLive=S.view.end==null;
  try{const r=await getCandles(sym,tf,500);
   if(sym!==S.symbol||tf!==S.tf)return;
   S.candles=cleanCandles([...S.candles,...r.candles]).slice(-600);S.source=r.source;
   if(wasLive)S.view.end=null;
-  else S.view.end=Math.min(S.candles.length,S.view.end+(S.candles.length-oldLen));
+  else if(S.view.end!=null)S.view.end=Math.min(S.candles.length+maxFutureBars(),S.view.end+(S.candles.length-oldLen));
   S.analysis=analyze(S.candles);renderAnalysis();requestDraw();loadTrap()}
  catch(e){/* keep showing last good candles */}}
 buildControls();initEvents();renderTrapHistory();updatePosition();
