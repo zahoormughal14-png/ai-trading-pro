@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<!-- AI Trading Pro version v2026.12.22-space -->
+<!-- AI Trading Pro version v2026.12.22-side -->
 <title>AI Trading Pro — Professional Market Workstation</title>
 <meta name="description" content="Educational crypto dashboard: SMC, liquidity, trap detection, indicators and Long/Short position boxes. No trade execution.">
 <style>
@@ -61,22 +61,38 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 :fullscreen .chart-card{height:100%;display:flex;flex-direction:column}:fullscreen #chartWrap{flex:1;height:auto}
 @media(min-width:1281px){.wrap{max-width:1780px}.layout{grid-template-columns:300px minmax(0,1fr) 300px;gap:14px}#chartWrap{height:min(72vh,760px)}}
 @media(max-width:1280px) and (min-width:1101px){.layout{grid-template-columns:205px minmax(0,1fr) 205px;gap:9px}.h1-grid{grid-template-columns:1fr 1fr}.tool{font-size:12px;padding:8px}.tf-grid{grid-template-columns:repeat(3,1fr)}#chartWrap{height:min(62vh,620px);min-height:360px}.stats .stat strong{font-size:17px}}
-@media(max-width:1100px){html,body{overflow-x:hidden}.wrap{padding:9px;width:100%;display:flex;flex-wrap:wrap;column-gap:12px}
+@media(max-width:1100px){html,body{overflow-x:hidden}.wrap{padding:9px;width:100%;display:flex;flex-wrap:wrap;column-gap:6px;align-items:stretch}
 .wrap>*{order:20;min-width:0;width:100%}.wrap>header{order:0}.wrap>.stats{order:1}.wrap>.market-strip{order:2}
-.layout{display:contents}.chart-area{order:3;width:100%;min-width:0;margin-bottom:12px}
-.left-controls{order:4;width:calc(50% - 6px);max-height:460px;overflow-y:auto;position:static;align-self:start;scrollbar-width:thin}
-.right-controls{order:4;width:calc(50% - 6px);max-height:460px;overflow-y:auto;position:static;align-self:start;scrollbar-width:thin}
-.left-controls>.panel,.right-controls>.panel{width:100%;margin:0 0 12px!important;padding:10px}
+.layout{display:contents}.chart-area{display:contents}
+.left-controls{order:3;width:68px;flex:0 0 68px;max-height:none;overflow-y:auto;overflow-x:hidden;position:static;align-self:stretch;scrollbar-width:thin}
+#chartCard{order:4;flex:1 1 0;min-width:0;width:auto}
+.right-controls{order:5;width:82px;flex:0 0 82px;max-height:none;overflow-y:auto;overflow-x:hidden;position:static;align-self:stretch;scrollbar-width:thin}
+#multiSection{order:6;width:100%;margin-top:12px}
+#trapSection{order:6;width:100%;margin-top:12px}
+.left-controls>.panel,.right-controls>.panel{width:100%;margin:0 0 8px!important;padding:6px 4px}
 .left-controls .grid2,.right-controls .grid2{grid-template-columns:1fr;gap:0}
-.tool{font-size:12px;padding:6px 2px;overflow-wrap:normal;min-height:40px}
-.chart-area>#trapSection{margin-top:12px}.wrap>#voiceSection{order:6;margin-top:0}.analysis{display:contents}.analysis>.panel{width:100%;margin-bottom:12px}
-#positionPanel{order:7}#smartPanel{order:8}#levelsPanel{order:9}#checklistPanel{order:10}
-.wrap>#h1Section{order:11;margin-bottom:12px}
-.wrap>#learnSection{order:12}.wrap>#disclaimerSection{order:13}.wrap>footer{order:14}
+.left-controls .note,.right-controls .note{display:none}
+.side-label{font-size:10px;line-height:1.35;margin:2px 0 6px}
+.panel h3{font-size:12px;line-height:1.4}
+.collapse-head{min-height:36px}
+.left-controls select,.left-controls input,.right-controls select,.right-controls input{font-size:12px;padding:6px 3px;min-height:38px}
+.left-controls .btn,.right-controls .btn{font-size:11px;padding:6px 3px;min-height:38px}
+.left-controls label.field{font-size:10px}
+.tool{font-size:11px;padding:6px 2px;overflow-wrap:normal;min-height:38px;gap:3px}
+.tool .tick{font-size:12px}
+.chart-head{padding:10px 8px 6px;gap:6px}.tf-row{padding:0 8px 8px}.toolbar{padding:0 8px 10px;gap:5px}
+.toolbar .btn{min-height:38px;padding:6px 7px;font-size:12px}
+#chartScoreChip{font-size:13px;padding:6px 10px;left:6px;top:6px}
+.legend{padding:8px;gap:8px;font-size:11px}
+.wrap>#voiceSection{order:7;margin-top:12px}.analysis{display:contents}.analysis>.panel{width:100%;margin-bottom:12px}
+#positionPanel{order:8}#smartPanel{order:9}#levelsPanel{order:10}#checklistPanel{order:11}
+.wrap>#h1Section{order:12;margin-bottom:12px}
+.wrap>#learnSection{order:13}.wrap>#disclaimerSection{order:14}.wrap>footer{order:15}
 .tf-grid{grid-template-columns:repeat(3,1fr)}
 .stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:1/-1}
-#chartWrap{height:min(58vh,560px);min-height:340px}.price{font-size:25px}.symbol{font-size:20px}.multi-grid,.h1-grid{grid-template-columns:1fr}
-.btn,select,input{min-height:48px}.tool{min-height:40px}.toolbar .btn{flex:1 1 auto}.head-actions{width:100%}.head-actions>*{flex:1}}
+#chartWrap{height:min(54vh,560px);min-height:330px}.price{font-size:21px}.symbol{font-size:17px}.multi-grid,.h1-grid{grid-template-columns:1fr}
+.btn,select,input{min-height:48px}.toolbar .btn{flex:1 1 auto}.head-actions{width:100%}.head-actions>*{flex:1}}
+@media(max-width:1100px) and (min-width:701px){.left-controls{width:150px;flex-basis:150px}.right-controls{width:170px;flex-basis:170px}.wrap{column-gap:10px}.tool{font-size:12px}.left-controls .note,.right-controls .note{display:block}.price{font-size:25px}.symbol{font-size:20px}}
 .swatches{display:flex;gap:7px;flex-wrap:wrap;margin:9px 0}.swatch{width:34px;height:34px;min-height:34px;border-radius:9px;border:2px solid #33506f;padding:0}.swatch.active{border-color:#fff;box-shadow:0 0 0 2px #55b8ff}
 .mark-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}.mark-actions .btn{min-height:42px;padding:8px 6px;font-size:13px}
 .voice-top{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:10px 0}
@@ -237,7 +253,7 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 <p class="note" id="learnA" data-ur="یہ آف لائن تعلیمی جواب ہے، لائیو ٹریڈ کا مشورہ نہیں۔" data-en="Offline educational answers only, not live trade advice.">یہ آف لائن تعلیمی جواب ہے، لائیو ٹریڈ کا مشورہ نہیں۔</p></section>
 <section class="card section disclaimer" id="disclaimerSection"><strong data-ur="ضروری بات:" data-en="Important:">ضروری بات:</strong>
 <span data-ur="یہ ویب سائٹ صرف تعلیم کے لیے ہے۔ سگنل، ٹریپ، SMC اور Liquidity اندازے ہیں، منافع کی ضمانت نہیں۔ یہ آپ کے اکاؤنٹ سے نہیں جُڑتی اور خود ٹریڈ نہیں کرتی۔ زیادہ لیوریج سے پورا سرمایہ ختم ہو سکتا ہے۔" data-en="Education only. Signals, traps, SMC and liquidity are estimates, not a profit guarantee. No account connection or trade execution. High leverage can wipe out capital.">یہ ویب سائٹ صرف تعلیم کے لیے ہے۔ سگنل، ٹریپ، SMC اور Liquidity اندازے ہیں، منافع کی ضمانت نہیں۔ یہ آپ کے اکاؤنٹ سے نہیں جُڑتی اور خود ٹریڈ نہیں کرتی۔ زیادہ لیوریج سے پورا سرمایہ ختم ہو سکتا ہے۔</span></section>
-<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.22-space</small></footer>
+<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.22-side</small></footer>
 </div>
 <script>
 'use strict';
