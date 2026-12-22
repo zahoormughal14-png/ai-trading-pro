@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<!-- AI Trading Pro version v2026.12.22-markets1 -->
+<!-- AI Trading Pro version v2026.12.22-markets2 -->
 <title>AI Trading Pro — Professional Market Workstation</title>
 <meta name="description" content="Educational crypto dashboard: SMC, liquidity, trap detection, indicators and Long/Short position boxes. No trade execution.">
 <style>
@@ -97,7 +97,7 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 .wrap>#voiceSection{order:7;margin-top:12px}.analysis{display:contents}.analysis>.panel{width:100%;margin-bottom:12px}
 #positionPanel{order:8}#smartPanel{order:9}#levelsPanel{order:10}#checklistPanel{order:11}
 .wrap>#h1Section{order:12;margin-bottom:12px}
-.wrap>#learnSection{order:13}.wrap>#disclaimerSection{order:14}.wrap>footer{order:15}
+.wrap>#disclaimerSection{order:14}.wrap>footer{order:15}
 .tf-grid{grid-template-columns:repeat(3,1fr)}
 .stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:1/-1}
 #chartWrap{height:min(54vh,560px);min-height:330px}.price{font-size:21px}.symbol{font-size:17px}.multi-grid,.h1-grid{grid-template-columns:1fr}
@@ -252,13 +252,9 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 <button class="btn" id="voiceSend" data-ur="بھیجیں" data-en="Send">بھیجیں</button></div>
 <p class="note" id="voiceMode"></p>
 </section>
-<section class="card section" id="learnSection"><h3 data-ur="SMC سیکھیں — سوال پوچھیں" data-en="Learn SMC — ask a question">SMC سیکھیں — سوال پوچھیں</h3>
-<div class="row"><input id="learnQ" class="grow" placeholder="FVG کیا ہے؟ / What is liquidity?">
-<button class="btn" id="learnBtn" data-ur="جواب" data-en="Answer">جواب</button></div>
-<p class="note" id="learnA" data-ur="یہ آف لائن تعلیمی جواب ہے، لائیو ٹریڈ کا مشورہ نہیں۔" data-en="Offline educational answers only, not live trade advice.">یہ آف لائن تعلیمی جواب ہے، لائیو ٹریڈ کا مشورہ نہیں۔</p></section>
 <section class="card section disclaimer" id="disclaimerSection"><strong data-ur="ضروری بات:" data-en="Important:">ضروری بات:</strong>
 <span data-ur="یہ ویب سائٹ صرف تعلیم کے لیے ہے۔ سگنل، ٹریپ، SMC اور Liquidity اندازے ہیں، منافع کی ضمانت نہیں۔ یہ آپ کے اکاؤنٹ سے نہیں جُڑتی اور خود ٹریڈ نہیں کرتی۔ زیادہ لیوریج سے پورا سرمایہ ختم ہو سکتا ہے۔" data-en="Education only. Signals, traps, SMC and liquidity are estimates, not a profit guarantee. No account connection or trade execution. High leverage can wipe out capital.">یہ ویب سائٹ صرف تعلیم کے لیے ہے۔ سگنل، ٹریپ، SMC اور Liquidity اندازے ہیں، منافع کی ضمانت نہیں۔ یہ آپ کے اکاؤنٹ سے نہیں جُڑتی اور خود ٹریڈ نہیں کرتی۔ زیادہ لیوریج سے پورا سرمایہ ختم ہو سکتا ہے۔</span></section>
-<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.22-markets1</small></footer>
+<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.22-markets2</small></footer>
 </div>
 <script>
 'use strict';
@@ -1495,15 +1491,6 @@ function initEvents(){
   a.download=S.symbol+'-'+S.tf+'.csv';a.click();URL.revokeObjectURL(a.href)};
  document.querySelectorAll('[data-collapse]').forEach(b=>b.onclick=()=>{
   const el=$(b.dataset.collapse);el.style.display=el.style.display==='none'?'block':'none'});
- $('learnBtn').onclick=()=>{
-  const q=$('learnQ').value.toLowerCase();let ans;
-  if(q.includes('fvg')||q.includes('gap'))ans=t('FVG قیمت کی تیز حرکت سے بننے والا خلا ہے۔ قیمت اکثر اسے بھرنے واپس آ سکتی ہے، مگر ہمیشہ نہیں۔','FVG is a gap left by fast price movement. Price may return to fill it, but not always.');
-  else if(q.includes('liquidity')||q.includes('لیکویڈ'))ans=t('Liquidity وہ جگہ ہے جہاں بہت سے Stop Loss ہو سکتے ہیں، مثلاً پرانی اونچائی/نیچائی کے باہر۔','Liquidity is where many stop losses may sit, e.g. beyond old highs/lows.');
-  else if(q.includes('trap')||q.includes('ٹریپ'))ans=t('ٹریپ میں قیمت لیول کے باہر جا کر لوگوں کو پھنساتی ہے اور پھر واپس اندر آ جاتی ہے۔ کینڈل بند ہونے کی تصدیق ضروری ہے۔','In a trap, price moves beyond a level, traps traders, then returns inside. Candle-close confirmation matters.');
-  else if(q.includes('order block')||q.includes('ob'))ans=t('Order Block بڑی حرکت سے پہلے کی آخری مخالف کینڈل کا علاقہ ہے۔ یہ اندازہ ہے، یقینی نہیں۔','An order block is the last opposing candle area before a strong move. It is an estimate, not certainty.');
-  else if(q.includes('rsi'))ans=t('RSI رفتار ناپتا ہے۔ 70 سے اوپر زیادہ خریداری اور 30 سے نیچے زیادہ فروخت کی نشانی ہو سکتی ہے۔','RSI measures momentum. Above 70 may be overbought, below 30 oversold.');
-  else ans=t('FVG، Liquidity، Trap، Order Block یا RSI کے بارے میں پوچھیں۔','Ask about FVG, Liquidity, Trap, Order Block or RSI.');
-  $('learnA').textContent=ans};
  // chart pan / zoom / marking (touch-first: tap-tap or drag)
  const cv=$('chart');let drag=null,pinch=null,drawDrag=null;
  cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catch(err){}
