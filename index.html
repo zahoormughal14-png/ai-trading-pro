@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<!-- AI Trading Pro version v2026.12.22-score2 -->
+<!-- AI Trading Pro version v2026.12.22-space -->
 <title>AI Trading Pro — Professional Market Workstation</title>
 <meta name="description" content="Educational crypto dashboard: SMC, liquidity, trap detection, indicators and Long/Short position boxes. No trade execution.">
 <style>
@@ -26,7 +26,7 @@ select,input{background:#0a1626;color:var(--text);border:1px solid var(--line);b
 .market-strip{display:flex;gap:9px;overflow-x:auto;padding:2px 1px 12px}
 .market-card{flex:0 0 154px;text-align:left;background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:14px;padding:11px;min-height:76px}
 .market-card.active{border-color:var(--blue);background:#14365a}.market-card b,.market-card span{display:block}.market-card span{color:var(--muted);margin-top:4px}
-.layout{display:grid;grid-template-columns:280px minmax(0,1fr) 280px;gap:12px;align-items:start}.left-controls,.right-controls{max-height:calc(100vh - 24px);overflow-y:auto;position:sticky;top:12px;min-width:0;scrollbar-width:thin}.left-controls>.panel,.right-controls>.panel{margin-bottom:12px}.side-label{color:var(--muted);font-size:12px;font-weight:900;margin:2px 2px 8px}.analysis{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.analysis>.panel{margin:0}
+.layout{display:grid;grid-template-columns:280px minmax(0,1fr) 280px;gap:12px;align-items:start}.left-controls,.right-controls{max-height:min(820px,calc(100vh - 24px));overflow-y:auto;position:sticky;top:12px;min-width:0;scrollbar-width:thin}.left-controls>.panel,.right-controls>.panel{margin-bottom:12px}.side-label{color:var(--muted);font-size:12px;font-weight:900;margin:2px 2px 8px}.analysis{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.analysis>.panel{margin:0}
 .panel h3{margin:2px 0 11px}.panel h4{margin:18px 0 8px;color:var(--muted);font-size:12px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .tool-list{display:flex;flex-direction:column}
@@ -53,23 +53,23 @@ select,input{background:#0a1626;color:var(--text);border:1px solid var(--line);b
 .position-visual{border-radius:12px;overflow:hidden;border:1px solid var(--line);margin:10px 0;text-align:center;font-weight:900}
 .position-visual div{padding:11px}.position-visual.waiting{opacity:.55;border-style:dashed}.pos-mode-note{font-weight:800}.zone-stop{background:#ff647c33;color:#ffb3c0}.zone-entry{background:#55b8ff2b;color:#bfe5ff}.zone-target{background:#20c99730;color:#9bf0d4}
 label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;margin:9px 0 5px}label.field input{width:100%;margin-top:5px;font-size:16px}
-.section{margin-top:12px}.multi-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.section{margin-top:12px}.chart-area>#trapSection{margin-top:12px}.multi-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .mini{border:1px solid var(--line);border-radius:13px;overflow:hidden;background:#0a1422}.mini h4{margin:0;padding:10px 12px;background:var(--panel2);font-size:13px}.mini canvas{width:100%;height:240px;display:block}
 .h1-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.h1-grid .card{min-height:0}.h1-grid h4{margin:0 0 8px;color:var(--muted);font-size:12px}.h1-grid strong{font-size:18px;overflow-wrap:anywhere}
 .disclaimer{border-color:#6b5320;background:#211a0d;color:#f5dfae;line-height:1.75}footer{color:var(--muted);text-align:center;padding:22px 10px;font-size:13px;line-height:1.7}
 .collapse-head{width:100%;display:flex;justify-content:space-between;align-items:center;background:none;border:0;color:var(--text);padding:0;min-height:46px;text-align:left}.collapse-head h3{margin:0}
 :fullscreen .chart-card{height:100%;display:flex;flex-direction:column}:fullscreen #chartWrap{flex:1;height:auto}
 @media(min-width:1281px){.wrap{max-width:1780px}.layout{grid-template-columns:300px minmax(0,1fr) 300px;gap:14px}#chartWrap{height:min(72vh,760px)}}
-@media(max-width:1280px) and (min-width:900px){.layout{grid-template-columns:205px minmax(0,1fr) 205px;gap:9px}.h1-grid{grid-template-columns:1fr 1fr}.tool{font-size:12px;padding:8px}.tf-grid{grid-template-columns:repeat(3,1fr)}#chartWrap{height:min(62vh,620px);min-height:360px}.stats .stat strong{font-size:17px}}
-@media(max-width:899px){html,body{overflow-x:hidden}.wrap{padding:9px;width:100%;display:flex;flex-wrap:wrap;column-gap:12px}
+@media(max-width:1280px) and (min-width:1101px){.layout{grid-template-columns:205px minmax(0,1fr) 205px;gap:9px}.h1-grid{grid-template-columns:1fr 1fr}.tool{font-size:12px;padding:8px}.tf-grid{grid-template-columns:repeat(3,1fr)}#chartWrap{height:min(62vh,620px);min-height:360px}.stats .stat strong{font-size:17px}}
+@media(max-width:1100px){html,body{overflow-x:hidden}.wrap{padding:9px;width:100%;display:flex;flex-wrap:wrap;column-gap:12px}
 .wrap>*{order:20;min-width:0;width:100%}.wrap>header{order:0}.wrap>.stats{order:1}.wrap>.market-strip{order:2}
 .layout{display:contents}.chart-area{order:3;width:100%;min-width:0;margin-bottom:12px}
-.left-controls{order:4;width:calc(50% - 6px);max-height:none;overflow:visible;position:static}
-.right-controls{order:4;width:calc(50% - 6px);max-height:none;overflow:visible;position:static}
+.left-controls{order:4;width:calc(50% - 6px);max-height:460px;overflow-y:auto;position:static;align-self:start;scrollbar-width:thin}
+.right-controls{order:4;width:calc(50% - 6px);max-height:460px;overflow-y:auto;position:static;align-self:start;scrollbar-width:thin}
 .left-controls>.panel,.right-controls>.panel{width:100%;margin:0 0 12px!important;padding:10px}
 .left-controls .grid2,.right-controls .grid2{grid-template-columns:1fr;gap:0}
 .tool{font-size:12px;padding:6px 2px;overflow-wrap:normal;min-height:40px}
-.wrap>#trapSection{order:5;margin-top:0}.wrap>#voiceSection{order:6;margin-top:0}.analysis{display:contents}.analysis>.panel{width:100%;margin-bottom:12px}
+.chart-area>#trapSection{margin-top:12px}.wrap>#voiceSection{order:6;margin-top:0}.analysis{display:contents}.analysis>.panel{width:100%;margin-bottom:12px}
 #positionPanel{order:7}#smartPanel{order:8}#levelsPanel{order:9}#checklistPanel{order:10}
 .wrap>#h1Section{order:11;margin-bottom:12px}
 .wrap>#learnSection{order:12}.wrap>#disclaimerSection{order:13}.wrap>footer{order:14}
@@ -161,14 +161,6 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 <div class="row" style="justify-content:space-between"><h3 style="margin:0" data-ur="ملٹی چارٹ" data-en="Multi-chart">ملٹی چارٹ</h3>
 <button class="btn" id="closeMulti" data-ur="بند کریں" data-en="Close">بند کریں</button></div>
 <p class="note" id="multiNote">—</p><div class="multi-grid" id="multiGrid"></div></section>
-</section>
-<aside class="right-controls" aria-label="دائیں اِنڈیکیٹرز">
-<div class="side-label" data-ur="دائیں اِنڈیکیٹرز ➡" data-en="Right indicators ➡">دائیں اِنڈیکیٹرز ➡</div>
-<section class="card panel" id="indicatorsPanel"><button class="collapse-head" data-collapse="indBody"><h3 data-ur="اِنڈیکیٹرز" data-en="Indicators">اِنڈیکیٹرز</h3><span>▾</span></button>
-<div id="indBody"><div class="tool-list" id="indicators"></div>
-<p class="note" data-ur="نام پر ٹک کریں تو پوری لائن سبز ہو جائے گی اور انڈیکیٹر آن ہوگا۔ دوبارہ ٹک کریں تو آف ہو جائے گا۔" data-en="Tap a name and the whole row turns green = on. Tap again to turn it off.">نام پر ٹک کریں تو پوری لائن سبز ہو جائے گی اور انڈیکیٹر آن ہوگا۔ دوبارہ ٹک کریں تو آف ہو جائے گا۔</p></div></section>
-</aside>
-</main>
 <section class="card section" id="trapSection" style="border-color:#7a5a1d">
 <div class="row" style="justify-content:space-between"><h2 style="margin:4px 0" data-ur="🪤 ٹریپ سگنل سسٹم · BTC 15m" data-en="🪤 Trap Signal System · BTC 15m">🪤 ٹریپ سگنل سسٹم · BTC 15m</h2>
 <button class="btn" id="trapRefresh" data-ur="ابھی چیک کریں" data-en="Check now">ابھی چیک کریں</button></div>
@@ -188,6 +180,14 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 <h4 style="color:var(--muted)" data-ur="سگنلز کا ریکارڈ" data-en="Signal history">سگنلز کا ریکارڈ</h4>
 <div id="trapHistory"><p class="note">ابھی کوئی تصدیق شدہ ممکنہ ٹریپ ریکارڈ نہیں ہوا۔</p></div>
 </section>
+</section>
+<aside class="right-controls" aria-label="دائیں اِنڈیکیٹرز">
+<div class="side-label" data-ur="دائیں اِنڈیکیٹرز ➡" data-en="Right indicators ➡">دائیں اِنڈیکیٹرز ➡</div>
+<section class="card panel" id="indicatorsPanel"><button class="collapse-head" data-collapse="indBody"><h3 data-ur="اِنڈیکیٹرز" data-en="Indicators">اِنڈیکیٹرز</h3><span>▾</span></button>
+<div id="indBody"><div class="tool-list" id="indicators"></div>
+<p class="note" data-ur="نام پر ٹک کریں تو پوری لائن سبز ہو جائے گی اور انڈیکیٹر آن ہوگا۔ دوبارہ ٹک کریں تو آف ہو جائے گا۔" data-en="Tap a name and the whole row turns green = on. Tap again to turn it off.">نام پر ٹک کریں تو پوری لائن سبز ہو جائے گی اور انڈیکیٹر آن ہوگا۔ دوبارہ ٹک کریں تو آف ہو جائے گا۔</p></div></section>
+</aside>
+</main>
 <section class="card section" id="voiceSection" style="border-color:#1d6b55">
 <div class="row" style="justify-content:space-between"><h2 style="margin:4px 0" data-ur="🎙 وائس اسسٹنٹ" data-en="🎙 Voice Assistant">🎙 وائس اسسٹنٹ</h2>
 <div class="row"><button class="btn active" id="voiceLangUr">اردو</button><button class="btn" id="voiceLangEn">English</button></div></div>
@@ -237,7 +237,7 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 <p class="note" id="learnA" data-ur="یہ آف لائن تعلیمی جواب ہے، لائیو ٹریڈ کا مشورہ نہیں۔" data-en="Offline educational answers only, not live trade advice.">یہ آف لائن تعلیمی جواب ہے، لائیو ٹریڈ کا مشورہ نہیں۔</p></section>
 <section class="card section disclaimer" id="disclaimerSection"><strong data-ur="ضروری بات:" data-en="Important:">ضروری بات:</strong>
 <span data-ur="یہ ویب سائٹ صرف تعلیم کے لیے ہے۔ سگنل، ٹریپ، SMC اور Liquidity اندازے ہیں، منافع کی ضمانت نہیں۔ یہ آپ کے اکاؤنٹ سے نہیں جُڑتی اور خود ٹریڈ نہیں کرتی۔ زیادہ لیوریج سے پورا سرمایہ ختم ہو سکتا ہے۔" data-en="Education only. Signals, traps, SMC and liquidity are estimates, not a profit guarantee. No account connection or trade execution. High leverage can wipe out capital.">یہ ویب سائٹ صرف تعلیم کے لیے ہے۔ سگنل، ٹریپ، SMC اور Liquidity اندازے ہیں، منافع کی ضمانت نہیں۔ یہ آپ کے اکاؤنٹ سے نہیں جُڑتی اور خود ٹریڈ نہیں کرتی۔ زیادہ لیوریج سے پورا سرمایہ ختم ہو سکتا ہے۔</span></section>
-<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.22-score2</small></footer>
+<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.22-space</small></footer>
 </div>
 <script>
 'use strict';
