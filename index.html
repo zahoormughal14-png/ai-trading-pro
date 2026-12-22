@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<!-- AI Trading Pro version v2026.12.22-fix -->
+<!-- AI Trading Pro version v2026.12.22-hide -->
 <title>AI Trading Pro — Professional Market Workstation</title>
 <meta name="description" content="Educational crypto dashboard: SMC, liquidity, trap detection, indicators and Long/Short position boxes. No trade execution.">
 <style>
@@ -146,7 +146,7 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 <div class="card stat"><label>24H HIGH</label><strong id="statHigh">—</strong><small>USDT</small></div>
 <div class="card stat"><label>24H LOW</label><strong id="statLow">—</strong><small>USDT</small></div>
 <div class="card stat"><label>24H VOLUME</label><strong id="statVol">—</strong><small id="statVolUnit">—</small></div>
-<div class="card stat"><label data-ur="ڈیٹا سورس" data-en="DATA SOURCE">ڈیٹا سورس</label><strong id="statSource" style="font-size:20px">—</strong><small id="statUpdated">—</small></div>
+<div class="card stat" style="display:none"><label data-ur="ڈیٹا سورس" data-en="DATA SOURCE">ڈیٹا سورس</label><strong id="statSource" style="font-size:20px">—</strong><small id="statUpdated">—</small></div>
 </section>
 <div id="marketStrip" class="market-strip"></div>
 <main class="layout">
@@ -215,7 +215,7 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 <div class="card"><h4 data-ur="Liquidity لیول" data-en="Liquidity level">Liquidity لیول</h4><strong id="trapLevel">—</strong><p class="note" id="trapLevelNote">—</p></div>
 <div class="card"><h4>Sweep</h4><strong id="trapSweep">—</strong><p class="note" id="trapSweepNote">—</p></div>
 <div class="card"><h4 data-ur="تصدیق" data-en="Confirmation">تصدیق</h4><strong id="trapConfirm">—</strong><p class="note" id="trapTime">—</p></div>
-<div class="card"><h4 data-ur="ڈیٹا سورس" data-en="Data source">ڈیٹا سورس</h4><strong id="trapSource">—</strong><p class="note" data-ur="زیادہ سے زیادہ 5x لیوریج · فی ٹریڈ 1% رسک" data-en="Max 5x leverage · 1% risk per trade">زیادہ سے زیادہ 5x لیوریج · فی ٹریڈ 1% رسک</p></div>
+<div class="card"><h4 style="display:none" data-ur="ڈیٹا سورس" data-en="Data source">ڈیٹا سورس</h4><strong id="trapSource" style="display:none">—</strong><p class="note" data-ur="زیادہ سے زیادہ 5x لیوریج · فی ٹریڈ 1% رسک" data-en="Max 5x leverage · 1% risk per trade">زیادہ سے زیادہ 5x لیوریج · فی ٹریڈ 1% رسک</p></div>
 </div>
 <ul class="check" id="trapCheck"></ul>
 <div class="row"><button class="btn" id="trapUseBox" data-ur="اس سگنل کا باکس چارٹ پر لگائیں" data-en="Draw this signal box on chart">اس سگنل کا باکس چارٹ پر لگائیں</button>
@@ -1206,7 +1206,7 @@ async function loadMarket(symbol,tf){
    high:Math.max(...S.candles.slice(-96).map(x=>x.high)),low:Math.min(...S.candles.slice(-96).map(x=>x.low)),
    volume:S.candles.slice(-96).reduce((a,x)=>a+x.volume,0)};
   S.view={count:90,end:null};S.analysis=analyze(S.candles);loadDrawings();
-  showChartMsg(false);setStatus('live','● LIVE · '+S.source);
+  showChartMsg(false);setStatus('live','● LIVE');
   renderTicker();renderAnalysis();
   if(S.symbol!=='BTCUSDT'&&S.posSource!=='manual')buildWatchBox(S.side);
   else{updatePosition();drawChart()}
@@ -1251,7 +1251,7 @@ function applyLanguage(){
  if(window.paintAlertBtns)window.paintAlertBtns();
  refreshToolStates();if(S.candles.length){renderAnalysis();updatePosition();drawChart()}
  if(S.trap)renderTrap();
- setStatus(S.candles.length?'live':'loading',S.candles.length?'● LIVE · '+S.source:'● '+t('لوڈ ہو رہا ہے','Loading'))}
+ setStatus(S.candles.length?'live':'loading',S.candles.length?'● LIVE':'● '+t('لوڈ ہو رہا ہے','Loading'))}
 function saveLayout(){localStorage.setItem('atpLayout',JSON.stringify({symbol:S.symbol,tf:S.tf,side:S.side,
  smc:[...S.smc],inds:[...S.inds],pos:positionValues(),posMode:S.posMode,posSource:S.posSource,posTrapKey:S.posTrapKey,capital:S.capital,riskPct:S.riskPct,lang:S.lang}))}
 function restoreLayout(){try{const d=JSON.parse(localStorage.getItem('atpLayout')||'null');if(!d)return false;
@@ -1570,7 +1570,7 @@ async function voiceBuiltinAnswer(q){
  if(has('قیمت','price','btc','بٹ کوائن','bitcoin')){
   if(c.price==null)return vT('قیمت ابھی لوڈ ہو رہی ہے۔','Price is still loading.');
   return vT(c.symbol+' کی موجودہ قیمت '+fmt(c.price)+' USDT ہے۔ 24 گھنٹے میں تبدیلی '+pct(c.change24h)+'، اونچائی '+fmt(c.high24h)+' اور نیچائی '+fmt(c.low24h)+' ہے۔ ڈیٹا '+c.source+' سے آ رہا ہے۔',
-   c.symbol+' is at '+fmt(c.price)+' USDT. 24h change '+pct(c.change24h)+', high '+fmt(c.high24h)+', low '+fmt(c.low24h)+'. Data source: '+c.source+'.')}
+   c.symbol+' is at '+fmt(c.price)+' USDT. 24h change '+pct(c.change24h)+', high '+fmt(c.high24h)+', low '+fmt(c.low24h)+'.')}
  if(has('rsi','ema','رجحان','trend','bias','wait')){
   return vT('سمارٹ تجزیہ: رجحان '+(c.bias==='bull'?'ممکنہ اوپر':c.bias==='bear'?'ممکنہ نیچے':'WAIT، یعنی انتظار')+'۔ RSI '+(c.rsi==null?'—':c.rsi.toFixed(1))+'، EMA 20 '+fmt(c.ema20)+'، Structure '+(c.structure||'—')+'۔',
    'Smart analysis: bias '+(c.bias||'wait')+'. RSI '+(c.rsi==null?'—':c.rsi.toFixed(1))+', EMA 20 '+fmt(c.ema20)+', structure '+(c.structure||'—')+'.')}
