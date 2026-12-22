@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<!-- AI Trading Pro version v2026.12.22-hide -->
+<!-- AI Trading Pro version v2026.12.22-hide2 -->
 <title>AI Trading Pro — Professional Market Workstation</title>
 <meta name="description" content="Educational crypto dashboard: SMC, liquidity, trap detection, indicators and Long/Short position boxes. No trade execution.">
 <style>
@@ -146,7 +146,6 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 <div class="card stat"><label>24H HIGH</label><strong id="statHigh">—</strong><small>USDT</small></div>
 <div class="card stat"><label>24H LOW</label><strong id="statLow">—</strong><small>USDT</small></div>
 <div class="card stat"><label>24H VOLUME</label><strong id="statVol">—</strong><small id="statVolUnit">—</small></div>
-<div class="card stat" style="display:none"><label data-ur="ڈیٹا سورس" data-en="DATA SOURCE">ڈیٹا سورس</label><strong id="statSource" style="font-size:20px">—</strong><small id="statUpdated">—</small></div>
 </section>
 <div id="marketStrip" class="market-strip"></div>
 <main class="layout">
@@ -215,7 +214,7 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 <div class="card"><h4 data-ur="Liquidity لیول" data-en="Liquidity level">Liquidity لیول</h4><strong id="trapLevel">—</strong><p class="note" id="trapLevelNote">—</p></div>
 <div class="card"><h4>Sweep</h4><strong id="trapSweep">—</strong><p class="note" id="trapSweepNote">—</p></div>
 <div class="card"><h4 data-ur="تصدیق" data-en="Confirmation">تصدیق</h4><strong id="trapConfirm">—</strong><p class="note" id="trapTime">—</p></div>
-<div class="card"><h4 style="display:none" data-ur="ڈیٹا سورس" data-en="Data source">ڈیٹا سورس</h4><strong id="trapSource" style="display:none">—</strong><p class="note" data-ur="زیادہ سے زیادہ 5x لیوریج · فی ٹریڈ 1% رسک" data-en="Max 5x leverage · 1% risk per trade">زیادہ سے زیادہ 5x لیوریج · فی ٹریڈ 1% رسک</p></div>
+<div class="card"><p class="note" data-ur="زیادہ سے زیادہ 5x لیوریج · فی ٹریڈ 1% رسک" data-en="Max 5x leverage · 1% risk per trade">زیادہ سے زیادہ 5x لیوریج · فی ٹریڈ 1% رسک</p></div>
 </div>
 <ul class="check" id="trapCheck"></ul>
 <div class="row"><button class="btn" id="trapUseBox" data-ur="اس سگنل کا باکس چارٹ پر لگائیں" data-en="Draw this signal box on chart">اس سگنل کا باکس چارٹ پر لگائیں</button>
@@ -257,7 +256,7 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 <p class="note" id="learnA" data-ur="یہ آف لائن تعلیمی جواب ہے، لائیو ٹریڈ کا مشورہ نہیں۔" data-en="Offline educational answers only, not live trade advice.">یہ آف لائن تعلیمی جواب ہے، لائیو ٹریڈ کا مشورہ نہیں۔</p></section>
 <section class="card section disclaimer" id="disclaimerSection"><strong data-ur="ضروری بات:" data-en="Important:">ضروری بات:</strong>
 <span data-ur="یہ ویب سائٹ صرف تعلیم کے لیے ہے۔ سگنل، ٹریپ، SMC اور Liquidity اندازے ہیں، منافع کی ضمانت نہیں۔ یہ آپ کے اکاؤنٹ سے نہیں جُڑتی اور خود ٹریڈ نہیں کرتی۔ زیادہ لیوریج سے پورا سرمایہ ختم ہو سکتا ہے۔" data-en="Education only. Signals, traps, SMC and liquidity are estimates, not a profit guarantee. No account connection or trade execution. High leverage can wipe out capital.">یہ ویب سائٹ صرف تعلیم کے لیے ہے۔ سگنل، ٹریپ، SMC اور Liquidity اندازے ہیں، منافع کی ضمانت نہیں۔ یہ آپ کے اکاؤنٹ سے نہیں جُڑتی اور خود ٹریڈ نہیں کرتی۔ زیادہ لیوریج سے پورا سرمایہ ختم ہو سکتا ہے۔</span></section>
-<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.22-ai</small></footer>
+<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.22-hide2</small></footer>
 </div>
 <script>
 'use strict';
@@ -310,24 +309,24 @@ function cleanCandles(list){const map=new Map();
 async function getCandles(symbol,tf,limit=500){
  try{const d=await fetchJSON('https://data-api.binance.vision/api/v3/klines?symbol='+encodeURIComponent(symbol)+'&interval='+tf+'&limit='+limit);
   if(!Array.isArray(d)||!d.length)throw new Error('empty');
-  const cs=cleanCandles(d.map(k=>({time:k[0]/1000,open:+k[1],high:+k[2],low:+k[3],close:+k[4],volume:+k[5]})));if(!cs.length)throw new Error('empty');return{source:'Binance',candles:cs}}
+  const cs=cleanCandles(d.map(k=>({time:k[0]/1000,open:+k[1],high:+k[2],low:+k[3],close:+k[4],volume:+k[5]})));if(!cs.length)throw new Error('empty');return{source:'',candles:cs}}
  catch(e1){const d=await fetchJSON('https://www.okx.com/api/v5/market/candles?instId='+okxId(symbol)+'&bar='+(OKX_BAR[tf]||'15m')+'&limit='+Math.min(limit,300));
-  if(d.code!=='0'||!d.data?.length)throw new Error('OKX: '+(d.msg||'no data'));
-  const cs=cleanCandles(d.data.map(k=>({time:+k[0]/1000,open:+k[1],high:+k[2],low:+k[3],close:+k[4],volume:+k[5]})));if(!cs.length)throw new Error('OKX empty');return{source:'OKX',candles:cs}}}
+  if(d.code!=='0'||!d.data?.length)throw new Error(d.msg||'no data');
+  const cs=cleanCandles(d.data.map(k=>({time:+k[0]/1000,open:+k[1],high:+k[2],low:+k[3],close:+k[4],volume:+k[5]})));if(!cs.length)throw new Error('empty');return{source:'',candles:cs}}}
 async function getTicker(symbol){
  try{const d=await fetchJSON('https://data-api.binance.vision/api/v3/ticker/24hr?symbol='+encodeURIComponent(symbol));
-  return{source:'Binance',last:+d.lastPrice,change:+d.priceChangePercent,high:+d.highPrice,low:+d.lowPrice,volume:+d.volume}}
+  return{source:'',last:+d.lastPrice,change:+d.priceChangePercent,high:+d.highPrice,low:+d.lowPrice,volume:+d.volume}}
  catch(e){const d=await fetchJSON('https://www.okx.com/api/v5/market/ticker?instId='+okxId(symbol));
   if(d.code!=='0'||!d.data?.length)throw new Error('ticker unavailable');const x=d.data[0];
-  return{source:'OKX',last:+x.last,change:(+x.last/+x.open24h-1)*100,high:+x.high24h,low:+x.low24h,volume:+x.vol24h}}}
+  return{source:'',last:+x.last,change:(+x.last/+x.open24h-1)*100,high:+x.high24h,low:+x.low24h,volume:+x.vol24h}}}
 async function getMarketList(){
  try{const q=encodeURIComponent(JSON.stringify(POPULAR));
   const d=await fetchJSON('https://data-api.binance.vision/api/v3/ticker/24hr?symbols='+q);
-  return{source:'Binance',rows:d.map(x=>({symbol:x.symbol,last:+x.lastPrice,change:+x.priceChangePercent}))}}
+  return{source:'',rows:d.map(x=>({symbol:x.symbol,last:+x.lastPrice,change:+x.priceChangePercent}))}}
  catch(e){const d=await fetchJSON('https://www.okx.com/api/v5/market/tickers?instType=SPOT',12000);
   if(d.code!=='0')throw new Error('market list unavailable');
   const map=new Map(d.data.map(x=>[x.instId.replace('-',''),x]));
-  return{source:'OKX',rows:POPULAR.filter(s=>map.has(s)).map(s=>{const x=map.get(s);
+  return{source:'',rows:POPULAR.filter(s=>map.has(s)).map(s=>{const x=map.get(s);
    return{symbol:s,last:+x.last,change:(+x.last/+x.open24h-1)*100}})}}}
 /* ---- indicator maths ---- */
 const closes=c=>c.map(x=>x.close);
@@ -678,7 +677,6 @@ function renderTrap(){
  $('trapConfirm').textContent=tr.result?(tr.result==='tp'?t('TP لگ گیا · سگنل مکمل','TP hit · complete'):tr.result==='stop'?t('Stop Loss لگ گیا · سگنل ختم','Stop hit · over'):t('پرانا سگنل ختم','Expired')):tr.state==='wait'?t('تصدیق نہیں ہوئی','Not confirmed'):t('15m کینڈل بند · تصدیق','15m candle closed · confirmed');
  $('trapTime').textContent=tr.time?new Date(tr.time*1000).toLocaleString():
   t('چیک: ','Checked: ')+(tr.checkedAt?tr.checkedAt.toLocaleTimeString():'—');
- $('trapSource').textContent=tr.source||'—';
  const done=v=>v?'✅':'⬜';
  const confirmed=tr.state!=='wait';
  $('trapCheck').innerHTML=[
@@ -1139,7 +1137,7 @@ function renderAnalysis(){
  const a=S.analysis;if(!a)return;const last=a.last;
  $('pairName').textContent=S.symbol.replace('USDT',' / USDT');
  $('lastPrice').textContent=fmt(S.ticker?.last??last.close);
- $('priceMeta').textContent=S.source+' · '+S.tf.toUpperCase()+' · '+new Date().toLocaleTimeString();
+ $('priceMeta').textContent=S.tf.toUpperCase()+' · '+new Date().toLocaleTimeString();
  const badge=$('biasBadge'),big=$('biasBig');
  const biasText=a.bias==='bull'?t('ممکنہ اوپر کا رجحان','Possible bullish bias'):
   a.bias==='bear'?t('ممکنہ نیچے کا رجحان','Possible bearish bias'):t('انتظار کریں','Wait');
@@ -1179,14 +1177,12 @@ function renderTicker(){
  $('statChange').className=x.change>=0?'positive':'negative';
  $('statHigh').textContent=fmt(x.high);$('statLow').textContent=fmt(x.low);
  $('statVol').textContent=fmtInt(x.volume);$('statVolUnit').textContent=S.symbol.replace('USDT','');
- $('statSource').textContent=x.source;$('statUpdated').textContent=new Date().toLocaleTimeString();
  $('lastPrice').textContent=fmt(x.last);
- $('priceMeta').textContent=S.symbol.replace('USDT',' / USDT')+' · '+pct(x.change)+' · 24h · '+x.source+' · '+new Date().toLocaleTimeString()}
+ $('priceMeta').textContent=S.symbol.replace('USDT',' / USDT')+' · '+pct(x.change)+' · 24h · '+new Date().toLocaleTimeString()}
 async function renderMarketStrip(){
- try{const{rows,source}=await getMarketList();
+ try{const{rows}=await getMarketList();
   $('marketStrip').innerHTML=rows.map(r=>'<button class="market-card'+(r.symbol===S.symbol?' active':'')+'" data-symbol="'+r.symbol+'"><b>'+
-   r.symbol.replace('USDT',' / USDT')+'</b><span>'+fmt(r.last)+'</span><em class="'+(r.change>=0?'positive':'negative')+'">'+pct(r.change)+'</em></button>').join('')+
-   '<div class="note" style="align-self:center;flex:0 0 auto">'+source+'</div>';
+   r.symbol.replace('USDT',' / USDT')+'</b><span>'+fmt(r.last)+'</span><em class="'+(r.change>=0?'positive':'negative')+'">'+pct(r.change)+'</em></button>').join('');
   document.querySelectorAll('.market-card').forEach(b=>b.onclick=()=>loadMarket(b.dataset.symbol,S.tf))}
  catch(e){$('marketStrip').innerHTML='<div class="note">'+t('مارکیٹ لسٹ نہیں ملی۔ اوپر سے جوڑا منتخب کریں۔','Market list unavailable. Select a pair above.')+'</div>'}}
 async function loadMarket(symbol,tf){
@@ -1214,11 +1210,11 @@ async function loadMarket(symbol,tf){
  }catch(e){if(seq!==S.loadSeq)return;console.error(e);
   setStatus('error','● '+t('ڈیٹا نہیں ملا','Data unavailable'));
   showChartMsg(true,t('ڈیٹا لوڈ نہیں ہوا','Data failed to load'),
-   t('انٹرنیٹ چیک کرکے دوبارہ کوشش کریں۔ Binance اور OKX دونوں آزمائے گئے۔','Check internet and retry. Both Binance and OKX were tried.'),true)}}
+   t('انٹرنیٹ چیک کرکے دوبارہ کوشش کریں۔','Check internet and retry.'),true)}}
 async function loadH1(){
  if($('h1Status'))$('h1Status').textContent=t('1H ڈیٹا لوڈ ہو رہا ہے…','Loading 1H data…');
  try{const r=await getCandles(S.symbol,'1h',240);const a=analyze(r.candles.slice(0,-1));S.h1=a;
-  if($('h1Status'))$('h1Status').textContent=S.symbol+' · '+r.source+' · '+t('مکمل 1H کینڈلز','completed 1H candles')+' · '+new Date().toLocaleTimeString();
+  if($('h1Status'))$('h1Status').textContent=S.symbol+' · '+t('مکمل 1H کینڈلز','completed 1H candles')+' · '+new Date().toLocaleTimeString();
   const bias=a.bias==='bull'?t('ممکنہ اوپر','Possible bullish'):a.bias==='bear'?t('ممکنہ نیچے','Possible bearish'):'WAIT';
   const f=a.fvg.at(-1),o=a.ob.at(-1);
   const cards=[
@@ -1239,8 +1235,8 @@ async function showMulti(count){
  const results=await Promise.all(intervals.map(async tf=>{
   try{const r=await getCandles(S.symbol,tf,220);return{tf,candles:r.candles,source:r.source}}
   catch(e){return{tf,candles:[],source:'—'}}}));
- $('multiNote').textContent=S.symbol+' · '+results.map(r=>r.tf.toUpperCase()+' '+r.source).join(' · ');
- $('multiGrid').innerHTML=results.map((r,i)=>'<div class="mini"><h4>'+S.symbol+' · '+r.tf.toUpperCase()+' · '+r.source+'</h4><canvas id="mini'+i+'"></canvas></div>').join('');
+ $('multiNote').textContent=S.symbol+' · '+results.map(r=>r.tf.toUpperCase()).join(' · ');
+ $('multiGrid').innerHTML=results.map((r,i)=>'<div class="mini"><h4>'+S.symbol+' · '+r.tf.toUpperCase()+'</h4><canvas id="mini'+i+'"></canvas></div>').join('');
  requestAnimationFrame(()=>results.forEach((r,i)=>drawMini($('mini'+i),r.candles)));
  section.scrollIntoView({behavior:'smooth'})}
 function applyLanguage(){
@@ -1495,7 +1491,7 @@ const vT=(ur,en)=>voiceLang==='ur'?ur:en;
 function voiceContext(){
  const a=S.analysis,tr=S.trap,pv=(typeof positionValues==='function')?positionValues():{};
  const tk=S.ticker||{};
- return{symbol:S.symbol,timeframe:S.tf,source:S.source,
+ return{symbol:S.symbol,timeframe:S.tf,
   price:tk.last??S.candles.at(-1)?.close??null,change24h:tk.change??null,high24h:tk.high??null,low24h:tk.low??null,
   bias:a?a.bias:null,rsi:a?a.rsi:null,ema20:a?a.ema20:null,atr:a?a.atr:null,structure:a?a.structure:null,
   bsl:a?a.bsl:null,ssl:a?a.ssl:null,swingHigh:a?a.swingHigh:null,swingLow:a?a.swingLow:null,sweep:a?a.sweep:null,
@@ -1569,7 +1565,7 @@ async function voiceBuiltinAnswer(q){
    'Key levels: above, BSL liquidity '+fmt(c.bsl)+', swing high '+fmt(c.swingHigh)+'. Below, SSL liquidity '+fmt(c.ssl)+', swing low '+fmt(c.swingLow)+'. These are candle estimates, not visible orders.')}
  if(has('قیمت','price','btc','بٹ کوائن','bitcoin')){
   if(c.price==null)return vT('قیمت ابھی لوڈ ہو رہی ہے۔','Price is still loading.');
-  return vT(c.symbol+' کی موجودہ قیمت '+fmt(c.price)+' USDT ہے۔ 24 گھنٹے میں تبدیلی '+pct(c.change24h)+'، اونچائی '+fmt(c.high24h)+' اور نیچائی '+fmt(c.low24h)+' ہے۔ ڈیٹا '+c.source+' سے آ رہا ہے۔',
+  return vT(c.symbol+' کی موجودہ قیمت '+fmt(c.price)+' USDT ہے۔ 24 گھنٹے میں تبدیلی '+pct(c.change24h)+'، اونچائی '+fmt(c.high24h)+' اور نیچائی '+fmt(c.low24h)+' ہے۔',
    c.symbol+' is at '+fmt(c.price)+' USDT. 24h change '+pct(c.change24h)+', high '+fmt(c.high24h)+', low '+fmt(c.low24h)+'.')}
  if(has('rsi','ema','رجحان','trend','bias','wait')){
   return vT('سمارٹ تجزیہ: رجحان '+(c.bias==='bull'?'ممکنہ اوپر':c.bias==='bear'?'ممکنہ نیچے':'WAIT، یعنی انتظار')+'۔ RSI '+(c.rsi==null?'—':c.rsi.toFixed(1))+'، EMA 20 '+fmt(c.ema20)+'، Structure '+(c.structure||'—')+'۔',
