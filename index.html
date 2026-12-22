@@ -4,14 +4,14 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<!-- AI Trading Pro version v2026.12.22-green -->
+<!-- AI Trading Pro version v2026.12.22-tight -->
 <title>AI Trading Pro — Professional Market Workstation</title>
 <meta name="description" content="Educational crypto dashboard: SMC, liquidity, trap detection, indicators and Long/Short position boxes. No trade execution.">
 <style>
 :root{--bg:#08111d;--panel:#0e1a2b;--panel2:#122238;--line:#233650;--text:#eef5ff;--muted:#a9bcd3;--green:#20c997;--red:#ff647c;--amber:#f3bd55;--blue:#55b8ff}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(1000px 500px at 80% -10%,#17365c,transparent 55%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Nastaliq Urdu",Arial,sans-serif}
-button,input,select{font:inherit}button{cursor:pointer}.wrap{max-width:1600px;margin:auto;padding:14px}
-header{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:6px 2px 14px}
+button,input,select{font:inherit}button{cursor:pointer}.wrap{max-width:1600px;margin:auto;padding:10px}
+header{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:2px 2px 9px}
 .brand{font-size:clamp(26px,4vw,40px);font-weight:900}.brand span{color:var(--blue)}.sub,.note{color:var(--muted);font-size:13px;line-height:1.65}
 .head-actions{display:flex;gap:9px;flex-wrap:wrap}.pill{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:10px 14px;font-weight:800;font-size:13px}
 .pill.live{color:var(--green);border-color:#1d6b55}.pill.error{color:var(--red);border-color:#7a2c3b}.pill.loading{color:var(--amber)}
@@ -19,14 +19,14 @@ select,input{background:#0a1626;color:var(--text);border:1px solid var(--line);b
 .btn{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 13px;min-height:46px;font-weight:750}
 .btn.active{background:#17456e;border-color:var(--blue);color:#fff;box-shadow:inset 0 0 0 1px #55b8ff66}
 .btn.green.active{background:#0d5c46;border-color:var(--green)}.btn.red.active{background:#6d2434;border-color:var(--red)}
-.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:10px}
-.card{background:linear-gradient(180deg,#101f34,#0c1829);border:1px solid var(--line);border-radius:16px;padding:14px;min-width:0}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:8px}
+.card{background:linear-gradient(180deg,#101f34,#0c1829);border:1px solid var(--line);border-radius:14px;padding:11px;min-width:0}
 .stat label{display:block;color:var(--muted);font-size:11px;font-weight:850;letter-spacing:.07em}.stat strong{display:block;font-size:clamp(18px,2.3vw,27px);margin-top:5px;overflow-wrap:anywhere}.stat small{color:var(--muted)}
 .positive{color:var(--green)!important}.negative{color:var(--red)!important}.warn{color:var(--amber)!important}
-.market-strip{display:flex;gap:9px;overflow-x:auto;padding:2px 1px 12px}
-.market-card{flex:0 0 154px;text-align:left;background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:14px;padding:11px;min-height:76px}
+.market-strip{display:flex;gap:8px;overflow-x:auto;padding:1px 1px 8px}
+.market-card{flex:0 0 150px;text-align:left;background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:9px;min-height:62px}
 .market-card.active{border-color:var(--blue);background:#14365a}.market-card b,.market-card span{display:block}.market-card span{color:var(--muted);margin-top:4px}
-.layout{display:grid;grid-template-columns:280px minmax(0,1fr) 280px;gap:12px;align-items:start}.left-controls,.right-controls{max-height:calc(100vh - 24px);overflow-y:auto;position:sticky;top:12px;min-width:0;scrollbar-width:thin}.left-controls>.panel,.right-controls>.panel{margin-bottom:12px}.side-label{color:var(--muted);font-size:12px;font-weight:900;margin:2px 2px 8px}.analysis{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.analysis>.panel{margin:0}
+.layout{display:grid;grid-template-columns:272px minmax(0,1fr) 272px;gap:9px;align-items:stretch}.left-controls,.right-controls{max-height:calc(100vh - 24px);overflow-y:auto;position:sticky;top:12px;min-width:0;scrollbar-width:thin}.left-controls>.panel,.right-controls>.panel{margin-bottom:12px}.side-label{color:var(--muted);font-size:12px;font-weight:900;margin:2px 2px 8px}.analysis{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:9px}.analysis>.panel{margin:0}
 .panel h3{margin:2px 0 11px}.panel h4{margin:18px 0 8px;color:var(--muted);font-size:12px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .tool-list{display:flex;flex-direction:column}
@@ -37,36 +37,36 @@ select,input{background:#0a1626;color:var(--text);border:1px solid var(--line);b
 .tool.active{background:linear-gradient(90deg,#0d5c46,#0a4a38);background-color:#0d5c46;border-color:var(--green);color:#eafff6;font-weight:850;box-shadow:inset 3px 0 0 var(--green)}
 .tool.active .tick{color:#8ff5d2}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.grow{flex:1}.full{width:100%}
-.chart-card{padding:0;overflow:hidden}.chart-head{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;padding:14px 16px 10px}
+.chart-card{padding:0;overflow:hidden}.chart-head{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 14px 6px}
 .symbol{font-size:24px;font-weight:900}.price{font-size:30px;font-weight:900}
 .badge{border:1px solid var(--amber);color:var(--amber);border-radius:999px;padding:8px 12px;font-weight:900;font-size:12px}
 .badge.bull{border-color:var(--green);color:var(--green)}.badge.bear{border-color:var(--red);color:var(--red)}
-.tf-row{padding:0 14px 10px}.tf-label{color:var(--muted);font-size:11px;font-weight:850;letter-spacing:.07em;margin-bottom:6px}.tf-grid{display:grid;grid-template-columns:repeat(9,1fr);gap:7px}.tf-grid .btn{min-height:42px;padding:8px 4px}.toolbar{display:flex;gap:7px;flex-wrap:wrap;padding:0 14px 12px}.toolbar .btn{min-height:42px;padding:8px 11px}
-#chartWrap{position:relative;height:min(68vh,720px);min-height:430px;background:#0a1422;border-block:1px solid var(--line);touch-action:none}
+.tf-row{padding:0 12px 7px}.tf-label{color:var(--muted);font-size:11px;font-weight:850;letter-spacing:.07em;margin-bottom:6px}.tf-grid{display:grid;grid-template-columns:repeat(9,1fr);gap:7px}.tf-grid .btn{min-height:42px;padding:8px 4px}.toolbar{display:flex;gap:6px;flex-wrap:wrap;padding:0 12px 8px}.toolbar .btn{min-height:42px;padding:8px 11px}
+#chartWrap{position:relative;height:min(74vh,780px);min-height:460px;background:#0a1422;border-block:1px solid var(--line);touch-action:none}
 #chart{width:100%;height:100%;display:block}#chartMsg{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:24px;background:#0a1422e6;z-index:3}
 #chartMsg.show{display:grid}.spinner{width:38px;height:38px;border:4px solid #24405f;border-top-color:var(--blue);border-radius:50%;margin:0 auto 12px;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 #oscWrap{display:none;height:150px;background:#0a1422;border-bottom:1px solid var(--line);position:relative}#oscWrap.show{display:block}
 #osc{width:100%;height:100%;display:block}#oscLabel{position:absolute;left:12px;top:8px;color:var(--muted);font-size:12px;font-weight:800;z-index:2}
-.legend{display:flex;gap:14px;flex-wrap:wrap;padding:11px 15px;color:var(--muted);font-size:12px}.dot{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;padding:7px 13px;color:var(--muted);font-size:12px}.dot{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px}
 .kv{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid #1c2e47}.kv:last-child{border:0}.kv span{color:var(--muted)}.kv b{text-align:right;overflow-wrap:anywhere}
 .big-bias{font-size:34px;font-weight:950;text-align:center;padding:8px}.check{padding-left:20px;line-height:1.9;color:var(--muted)}.check b{color:var(--text)}
 .position-visual{border-radius:12px;overflow:hidden;border:1px solid var(--line);margin:10px 0;text-align:center;font-weight:900}
-.position-visual div{padding:11px}.zone-stop{background:#ff647c33;color:#ffb3c0}.zone-entry{background:#55b8ff2b;color:#bfe5ff}.zone-target{background:#20c99730;color:#9bf0d4}
+.position-visual div{padding:7px}.zone-stop{background:#ff647c33;color:#ffb3c0}.zone-entry{background:#55b8ff2b;color:#bfe5ff}.zone-target{background:#20c99730;color:#9bf0d4}
 label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;margin:9px 0 5px}label.field input{width:100%;margin-top:5px;font-size:16px}
-.section{margin-top:12px}.multi-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.section{margin-top:9px}.multi-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .mini{border:1px solid var(--line);border-radius:13px;overflow:hidden;background:#0a1422}.mini h4{margin:0;padding:10px 12px;background:var(--panel2);font-size:13px}.mini canvas{width:100%;height:240px;display:block}
 .h1-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.h1-grid .card{min-height:0}.h1-grid h4{margin:0 0 8px;color:var(--muted);font-size:12px}.h1-grid strong{font-size:18px;overflow-wrap:anywhere}
 .disclaimer{border-color:#6b5320;background:#211a0d;color:#f5dfae;line-height:1.75}footer{color:var(--muted);text-align:center;padding:22px 10px;font-size:13px;line-height:1.7}
 .collapse-head{width:100%;display:flex;justify-content:space-between;align-items:center;background:none;border:0;color:var(--text);padding:0;min-height:46px;text-align:left}.collapse-head h3{margin:0}
 :fullscreen .chart-card{height:100%;display:flex;flex-direction:column}:fullscreen #chartWrap{flex:1;height:auto}
 @media(min-width:1281px){.wrap{max-width:1780px}.layout{grid-template-columns:300px minmax(0,1fr) 300px;gap:14px}#chartWrap{height:min(72vh,760px)}}
-@media(max-width:1280px) and (min-width:900px){.layout{grid-template-columns:205px minmax(0,1fr) 205px;gap:9px}.h1-grid{grid-template-columns:1fr 1fr}.tool{font-size:12px;padding:8px}.tf-grid{grid-template-columns:repeat(3,1fr)}#chartWrap{height:min(62vh,620px);min-height:360px}.stats .stat strong{font-size:17px}}
+@media(max-width:1280px) and (min-width:900px){.layout{grid-template-columns:200px minmax(0,1fr) 200px;gap:8px}.h1-grid{grid-template-columns:1fr 1fr}.tool{font-size:12px;padding:8px}.tf-grid{grid-template-columns:repeat(3,1fr)}#chartWrap{height:min(70vh,680px);min-height:420px}.stats .stat strong{font-size:17px}}
 @media(max-width:899px){html,body{overflow-x:hidden}.wrap{padding:9px;width:100%;display:flex;flex-wrap:wrap;column-gap:12px}
 .wrap>*{order:20;min-width:0;width:100%}.wrap>header{order:0}.wrap>.stats{order:1}.wrap>.market-strip{order:2}
-.layout{display:contents}.chart-area{order:3;width:100%;min-width:0;margin-bottom:12px}
+.layout{display:contents}.chart-area{order:3;width:100%;min-width:0;margin-bottom:9px}
 .left-controls{order:4;width:calc(50% - 6px);max-height:none;overflow:visible;position:static}
 .right-controls{order:4;width:calc(50% - 6px);max-height:none;overflow:visible;position:static}
-.left-controls>.panel,.right-controls>.panel{width:100%;margin:0 0 12px!important;padding:10px}
+.left-controls>.panel,.right-controls>.panel{width:100%;margin:0 0 9px!important;padding:9px}
 .left-controls .grid2,.right-controls .grid2{grid-template-columns:1fr;gap:0}
 .tool{font-size:12px;padding:6px 2px;overflow-wrap:normal;min-height:40px}
 .wrap>#trapSection{order:5;margin-top:0}.wrap>#voiceSection{order:6;margin-top:0}.analysis{display:contents}.analysis>.panel{width:100%;margin-bottom:12px}
@@ -75,7 +75,7 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 .wrap>#learnSection{order:12}.wrap>#disclaimerSection{order:13}.wrap>footer{order:14}
 .tf-grid{grid-template-columns:repeat(3,1fr)}
 .stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:1/-1}
-#chartWrap{height:min(58vh,560px);min-height:340px}.price{font-size:25px}.symbol{font-size:20px}.multi-grid,.h1-grid{grid-template-columns:1fr}
+#chartWrap{height:min(64vh,600px);min-height:400px}.price{font-size:25px}.symbol{font-size:20px}.multi-grid,.h1-grid{grid-template-columns:1fr}
 .btn,select,input{min-height:48px}.tool{min-height:40px}.toolbar .btn{flex:1 1 auto}.head-actions{width:100%}.head-actions>*{flex:1}}
 .swatches{display:flex;gap:7px;flex-wrap:wrap;margin:9px 0}.swatch{width:34px;height:34px;min-height:34px;border-radius:9px;border:2px solid #33506f;padding:0}.swatch.active{border-color:#fff;box-shadow:0 0 0 2px #55b8ff}
 .mark-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}.mark-actions .btn{min-height:42px;padding:8px 6px;font-size:13px}
@@ -235,7 +235,7 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 <p class="note" id="learnA" data-ur="یہ آف لائن تعلیمی جواب ہے، لائیو ٹریڈ کا مشورہ نہیں۔" data-en="Offline educational answers only, not live trade advice.">یہ آف لائن تعلیمی جواب ہے، لائیو ٹریڈ کا مشورہ نہیں۔</p></section>
 <section class="card section disclaimer" id="disclaimerSection"><strong data-ur="ضروری بات:" data-en="Important:">ضروری بات:</strong>
 <span data-ur="یہ ویب سائٹ صرف تعلیم کے لیے ہے۔ سگنل، ٹریپ، SMC اور Liquidity اندازے ہیں، منافع کی ضمانت نہیں۔ یہ آپ کے اکاؤنٹ سے نہیں جُڑتی اور خود ٹریڈ نہیں کرتی۔ زیادہ لیوریج سے پورا سرمایہ ختم ہو سکتا ہے۔" data-en="Education only. Signals, traps, SMC and liquidity are estimates, not a profit guarantee. No account connection or trade execution. High leverage can wipe out capital.">یہ ویب سائٹ صرف تعلیم کے لیے ہے۔ سگنل، ٹریپ، SMC اور Liquidity اندازے ہیں، منافع کی ضمانت نہیں۔ یہ آپ کے اکاؤنٹ سے نہیں جُڑتی اور خود ٹریڈ نہیں کرتی۔ زیادہ لیوریج سے پورا سرمایہ ختم ہو سکتا ہے۔</span></section>
-<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.22-green</small></footer>
+<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.22-tight</small></footer>
 </div>
 <script>
 'use strict';
@@ -677,8 +677,13 @@ function drawChart(){
  const overlays=overlaySeries();
  overlays.forEach(o=>vis.forEach(x=>{const v=o.arr[x.idx];
   if(v!=null&&Number.isFinite(v)){if(v>hi)hi=v;if(v<lo)lo=v}}));
- const pos=positionValues();[pos.entry,pos.stop,pos.target].forEach(v=>{if(v){hi=Math.max(hi,v);lo=Math.min(lo,v)}});
- const pad=(hi-lo)*0.08||hi*0.01;hi+=pad;lo-=pad;
+ const pos=positionValues();
+ // Tight fit: candles fill the chart; far stop/target must not stretch the axis.
+ // Box levels only expand the view a little, otherwise edge chips with arrows show them.
+ const candleHi=hi,candleLo=lo,range=(candleHi-candleLo)||hi*0.01;
+ const capHi=candleHi+range*0.38,capLo=candleLo-range*0.38;
+ [pos.entry,pos.stop,pos.target].forEach(v=>{if(v){hi=Math.max(hi,Math.min(v,capHi));lo=Math.min(lo,Math.max(v,capLo))}});
+ const pad=(hi-lo)*0.05||hi*0.01;hi+=pad;lo-=pad;
  const slots=Math.max(S.view.count,vis.length);
  const X=i=>padL+pw*(i+0.5)/slots,Y=p=>padT+ph*(hi-p)/(hi-lo);
  chartGeom={vis,slots,padL,padR,padT,padB,pw,ph,hi,lo,w,h,X,Y,
@@ -764,9 +769,10 @@ function drawChart(){
  // collect labels: Entry / Stop Loss / Target inside right edge, current price in axis
  const priceLabels=[];
  if(pos.entry&&pos.stop&&pos.target){
-  priceLabels.push({text:'Target '+fmt(pos.target),price:pos.target,bg:'rgba(13,92,70,.96)',axis:false});
+  const dPct=v=>((v-pos.entry)/pos.entry*100>=0?'+':'')+((v-pos.entry)/pos.entry*100).toFixed(2)+'%';
+  priceLabels.push({text:'Target '+fmt(pos.target)+' ('+dPct(pos.target)+')',price:pos.target,bg:'rgba(13,92,70,.96)',axis:false});
   priceLabels.push({text:'Entry '+fmt(pos.entry),price:pos.entry,bg:'rgba(23,69,110,.96)',axis:false});
-  priceLabels.push({text:'Stop Loss '+fmt(pos.stop),price:pos.stop,bg:'rgba(109,36,52,.96)',axis:false})}
+  priceLabels.push({text:'Stop Loss '+fmt(pos.stop)+' ('+dPct(pos.stop)+')',price:pos.stop,bg:'rgba(109,36,52,.96)',axis:false})}
  if(Number.isFinite(curPrice))
   priceLabels.push({text:fmt(curPrice),price:curPrice,bg:curUp?'#0d5c46':'#6d2434',axis:true});
  // place each chip centred on its price line; nudge apart only if they would overlap
@@ -891,19 +897,28 @@ function setSide(side){S.side=side;$('sideLong').classList.toggle('active',side=
  $('sideShort').classList.toggle('active',side==='short');updatePosition();drawChart()}
 function autoPosition(){
  const a=S.analysis;if(!a)return;const price=a.last.close,atr=a.atr||price*.004;
- if(S.side==='long'){const stop=Math.min(a.ssl,price-atr)*0.999,risk=price-stop;
-  const above=[a.swingHigh,a.bsl,...(a.eqh||[])].filter(v=>Number.isFinite(v)&&v>price+atr*0.25);
-  let target=above.length?Math.min(...above):price+atr*2;
-  target=Math.min(target,price+risk*3);
+ // Realistic near stop: nearest invalidation (swing/liquidity), but always
+ // between 0.5 and 1.0 ATR away so it is never thousands of points far.
+ const clampRisk=d=>Math.max(atr*0.5,Math.min(d,atr*1.0));
+ if(S.side==='long'){
+  const inval=[a.swingLow,a.ssl,...(a.eql||[])].filter(v=>Number.isFinite(v)&&v<price);
+  const nearDist=inval.length?price-Math.max(...inval)+atr*0.12:atr*0.8;
+  const risk=clampRisk(nearDist),stop=price-risk;
+  const above=[a.swingHigh,a.bsl,...(a.eqh||[])].filter(v=>Number.isFinite(v)&&v>price+risk*1.2);
+  let target=above.length?Math.min(...above):price+risk*1.5;
+  target=Math.min(target,price+risk*2);
   if(target<price+risk*1.2)target=price+risk*1.5;
   $('posEntry').value=r2(price);$('posStop').value=r2(stop);$('posTarget').value=r2(target)}
- else{const stop=Math.max(a.bsl,price+atr)*1.001,risk=stop-price;
-  const below=[a.swingLow,a.ssl,...(a.eql||[])].filter(v=>Number.isFinite(v)&&v<price-atr*0.25);
-  let target=below.length?Math.max(...below):price-atr*2;
-  target=Math.max(target,price-risk*3);
+ else{
+  const inval=[a.swingHigh,a.bsl,...(a.eqh||[])].filter(v=>Number.isFinite(v)&&v>price);
+  const nearDist=inval.length?Math.min(...inval)-price+atr*0.12:atr*0.8;
+  const risk=clampRisk(nearDist),stop=price+risk;
+  const below=[a.swingLow,a.ssl,...(a.eql||[])].filter(v=>Number.isFinite(v)&&v<price-risk*1.2);
+  let target=below.length?Math.max(...below):price-risk*1.5;
+  target=Math.max(target,price-risk*2);
   if(target>price-risk*1.2)target=price-risk*1.5;
   $('posEntry').value=r2(price);$('posStop').value=r2(stop);$('posTarget').value=r2(target)}
- updatePosition();drawChart()}
+ S.posAuto=true;updatePosition();drawChart()}
 function updatePosition(){
  const{entry,stop,target}=positionValues(),vis=$('positionVisual');
  const stopZone='<div class="zone-stop">Stop Loss '+(stop?fmt(stop):'—')+'</div>';
@@ -916,8 +931,11 @@ function updatePosition(){
  const valid=S.side==='long'?(stop<entry&&target>entry):(stop>entry&&target<entry);
  kvRows($('positionRows'),[
   [t('حالت','Status'),valid?(S.side==='long'?'Long ✓':'Short ✓'):t('⚠ Stop/Target غلط طرف ہے','⚠ Stop/Target on wrong side'),valid?'positive':'negative'],
-  ['Stop distance',pct(-risk/entry*100),'negative'],['Target distance',pct(reward/entry*100),'positive'],
-  ['Risk : Reward','1 : '+rr.toFixed(2),rr>=1.5?'positive':'warn']]);
+  [t('Stop Loss فاصلہ','Stop distance'),fmt(risk)+' · '+pct(-risk/entry*100),'negative'],
+  [t('Target فاصلہ','Target distance'),fmt(reward)+' · '+pct(reward/entry*100),'positive'],
+  ['Risk : Reward','1 : '+rr.toFixed(2),rr>=1.5?'positive':'warn'],
+  ...(risk/entry*100>1.5?[[t('⚠ بڑا اسٹاپ لاس','⚠ Large stop loss'),
+    t('پوزیشن چھوٹی رکھیں','Use a smaller position'),'warn']]:[])]);
  const cap=+$('capital').value||0,rp=+$('riskPct').value||0,riskAmt=cap*rp/100;
  const qty=risk?riskAmt/risk:0,notional=qty*entry,lev=cap?notional/cap:0;
  kvRows($('riskRows'),[
@@ -998,7 +1016,9 @@ async function loadMarket(symbol,tf){
   S.view={count:90,end:null};S.analysis=analyze(S.candles);loadDrawings();
   showChartMsg(false);setStatus('live','● LIVE · '+S.source);
   renderTicker();renderAnalysis();
-  if(!$('posEntry').value)autoPosition();else{updatePosition();drawChart()}
+  const pv=positionValues();
+  const oversized=pv.entry&&pv.stop&&Math.abs(pv.entry-pv.stop)/pv.entry>0.015;
+  if(!pv.entry||oversized)autoPosition();else{updatePosition();drawChart()}
   renderMarketStrip();loadH1();loadTrap();
  }catch(e){if(seq!==S.loadSeq)return;console.error(e);
   setStatus('error','● '+t('ڈیٹا نہیں ملا','Data unavailable'));
