@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<!-- AI Trading Pro version v2026.12.22-clean2 -->
+<!-- AI Trading Pro version v2026.12.22-score3 -->
 <title>AI Trading Pro — Professional Market Workstation</title>
 <meta name="description" content="Educational crypto dashboard: SMC, liquidity, trap detection, indicators and Long/Short position boxes. No trade execution.">
 <style>
@@ -244,7 +244,7 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 <p class="note" id="learnA" data-ur="یہ آف لائن تعلیمی جواب ہے، لائیو ٹریڈ کا مشورہ نہیں۔" data-en="Offline educational answers only, not live trade advice.">یہ آف لائن تعلیمی جواب ہے، لائیو ٹریڈ کا مشورہ نہیں۔</p></section>
 <section class="card section disclaimer" id="disclaimerSection"><strong data-ur="ضروری بات:" data-en="Important:">ضروری بات:</strong>
 <span data-ur="یہ ویب سائٹ صرف تعلیم کے لیے ہے۔ سگنل، ٹریپ، SMC اور Liquidity اندازے ہیں، منافع کی ضمانت نہیں۔ یہ آپ کے اکاؤنٹ سے نہیں جُڑتی اور خود ٹریڈ نہیں کرتی۔ زیادہ لیوریج سے پورا سرمایہ ختم ہو سکتا ہے۔" data-en="Education only. Signals, traps, SMC and liquidity are estimates, not a profit guarantee. No account connection or trade execution. High leverage can wipe out capital.">یہ ویب سائٹ صرف تعلیم کے لیے ہے۔ سگنل، ٹریپ، SMC اور Liquidity اندازے ہیں، منافع کی ضمانت نہیں۔ یہ آپ کے اکاؤنٹ سے نہیں جُڑتی اور خود ٹریڈ نہیں کرتی۔ زیادہ لیوریج سے پورا سرمایہ ختم ہو سکتا ہے۔</span></section>
-<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.22-clean2</small></footer>
+<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.22-score3</small></footer>
 </div>
 <script>
 'use strict';
@@ -521,6 +521,7 @@ function scoreTrap(c,tr,h1c){
   if(long&&above&&a1.structure==='HH · HL')htf=2;
   else if(!long&&!above&&a1.structure==='LH · LL')htf=2;
   else if(long===above)htf=1.5;
+  else if(long?a1.structure==='HH · HL':a1.structure==='LH · LL')htf=1;
   else if(a1.structure==='Range')htf=1}
  add(htf,2,'1H بڑے ٹائم فریم کا رجحان ساتھ','1H higher-timeframe trend aligned');
  // 5) FVG / Order Block confluence near level /1
@@ -533,7 +534,7 @@ function scoreTrap(c,tr,h1c){
  const srDist=srLevel?Math.abs(tr.level-srLevel)/atr:99;
  const srTouches=closed.slice(Math.max(0,idx-96),idx).filter(y=>srLevel&&Math.abs((long?y.low:y.high)/srLevel-1)<0.002).length;
  const srFlip=srLevel?closed.slice(Math.max(0,idx-48),idx).some(y=>y.close>srLevel)&&closed.slice(Math.max(0,idx-48),idx).some(y=>y.close<srLevel):false;
- add(srDist<=0.35&&(srTouches>=2||srFlip)?1:srDist<=0.7?0.5:0,1,
+ add(srDist<=0.35&&(srTouches>=2||srFlip)?1:srDist<=0.7||touches>=3?0.5:0,1,
   'سپورٹ/رکاوٹ لیول ساتھ ہے','Support/Resistance level aligned');
  // 7) RSI not against trade /1
  const r=rsiArr(closed).at(idx>=0?idx:closed.length-1);
