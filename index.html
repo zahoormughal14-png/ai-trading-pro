@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<!-- AI Trading Pro version v2026.12.22-markets4 -->
+<!-- AI Trading Pro version v2026.12.22-lang1 -->
 <title>AI Trading Pro — Professional Market Workstation</title>
 <meta name="description" content="Educational crypto dashboard: SMC, liquidity, trap detection, indicators and Long/Short position boxes. No trade execution.">
 <style>
@@ -138,14 +138,14 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 <div><div class="brand">AI Trading <span>Pro</span></div><div class="sub" data-ur="تعلیمی مارکیٹ ڈیش بورڈ · SMC · Liquidity · Trap" data-en="Educational market dashboard · SMC · Liquidity · Trap">تعلیمی مارکیٹ ڈیش بورڈ · SMC · Liquidity · Trap</div></div>
 <div class="head-actions"><span id="statusPill" class="pill loading">● لوڈ ہو رہا ہے</span>
 <select id="language" aria-label="Language"><option value="ur">اردو</option><option value="hi">हिन्दी</option><option value="en">English</option></select>
-<button class="btn" id="voiceJump">🎙 وائس اسسٹنٹ</button>
+<button class="btn" id="voiceJump" data-ur="🎙 وائس اسسٹنٹ" data-en="🎙 Voice Assistant">🎙 وائس اسسٹنٹ</button>
 </div>
 </header>
 <section class="stats">
 <div class="card stat"><label data-ur="منتخب قیمت" data-en="SELECTED PRICE">منتخب قیمت</label><strong id="statPrice">—</strong><small id="statChange">—</small></div>
-<div class="card stat"><label>24H HIGH</label><strong id="statHigh">—</strong><small>USDT</small></div>
-<div class="card stat"><label>24H LOW</label><strong id="statLow">—</strong><small>USDT</small></div>
-<div class="card stat"><label>24H VOLUME</label><strong id="statVol">—</strong><small id="statVolUnit">—</small></div>
+<div class="card stat"><label data-ur="24 گھنٹے اونچائی" data-en="24H HIGH">24 گھنٹے اونچائی</label><strong id="statHigh">—</strong><small>USDT</small></div>
+<div class="card stat"><label data-ur="24 گھنٹے نیچائی" data-en="24H LOW">24 گھنٹے نیچائی</label><strong id="statLow">—</strong><small>USDT</small></div>
+<div class="card stat"><label data-ur="24 گھنٹے حجم" data-en="24H VOLUME">24 گھنٹے حجم</label><strong id="statVol">—</strong><small id="statVolUnit">—</small></div>
 </section>
 <div id="marketStrip" class="market-strip"></div>
 <main class="layout">
@@ -165,7 +165,7 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 <div class="note" style="margin-top:9px" data-ur="رنگ منتخب کریں" data-en="Choose colour">رنگ منتخب کریں</div>
 <div class="swatches" id="drawColors"></div>
 <label class="field"><span data-ur="لائن کی موٹائی" data-en="Line thickness">لائن کی موٹائی</span>
-<select id="drawWidth" class="full"><option value="1.5">پتلی · Thin</option><option value="2.5" selected>درمیانی · Medium</option><option value="4">موٹی · Thick</option></select></label>
+<select id="drawWidth" class="full"><option value="1.5" data-ur="پتلی" data-en="Thin">پتلی</option><option value="2.5" selected data-ur="درمیانی" data-en="Medium">درمیانی</option><option value="4" data-ur="موٹی" data-en="Thick">موٹی</option></select></label>
 <div class="mark-actions">
 <button class="btn" id="undoDraw" data-ur="↩ واپس" data-en="↩ Undo">↩ واپس</button>
 <button class="btn" id="redoDraw" data-ur="↪ آگے" data-en="↪ Redo">↪ آگے</button>
@@ -178,14 +178,14 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 <section class="chart-area">
 <div class="card chart-card" id="chartCard">
 <div class="chart-head"><div><div class="symbol" id="pairName">BTC / USDT</div><div class="price" id="lastPrice">—</div><div class="note" id="priceMeta">—</div></div>
-<span class="badge" id="biasBadge">WAIT — لوڈ ہو رہا ہے</span></div>
+<span class="badge" id="biasBadge">لوڈ ہو رہا ہے</span></div>
 <div class="tf-row"><div class="tf-label" data-ur="ٹائم فریم" data-en="TIMEFRAME">ٹائم فریم</div><div class="tf-grid" id="timeframes"></div></div>
 <div class="toolbar">
 <button class="btn" id="liveChart" data-ur="● لائیو" data-en="● Live">● لائیو</button>
 <button class="btn" id="fitChart" data-ur="چارٹ فِٹ کریں" data-en="Fit Chart">چارٹ فِٹ کریں</button>
 <button class="btn" id="fullScreen" data-ur="⛶ فل اسکرین" data-en="⛶ Full Screen">⛶ فل اسکرین</button>
-<button class="btn" id="twoCharts">2 Charts</button><button class="btn" id="fourCharts">4 Charts</button>
-<button class="btn" id="exportPng">Export PNG</button><button class="btn" id="exportCsv">Export CSV</button>
+<button class="btn" id="twoCharts" data-ur="2 چارٹ" data-en="2 Charts">2 چارٹ</button><button class="btn" id="fourCharts" data-ur="4 چارٹ" data-en="4 Charts">4 چارٹ</button>
+<button class="btn" id="exportPng" data-ur="تصویر محفوظ کریں" data-en="Export PNG">تصویر محفوظ کریں</button><button class="btn" id="exportCsv" data-ur="فائل محفوظ کریں" data-en="Export CSV">فائل محفوظ کریں</button>
 <button class="btn" id="saveLayout" data-ur="ترتیب محفوظ" data-en="Save Layout">ترتیب محفوظ</button>
 <button class="btn" id="restoreLayout" data-ur="ترتیب واپس" data-en="Restore Layout">ترتیب واپس</button></div>
 <div id="chartWrap"><div id="chartScoreChip" class="wait">⭐ اسکور — انتظار کریں</div><canvas id="chart"></canvas>
@@ -248,11 +248,11 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 <div class="row" style="margin:8px 0"><button class="btn active" id="autoVoiceBtn">🔊 آٹو وائس آن ہے</button><span class="note" id="autoVoiceNote">AI خود بول کر رپورٹ دے گا، بٹن دبانے کی ضرورت نہیں۔</span></div>
 <div id="autoVoiceBanner" style="display:none;background:#0d3b2a;border:2px solid #20c997;color:#eafff5;border-radius:14px;padding:12px 14px;margin:8px 0;font-size:17px;line-height:1.7" aria-live="polite"></div>
 <div id="voiceLog" class="voice-log" aria-live="polite"></div>
-<div class="row" style="margin-top:10px"><input id="voiceText" class="grow" placeholder="یہاں لکھیں… / Type here…" autocomplete="off">
+<div class="row" style="margin-top:10px"><input id="voiceText" class="grow" placeholder="یہاں لکھیں…" autocomplete="off">
 <button class="btn" id="voiceSend" data-ur="بھیجیں" data-en="Send">بھیجیں</button></div>
 <p class="note" id="voiceMode"></p>
 </section>
-<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.22-markets4</small></footer>
+<footer>AI Trading Pro · <span data-ur="عوامی مارکیٹ ڈیٹا · اکاؤنٹ سے نہیں جُڑتی · خود ٹریڈ نہیں کرتی" data-en="Public market data · No account connection · No trade execution">عوامی مارکیٹ ڈیٹا · اکاؤنٹ سے نہیں جُڑتی · خود ٹریڈ نہیں کرتی</span><br><small>v2026.12.22-lang1</small></footer>
 </div>
 <script>
 'use strict';
@@ -428,7 +428,18 @@ const HI_MAP={
 'آپ نے قیمتیں خود بدلی ہیں':'आपने कीमतें खुद बदली हैं','⚠ Stop/Target غلط طرف ہے':'⚠ Stop/Target ग़लत तरफ है',
 'چیک:':'चेक:','کوئی حالیہ Sweep نہیں':'कोई हाल का Sweep नहीं','ڈیٹا نہیں ملا — دوبارہ کوشش کریں':'डेटा नहीं मिला — दोबारा कोशिश करें',
 'AI خود بول کر رپورٹ دے گا، بٹن دبانے کی ضرورت نہیں':'AI खुद बोलकर रिपोर्ट देगा, बटन दबाने की ज़रूरत नहीं',
-'یہاں لکھیں':'यहाँ लिखें','یعنی':'यानी','مگر':'मगर','نہ':'न','کا':'का','کی':'की','کے':'के','کو':'को','میں':'में','سے':'से','پر':'पर','اور':'और','بھی':'भी','تو':'तो','اب':'अब','یہ':'यह','وہ':'वह','اس':'इस','ایک':'एक','صرف':'सिर्फ़','بہت':'बहुत','زیادہ':'ज़्यादा','کم':'कम','اچھا':'अच्छा','بہتر':'बेहतर','ضروری':'ज़रूरी','اصل':'असली','ممکن':'संभव','FVG کیا ہے؟':'FVG क्या है?'
+'یہاں لکھیں':'यहाँ लिखें','یعنی':'यानी','مگر':'मगर','نہ':'न','کا':'का','کی':'की','کے':'के','کو':'को','میں':'में','سے':'से','پر':'पर','اور':'और','بھی':'भी','تو':'तो','اب':'अब','یہ':'यह','وہ':'वह','اس':'इस','ایک':'एक','صرف':'सिर्फ़','بہت':'बहुत','زیادہ':'ज़्यादा','کم':'कम','اچھا':'अच्छा','بہتر':'बेहतर','ضروری':'ज़रूरी','اصل':'असली','ممکن':'संभव','FVG کیا ہے؟':'FVG क्या है?',
+'سونا':'सोना','چاندی':'चाँदी','تیل':'तेल','یورو':'यूरो','پاؤنڈ':'पाउंड','ین':'येन','فرانک':'फ्रैंक','آسٹریلوی ڈالر':'ऑस्ट्रेलियाई डॉलर','کینیڈین ڈالر':'कनाडाई डॉलर',
+'ساتھ ہے':'साथ है','خلاف نہیں':'ख़िलाफ़ नहीं','سگنل مکمل':'सिग्नल पूरा','ڈیٹا لوڈ':'डेटा लोड','مکمل 1H کینڈلز':'पूरी 1H कैंडल','تازہ کریں دبائیں':'ताज़ा करें दबाएँ',
+'نشان منتخب ہو گیا':'निशान चुन लिया गया','گھسیٹ کر حرکت دیں':'खींचकर हिलाएँ','حذف دبائیں':'हटाएँ दबाएँ','نشان مٹ گیا':'निशान मिट गया','مٹانے کے لیے':'मिटाने के लिए',
+'نشان پر ٹیپ کریں':'निशान पर टैप करें','چارٹ پر کیا لکھنا ہے؟':'चार्ट पर क्या लिखना है?','پہلا نقطہ لگ گیا':'पहला बिंदु लग गया','اب دوسری جگہ ٹیپ کریں':'अब दूसरी जगह टैप करें',
+'نشان منسوخ ہو گیا':'निशान रद्द हो गया','انتظار / رینج':'इंतज़ार / रेंज','خبر':'ख़बर','کیوں':'क्यों','ریورس':'रिवर्स','پلان':'प्लान','ٹریڈ':'ट्रेड','انٹری':'एंट्री','سگنل':'सिग्नल',
+'لیکویڈ':'लिक्विड','بٹ کوائن':'बिटकॉइन','رسک':'रिस्क','لیوریج':'लीवरेज','پوزیشن':'पोज़िशन','سلام':'नमस्ते','ہیلو':'हैलो','شکریہ':'शुक्रिया',
+'Bear Trap بنا ہے':'Bear Trap बना है','Bull Trap بنا ہے':'Bull Trap बना है','تصدیق شدہ ٹریپ نہیں':'पुष्टि वाला ट्रैप नहीं','ابھی':'अभी','پہلے':'पहले','یا':'या',
+'انٹرنیٹ چیک کرکے':'इंटरनेट चेक करके','براہ کرم تھوڑا انتظار کریں':'कृपया थोड़ा इंतज़ार करें','لیول سے فاصلہ دیکھا جا رہا ہے':'लेवल से दूरी देखी जा रही है',
+'24 گھنٹے اونچائی':'24 घंटे ऊँचाई','24 گھنٹے نیچائی':'24 घंटे नीचाई','24 گھنٹے حجم':'24 घंटे वॉल्यूम','2 چارٹ':'2 चार्ट','4 چارٹ':'4 चार्ट',
+'تصویر محفوظ کریں':'तस्वीर सुरक्षित करें','فائل محفوظ کریں':'फ़ाइल सुरक्षित करें','عوامی مارکیٹ ڈیٹا':'सार्वजनिक मार्केट डेटा','اکاؤنٹ سے نہیں جُڑتی':'अकाउंट से नहीं जुड़ती','خود ٹریڈ نہیں کرتی':'खुद ट्रेड नहीं करती',
+'یہاں لکھیں':'यहाँ लिखें','وائس اسسٹنٹ':'वॉइस असिस्टेंट','بائیں پینل':'बायाँ पैनल','دائیں اِنڈیکیٹرز':'दाएँ इंडिकेटर','آواز':'आवाज़','زبان':'भाषा','باکس':'बॉक्स','آرڈر بلاک':'ऑर्डर ब्लॉक','نشان':'निशान','خالی جگہ':'खाली जगह','ڈیٹا':'डेटा','لائیو':'लाइव','خبریں':'खबरें','انتظار':'इंतज़ार','؛':';'
 };
 function hiText(txt){let out=String(txt==null?'':txt);
  Object.keys(HI_MAP).sort((a,b)=>b.length-a.length).forEach(k=>{out=out.split(k).join(HI_MAP[k])});
@@ -827,8 +838,8 @@ function renderTrap(){
    t('قیمت لیول سے دور ہے','Price away from levels')):
   t('Sweep کے بعد واپسی ہو گئی','Price returned after sweep');
  $('trapConfirm').textContent=tr.result?(tr.result==='tp'?t('TP لگ گیا · سگنل مکمل','TP hit · complete'):tr.result==='stop'?t('Stop Loss لگ گیا · سگنل ختم','Stop hit · over'):t('پرانا سگنل ختم','Expired')):tr.state==='wait'?t('تصدیق نہیں ہوئی','Not confirmed'):t('15m کینڈل بند · تصدیق','15m candle closed · confirmed');
- $('trapTime').textContent=tr.time?new Date(tr.time*1000).toLocaleString():
-  t('چیک: ','Checked: ')+(tr.checkedAt?tr.checkedAt.toLocaleTimeString():'—');
+ $('trapTime').textContent=tr.time?new Date(tr.time*1000).toLocaleString(S.lang==='hi'?'hi-IN':S.lang==='ur'?'ur-PK':'en-GB'):
+  t('چیک: ','Checked: ')+(tr.checkedAt?tr.checkedAt.toLocaleTimeString(S.lang==='hi'?'hi-IN':S.lang==='ur'?'ur-PK':'en-GB'):'—');
  const done=v=>v?'✅':'⬜';
  const confirmed=tr.state!=='wait';
  $('trapCheck').innerHTML=[
@@ -853,7 +864,7 @@ function renderTrapHistory(){
  const hist=trapHistory(),box=$('trapHistory');
  if(!hist.length){box.innerHTML='<p class="note">'+t('ابھی کوئی تصدیق شدہ ممکنہ ٹریپ ریکارڈ نہیں ہوا۔','No confirmed possible trap recorded yet.')+'</p>';return}
  box.innerHTML=hist.map(h=>'<div class="kv"><span>'+(h.state==='beartrap'?'🟢 Bear Trap · Long':'🔴 Bull Trap · Short')+
-  (h.score!=null?' · '+t('اسکور ','Score ')+h.score+'/10':'')+'<br><small>'+new Date(h.time*1000).toLocaleString()+'</small></span><b>Entry '+fmt(h.entry)+'<br>SL '+fmt(h.stop)+' · Target '+fmt(h.target)+'</b></div>').join('')}
+  (h.score!=null?' · '+t('اسکور ','Score ')+h.score+'/10':'')+'<br><small>'+new Date(h.time*1000).toLocaleString(S.lang==='hi'?'hi-IN':S.lang==='ur'?'ur-PK':'en-GB')+'</small></span><b>Entry '+fmt(h.entry)+'<br>SL '+fmt(h.stop)+' · Target '+fmt(h.target)+'</b></div>').join('')}
 function applyTrapBox(scroll=true,force=false){
  const tr=S.trap;if(!tr||!tr.entry)return false;
  if(S.posSource==='manual'&&!force)return false;
@@ -1226,13 +1237,17 @@ function drawMini(canvas,candles){
 /* ---- UI ---- */
 function kvRows(el,rows){el.innerHTML=rows.map(([k,v,cls])=>'<div class="kv"><span>'+esc(k)+'</span><b class="'+(cls||'')+'">'+esc(v)+'</b></div>').join('')}
 function buildControls(){
- $('symbol').innerHTML=POPULAR.map(s=>'<option value="'+s+'">'+symLabel(s)+'</option>').join('');
+ const _symEl=$('symbol'),_prevSym=S.symbol;
+ _symEl.innerHTML=POPULAR.map(s=>'<option value="'+s+'">'+symLabel(s)+'</option>').join('');
+ if(POPULAR.includes(_prevSym))_symEl.value=_prevSym;
  $('symbolSuggestions').innerHTML=POPULAR.map(s=>'<option value="'+s+'">').join('');
  $('timeframes').innerHTML=TFS.map(tf=>'<button class="btn tf'+(tf===S.tf?' active':'')+'" data-tf="'+tf+'">'+(tf.endsWith('m')?tf:tf.toUpperCase())+'</button>').join('');
- const toolBtn=(setName,[k,label])=>'<button class="tool'+(S[setName].has(k)?' active':'')+'" data-set="'+setName+'" data-key="'+k+'" aria-pressed="'+S[setName].has(k)+'"><span>'+label+'</span><span class="tick">✓</span></button>';
+ const SMC_UR={fvg:'FVG باکس',ob:'آرڈر بلاک',sr:'سپورٹ/رکاوٹ لیول',bos:'BOS / CHoCH',liquidity:'Liquidity BSL/SSL',sweep:'Sweep نشان',eq:'EQH / EQL',void:'Liquidity خالی جگہ'};
+ const toolBtn=(setName,[k,label])=>{const lbl=setName==='smc'?t(SMC_UR[k]||label,label):label;
+  return '<button class="tool'+(S[setName].has(k)?' active':'')+'" data-set="'+setName+'" data-key="'+k+'" aria-pressed="'+S[setName].has(k)+'"><span>'+lbl+'</span><span class="tick">✓</span></button>'};
  $('smcTools').innerHTML=SMC.map(x=>toolBtn('smc',x)).join('');
  $('indicators').innerHTML=INDS.map(x=>toolBtn('inds',x)).join('');
- $('markTools').innerHTML=MARKS.map(([k,en,ur])=>'<button class="tool'+(S.mark===k?' active':'')+'" data-mark="'+k+'" title="'+en+' ('+MARK_KEYS[k]+')" aria-pressed="'+(S.mark===k)+'"><span>'+(S.lang==='hi'?hiText(ur)+' · '+en:S.lang==='ur'?ur+' · '+en:en)+'</span><span class="tick">✓</span></button>').join('');
+ $('markTools').innerHTML=MARKS.map(([k,en,ur])=>'<button class="tool'+(S.mark===k?' active':'')+'" data-mark="'+k+'" title="'+(S.lang==='en'?en:S.lang==='hi'?hiText(ur):ur)+' ('+MARK_KEYS[k]+')" aria-pressed="'+(S.mark===k)+'"><span>'+(S.lang==='hi'?hiText(ur):S.lang==='ur'?ur:en)+'</span><span class="tick">✓</span></button>').join('');
  const dc=$('drawColors');if(dc)dc.innerHTML=DRAW_COLORS.map(c=>'<button class="swatch'+(S.drawColor===c?' active':'')+'" data-color="'+c+'" style="background:'+c+'" aria-label="colour"></button>').join('')}
 function refreshToolStates(){buildControls();bindDynamic()}
 function positionValues(){return{entry:S.pos.entry||null,stop:S.pos.stop||null,target:S.pos.target||null,tp1:S.pos.tp1||null}}
@@ -1334,7 +1349,7 @@ function renderTicker(){
 async function renderMarketStrip(){
  try{const{rows}=await getMarketList();
   $('marketStrip').innerHTML=rows.map(r=>'<button class="market-card'+(r.symbol===S.symbol?' active':'')+'" data-symbol="'+r.symbol+'"><b>'+
-   r.symbol.replace('USDT',' / USDT')+'</b><span>'+fmt(r.last)+'</span><em class="'+(r.change>=0?'positive':'negative')+'">'+pct(r.change)+'</em></button>').join('');
+   symLabel(r.symbol)+'</b><span>'+fmt(r.last,symDec(r.symbol)??undefined)+'</span><em class="'+(r.change>=0?'positive':'negative')+'">'+pct(r.change)+'</em></button>').join('');
   document.querySelectorAll('.market-card').forEach(b=>b.onclick=()=>loadMarket(b.dataset.symbol,S.tf))}
  catch(e){$('marketStrip').innerHTML='<div class="note">'+t('مارکیٹ لسٹ نہیں ملی۔ اوپر سے جوڑا منتخب کریں۔','Market list unavailable. Select a pair above.')+'</div>'}}
 async function loadMarket(symbol,tf){
@@ -1398,14 +1413,27 @@ async function showMulti(count){
  section.scrollIntoView({behavior:'smooth'})}
 function applyLanguage(){
  S.lang=$('language').value;document.documentElement.lang=S.lang;
+ document.documentElement.dir=S.lang==='ur'?'rtl':'ltr';
  document.querySelectorAll('[data-ur]').forEach(el=>{el.textContent=S.lang==='hi'?hiText(el.dataset.ur):S.lang==='ur'?el.dataset.ur:el.dataset.en});
  document.querySelectorAll('.voice-chip').forEach(b=>{const q=S.lang==='hi'?b.dataset.qHi:S.lang==='ur'?b.dataset.qUr:b.dataset.qEn;
   if(q){b.dataset.q=q;b.textContent=q}});
  if(window.paintAlertBtns)window.paintAlertBtns();
  if(typeof voiceSetLang==='function')voiceSetLang(S.lang);
  refreshToolStates();if(S.candles.length){renderAnalysis();updatePosition();drawChart()}
- if(S.trap)renderTrap();
- setStatus(S.candles.length?'live':'loading',S.candles.length?'● LIVE':'● '+t('لوڈ ہو رہا ہے','Loading'))}
+ if(S.trap)renderTrap();renderTrapHistory();renderMarketStrip();renderTicker();
+ const _vt=$('voiceText');if(_vt)_vt.placeholder=t('یہاں لکھیں…','Type here…');
+ const _bn=$('autoVoiceBanner');if(_bn)_bn.style.display='none';
+ document.querySelector('.left-controls')?.setAttribute('aria-label',t('بائیں پینل','Left panel'));
+ document.querySelector('.right-controls')?.setAttribute('aria-label',t('دائیں اِنڈیکیٹرز','Right indicators'));
+ const _mb=$('trapMuteBtn');if(_mb)_mb.title=t('آواز','Sound');
+ if(!S.candles.length){const _bb=$('biasBadge');if(_bb)_bb.textContent=t('لوڈ ہو رہا ہے','Loading');
+  const _cm=$('chartMsgTitle');if(_cm)_cm.textContent=t('مارکیٹ لوڈ ہو رہی ہے…','Loading market…');
+  const _ct=$('chartMsgText');if(_ct)_ct.textContent=t('براہ کرم تھوڑا انتظار کریں۔','Please wait a moment.')}
+ if(!S.trap){const _ts=$('trapState');if(_ts)_ts.textContent=t('انتظار کریں','Wait');
+  const _ta=$('trapAlert');if(_ta)_ta.innerHTML='⏳ '+t('لیول سے فاصلہ دیکھا جا رہا ہے','Checking distance to level')+'<small id="trapAlertSub">—</small>';
+  const _sc=$('trapScore');if(_sc)_sc.innerHTML='<span class="trap-score-badge wait">'+t('⭐ اسکور — انتظار کریں','⭐ Score — wait')+'</span>';
+  const _chip=$('chartScoreChip');if(_chip)_chip.textContent=t('⭐ اسکور — انتظار کریں','⭐ Score — wait')}
+ setStatus(S.candles.length?'live':'loading',S.candles.length?'● '+t('لائیو','LIVE'):'● '+t('لوڈ ہو رہا ہے','Loading'))}
 function saveLayout(){localStorage.setItem('atpLayout',JSON.stringify({symbol:S.symbol,tf:S.tf,side:S.side,
  smc:[...S.smc],inds:[...S.inds],pos:positionValues(),posMode:S.posMode,posSource:S.posSource,posTrapKey:S.posTrapKey,capital:S.capital,riskPct:S.riskPct,lang:S.lang}))}
 function restoreLayout(){try{const d=JSON.parse(localStorage.getItem('atpLayout')||'null');if(!d)return false;
@@ -1783,7 +1811,12 @@ async function voiceAsk(q){
  voiceHistory.push({role:'user',content:q},{role:'assistant',content:answer});
  voiceAddMsg('bot',answer);$('voiceStatus').textContent='—';voiceSpeak(answer)}
 function voiceSetLang(l){
- voiceLang=l;
+ const _changed=voiceLang!==l;voiceLang=l;
+ const _sel=$('language');if(_sel&&_sel.value!==l&&typeof S!=='undefined'&&S.lang!==l){_sel.value=l;applyLanguage();return}
+ const _vt2=$('voiceText');if(_vt2)_vt2.placeholder=vT('یہاں لکھیں…','Type here…');
+ if(_changed){const _log=$('voiceLog');if(_log)_log.innerHTML='';voiceHistory=[];
+  const _bn2=$('autoVoiceBanner');if(_bn2)_bn2.style.display='none';
+  if(typeof voiceAddMsg==='function'&&document.readyState!=='loading')voiceAddMsg('bot',vT('السلام علیکم! مائیک دبا کر بولیں یا نیچے لکھیں۔ مثلاً: ٹریپ سگنل بتاؤ، خبریں بتاؤ، ٹریڈنگ پلان بناؤ۔','Hello! Tap the mic and speak, or type below. Try: trap signal, news, trading plan.'))}
  $('voiceLangUr').classList.toggle('active',l==='ur');
  const _vh=$('voiceLangHi');if(_vh)_vh.classList.toggle('active',l==='hi');
  $('voiceLangEn').classList.toggle('active',l==='en');
