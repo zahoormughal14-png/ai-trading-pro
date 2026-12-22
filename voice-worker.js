@@ -31,8 +31,15 @@ async function news() {
       const r = await fetch(url, { headers: { "User-Agent": "ai-trading-pro" } });
       if (!r.ok) continue;
       const xml = await r.text();
-      const titles = [...xml.matchAll(/<title>(?:<!\[CDATA\[)?([^<\]]+)/g)]
-        .map(m => m[1].trim()).filter(t => t.length > 15).slice(1, 6);
+      const decode = x => x.replace(/&amp;/g, "&").replace(/&quot;/g, '"')
+        .replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
+      const titles = [...xml.matchAll(/<item[\s>][\s\S]*?<\/item>/g)]
+        .map(item => {
+          const m = item[0].match(/<title>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/title>/);
+          return m ? decode(m[1].trim()) : "";
+        })
+        .filter(x => x.length > 15 && !/^(cointelegraph|coindesk)(\.com)?( news)?$/i.test(x))
+        .slice(0, 5);
       if (titles.length) return titles;
     } catch (e) { /* try next feed */ }
   }
@@ -91,10 +98,15 @@ export default {
       const message = String(body.message || body.question || "").slice(0, 2000);
       if (!message) return json({ ok: false, error: "message required" }, 400, origin);
       const context = (typeof body.context === "string" ? body.context : JSON.stringify(body.context || {})).slice(0, 3000);
+      const history = (Array.isArray(body.history) ? body.history : []).slice(-8)
+        .map(h => (h && h.role === "assistant" ? "Assistant: " : "User: ") +
+          String((h && h.content) || "").slice(0, 500))
+        .filter(x => x.length > 8).join("\n").slice(0, 4000);
       const prompt =
         "You are the AI Trading Pro voice assistant. Reply in simple Urdu script unless the user wrote English. " +
         "Keep it short and clear for listening. Trading answers are educational only, never guarantee profit, " +
-        "always mention stop loss and low risk. Live site context: " + context + "\nUser: " + message;
+        "always mention stop loss and low risk. Live site context: " + context +
+        (history ? "\nRecent conversation:\n" + history : "") + "\nUser: " + message;
       try {
         let reply = "", model = "";
         if (env.GEMINI_API_KEY) { const g = await askGemini(env.GEMINI_API_KEY, prompt); reply = g.text; model = g.model; }

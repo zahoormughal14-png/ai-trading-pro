@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<!-- AI Trading Pro version v2026.12.22-ai -->
+<!-- AI Trading Pro version v2026.12.22-fix -->
 <title>AI Trading Pro — Professional Market Workstation</title>
 <meta name="description" content="Educational crypto dashboard: SMC, liquidity, trap detection, indicators and Long/Short position boxes. No trade execution.">
 <style>
@@ -68,7 +68,7 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 .h1-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.h1-grid .card{min-height:0}.h1-grid h4{margin:0 0 8px;color:var(--muted);font-size:12px}.h1-grid strong{font-size:18px;overflow-wrap:anywhere}
 .disclaimer{border-color:#6b5320;background:#211a0d;color:#f5dfae;line-height:1.75}footer{color:var(--muted);text-align:center;padding:22px 10px;font-size:13px;line-height:1.7}
 .collapse-head{width:100%;display:flex;justify-content:space-between;align-items:center;background:none;border:0;color:var(--text);padding:0;min-height:46px;text-align:left}.collapse-head h3{margin:0}
-:fullscreen .chart-card{height:100%;display:flex;flex-direction:column}:fullscreen #chartWrap{flex:1;height:auto}
+.chart-card:fullscreen{height:100%;display:flex;flex-direction:column}.chart-card:fullscreen #chartWrap{flex:1;height:auto;min-height:0}
 @media(min-width:1281px){.wrap{max-width:1780px}.layout{grid-template-columns:300px minmax(0,1fr) 300px;gap:14px}#chartWrap{height:min(72vh,760px)}}
 @media(max-width:1280px) and (min-width:1101px){.layout{grid-template-columns:205px minmax(0,1fr) 205px;gap:9px}.h1-grid{grid-template-columns:1fr 1fr}.tool{font-size:12px;padding:8px}.tf-grid{grid-template-columns:repeat(3,1fr)}#chartWrap{height:min(62vh,620px);min-height:360px}.stats .stat strong{font-size:17px}}
 @media(max-width:1100px){html,body{overflow-x:hidden}.wrap{padding:9px;width:100%;display:flex;flex-wrap:wrap;column-gap:6px;align-items:stretch}
@@ -127,6 +127,8 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 .right-controls{display:block!important;grid-column:3!important;grid-row:1!important;width:auto!important;min-width:0!important;height:min(85vh,760px)!important;max-height:min(85vh,760px)!important;overflow-y:auto!important;overflow-x:hidden!important;position:static!important}
 #trapSection{grid-column:1/-1!important;grid-row:2!important;width:auto!important;margin-top:0!important}
 #multiSection{grid-column:1/-1!important;grid-row:3!important;width:auto!important;margin-top:0!important}
+.tool span:first-child{overflow-wrap:anywhere!important;word-break:break-word!important}
+.right-controls .tool{font-size:10.5px!important}
 }
 @media(max-width:1100px) and (min-width:701px){
 .layout{grid-template-columns:150px minmax(0,1fr) 170px!important;gap:10px!important}
@@ -238,11 +240,11 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 <button class="btn" id="voiceStop" data-ur="🔇 آواز روکیں" data-en="🔇 Stop voice">🔇 آواز روکیں</button>
 <span class="note" id="voiceStatus">—</span></div>
 <div class="voice-chips">
-<button class="btn voice-chip" data-q="BTC کی قیمت بتاؤ">BTC کی قیمت بتاؤ</button>
-<button class="btn voice-chip" data-q="ٹریپ سگنل بتاؤ">ٹریپ سگنل بتاؤ</button>
-<button class="btn voice-chip" data-q="خبریں بتاؤ">خبریں بتاؤ</button>
-<button class="btn voice-chip" data-q="ٹریڈنگ پلان بناؤ">ٹریڈنگ پلان بناؤ</button>
-<button class="btn voice-chip" data-q="سپورٹ اور رکاوٹ بتاؤ">سپورٹ اور رکاوٹ بتاؤ</button>
+<button class="btn voice-chip" data-q="BTC کی قیمت بتاؤ" data-q-ur="BTC کی قیمت بتاؤ" data-q-en="Tell me the BTC price">BTC کی قیمت بتاؤ</button>
+<button class="btn voice-chip" data-q="ٹریپ سگنل بتاؤ" data-q-ur="ٹریپ سگنل بتاؤ" data-q-en="Tell me the trap signal">ٹریپ سگنل بتاؤ</button>
+<button class="btn voice-chip" data-q="خبریں بتاؤ" data-q-ur="خبریں بتاؤ" data-q-en="Tell me the news">خبریں بتاؤ</button>
+<button class="btn voice-chip" data-q="ٹریڈنگ پلان بناؤ" data-q-ur="ٹریڈنگ پلان بناؤ" data-q-en="Make a trading plan">ٹریڈنگ پلان بناؤ</button>
+<button class="btn voice-chip" data-q="سپورٹ اور رکاوٹ بتاؤ" data-q-ur="سپورٹ اور رکاوٹ بتاؤ" data-q-en="Tell me support and resistance">سپورٹ اور رکاوٹ بتاؤ</button>
 </div>
 <div id="voiceLog" class="voice-log" aria-live="polite"></div>
 <div class="row" style="margin-top:10px"><input id="voiceText" class="grow" placeholder="یہاں لکھیں… / Type here…" autocomplete="off">
@@ -374,7 +376,7 @@ function sarArr(c){const out=[];let up=true,ep=c[0]?.high||0,af=.02,sar=c[0]?.lo
   if(up){if(x.low<sar){up=false;sar=ep;ep=x.low;af=.02}else if(x.high>ep){ep=x.high;af=Math.min(.2,af+.02)}}
   else{if(x.high>sar){up=true;sar=ep;ep=x.high;af=.02}else if(x.low<ep){ep=x.low;af=Math.min(.2,af+.02)}}
   out.push(sar)});return out}
-function supertrendArr(c,p=10,m=3){const atr=atrArr(c,p),out=Array(c.length).fill(null);
+function supertrendArr(c,p=10,m=3){const atr=atrArr(c,p),out=Array(c.length).fill(null),dirs=Array(c.length).fill(0);
  let fUp=null,fDn=null,dir=1;
  c.forEach((x,i)=>{if(atr[i]==null)return;const mid=(x.high+x.low)/2;
   const bUp=mid+m*atr[i],bDn=mid-m*atr[i];
@@ -383,7 +385,7 @@ function supertrendArr(c,p=10,m=3){const atr=atrArr(c,p),out=Array(c.length).fil
    fUp=(bUp<fUp||c[i-1].close>fUp)?bUp:fUp;
    fDn=(bDn>fDn||c[i-1].close<fDn)?bDn:fDn;
    if(dir>0&&x.close<fDn)dir=-1;else if(dir<0&&x.close>fUp)dir=1}
-  out[i]=dir>0?fDn:fUp});return out}
+  out[i]=dir>0?fDn:fUp;dirs[i]=dir});out.dirs=dirs;return out}
 function donchian(c,p=20){return{upper:c.map((_,i)=>i<p-1?null:Math.max(...c.slice(i-p+1,i+1).map(y=>y.high))),
  lower:c.map((_,i)=>i<p-1?null:Math.min(...c.slice(i-p+1,i+1).map(y=>y.low)))}}
 function bbArr(c,p=20,m=2){const ma=smaArr(closes(c),p);const up=[],lo=[];
@@ -562,12 +564,24 @@ function scoreTrap(c,tr,h1c){
  add(rOk?1:0,1,'RSI ٹریڈ کے خلاف نہیں','RSI not against trade');
  total=Math.round(total*2)/2;
  return{total,lines,verdict:total>=8?'strong':total>=6?'caution':'weak'}}
+function trapOutcome(c,tr){
+ if(!tr||tr.state==='wait'||!tr.time)return null;
+ const long=tr.side==='long';
+ for(const x of c){if(x.time<=tr.time)continue;
+  const stopHit=long?x.low<=tr.stop:x.high>=tr.stop;
+  const tpHit=long?x.high>=tr.target:x.low<=tr.target;
+  if(stopHit)return'stop'; // same candle both: stop first (cautious)
+  if(tpHit)return'tp'}
+ if(Math.floor(Date.now()/1000)-tr.time>4*3600)return'expired';
+ return null}
 async function loadTrap(force){
  try{const[r,h]=await Promise.all([getCandles('BTCUSDT','15m',300),getCandles('BTCUSDT','1h',240).catch(()=>null)]);
   const trap=detectTrap(r.candles);trap.score=scoreTrap(r.candles,trap,h?h.candles:null);
+  trap.result=trapOutcome(r.candles,trap);
   trap.distPts=Math.abs((trap.price||trap.level)-trap.level);
   trap.distPct=trap.level?trap.distPts/trap.level*100:99;
-  if(trap.state!=='wait')trap.stage='confirm';
+  if(trap.result)trap.stage='done';
+  else if(trap.state!=='wait')trap.stage='confirm';
   else if(trap.sweptUp||trap.sweptDn){trap.stage='sweep';
    const cur=r.candles.at(-1),fake={state:trap.side==='long'?'beartrap':'bulltrap',side:trap.side,level:trap.level,
     sweep:trap.sweepPrice||(trap.side==='long'?cur.low:cur.high),time:cur.time,atr:trap.atr,support:trap.support,resistance:trap.resistance};
@@ -590,7 +604,8 @@ function trapBeep(times=2){if(trapMuted())return;
    o.frequency.value=880;g.gain.value=0.15;o.connect(g);g.connect(trapAudio.destination);
    const t0=trapAudio.currentTime+i*0.35;o.start(t0);o.stop(t0+0.25)}}catch(e){}}
 function fireTrapAlert(tr,title,body){
- const key=tr.stage+'-'+tr.side+'-'+Math.round(tr.level);
+ const day=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Dubai'});
+ const key=day+'-'+tr.stage+'-'+tr.side+'-'+Math.round(tr.level);
  if(trapAlertFired.has(key))return;trapAlertFired.add(key);
  const el=$('trapAlert');if(el){el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}
  if(!trapAlertOn())return;
@@ -618,6 +633,11 @@ function renderTrapAlert(tr,sc){
    sc.verdict==='caution'?t('🟡 تصدیق ہو گئی — درمیانہ، احتیاط','🟡 Confirmed — medium, caution'):
    t('🔴 کمزور ٹریپ — انتظار کریں','🔴 Weak trap — wait'))+' · '+sideTxt+' · '+t('اسکور ','Score ')+sc.total+'/10';
   sub=zone}
+ else if(tr.stage==='done'){cls=tr.result==='tp'?'strong':'idle';
+  title=(tr.result==='tp'?t('✅ TP لگ گیا — سگنل مکمل، اگلے کا انتظار کریں','✅ TP hit — signal complete, wait for next'):
+   tr.result==='stop'?t('❌ Stop Loss لگ گیا — سگنل ختم، اگلے کا انتظار کریں','❌ Stop Loss hit — signal over, wait for next'):
+   t('⏳ پرانا سگنل ختم — اگلے کا انتظار کریں','⏳ Old signal expired — wait for next'))+' · '+sideTxt;
+  sub=zone+'<br>'+cd}
  else{cls='idle';title=t('⏳ قیمت لیول سے دور ہے — انتظار کریں','⏳ Price away from level — wait');
   sub=dist+' · '+t('دیکھنے والا لیول ','Watch level ')+fmt(tr.level)+' ('+sideTxt+')<br>'+cd}
  el.className=cls;el.innerHTML=esc(title)+'<small>'+sub+'</small>';
@@ -627,7 +647,10 @@ function renderTrap(){
  const tr=S.trap;if(!tr)return;
  const st=$('trapState');
  const sc=tr.score||{total:0,lines:[],verdict:'wait'};
- if(tr.state==='wait'){st.textContent=t('انتظار کریں','Wait');st.className='big-bias warn'}
+ if(tr.result){st.textContent=(tr.result==='tp'?t('✅ TP لگ گیا — اگلے سگنل کا انتظار','✅ TP hit — wait for next signal'):
+   tr.result==='stop'?t('❌ Stop Loss لگ گیا — اگلے سگنل کا انتظار','❌ Stop Loss hit — wait for next signal'):
+   t('⏳ پرانا سگنل ختم — انتظار کریں','⏳ Old signal expired — wait'));st.className='big-bias '+(tr.result==='tp'?'positive':'warn')}
+ else if(tr.state==='wait'){st.textContent=t('انتظار کریں','Wait');st.className='big-bias warn'}
  else if(sc.verdict==='strong'){st.textContent=t('مضبوط ممکنہ ٹریپ · ','Strong possible trap · ')+(tr.state==='beartrap'?'Bear Trap · Long':'Bull Trap · Short');st.className='big-bias positive'}
  else if(sc.verdict==='caution'){st.textContent=t('درمیانہ ٹریپ، احتیاط · ','Medium trap, caution · ')+(tr.state==='beartrap'?'Bear Trap · Long':'Bull Trap · Short');st.className='big-bias warn'}
  else{st.textContent=t('کمزور ٹریپ، انتظار کریں · ','Weak trap, wait · ')+(tr.state==='beartrap'?'Bear Trap · Long':'Bull Trap · Short');st.className='big-bias negative'}
@@ -637,7 +660,8 @@ function renderTrap(){
   :'⭐ '+t('اسکور ','Score ')+sc.total+'/10 · '+(sc.verdict==='strong'?t('مضبوط','Strong'):sc.verdict==='caution'?t('درمیانہ، احتیاط','Medium, caution'):t('کمزور، انتظار کریں','Weak, wait'));
  if(scEl)scEl.innerHTML='<span class="trap-score-badge '+scCls+'">'+scTxt+'</span>';
  const chip=$('chartScoreChip');if(chip){chip.className=tr.stage==='watch'||tr.stage==='sweep'?'caution':scCls;
-  chip.textContent=tr.stage==='watch'?t('⚠ تیاری · لیول قریب ہے','⚠ Watch · level near'):
+  chip.textContent=tr.stage==='done'?(tr.result==='tp'?t('✅ TP لگ گیا','✅ TP hit'):tr.result==='stop'?t('❌ Stop لگ گیا','❌ Stop hit'):t('⏳ سگنل ختم','⏳ Signal expired')):
+   tr.stage==='watch'?t('⚠ تیاری · لیول قریب ہے','⚠ Watch · level near'):
    tr.stage==='sweep'?t('🟠 Sweep ہو گیا · انتظار','🟠 Sweep done · wait'):scTxt}
  renderTrapAlert(tr,sc);
  if(scLines)scLines.innerHTML=(sc.lines||[]).map(l=>'<li>'+(l.ok?'✅':'✗')+' <b>'+esc(t(l.ur,l.en))+'</b> — '+l.pts+'/'+l.max+'</li>').join('');
@@ -651,7 +675,7 @@ function renderTrap(){
    tr.nearSup?t('قیمت نیچے والے لیول کے قریب ہے','Price near lower level'):
    t('قیمت لیول سے دور ہے','Price away from levels')):
   t('Sweep کے بعد واپسی ہو گئی','Price returned after sweep');
- $('trapConfirm').textContent=tr.state==='wait'?t('تصدیق نہیں ہوئی','Not confirmed'):t('15m کینڈل بند · تصدیق','15m candle closed · confirmed');
+ $('trapConfirm').textContent=tr.result?(tr.result==='tp'?t('TP لگ گیا · سگنل مکمل','TP hit · complete'):tr.result==='stop'?t('Stop Loss لگ گیا · سگنل ختم','Stop hit · over'):t('پرانا سگنل ختم','Expired')):tr.state==='wait'?t('تصدیق نہیں ہوئی','Not confirmed'):t('15m کینڈل بند · تصدیق','15m candle closed · confirmed');
  $('trapTime').textContent=tr.time?new Date(tr.time*1000).toLocaleString():
   t('چیک: ','Checked: ')+(tr.checkedAt?tr.checkedAt.toLocaleTimeString():'—');
  $('trapSource').textContent=tr.source||'—';
@@ -683,7 +707,7 @@ function renderTrapHistory(){
 function applyTrapBox(scroll=true,force=false){
  const tr=S.trap;if(!tr||!tr.entry)return false;
  if(S.posSource==='manual'&&!force)return false;
- S.posSource='trap';S.posMode=tr.state==='wait'||(tr.score&&tr.score.verdict==='weak')?'waiting':(tr.score&&tr.score.verdict==='caution')?'caution':'confirmed';
+ S.posSource='trap';S.posMode=tr.result||tr.state==='wait'||(tr.score&&tr.score.verdict==='weak')?'waiting':(tr.score&&tr.score.verdict==='caution')?'caution':'confirmed';
  S.posTrapKey=tr.state+'-'+(tr.time||tr.level);
  setSide(tr.side,true);setPositionValues(tr.entry,tr.stop,tr.target,tr.tp1);
  updatePosition();drawChart();
@@ -713,7 +737,8 @@ function overlaySeries(){const c=S.candles,cl=closes(c),out=[];
   sma20:['SMA 20',()=>smaArr(cl,20),'#8de5b7'],sma50:['SMA 50',()=>smaArr(cl,50),'#6ee7ff'],
   wma:['WMA 20',()=>wmaArr(cl,20),'#ffd166'],vwma:['VWMA 20',()=>vwmaArr(c),'#a3e635'],
   hma:['HMA 20',()=>hmaArr(c),'#f472b6'],supertrend:['Supertrend',()=>supertrendArr(c),'#20c997']};
- Object.keys(defs).forEach(k=>{if(S.inds.has(k))add(k,defs[k][0],cachedInd(k,defs[k][1]),defs[k][2])});
+ Object.keys(defs).forEach(k=>{if(S.inds.has(k)){const arr=cachedInd(k,defs[k][1]);add(k,defs[k][0],arr,defs[k][2]);
+  if(k==='supertrend'&&arr.dirs)out[out.length-1].dirs=arr.dirs}});
  if(S.inds.has('bb')){const b=cachedInd('bb',()=>bbArr(c));
   add('bbU','BB Upper',b.upper,'#7dd3fc');add('bbM','BB Mid',b.mid,'#94a3b8');add('bbL','BB Lower',b.lower,'#7dd3fc')}
  if(S.inds.has('keltner')){const b=cachedInd('keltner',()=>keltnerArr(c));
@@ -907,6 +932,11 @@ function drawChart(){
   if(o.points){ctx.fillStyle=o.color;
    vis.forEach((x,i)=>{const v=o.arr[x.idx];if(v!=null&&Number.isFinite(v)){
     ctx.beginPath();ctx.arc(X(i),Y(v),2,0,7);ctx.fill()}})}
+  else if(o.dirs){let prev=null;vis.forEach((x,i)=>{const v=o.arr[x.idx];
+    if(v==null||!Number.isFinite(v)){prev=null;return}
+    if(prev){ctx.strokeStyle=o.dirs[x.idx]<0?'#ff647c':'#20c997';ctx.lineWidth=o.width||1.6;
+     ctx.beginPath();ctx.moveTo(prev.x,prev.y);ctx.lineTo(X(i),Y(v));ctx.stroke();ctx.lineWidth=1}
+    prev={x:X(i),y:Y(v)}})}
   else line(o.arr,o.color,o.width)});
  if(overlays.length){ctx.font='bold 11px system-ui';let ly=padT+9;
   overlays.slice(0,8).forEach(o=>{let v=null;for(let j=o.arr.length-1;j>=0;j--){if(o.arr[j]!=null&&Number.isFinite(o.arr[j])){v=o.arr[j];break}}
@@ -1180,7 +1210,7 @@ async function loadMarket(symbol,tf){
   renderTicker();renderAnalysis();
   if(S.symbol!=='BTCUSDT'&&S.posSource!=='manual')buildWatchBox(S.side);
   else{updatePosition();drawChart()}
-  renderMarketStrip();loadH1();loadTrap();
+  renderMarketStrip();loadTrap();
  }catch(e){if(seq!==S.loadSeq)return;console.error(e);
   setStatus('error','● '+t('ڈیٹا نہیں ملا','Data unavailable'));
   showChartMsg(true,t('ڈیٹا لوڈ نہیں ہوا','Data failed to load'),
@@ -1216,6 +1246,9 @@ async function showMulti(count){
 function applyLanguage(){
  S.lang=$('language').value;document.documentElement.lang=S.lang;
  document.querySelectorAll('[data-ur]').forEach(el=>{el.textContent=S.lang==='ur'?el.dataset.ur:el.dataset.en});
+ document.querySelectorAll('.voice-chip').forEach(b=>{const q=S.lang==='ur'?b.dataset.qUr:b.dataset.qEn;
+  if(q){b.dataset.q=q;b.textContent=q}});
+ if(window.paintAlertBtns)window.paintAlertBtns();
  refreshToolStates();if(S.candles.length){renderAnalysis();updatePosition();drawChart()}
  if(S.trap)renderTrap();
  setStatus(S.candles.length?'live':'loading',S.candles.length?'● LIVE · '+S.source:'● '+t('لوڈ ہو رہا ہے','Loading'))}
@@ -1224,7 +1257,7 @@ function saveLayout(){localStorage.setItem('atpLayout',JSON.stringify({symbol:S.
 function restoreLayout(){try{const d=JSON.parse(localStorage.getItem('atpLayout')||'null');if(!d)return false;
  S.smc=new Set(d.smc||[]);S.inds=new Set(d.inds||[]);S.side=d.side||'long';
  S.posMode=d.posMode||'waiting';S.posSource=d.posSource||'trap';S.posTrapKey=d.posTrapKey||null;
- if(d.pos&&(S.posSource==='manual'||S.posMode==='confirmed'))setPositionValues(d.pos.entry,d.pos.stop,d.pos.target);
+ if(d.pos&&(S.posSource==='manual'||S.posMode==='confirmed'))setPositionValues(d.pos.entry,d.pos.stop,d.pos.target,d.pos.tp1);
  else setPositionValues(null,null,null);
  if(d.capital)S.capital=d.capital;if(d.riskPct)S.riskPct=d.riskPct;
  if(d.lang){$('language').value=d.lang;applyLanguage()}
@@ -1268,7 +1301,7 @@ function initEvents(){
  const ab=$('trapAlertBtn'),mb=$('trapMuteBtn');
  const paintAlertBtns=()=>{if(ab)ab.textContent=trapAlertOn()?t('🔔 الرٹ آن ہے','🔔 Alerts on'):t('🔔 الرٹ آن کریں','🔔 Turn alerts on');
   if(mb)mb.textContent=trapMuted()?'🔇':'🔊'};
- paintAlertBtns();
+ window.paintAlertBtns=paintAlertBtns;paintAlertBtns();
  if(ab)ab.onclick=async()=>{try{localStorage.setItem('atpAlertOn','1')}catch(e){}
   trapBeep(1);try{if(navigator.vibrate)navigator.vibrate(100)}catch(e){}
   try{if('Notification'in window&&Notification.permission==='default')await Notification.requestPermission()}catch(e){}
@@ -1422,10 +1455,16 @@ function initEvents(){
  S.timers.push(setInterval(async()=>{if(document.hidden)return;
   try{const x=await getTicker(S.symbol);S.ticker=x;renderTicker();applyLivePrice(x.last)}catch(e){}},10000));
  S.timers.push(setInterval(refreshCandlesSilent,60000))}
-const TF_SECONDS={'1m':60,'3m':180,'5m':300,'15m':900,'1h':3600,'4h':14400,'1d':86400,'1w':604800};
+const TF_SECONDS={'1m':60,'3m':180,'5m':300,'15m':900,'1h':3600,'4h':14400,'1d':86400,'1w':604800,'1M':2592000};
 function applyLivePrice(price){
  if(!Number.isFinite(price)||price<=0||!S.candles.length)return;
  const sec=TF_SECONDS[S.tf],now=Math.floor(Date.now()/1000),last=S.candles.at(-1);
+ if(S.tf==='1M'){const d=new Date(now*1000),mStart=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),1)/1000;
+  if(last.time<mStart){S.candles.push({time:mStart,open:last.close,high:Math.max(last.close,price),
+    low:Math.min(last.close,price),close:price,volume:0});
+   if(S.candles.length>600)S.candles=S.candles.slice(-600)}
+  else{last.close=price;last.high=Math.max(last.high,price);last.low=Math.min(last.low,price)}
+  S.analysis=analyze(S.candles);renderAnalysis();requestDraw();return}
  if(sec&&now>=last.time+sec){ // new candle period started: roll over
   const start=last.time+Math.floor((now-last.time)/sec)*sec;
   S.candles.push({time:start,open:last.close,high:Math.max(last.close,price),
@@ -1489,7 +1528,9 @@ async function voiceNews(){
    const items=(r.items||[]).slice(0,5).map(i=>({title:i.title,source:src,time:i.pubDate,link:i.link}));
    if(items.length){voiceNewsCache=items;voiceNewsAt=Date.now();return items}}catch(e){}}
  if(VOICE_AI_ENDPOINT){try{const r=await fetchJSON(VOICE_AI_ENDPOINT.replace(/\/$/,'')+'/news',10000);
-  const items=(r.items&&r.items.length)?r.items:(r.headlines||[]).map(t=>({title:t,source:'Crypto news'}));if(items.length){voiceNewsCache=items;voiceNewsAt=Date.now();return items}}catch(e){}}
+  const raw=(r.items&&r.items.length)?r.items:(r.headlines||[]).map(t=>({title:t,source:'Crypto news'}));
+  const items=raw.filter(i=>i.title&&i.title.length>15&&!/^(cointelegraph|coindesk)(\.com)?( news)?$/i.test(i.title.trim()));
+  if(items.length){voiceNewsCache=items;voiceNewsAt=Date.now();return items}}catch(e){}}
  return[]}
 function voicePlanText(c){
  const tr=c.trap,p=c.position;
@@ -1548,10 +1589,11 @@ async function voiceAsk(q){
  $('voiceStatus').textContent=vT('سوچ رہا ہے…','Thinking…');
  let answer=null;
  if(VOICE_AI_ENDPOINT){
-  try{const r=await fetch(VOICE_AI_ENDPOINT.replace(/\/$/,'')+'/chat',{method:'POST',
+  try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),15000);
+   const r=await fetch(VOICE_AI_ENDPOINT.replace(/\/$/,'')+'/chat',{method:'POST',signal:ac.signal,
     headers:{'Content-Type':'application/json'},
     body:JSON.stringify({message:q,context:voiceContext(),language:voiceLang==='ur'?'ur-PK':'en-US',history:voiceHistory.slice(-8)})});
-   const j=await r.json();if(r.ok&&j.reply)answer=j.reply}catch(e){}}
+   clearTimeout(to);const j=await r.json();if(r.ok&&j.reply)answer=j.reply}catch(e){}}
  if(!answer)answer=await voiceBuiltinAnswer(q);
  voiceHistory.push({role:'user',content:q},{role:'assistant',content:answer});
  voiceAddMsg('bot',answer);$('voiceStatus').textContent='—';voiceSpeak(answer)}
