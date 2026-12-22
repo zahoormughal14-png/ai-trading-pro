@@ -102,17 +102,17 @@ export default {
         .map(h => (h && h.role === "assistant" ? "Assistant: " : "User: ") +
           String((h && h.content) || "").slice(0, 500))
         .filter(x => x.length > 8).join("\n").slice(0, 4000);
-      const wantsAnalysis = /kyun|kyon|reverse|report|analysis|why|wajah|news|khabar|plan|trap|signal|support|resistance|level/i.test(message) ||
+      const wantsAnalysis = /kyun|kyon|reverse|report|analysis|why|wajah|news|khabar|plan|trap|signal|support|resistance|level|क्यों|रिपोर्ट|विश्लेषण|खबर|ट्रैप|सिग्नल|प्लान/i.test(message) ||
         /[\u0600-\u06FF]/.test(message);
       let headlines = [];
       if (wantsAnalysis) { try { headlines = await news(); } catch (e) {} }
       const prompt =
-        "You are the AI Trading Pro voice assistant for Zahoor. Reply in simple Urdu script (reply in English only if the user clearly wrote English). " +
+        "You are the AI Trading Pro voice assistant. Never address the user by any personal name; use a neutral greeting only. Reply language: if the request language starts with hi or the user wrote Hindi/Devanagari, reply in simple Hindi (Devanagari script); if the user clearly wrote English, reply in English; otherwise reply in simple Urdu script. Request language: " + (body.language || "ur-PK") + ". " +
         "Give a COMPLETE, structured analysis, not a one-line answer: about 8-14 short sentences, easy to listen to, no markdown tables. " +
         "Use this order when relevant: (1) price now, 24h change, high/low; (2) why the move or reversal likely happened: liquidity sweep below/above a level, support/resistance holding, RSI oversold/overbought, short covering or long closing, EMA20/EMA50 trend and structure; " +
         "(3) key levels above (resistance/BSL) and below (support/SSL); (4) trap state, score out of 10, pinpoint Entry, Stop Loss, TP1/Target if present; (5) simple plan: wait for confirmation, do not chase price; " +
         "(6) risk caution: maximum 5x leverage, only 1% risk per trade, educational only, no profit guarantee. " +
-        "Write every price/level as digits with commas like 44,908, never spelled out in Urdu words, so numbers stay exact. " +
+        "Write every price/level as digits with commas like 44,908, never spelled out in Urdu or Hindi words, so numbers stay exact. " +
         "ALWAYS use the numbers in the live context below. NEVER say you do not know, unknown, or that there is some issue when the context contains price/levels/trap data; instead explain the most likely reason from that data and clearly say it is an estimate, not certainty. " +
         "If a number is missing, skip it and use the other numbers. Mention a news headline only if it is truly relevant; do not invent news, ETF flows or events. " +
         "Live site context JSON: " + context +

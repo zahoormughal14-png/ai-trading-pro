@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<!-- AI Trading Pro version v2026.12.22-voice2 -->
+<!-- AI Trading Pro version v2026.12.22-hindi1 -->
 <title>AI Trading Pro — Professional Market Workstation</title>
 <meta name="description" content="Educational crypto dashboard: SMC, liquidity, trap detection, indicators and Long/Short position boxes. No trade execution.">
 <style>
@@ -137,7 +137,7 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 <header>
 <div><div class="brand">AI Trading <span>Pro</span></div><div class="sub" data-ur="تعلیمی مارکیٹ ڈیش بورڈ · SMC · Liquidity · Trap" data-en="Educational market dashboard · SMC · Liquidity · Trap">تعلیمی مارکیٹ ڈیش بورڈ · SMC · Liquidity · Trap</div></div>
 <div class="head-actions"><span id="statusPill" class="pill loading">● لوڈ ہو رہا ہے</span>
-<select id="language" aria-label="Language"><option value="ur">اردو</option><option value="en">English</option></select>
+<select id="language" aria-label="Language"><option value="ur">اردو</option><option value="hi">हिन्दी</option><option value="en">English</option></select>
 <button class="btn" id="voiceJump">🎙 وائس اسسٹنٹ</button>
 </div>
 </header>
@@ -232,18 +232,18 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 </main>
 <section class="card section" id="voiceSection" style="border-color:#1d6b55">
 <div class="row" style="justify-content:space-between"><h2 style="margin:4px 0" data-ur="🎙 وائس اسسٹنٹ" data-en="🎙 Voice Assistant">🎙 وائس اسسٹنٹ</h2>
-<div class="row"><button class="btn active" id="voiceLangUr">اردو</button><button class="btn" id="voiceLangEn">English</button></div></div>
+<div class="row"><button class="btn active" id="voiceLangUr">اردو</button><button class="btn" id="voiceLangHi">हिन्दी</button><button class="btn" id="voiceLangEn">English</button></div></div>
 <p class="note" data-ur="مائیک دبا کر بولیں یا نیچے لکھیں۔ یہ قیمت، ٹریپ سگنل، لیول، خبریں اور ٹریڈنگ پلان آواز میں بتائے گا۔ یہ تعلیمی مدد ہے، منافع کی ضمانت نہیں۔" data-en="Tap the mic and speak, or type below. It speaks price, trap signal, levels, news and a trading plan. Educational help only, no profit guarantee.">مائیک دبا کر بولیں یا نیچے لکھیں۔ یہ قیمت، ٹریپ سگنل، لیول، خبریں اور ٹریڈنگ پلان آواز میں بتائے گا۔ یہ تعلیمی مدد ہے، منافع کی ضمانت نہیں۔</p>
 <div class="voice-top">
 <button class="btn voice-mic" id="voiceMic">🎙 <span data-ur="بولیں" data-en="Speak">بولیں</span></button>
 <button class="btn" id="voiceStop" data-ur="🔇 آواز روکیں" data-en="🔇 Stop voice">🔇 آواز روکیں</button>
 <span class="note" id="voiceStatus">—</span></div>
 <div class="voice-chips">
-<button class="btn voice-chip" data-q="BTC کی قیمت بتاؤ" data-q-ur="BTC کی قیمت بتاؤ" data-q-en="Tell me the BTC price">BTC کی قیمت بتاؤ</button>
-<button class="btn voice-chip" data-q="ٹریپ سگنل بتاؤ" data-q-ur="ٹریپ سگنل بتاؤ" data-q-en="Tell me the trap signal">ٹریپ سگنل بتاؤ</button>
-<button class="btn voice-chip" data-q="خبریں بتاؤ" data-q-ur="خبریں بتاؤ" data-q-en="Tell me the news">خبریں بتاؤ</button>
-<button class="btn voice-chip" data-q="ٹریڈنگ پلان بناؤ" data-q-ur="ٹریڈنگ پلان بناؤ" data-q-en="Make a trading plan">ٹریڈنگ پلان بناؤ</button>
-<button class="btn voice-chip" data-q="سپورٹ اور رکاوٹ بتاؤ" data-q-ur="سپورٹ اور رکاوٹ بتاؤ" data-q-en="Tell me support and resistance">سپورٹ اور رکاوٹ بتاؤ</button>
+<button class="btn voice-chip" data-q="BTC کی قیمت بتاؤ" data-q-ur="BTC کی قیمت بتاؤ" data-q-en="Tell me the BTC price" data-q-hi="BTC की कीमत बताओ">BTC کی قیمت بتاؤ</button>
+<button class="btn voice-chip" data-q="ٹریپ سگنل بتاؤ" data-q-ur="ٹریپ سگنل بتاؤ" data-q-en="Tell me the trap signal" data-q-hi="ट्रैप सिग्नल बताओ">ٹریپ سگنل بتاؤ</button>
+<button class="btn voice-chip" data-q="خبریں بتاؤ" data-q-ur="خبریں بتاؤ" data-q-en="Tell me the news" data-q-hi="खबरें बताओ">خبریں بتاؤ</button>
+<button class="btn voice-chip" data-q="ٹریڈنگ پلان بناؤ" data-q-ur="ٹریڈنگ پلان بناؤ" data-q-en="Make a trading plan" data-q-hi="ट्रेडिंग प्लान बनाओ">ٹریڈنگ پلان بناؤ</button>
+<button class="btn voice-chip" data-q="سپورٹ اور رکاوٹ بتاؤ" data-q-ur="سپورٹ اور رکاوٹ بتاؤ" data-q-en="Tell me support and resistance" data-q-hi="सपोर्ट और रुकावट बताओ">سپورٹ اور رکاوٹ بتاؤ</button>
 </div>
 <div class="row" style="margin:8px 0"><button class="btn active" id="autoVoiceBtn">🔊 آٹو وائس آن ہے</button><span class="note" id="autoVoiceNote">AI خود بول کر رپورٹ دے گا، بٹن دبانے کی ضرورت نہیں۔</span></div>
 <div id="autoVoiceBanner" style="display:none;background:#0d3b2a;border:2px solid #20c997;color:#eafff5;border-radius:14px;padding:12px 14px;margin:8px 0;font-size:17px;line-height:1.7" aria-live="polite"></div>
@@ -258,7 +258,7 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 <p class="note" id="learnA" data-ur="یہ آف لائن تعلیمی جواب ہے، لائیو ٹریڈ کا مشورہ نہیں۔" data-en="Offline educational answers only, not live trade advice.">یہ آف لائن تعلیمی جواب ہے، لائیو ٹریڈ کا مشورہ نہیں۔</p></section>
 <section class="card section disclaimer" id="disclaimerSection"><strong data-ur="ضروری بات:" data-en="Important:">ضروری بات:</strong>
 <span data-ur="یہ ویب سائٹ صرف تعلیم کے لیے ہے۔ سگنل، ٹریپ، SMC اور Liquidity اندازے ہیں، منافع کی ضمانت نہیں۔ یہ آپ کے اکاؤنٹ سے نہیں جُڑتی اور خود ٹریڈ نہیں کرتی۔ زیادہ لیوریج سے پورا سرمایہ ختم ہو سکتا ہے۔" data-en="Education only. Signals, traps, SMC and liquidity are estimates, not a profit guarantee. No account connection or trade execution. High leverage can wipe out capital.">یہ ویب سائٹ صرف تعلیم کے لیے ہے۔ سگنل، ٹریپ، SMC اور Liquidity اندازے ہیں، منافع کی ضمانت نہیں۔ یہ آپ کے اکاؤنٹ سے نہیں جُڑتی اور خود ٹریڈ نہیں کرتی۔ زیادہ لیوریج سے پورا سرمایہ ختم ہو سکتا ہے۔</span></section>
-<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.22-voice2</small></footer>
+<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.22-hindi1</small></footer>
 </div>
 <script>
 'use strict';
@@ -293,7 +293,138 @@ function fmtTick(v,step){let d=0;while(d<10&&Math.abs(step*Math.pow(10,d)-Math.r
  return (+v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})}
 const pct=v=>Number.isFinite(+v)?(+v>=0?'+':'')+(+v).toFixed(2)+'%':'—';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function t(ur,en){return S.lang==='ur'?ur:en}
+
+/* Hindi (Devanagari) translation of the Urdu UI strings */
+const HI_MAP={
+'تعلیمی مارکیٹ ڈیش بورڈ':'शिक्षा के लिए मार्केट डैशबोर्ड','منتخب قیمت':'चुनी हुई कीमत','بائیں پینل · SMC اور نشان':'बायाँ पैनल · SMC और निशान',
+'مارکیٹ منتخب کریں':'मार्केट चुनें','کوئی اور جوڑا لکھیں، مثلاً':'कोई और जोड़ी लिखें, जैसे','یہ مارکیٹ کھولیں':'यह मार्केट खोलें',
+'یہ باکس اور لائنیں کینڈلز سے اندازہ ہیں، خفیہ آرڈرز کا ثبوت نہیں':'ये बॉक्स और लाइनें कैंडल से अंदाज़ा हैं, छिपे ऑर्डर का सबूत नहीं',
+'چارٹ پر نشان لگائیں':'चार्ट पर निशान लगाएँ','رنگ منتخب کریں':'रंग चुनें','لائن کی موٹائی':'लाइन की मोटाई','پتلی':'पतली','درمیانی':'दरमियानी','موٹی':'मोटी',
+'↩ واپس':'↩ वापस','↪ آگے':'↪ आगे','منتخب حذف':'चुना हुआ हटाएँ','ٹول بند کریں':'टूल बंद करें','سب صاف':'सब साफ़',
+'ٹول منتخب کریں، پھر چارٹ پر دو جگہ ٹیپ کریں۔ نشان منتخب کرکے گھسیٹ بھی سکتے ہیں':'टूल चुनें, फिर चार्ट पर दो जगह टैप करें। निशान चुनकर खींच भी सकते हैं',
+'ٹائم فریم':'टाइम फ्रेम','● لائیو':'● लाइव','چارٹ فِٹ کریں':'चार्ट फिट करें','⛶ فل اسکرین':'⛶ फुल स्क्रीन','ترتیب محفوظ':'सेटिंग सुरक्षित','ترتیب واپس':'सेटिंग वापस',
+'چارٹ گھسیٹیں · دو انگلیوں سے بڑا/چھوٹا کریں':'चार्ट खींचें · दो उंगलियों से बड़ा/छोटा करें','ملٹی چارٹ':'मल्टी चार्ट','بند کریں':'बंद करें',
+'🪤 ٹریپ سگنل سسٹم':'🪤 ट्रैप सिग्नल सिस्टम','ابھی چیک کریں':'अभी चेक करें',
+'یہ سسٹم BTC کی 15 منٹ کینڈلز دیکھتا ہے: پہلے Liquidity لیول، پھر Sweep، پھر واپسی (Reclaim/Reject) اور کینڈل بند ہونے کی تصدیق۔ یہ ممکنہ ٹریپ ہے، منافع کی ضمانت نہیں':
+'यह सिस्टम BTC की 15 मिनट कैंडल देखता है: पहले Liquidity लेवल, फिर Sweep, फिर वापसी (Reclaim/Reject) और कैंडल बंद होने की पुष्टि। यह संभव ट्रैप है, मुनाफ़े की गारंटी नहीं',
+'Liquidity لیول':'Liquidity लेवल','تصدیق':'पुष्टि','زیادہ سے زیادہ 5x لیوریج · فی ٹریڈ 1% رسک':'ज़्यादा से ज़्यादा 5x लीवरेज · हर ट्रेड पर 1% रिस्क',
+'اس سگنل کا باکس چارٹ پر لگائیں':'इस सिग्नल का बॉक्स चार्ट पर लगाएँ','سگنل ریکارڈ صاف کریں':'सिग्नल रिकॉर्ड साफ़ करें','سگنلز کا ریکارڈ':'सिग्नलों का रिकॉर्ड',
+'دائیں اِنڈیکیٹرز':'दाएँ इंडिकेटर','اِنڈیکیٹرز':'इंडिकेटर',
+'نام پر ٹک کریں تو پوری لائن سبز ہو جائے گی اور انڈیکیٹر آن ہوگا۔ دوبارہ ٹک کریں تو آف ہو جائے گا':'नाम पर टैप करें तो पूरी लाइन हरी हो जाएगी और इंडिकेटर ऑन होगा। दोबारा टैप करें तो ऑफ़ हो जाएगा',
+'🎙 وائس اسسٹنٹ':'🎙 वॉइस असिस्टेंट',
+'مائیک دبا کر بولیں یا نیچے لکھیں۔ یہ قیمت، ٹریپ سگنل، لیول، خبریں اور ٹریڈنگ پلان آواز میں بتائے گا۔ یہ تعلیمی مدد ہے، منافع کی ضمانت نہیں':
+'माइक दबाकर बोलें या नीचे लिखें। यह कीमत, ट्रैप सिग्नल, लेवल, खबरें और ट्रेडिंग प्लान आवाज़ में बताएगा। यह शिक्षा के लिए है, मुनाफ़े की गारंटी नहीं',
+'بولیں':'बोलें','🔇 آواز روکیں':'🔇 आवाज़ रोकें','بھیجیں':'भेजें','SMC سیکھیں — سوال پوچھیں':'SMC सीखें — सवाल पूछें','جواب':'जवाब',
+'یہ آف لائن تعلیمی جواب ہے، لائیو ٹریڈ کا مشورہ نہیں':'यह ऑफ़लाइन शिक्षा वाला जवाब है, लाइव ट्रेड की सलाह नहीं','ضروری بات:':'ज़रूरी बात:',
+'یہ ویب سائٹ صرف تعلیم کے لیے ہے۔ سگنل، ٹریپ، SMC اور Liquidity اندازے ہیں، منافع کی ضمانت نہیں۔ یہ آپ کے اکاؤنٹ سے نہیں جُڑتی اور خود ٹریڈ نہیں کرتی۔ زیادہ لیوریج سے پورا سرمایہ ختم ہو سکتا ہے':
+'यह वेबसाइट सिर्फ़ शिक्षा के लिए है। सिग्नल, ट्रैप, SMC और Liquidity अंदाज़े हैं, मुनाफ़े की गारंटी नहीं। यह आपके अकाउंट से नहीं जुड़ती और खुद ट्रेड नहीं करती। ज़्यादा लीवरेज से पूरा पैसा ख़त्म हो सकता है',
+'انتظار کریں':'इंतज़ार करें','اسکور':'स्कोर','مضبوط':'मज़बूत','درمیانہ، احتیاط':'दरमियाना, सावधानी','درمیانہ':'दरमियाना','احتیاط':'सावधानी','کمزور':'कमज़ोर',
+'ممکنہ':'संभव','ٹریپ':'ट्रैप','قیمت':'कीमत','لیول':'लेवल','سپورٹ':'सपोर्ट','رکاوٹ':'रुकावट','رجحان':'रुझान','اوپر':'ऊपर','نیچے':'नीचे',
+'تصدیق ہو گئی':'पुष्टि हो गई','تصدیق نہیں ہوئی':'पुष्टि नहीं हुई','ابھی نہیں':'अभी नहीं','لگ گیا':'लग गया','ختم':'ख़त्म','پرانا سگنل':'पुराना सिग्नल',
+'اگلے سگنل کا انتظار':'अगले सिग्नल का इंतज़ार','اگلے کا انتظار کریں':'अगले का इंतज़ार करें','تیاری کریں':'तैयारी करें','قریب ہے':'पास है','دور ہے':'दूर है',
+'کینڈل بند ہونے کا انتظار':'कैंडल बंद होने का इंतज़ार','کینڈل بند ہونے میں':'कैंडल बंद होने में','کینڈل بند':'कैंडल बंद','15 منٹ':'15 मिनट','15m کینڈل':'15m कैंडल',
+'واپسی':'वापसी','واپس':'वापस','آئی':'आई','گئی':'गई','ہو گیا':'हो गया','ہو گئی':'हो गई','ہے':'है','ہیں':'हैं','نہیں':'नहीं','کریں':'करें','کرکے':'करके',
+'دیکھنے والا لیول':'देखने वाला लेवल','لیول سے فاصلہ':'लेवल से दूरी','پوائنٹ':'पॉइंट','بننے والا اسکور تقریباً':'बनने वाला स्कोर लगभग',
+'ممکنہ Entry':'संभव Entry','اگلی Liquidity':'अगली Liquidity','Target اگلی Liquidity':'Target अगली Liquidity',
+'✅ TP لگ گیا — سگنل مکمل':'✅ TP लग गया — सिग्नल पूरा','❌ Stop Loss لگ گیا — سگنل ختم':'❌ Stop Loss लग गया — सिग्नल ख़त्म',
+'⏳ پرانا سگنل ختم':'⏳ पुराना सिग्नल ख़त्म','⏳ قیمت لیول سے دور ہے':'⏳ कीमत लेवल से दूर है','⚠ تیاری کریں: قیمت لیول کے قریب ہے':'⚠ तैयारी करें: कीमत लेवल के पास है',
+'🟠 Sweep ہو گیا':'🟠 Sweep हो गया','🟢 تصدیق ہو گئی — مضبوط ممکنہ Entry':'🟢 पुष्टि हो गई — मज़बूत संभव Entry',
+'🟡 تصدیق ہو گئی — درمیانہ، احتیاط':'🟡 पुष्टि हो गई — दरमियाना, सावधानी','🔴 کمزور ٹریپ — انتظار کریں':'🔴 कमज़ोर ट्रैप — इंतज़ार करें',
+'⭐ اسکور — تصدیق کے بعد':'⭐ स्कोर — पुष्टि के बाद','⭐ اسکور — انتظار کریں':'⭐ स्कोर — इंतज़ार करें','⚠ تیاری · لیول قریب ہے':'⚠ तैयारी · लेवल पास है',
+'🟠 Sweep ہو گیا · انتظار':'🟠 Sweep हो गया · इंतज़ार','✅ TP لگ گیا':'✅ TP लग गया','❌ Stop لگ گیا':'❌ Stop लग गया','⏳ سگنل ختم':'⏳ सिग्नल ख़त्म',
+'Sweep کے بعد واپسی ہو گئی':'Sweep के बाद वापसी हो गई','اوپر Sweep ہوا':'ऊपर Sweep हुआ','نیچے Sweep ہوا':'नीचे Sweep हुआ',
+'قیمت اوپر والے لیول کے قریب ہے':'कीमत ऊपर वाले लेवल के पास है','قیمت نیچے والے لیول کے قریب ہے':'कीमत नीचे वाले लेवल के पास है',
+'Liquidity لیول ملا':'Liquidity लेवल मिला','Sweep — قیمت لیول کے باہر گئی':'Sweep — कीमत लेवल के बाहर गई',
+'Reclaim — قیمت واپس اوپر آئی':'Reclaim — कीमत वापस ऊपर आई','Reject — قیمت واپس نیچے آئی':'Reject — कीमत वापस नीचे आई',
+'15 منٹ کینڈل لیول کے اندر بند ہوئی':'15 मिनट कैंडल लेवल के अंदर बंद हुई','Pinpoint Entry — ٹریپ لیول سے':'Pinpoint Entry — ट्रैप लेवल से',
+'Pinpoint Entry — تصدیق کے بعد ٹریپ لیول سے':'Pinpoint Entry — पुष्टि के बाद ट्रैप लेवल से',
+'ابھی کوئی تصدیق شدہ ممکنہ ٹریپ ریکارڈ نہیں ہوا':'अभी कोई पुष्टि वाला संभव ट्रैप रिकॉर्ड नहीं हुआ',
+'Sweep اور لیول کی مضبوطی':'Sweep और लेवल की मज़बूती','واپسی والی کینڈل کی مضبوطی':'वापसी वाली कैंडल की मज़बूती',
+'Volume اوسط سے زیادہ':'Volume औसत से ज़्यादा','1H بڑے ٹائم فریم کا رجحان ساتھ':'1H बड़े टाइम फ्रेम का रुझान साथ','لیول کے پاس':'लेवल के पास',
+'لوڈ ہو رہا ہے':'लोड हो रहा है','لوڈ ہو رہی ہے':'लोड हो रही है','ڈیٹا نہیں ملا':'डेटा नहीं मिला','ڈیٹا لوڈ نہیں ہوا':'डेटा लोड नहीं हुआ',
+'انٹرنیٹ چیک کرکے دوبارہ کوشش کریں':'इंटरनेट चेक करके दोबारा कोशिश करें','مارکیٹ لوڈ ہو رہی ہے':'मार्केट लोड हो रही है',
+'🔔 الرٹ آن ہے':'🔔 अलर्ट ऑन है','🔔 الرٹ آن کریں':'🔔 अलर्ट ऑन करें','الرٹ':'अलर्ट',
+'🔊 آٹو وائس آن ہے':'🔊 ऑटो वॉइस ऑन है','🔇 آٹو وائس آف ہے':'🔇 ऑटो वॉइस ऑफ़ है','آٹو وائس':'ऑटो वॉइस','آٹو رپورٹ':'ऑटो रिपोर्ट',
+'السلام علیکم،':'नमस्ते,','السلام علیکم':'नमस्ते','وعلیکم السلام':'नमस्ते','خوش آمدید':'स्वागत है',
+'مائیک دبا کر بولیں یا نیچے لکھیں':'माइक दबाकर बोलें या नीचे लिखें','مثلاً':'जैसे','ٹریپ سگنل بتاؤ':'ट्रैप सिग्नल बताओ','خبریں بتاؤ':'खबरें बताओ','ٹریڈنگ پلان بناؤ':'ट्रेडिंग प्लान बनाओ',
+'پوچھیں':'पूछें','قیمت بتاؤ':'कीमत बताओ','اور کچھ پوچھنا ہو تو بولیں':'और कुछ पूछना हो तो बोलें',
+'سوچ رہا ہے':'सोच रहा है','بول رہا ہے':'बोल रहा है','سن رہا ہے':'सुन रहा है','🎙 سن رہا ہے… بولیں':'🎙 सुन रहा है… बोलें',
+'آواز نہیں سنی گئی، دوبارہ کوشش کریں یا لکھیں':'आवाज़ नहीं सुनी गई, दोबारा कोशिश करें या लिखें',
+'اس براؤزر میں آواز سننے کی سہولت نہیں ہے۔ نیچے لکھ کر پوچھیں، جواب آواز میں ملے گا':'इस ब्राउज़र में आवाज़ सुनने की सुविधा नहीं है। नीचे लिखकर पूछें, जवाब आवाज़ में मिलेगा',
+'مکمل AI جُڑا ہوا ہے':'पूरा AI जुड़ा हुआ है','ابھی مفت والا طریقہ چل رہا ہے':'अभी मुफ़्त वाला तरीका चल रहा है',
+'قیمت، ٹریپ، لیول، خبریں اور پلان':'कीमत, ट्रैप, लेवल, खबरें और प्लान','مکمل AI بات چیت کے لیے مفت اکاؤنٹ جوڑیں گے':'पूरी AI बातचीत के लिए मुफ़्त अकाउंट जोड़ेंगे',
+'مکمل رپورٹ':'पूरी रिपोर्ट','رپورٹ':'रिपोर्ट','تجزیہ':'विश्लेषण','وجہ':'वजह','خبردار':'ख़बरदार','تازہ خبر':'ताज़ा ख़बर','تازہ کرپٹو خبریں':'ताज़ा क्रिप्टो खबरें',
+'خبریں ابھی نہیں مل رہیں':'खबरें अभी नहीं मिल रही हैं','دوبارہ پوچھیں':'दोबारा पूछें',
+'24 گھنٹے تبدیلی':'24 घंटे बदलाव','24 گھنٹے میں تبدیلی':'24 घंटे में बदलाव','اونچائی':'ऊँचाई','نیچائی':'नीचाई','تبدیلی':'बदलाव',
+'یہ تعلیمی رپورٹ ہے، منافع کی ضمانت نہیں':'यह शिक्षा वाली रिपोर्ट है, मुनाफ़े की गारंटी नहीं','یہ تعلیمی':'यह शिक्षा वाला','منافع کی ضمانت نہیں':'मुनाफ़े की गारंटी नहीं',
+'تصدیق کے بغیر':'पुष्टि के बिना','ٹریڈ نہ کھولیں':'ट्रेड न खोलें','انٹری نہ لیں':'एंट्री न लें','جلدی نہ کریں':'जल्दी न करें','قیمت کے پیچھے نہ بھاگیں':'कीमत के पीछे न भागें',
+'لیوریج زیادہ سے زیادہ 5x':'लीवरेज ज़्यादा से ज़्यादा 5x','رسک صرف 1 فیصد':'रिस्क सिर्फ़ 1 प्रतिशत','یہ ضمانت نہیں':'यह गारंटी नहीं',
+'ممکنہ اوپر':'संभव ऊपर','ممکنہ نیچے':'संभव नीचे','واپسی کا امکان':'वापसी की संभावना','امکان بڑھ سکتا ہے':'संभावना बढ़ सकती है',
+'بہت زیادہ فروخت ہو چکی ہے':'बहुत ज़्यादा बिक्री हो चुकी है','بہت زیادہ خریداری ہو چکی ہے':'बहुत ज़्यादा खरीदारी हो चुकी है',
+'نیچے سے واپسی':'नीचे से वापसी','اوپر سے واپسی':'ऊपर से वापसी','کے بہت قریب ہے':'के बहुत पास है','کے قریب ہے':'के पास है',
+'یہاں سے واپسی بھی ہو سکتی ہے':'यहाँ से वापसी भी हो सकती है','ٹوٹ بھی سکتی ہے':'टूट भी सकती है','بریک آؤٹ بھی':'ब्रेकआउट भी','کینڈل تصدیق دیکھیں':'कैंडल पुष्टि देखें',
+'RSI نیچے ہے':'RSI नीचे है','RSI اوپر ہے':'RSI ऊपर है','قیمت سپورٹ کے قریب ہے':'कीमत सपोर्ट के पास है','قیمت رکاوٹ کے قریب ہے':'कीमत रुकावट के पास है',
+'Bear Trap تصدیق آئے تو Long پلان بنے گا':'Bear Trap पुष्टि आए तो Long प्लान बनेगा','Bull Trap تصدیق آئے تو Short پلان بنے گا':'Bull Trap पुष्टि आए तो Short प्लान बनेगा',
+'ٹریپ تصدیق ہو گئی':'ट्रैप पुष्टि हो गई','Bear Trap، Long طرف':'Bear Trap, Long तरफ','Bull Trap، Short طرف':'Bull Trap, Short तरफ',
+'Liquidity Sweep ہو گیا ہے لیول':'Liquidity Sweep हो गया है लेवल','اب 15 منٹ کینڈل بند ہونے کا انتظار کریں':'अब 15 मिनट कैंडल बंद होने का इंतज़ार करें',
+'تیاری کریں: قیمت ٹریپ لیول':'तैयारी करें: कीमत ट्रैप लेवल','کے قریب ہے،':'के पास है,','طرف':'तरफ','ابھی تصدیق نہیں':'अभी पुष्टि नहीं',
+'TP لگ گیا ہے، سگنل مکمل ہو گیا':'TP लग गया है, सिग्नल पूरा हो गया','Stop Loss لگ گیا ہے، سگنل ختم ہو گیا':'Stop Loss लग गया है, सिग्नल ख़त्म हो गया',
+'بدلہ لینے والی ٹریڈ نہ کریں':'बदला लेने वाली ट्रेड न करें',
+'ابھی ٹریپ کی تصدیق نہیں ہوئی':'अभी ट्रैप की पुष्टि नहीं हुई','ممکنہ انٹری ٹریپ لیول':'संभव एंट्री ट्रैप लेवल','موجودہ قیمت پر نہیں':'मौजूदा कीमत पर नहीं',
+'Sweep، واپسی اور 15 منٹ کینڈل بند ہونے کے بعد ہی پلان بنے گا':'Sweep, वापसी और 15 मिनट कैंडल बंद होने के बाद ही प्लान बनेगा',
+'ابھی واضح پلان نہیں بن رہا':'अभी साफ़ प्लान नहीं बन रहा','کوئی ٹریڈ نہ کھولیں':'कोई ट्रेड न खोलें','تعلیمی پلان':'शिक्षा वाला प्लान',
+'رسک اور منافع کا تناسب تقریباً':'रिस्क और मुनाफ़े का अनुपात लगभग','سرمایہ':'पैसा','فیصد رسک یعنی زیادہ سے زیادہ نقصان':'प्रतिशत रिस्क यानी ज़्यादा से ज़्यादा नुक़सान',
+'پوزیشن تقریباً':'पोज़िशन लगभग','لیوریج زیادہ سے زیادہ 5x رکھیں':'लीवरेज ज़्यादा से ज़्यादा 5x रखें',
+'کی قیمت اب':'की कीमत अब','قیمت نیچائی سے':'कीमत नीचाई से','پوائنٹ اوپر آ چکی ہے':'पॉइंट ऊपर आ चुकी है',
+'ایسی واپسی عام طور پر اس لیے ہوتی ہے کہ نیچے سپورٹ':'ऐसी वापसी आम तौर पर इसलिए होती है कि नीचे सपोर्ट','پر خریدار آتے ہیں':'पर खरीदार आते हैं',
+'نیچے کے Stop Loss یعنی SSL Liquidity':'नीचे के Stop Loss यानी SSL Liquidity','صاف ہوتی ہے':'साफ़ होती है',
+'اور Short والے پوزیشن بند کرتے ہیں تو قیمت اوپر جاتی ہے':'और Short वाले पोज़िशन बंद करते हैं तो कीमत ऊपर जाती है',
+'یہ اندازہ ہے، یقینی وجہ کوئی نہیں بتا سکتا':'यह अंदाज़ा है, पक्की वजह कोई नहीं बता सकता','رجحان':'रुझान',
+'RSI نیچے ہے، یعنی زیادہ فروخت کے بعد واپسی آ سکتی ہے':'RSI नीचे है, यानी ज़्यादा बिक्री के बाद वापसी आ सकती है',
+'RSI اوپر ہے، یعنی زیادہ خریداری کے بعد تھکاوٹ آ سکتی ہے':'RSI ऊपर है, यानी ज़्यादा खरीदारी के बाद थकावट आ सकती है',
+'RSI درمیان میں ہے، کوئی انتہا نہیں':'RSI बीच में है, कोई हद नहीं','اوپر رکاوٹ':'ऊपर रुकावट','نیچے سپورٹ':'नीचे सपोर्ट',
+'Bear Trap بنا ہے: قیمت نیچے Liquidity صاف کرکے واپس اوپر آئی، اس لیے Long طرف اشارہ ہے':'Bear Trap बना है: कीमत नीचे Liquidity साफ़ करके वापस ऊपर आई, इसलिए Long तरफ इशारा है',
+'Bull Trap بنا ہے: قیمت اوپر Liquidity صاف کرکے واپس نیچے آئی، اس لیے Short طرف اشارہ ہے':'Bull Trap बना है: कीमत ऊपर Liquidity साफ़ करके वापस नीचे आई, इसलिए Short तरफ इशारा है',
+'ابھی تصدیق شدہ ٹریپ نہیں بنا، اس لیے انتظار بہتر ہے':'अभी पुष्टि वाला ट्रैप नहीं बना, इसलिए इंतज़ार बेहतर है','ممکنہ لیول':'संभव लेवल',
+'پلان: تصدیق کے بغیر قیمت کے پیچھے نہ بھاگیں، لیوریج زیادہ سے زیادہ 5x اور ایک ٹریڈ پر صرف 1 فیصد رسک رکھیں':'प्लान: पुष्टि के बिना कीमत के पीछे न भागें, लीवरेज ज़्यादा से ज़्यादा 5x और एक ट्रेड पर सिर्फ़ 1 प्रतिशत रिस्क रखें',
+'یہ تعلیمی تجزیہ ہے':'यह शिक्षा वाला विश्लेषण है',
+'ممکنہ Bear Trap ہے، یعنی Long کی طرف اشارہ':'संभव Bear Trap है, यानी Long की तरफ इशारा','ممکنہ Bull Trap ہے، یعنی Short کی طرف اشارہ':'संभव Bull Trap है, यानी Short की तरफ इशारा',
+'ابھی کوئی تصدیق شدہ ٹریپ نہیں':'अभी कोई पुष्टि वाला ट्रैप नहीं','سپورٹ':'सपोर्ट','اور رکاوٹ':'और रुकावट',
+'قیمت لیول کے باہر جا کر واپس آئے اور 15 منٹ کینڈل بند ہو تو سگنل بنے گا':'कीमत लेवल के बाहर जाकर वापस आए और 15 मिनट कैंडल बंद हो तो सिग्नल बनेगा',
+'اہم لیول: اوپر':'अहम लेवल: ऊपर','نیچے':'नीचे','یہ کینڈلز سے اندازہ ہیں، اصل آرڈرز نظر نہیں آتے':'ये कैंडल से अंदाज़ा हैं, असली ऑर्डर नज़र नहीं आते',
+'قیمت ابھی لوڈ ہو رہی ہے':'कीमत अभी लोड हो रही है','کی موجودہ قیمت':'की मौजूदा कीमत','سمارٹ تجزیہ':'स्मार्ट विश्लेषण','WAIT، یعنی انتظار':'WAIT, यानी इंतज़ार',
+'میں ابھی مفت والے طریقے میں ہوں':'मैं अभी मुफ़्त वाले तरीके में हूँ','قیمت، ٹریپ سگنل، سپورٹ رکاوٹ، خبریں یا ٹریڈنگ پلان پوچھیں':'कीमत, ट्रैप सिग्नल, सपोर्ट रुकावट, खबरें या ट्रेडिंग प्लान पूछें',
+'مکمل AI بات چیت کے لیے مفت اکاؤنٹ جوڑنا ہوگا':'पूरी AI बातचीत के लिए मुफ़्त अकाउंट जोड़ना होगा',
+'ٹریپ ڈیٹا ابھی لوڈ ہو رہا ہے، تھوڑا انتظار کرکے دوبارہ پوچھیں':'ट्रैप डेटा अभी लोड हो रहा है, थोड़ा इंतज़ार करके दोबारा पूछें',
+'نشان لگ گیا۔ اسی ٹول سے اور نشان لگائیں، یا ٹول بند کریں':'निशान लग गया। उसी टूल से और निशान लगाएँ, या टूल बंद करें',
+'اب چارٹ پر ٹیپ کریں۔ دو نقطوں والے ٹول میں دوسری جگہ بھی ٹیپ کریں':'अब चार्ट पर टैप करें। दो बिंदु वाले टूल में दूसरी जगह भी टैप करें',
+'ٹول بند ہو گیا۔ اب چارٹ گھسیٹ سکتے ہیں':'टूल बंद हो गया। अब चार्ट खींच सकते हैं',
+'ترتیب محفوظ ہو گئی':'सेटिंग सुरक्षित हो गई','محفوظ ترتیب نہیں ملی':'सुरक्षित सेटिंग नहीं मिली',
+'پہلے چارٹ پر نشان کو ٹیپ کرکے منتخب کریں':'पहले चार्ट पर निशान को टैप करके चुनें',
+'ابھی تصدیق نہیں ہوئی۔ ممکنہ انٹری ٹریپ لیول پر دکھائی گئی ہے، انتظار کریں':'अभी पुष्टि नहीं हुई। संभव एंट्री ट्रैप लेवल पर दिखाई गई है, इंतज़ार करें',
+'ٹرینڈ لائن':'ट्रेंड लाइन','آگے بڑھتی لائن':'आगे बढ़ती लाइन','افقی لائن':'सीधी लाइन','باکس / زون':'बॉक्स / ज़ोन','تیر':'तीर','لکھائی':'लिखाई','ناپ':'नाप','مٹائیں':'मिटाएँ',
+'حالت':'हालत','قیمتیں لکھیں یا خود بنائیں':'कीमतें लिखें या खुद बनाएँ','زیادہ سے زیادہ نقصان':'ज़्यादा से ज़्यादा नुक़सान','پوزیشن سائز':'पोज़िशन साइज़',
+'کل قیمت':'कुल कीमत','درکار لیوریج':'ज़रूरी लीवरेज','ممکنہ اوپر کا رجحان':'संभव ऊपर का रुझान','ممکنہ نیچے کا رجحان':'संभव नीचे का रुझान',
+'حالیہ Sweep':'हाल का Sweep','نشانیاں ملی جلی ہیں۔ جلدی نہ کریں، تصدیق کا انتظار کریں':'निशानियाँ मिली-जुली हैं। जल्दी न करें, पुष्टि का इंतज़ार करें',
+'یہ تعلیمی اندازہ ہے، خرید/فروخت کا حکم نہیں۔ Stop Loss پہلے طے کریں':'यह शिक्षा वाला अंदाज़ा है, खरीद/बिक्री का हुक्म नहीं। Stop Loss पहले तय करें',
+'رجحان واضح ہے':'रुझान साफ़ है','Sweep / ممکنہ ٹریپ ملا':'Sweep / संभव ट्रैप मिला','قیمت EMA 20 سے بہت دور نہیں':'कीमत EMA 20 से बहुत दूर नहीं',
+'Stop Loss اور 1% رسک طے کریں':'Stop Loss और 1% रिस्क तय करें','مارکیٹ لسٹ نہیں ملی۔ اوپر سے جوڑا منتخب کریں':'मार्केट लिस्ट नहीं मिली। ऊपर से जोड़ी चुनें',
+'تعلیمی رجحان':'शिक्षा वाला रुझान','نشانیاں مل رہی ہیں':'निशानियाँ मिल रही हैं','ڈیٹا کم ہے':'डेटा कम है','آخری والا نظر آ رہا ہے':'आख़िरी वाला नज़र आ रहा है',
+'ممکنہ Entry (کمزور/تصدیق باقی)':'संभव Entry (कमज़ोर/पुष्टि बाकी)','Entry (احتیاط، اسکور 6-7)':'Entry (सावधानी, स्कोर 6-7)','Entry (احتیاط)':'Entry (सावधानी)',
+'انتظار کریں — ممکنہ انٹری ٹریپ لیول پر ہے، موجودہ قیمت پر نہیں۔ Sweep، واپسی اور 15m کینڈل بند ہونے کے بعد ہی تصدیق ہوگی':
+'इंतज़ार करें — संभव एंट्री ट्रैप लेवल पर है, मौजूदा कीमत पर नहीं। Sweep, वापसी और 15m कैंडल बंद होने के बाद ही पुष्टि होगी',
+'درمیانہ اسکور (6-7) — احتیاط کریں، مضبوط انٹری صرف اسکور 8 یا زیادہ پر':'दरमियाना स्कोर (6-7) — सावधानी करें, मज़बूत एंट्री सिर्फ़ स्कोर 8 या ज़्यादा पर',
+'مضبوط ممکنہ ٹریپ (اسکور 8+) — Pinpoint Entry ٹریپ لیول سے ہے، قیمت کے پیچھے نہیں بھاگے گی':'मज़बूत संभव ट्रैप (स्कोर 8+) — Pinpoint Entry ट्रैप लेवल से है, कीमत के पीछे नहीं भागेगी',
+'آپ نے قیمتیں خود بدلی ہیں':'आपने कीमतें खुद बदली हैं','⚠ Stop/Target غلط طرف ہے':'⚠ Stop/Target ग़लत तरफ है',
+'چیک:':'चेक:','کوئی حالیہ Sweep نہیں':'कोई हाल का Sweep नहीं','ڈیٹا نہیں ملا — دوبارہ کوشش کریں':'डेटा नहीं मिला — दोबारा कोशिश करें',
+'AI خود بول کر رپورٹ دے گا، بٹن دبانے کی ضرورت نہیں':'AI खुद बोलकर रिपोर्ट देगा, बटन दबाने की ज़रूरत नहीं',
+'یہاں لکھیں':'यहाँ लिखें','یعنی':'यानी','مگر':'मगर','نہ':'न','کا':'का','کی':'की','کے':'के','کو':'को','میں':'में','سے':'से','پر':'पर','اور':'और','بھی':'भी','تو':'तो','اب':'अब','یہ':'यह','وہ':'वह','اس':'इस','ایک':'एक','صرف':'सिर्फ़','بہت':'बहुत','زیادہ':'ज़्यादा','کم':'कम','اچھا':'अच्छा','بہتر':'बेहतर','ضروری':'ज़रूरी','اصل':'असली','ممکن':'संभव','FVG کیا ہے؟':'FVG क्या है?'
+};
+function hiText(txt){let out=String(txt==null?'':txt);
+ Object.keys(HI_MAP).sort((a,b)=>b.length-a.length).forEach(k=>{out=out.split(k).join(HI_MAP[k])});
+ return out.replace(/،/g,',').replace(/۔/g,'।')}
+
+function t(ur,en){return S.lang==='hi'?hiText(ur):S.lang==='ur'?ur:en}
 function setStatus(kind,text){const p=$('statusPill');p.className='pill '+kind;p.textContent=text}
 function showChartMsg(show,title,text,retry){$('chartMsg').classList.toggle('show',!!show);
  if(title)$('chartMsgTitle').textContent=title;if(text)$('chartMsgText').textContent=text;
@@ -1082,7 +1213,7 @@ function buildControls(){
  const toolBtn=(setName,[k,label])=>'<button class="tool'+(S[setName].has(k)?' active':'')+'" data-set="'+setName+'" data-key="'+k+'" aria-pressed="'+S[setName].has(k)+'"><span>'+label+'</span><span class="tick">✓</span></button>';
  $('smcTools').innerHTML=SMC.map(x=>toolBtn('smc',x)).join('');
  $('indicators').innerHTML=INDS.map(x=>toolBtn('inds',x)).join('');
- $('markTools').innerHTML=MARKS.map(([k,en,ur])=>'<button class="tool'+(S.mark===k?' active':'')+'" data-mark="'+k+'" title="'+en+' ('+MARK_KEYS[k]+')" aria-pressed="'+(S.mark===k)+'"><span>'+(S.lang==='ur'?ur+' · '+en:en)+'</span><span class="tick">✓</span></button>').join('');
+ $('markTools').innerHTML=MARKS.map(([k,en,ur])=>'<button class="tool'+(S.mark===k?' active':'')+'" data-mark="'+k+'" title="'+en+' ('+MARK_KEYS[k]+')" aria-pressed="'+(S.mark===k)+'"><span>'+(S.lang==='hi'?hiText(ur)+' · '+en:S.lang==='ur'?ur+' · '+en:en)+'</span><span class="tick">✓</span></button>').join('');
  const dc=$('drawColors');if(dc)dc.innerHTML=DRAW_COLORS.map(c=>'<button class="swatch'+(S.drawColor===c?' active':'')+'" data-color="'+c+'" style="background:'+c+'" aria-label="colour"></button>').join('')}
 function refreshToolStates(){buildControls();bindDynamic()}
 function positionValues(){return{entry:S.pos.entry||null,stop:S.pos.stop||null,target:S.pos.target||null,tp1:S.pos.tp1||null}}
@@ -1243,10 +1374,11 @@ async function showMulti(count){
  section.scrollIntoView({behavior:'smooth'})}
 function applyLanguage(){
  S.lang=$('language').value;document.documentElement.lang=S.lang;
- document.querySelectorAll('[data-ur]').forEach(el=>{el.textContent=S.lang==='ur'?el.dataset.ur:el.dataset.en});
- document.querySelectorAll('.voice-chip').forEach(b=>{const q=S.lang==='ur'?b.dataset.qUr:b.dataset.qEn;
+ document.querySelectorAll('[data-ur]').forEach(el=>{el.textContent=S.lang==='hi'?hiText(el.dataset.ur):S.lang==='ur'?el.dataset.ur:el.dataset.en});
+ document.querySelectorAll('.voice-chip').forEach(b=>{const q=S.lang==='hi'?b.dataset.qHi:S.lang==='ur'?b.dataset.qUr:b.dataset.qEn;
   if(q){b.dataset.q=q;b.textContent=q}});
  if(window.paintAlertBtns)window.paintAlertBtns();
+ if(typeof voiceSetLang==='function')voiceSetLang(S.lang);
  refreshToolStates();if(S.candles.length){renderAnalysis();updatePosition();drawChart()}
  if(S.trap)renderTrap();
  setStatus(S.candles.length?'live':'loading',S.candles.length?'● LIVE':'● '+t('لوڈ ہو رہا ہے','Loading'))}
@@ -1489,7 +1621,7 @@ loadMarket('BTCUSDT','15m');
 /* ---- Voice Assistant (free built-in mode + optional free AI worker) ---- */
 const VOICE_AI_ENDPOINT='https://ai-trading-pro.zahoor-mughal14.workers.dev'; // Cloudflare Worker: /chat + /news
 let voiceLang='ur',voiceHistory=[],voiceNewsCache=null,voiceNewsAt=0,voiceRec=null,voiceListening=false;
-const vT=(ur,en)=>voiceLang==='ur'?ur:en;
+const vT=(ur,en)=>voiceLang==='hi'?hiText(ur):voiceLang==='ur'?ur:en;
 function voiceContext(){
  const a=S.analysis,tr=S.trap,pv=(typeof positionValues==='function')?positionValues():{};
  const tk=S.ticker||{},cs=S.candles||[],last=cs.at(-1)||{};
@@ -1527,12 +1659,13 @@ function voiceSpeak(text){
   speechSynthesis.cancel();
   const clean=text.replace(/[*_#>`]/g,'').slice(0,2400);
   const u=new SpeechSynthesisUtterance(clean);
-  u.lang=voiceLang==='ur'?'ur-PK':'en-US';u.rate=0.95;u.pitch=1.05;
+  u.lang=voiceLang==='hi'?'hi-IN':voiceLang==='ur'?'ur-PK':'en-US';u.rate=0.95;u.pitch=1.05;
   const voices=speechSynthesis.getVoices()||[];
   const femaleNames=['uzma','swara','kalpana','lekha','veena','heera','zira','aria','jenny','sara','samantha','female','woman','girl'];
   const maleNames=['asad','ravi','hemant','david','mark','daniel','male','man'];
   const scoreVoice=v=>{const n=(v.name||'').toLowerCase(),l=(v.lang||'').toLowerCase();let sc=0;
-   if(voiceLang==='ur'){if(l.startsWith('ur'))sc+=60;else if(l.startsWith('hi'))sc+=45;else if(l.startsWith('en'))sc+=5}
+   if(voiceLang==='hi'){if(l.startsWith('hi'))sc+=60;else if(l.startsWith('ur'))sc+=45;else if(l.startsWith('en'))sc+=5}
+   else if(voiceLang==='ur'){if(l.startsWith('ur'))sc+=60;else if(l.startsWith('hi'))sc+=45;else if(l.startsWith('en'))sc+=5}
    else{if(l.startsWith('en'))sc+=60}
    if(femaleNames.some(x=>n.includes(x)))sc+=40;
    if(maleNames.some(x=>n.includes(x)))sc-=60;
@@ -1586,13 +1719,13 @@ function voiceAnalysisText(c){
 async function voiceBuiltinAnswer(q){
  const c=voiceContext(),s=q.toLowerCase();
  const has=(...ws)=>ws.some(w=>s.includes(w));
- if(has('خبر','خبریں','news','headline')){
+ if(has('خبر','خبریں','news','headline','खबर','खबरें')){
   const items=await voiceNews();
   if(!items.length)return vT('خبریں ابھی نہیں مل رہیں۔ انٹرنیٹ چیک کرکے دوبارہ پوچھیں۔','News is unavailable right now. Check internet and ask again.');
   return vT('تازہ کرپٹو خبریں: ','Latest crypto news: ')+items.slice(0,3).map((i,n)=>(n+1)+'. '+i.title+' ('+i.source+')').join(' ')}
- if(has('کیوں','وجہ','رپورٹ','تجزیہ','ریورس','واپس','kyun','kyon','reverse','report','analysis','why','wajah'))return voiceAnalysisText(c);
- if(has('پلان','plan','ٹریڈ','trade','entry','انٹری'))return voicePlanText(c);
- if(has('ٹریپ','trap','سگنل','signal')){
+ if(has('کیوں','وجہ','رپورٹ','تجزیہ','ریورس','واپس','kyun','kyon','reverse','report','analysis','why','wajah','क्यों','रिपोर्ट','विश्लेषण','वापसी'))return voiceAnalysisText(c);
+ if(has('پلان','plan','ٹریڈ','trade','entry','انٹری','प्लान','ट्रेड','एंट्री'))return voicePlanText(c);
+ if(has('ٹریپ','trap','سگنل','signal','ट्रैप','सिग्नल')){
   const tr=c.trap;
   if(!tr)return vT('ٹریپ ڈیٹا ابھی لوڈ ہو رہا ہے، تھوڑا انتظار کرکے دوبارہ پوچھیں۔','Trap data is still loading; wait a moment and ask again.');
   if(tr.state==='beartrap')return vT('ممکنہ Bear Trap ہے، یعنی Long کی طرف اشارہ۔ لیول '+fmt(tr.level)+'، Entry '+fmt(tr.entry)+'، Stop Loss '+fmt(tr.stop)+'، Target '+fmt(tr.target)+'۔ تصدیق کے بغیر ٹریڈ نہ کھولیں، یہ منافع کی ضمانت نہیں۔',
@@ -1601,10 +1734,10 @@ async function voiceBuiltinAnswer(q){
    'Possible Bull Trap, a Short-side hint. Level '+fmt(tr.level)+', Entry '+fmt(tr.entry)+', Stop Loss '+fmt(tr.stop)+', Target '+fmt(tr.target)+'. Do not trade without confirmation; no profit guarantee.');
   return vT('ابھی کوئی تصدیق شدہ ٹریپ نہیں، انتظار کریں۔ سپورٹ '+fmt(tr.support)+' اور رکاوٹ '+fmt(tr.resistance)+' ہے۔ قیمت لیول کے باہر جا کر واپس آئے اور 15 منٹ کینڈل بند ہو تو سگنل بنے گا۔',
    'No confirmed trap yet; wait. Support '+fmt(tr.support)+', resistance '+fmt(tr.resistance)+'. A signal needs a sweep beyond a level, a return, and a closed 15-minute candle.')}
- if(has('سپورٹ','رکاوٹ','support','resistance','لیول','level','liquidity','لیکویڈ')){
+ if(has('سپورٹ','رکاوٹ','support','resistance','لیول','level','liquidity','لیکویڈ','सपोर्ट','रुकावट','लेवल')){
   return vT('اہم لیول: اوپر BSL Liquidity '+fmt(c.bsl)+'، Swing High '+fmt(c.swingHigh)+'۔ نیچے SSL Liquidity '+fmt(c.ssl)+'، Swing Low '+fmt(c.swingLow)+'۔ یہ کینڈلز سے اندازہ ہیں، اصل آرڈرز نظر نہیں آتے۔',
    'Key levels: above, BSL liquidity '+fmt(c.bsl)+', swing high '+fmt(c.swingHigh)+'. Below, SSL liquidity '+fmt(c.ssl)+', swing low '+fmt(c.swingLow)+'. These are candle estimates, not visible orders.')}
- if(has('قیمت','price','btc','بٹ کوائن','bitcoin')){
+ if(has('قیمت','price','btc','بٹ کوائن','bitcoin','कीमत')){
   if(c.price==null)return vT('قیمت ابھی لوڈ ہو رہی ہے۔','Price is still loading.');
   return vT(c.symbol+' کی موجودہ قیمت '+fmt(c.price)+' USDT ہے۔ 24 گھنٹے میں تبدیلی '+pct(c.change24h)+'، اونچائی '+fmt(c.high24h)+' اور نیچائی '+fmt(c.low24h)+' ہے۔',
    c.symbol+' is at '+fmt(c.price)+' USDT. 24h change '+pct(c.change24h)+', high '+fmt(c.high24h)+', low '+fmt(c.low24h)+'.')}
@@ -1613,9 +1746,9 @@ async function voiceBuiltinAnswer(q){
    'Smart analysis: bias '+(c.bias||'wait')+'. RSI '+(c.rsi==null?'—':c.rsi.toFixed(1))+', EMA 20 '+fmt(c.ema20)+', structure '+(c.structure||'—')+'.')}
  if(has('رسک','risk','لیوریج','leverage','پوزیشن','position')){
   return voicePlanText(c)}
- if(has('سلام','ہیلو','hello','hi','السلام')){
-  return vT('وعلیکم السلام ظہور! پوچھیں: قیمت بتاؤ، ٹریپ سگنل بتاؤ، خبریں بتاؤ، یا ٹریڈنگ پلان بناؤ۔',
-   'Hello Zahoor! Ask me for the price, trap signal, news, or a trading plan.')}
+ if(has('سلام','ہیلو','hello','hi','السلام','नमस्ते')){
+  return vT('وعلیکم السلام! پوچھیں: قیمت بتاؤ، ٹریپ سگنل بتاؤ، خبریں بتاؤ، یا ٹریڈنگ پلان بناؤ۔',
+   'Hello! Ask me for the price, trap signal, news, or a trading plan.')}
  if(has('شکریہ','thanks','thank')){
   return vT('خوش آمدید! اور کچھ پوچھنا ہو تو بولیں۔','You are welcome! Ask me anything else.')}
  return vT('میں ابھی مفت والے طریقے میں ہوں۔ قیمت، ٹریپ سگنل، سپورٹ رکاوٹ، خبریں یا ٹریڈنگ پلان پوچھیں۔ مکمل AI بات چیت کے لیے مفت اکاؤنٹ جوڑنا ہوگا۔',
@@ -1629,7 +1762,7 @@ async function voiceAsk(q){
   try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),25000);
    const r=await fetch(VOICE_AI_ENDPOINT.replace(/\/$/,'')+'/chat',{method:'POST',signal:ac.signal,
     headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({message:q,context:voiceContext(),language:voiceLang==='ur'?'ur-PK':'en-US',history:voiceHistory.slice(-8)})});
+    body:JSON.stringify({message:q,context:voiceContext(),language:voiceLang==='hi'?'hi-IN':voiceLang==='ur'?'ur-PK':'en-US',history:voiceHistory.slice(-8)})});
    clearTimeout(to);const j=await r.json();if(r.ok&&j.reply)answer=j.reply}catch(e){}}
  if(!answer)answer=await voiceBuiltinAnswer(q);
  voiceHistory.push({role:'user',content:q},{role:'assistant',content:answer});
@@ -1637,7 +1770,10 @@ async function voiceAsk(q){
 function voiceSetLang(l){
  voiceLang=l;
  $('voiceLangUr').classList.toggle('active',l==='ur');
+ const _vh=$('voiceLangHi');if(_vh)_vh.classList.toggle('active',l==='hi');
  $('voiceLangEn').classList.toggle('active',l==='en');
+ const _an=$('autoVoiceNote');if(_an)_an.textContent=vT('AI خود بول کر رپورٹ دے گا، بٹن دبانے کی ضرورت نہیں۔','AI speaks the report itself; no button press needed.');
+ if(typeof autoPaint==='function')autoPaint();
  $('voiceMode').textContent=VOICE_AI_ENDPOINT?
   vT('مکمل AI جُڑا ہوا ہے۔','Full AI is connected.'):
   vT('ابھی مفت والا طریقہ چل رہا ہے: قیمت، ٹریپ، لیول، خبریں اور پلان۔ مکمل AI بات چیت کے لیے مفت اکاؤنٹ جوڑیں گے۔',
@@ -1645,6 +1781,7 @@ function voiceSetLang(l){
 function voiceInit(){
  const jump=$('voiceJump');if(jump)jump.onclick=()=>$('voiceSection').scrollIntoView({behavior:'smooth'});
  $('voiceLangUr').onclick=()=>voiceSetLang('ur');
+ const _vhb=$('voiceLangHi');if(_vhb)_vhb.onclick=()=>voiceSetLang('hi');
  $('voiceLangEn').onclick=()=>voiceSetLang('en');
  $('voiceSend').onclick=()=>voiceAsk($('voiceText').value);
  $('voiceText').addEventListener('keydown',e=>{if(e.key==='Enter')voiceAsk($('voiceText').value)});
@@ -1656,7 +1793,7 @@ function voiceInit(){
    'Speech recognition is not available in this browser. Type below; the reply will still be spoken.'));return}
   if(voiceListening&&voiceRec){voiceRec.stop();return}
   try{speechSynthesis.cancel()}catch(e){}
-  voiceRec=new SR();voiceRec.lang=voiceLang==='ur'?'ur-PK':'en-US';
+  voiceRec=new SR();voiceRec.lang=voiceLang==='hi'?'hi-IN':voiceLang==='ur'?'ur-PK':'en-US';
   voiceRec.interimResults=false;voiceRec.maxAlternatives=1;
   voiceRec.onstart=()=>{voiceListening=true;$('voiceMic').classList.add('listening');
    $('voiceStatus').textContent=vT('🎙 سن رہا ہے… بولیں','🎙 Listening… speak now')};
@@ -1664,9 +1801,9 @@ function voiceInit(){
   voiceRec.onerror=e=>{$('voiceStatus').textContent=vT('آواز نہیں سنی گئی، دوبارہ کوشش کریں یا لکھیں۔','Could not hear that; try again or type.')};
   voiceRec.onend=()=>{voiceListening=false;$('voiceMic').classList.remove('listening')};
   voiceRec.start()};
- voiceSetLang(S.lang==='en'?'en':'ur');
- voiceAddMsg('bot',vT('السلام علیکم ظہور! مائیک دبا کر بولیں یا نیچے لکھیں۔ مثلاً: ٹریپ سگنل بتاؤ، خبریں بتاؤ، ٹریڈنگ پلان بناؤ۔',
-  'Hello Zahoor! Tap the mic and speak, or type below. Try: trap signal, news, trading plan.'))}
+ voiceSetLang(S.lang==='en'?'en':S.lang==='hi'?'hi':'ur');
+ voiceAddMsg('bot',vT('السلام علیکم! مائیک دبا کر بولیں یا نیچے لکھیں۔ مثلاً: ٹریپ سگنل بتاؤ، خبریں بتاؤ، ٹریڈنگ پلان بناؤ۔',
+  'Hello! Tap the mic and speak, or type below. Try: trap signal, news, trading plan.'))}
 
 /* ---- Auto voice announcements: default ON, no button press needed.
    Browser may block sound until first tap anywhere; banner always shows,
@@ -1704,7 +1841,7 @@ function autoCheck(initial){
    tr.state==='bulltrap'?'Bull Trap بنا ہے، اسکور '+(tr.score??'—')+'/10، Entry '+fmt(tr.entry)+'، Stop '+fmt(tr.stop)+'، Target '+fmt(tr.target)+'۔':
    'ابھی تصدیق شدہ ٹریپ نہیں، انتظار کریں۔ دیکھنے والا لیول '+fmt(tr.level||tr.entry)+' ہے۔';
   autoAnnounce('initial-report',
-   vT('السلام علیکم ظہور، آٹو رپورٹ: '+c.symbol+' قیمت '+fmt(c.price)+'، 24 گھنٹے تبدیلی '+pct(c.change24h)+'۔ رجحان '+(c.bias==='bull'?'ممکنہ اوپر':c.bias==='bear'?'ممکنہ نیچے':'انتظار')+'، RSI '+(c.rsi==null?'—':c.rsi.toFixed(1))+'۔ اوپر رکاوٹ '+fmt(c.resistance)+'، نیچے سپورٹ '+fmt(c.support)+'۔ '+trapTxt+' یہ تعلیمی رپورٹ ہے، منافع کی ضمانت نہیں۔',
+   vT('السلام علیکم، آٹو رپورٹ: '+c.symbol+' قیمت '+fmt(c.price)+'، 24 گھنٹے تبدیلی '+pct(c.change24h)+'۔ رجحان '+(c.bias==='bull'?'ممکنہ اوپر':c.bias==='bear'?'ممکنہ نیچے':'انتظار')+'، RSI '+(c.rsi==null?'—':c.rsi.toFixed(1))+'۔ اوپر رکاوٹ '+fmt(c.resistance)+'، نیچے سپورٹ '+fmt(c.support)+'۔ '+trapTxt+' یہ تعلیمی رپورٹ ہے، منافع کی ضمانت نہیں۔',
       'Auto report: '+c.symbol+' at '+fmt(c.price)+', RSI '+(c.rsi==null?'—':c.rsi.toFixed(1))+', resistance '+fmt(c.resistance)+', support '+fmt(c.support)+'. Educational only, no guarantee.'),
    6*60*60*1000);
   voiceNews().then(items=>{if(items&&items[0])
