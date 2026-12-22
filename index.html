@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<!-- AI Trading Pro version v2026.12.22-ai2 -->
+<!-- AI Trading Pro version v2026.12.22-autovoice -->
 <title>AI Trading Pro — Professional Market Workstation</title>
 <meta name="description" content="Educational crypto dashboard: SMC, liquidity, trap detection, indicators and Long/Short position boxes. No trade execution.">
 <style>
@@ -245,6 +245,8 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 <button class="btn voice-chip" data-q="ٹریڈنگ پلان بناؤ" data-q-ur="ٹریڈنگ پلان بناؤ" data-q-en="Make a trading plan">ٹریڈنگ پلان بناؤ</button>
 <button class="btn voice-chip" data-q="سپورٹ اور رکاوٹ بتاؤ" data-q-ur="سپورٹ اور رکاوٹ بتاؤ" data-q-en="Tell me support and resistance">سپورٹ اور رکاوٹ بتاؤ</button>
 </div>
+<div class="row" style="margin:8px 0"><button class="btn active" id="autoVoiceBtn">🔊 آٹو وائس آن ہے</button><span class="note" id="autoVoiceNote">AI خود بول کر رپورٹ دے گا، بٹن دبانے کی ضرورت نہیں۔</span></div>
+<div id="autoVoiceBanner" style="display:none;background:#0d3b2a;border:2px solid #20c997;color:#eafff5;border-radius:14px;padding:12px 14px;margin:8px 0;font-size:17px;line-height:1.7" aria-live="polite"></div>
 <div id="voiceLog" class="voice-log" aria-live="polite"></div>
 <div class="row" style="margin-top:10px"><input id="voiceText" class="grow" placeholder="یہاں لکھیں… / Type here…" autocomplete="off">
 <button class="btn" id="voiceSend" data-ur="بھیجیں" data-en="Send">بھیجیں</button></div>
@@ -256,7 +258,7 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 <p class="note" id="learnA" data-ur="یہ آف لائن تعلیمی جواب ہے، لائیو ٹریڈ کا مشورہ نہیں۔" data-en="Offline educational answers only, not live trade advice.">یہ آف لائن تعلیمی جواب ہے، لائیو ٹریڈ کا مشورہ نہیں۔</p></section>
 <section class="card section disclaimer" id="disclaimerSection"><strong data-ur="ضروری بات:" data-en="Important:">ضروری بات:</strong>
 <span data-ur="یہ ویب سائٹ صرف تعلیم کے لیے ہے۔ سگنل، ٹریپ، SMC اور Liquidity اندازے ہیں، منافع کی ضمانت نہیں۔ یہ آپ کے اکاؤنٹ سے نہیں جُڑتی اور خود ٹریڈ نہیں کرتی۔ زیادہ لیوریج سے پورا سرمایہ ختم ہو سکتا ہے۔" data-en="Education only. Signals, traps, SMC and liquidity are estimates, not a profit guarantee. No account connection or trade execution. High leverage can wipe out capital.">یہ ویب سائٹ صرف تعلیم کے لیے ہے۔ سگنل، ٹریپ، SMC اور Liquidity اندازے ہیں، منافع کی ضمانت نہیں۔ یہ آپ کے اکاؤنٹ سے نہیں جُڑتی اور خود ٹریڈ نہیں کرتی۔ زیادہ لیوریج سے پورا سرمایہ ختم ہو سکتا ہے۔</span></section>
-<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.22-ai2</small></footer>
+<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.22-autovoice</small></footer>
 </div>
 <script>
 'use strict';
@@ -1652,6 +1654,91 @@ function voiceInit(){
  voiceSetLang(S.lang==='en'?'en':'ur');
  voiceAddMsg('bot',vT('السلام علیکم ظہور! مائیک دبا کر بولیں یا نیچے لکھیں۔ مثلاً: ٹریپ سگنل بتاؤ، خبریں بتاؤ، ٹریڈنگ پلان بناؤ۔',
   'Hello Zahoor! Tap the mic and speak, or type below. Try: trap signal, news, trading plan.'))}
-voiceInit();
+
+/* ---- Auto voice announcements: default ON, no button press needed.
+   Browser may block sound until first tap anywhere; banner always shows,
+   and the pending announcement is spoken on that first tap. ---- */
+let autoVoiceOn=true;try{autoVoiceOn=localStorage.getItem('atpAutoVoice')!=='0'}catch(e){}
+let autoUnlocked=false,autoPending=null,autoStarted=false;
+const autoFired=new Map();const AUTO_COOLDOWN=12*60*1000;
+function autoPaint(){const b=$('autoVoiceBtn');if(!b)return;
+ b.textContent=autoVoiceOn?vT('🔊 آٹو وائس آن ہے','🔊 Auto voice ON'):vT('🔇 آٹو وائس آف ہے','🔇 Auto voice OFF');
+ b.classList.toggle('active',autoVoiceOn)}
+function autoAnnounce(key,text,cooldown){
+ const now=Date.now(),cd=cooldown||AUTO_COOLDOWN;
+ if(autoFired.has(key)&&now-autoFired.get(key)<cd)return false;
+ autoFired.set(key,now);
+ const bn=$('autoVoiceBanner');
+ if(bn){bn.textContent='🔊 '+text;bn.style.display='block';
+  clearTimeout(bn._t);bn._t=setTimeout(()=>{bn.style.display='none'},30000)}
+ voiceAddMsg('bot',text);
+ if(!autoVoiceOn)return true;
+ if(autoUnlocked){try{if(!speechSynthesis.speaking)voiceSpeak(text)}catch(e){}}
+ else{autoPending=text;try{voiceSpeak(text)}catch(e){}/* attempt anyway; some browsers allow */}
+ return true}
+function autoUnlock(){if(autoUnlocked)return;autoUnlocked=true;
+ try{speechSynthesis.resume()}catch(e){}
+ if(autoVoiceOn&&autoPending){const p=autoPending;autoPending=null;
+  setTimeout(()=>{try{if(!speechSynthesis.speaking)voiceSpeak(p)}catch(e){}},300)}}
+['pointerdown','touchstart','keydown','click'].forEach(ev=>
+ document.addEventListener(ev,autoUnlock,{passive:true}));
+function autoCheck(initial){
+ if(document.hidden&&!initial)return;
+ const c=voiceContext();if(!c.price)return;
+ const tr=c.trap||{},lvl=v=>v?Math.round(v/100)*100:0;
+ if(initial){
+  const trapTxt=tr.state==='beartrap'?'Bear Trap بنا ہے، اسکور '+(tr.score??'—')+'/10، Entry '+fmt(tr.entry)+'، Stop '+fmt(tr.stop)+'، Target '+fmt(tr.target)+'۔':
+   tr.state==='bulltrap'?'Bull Trap بنا ہے، اسکور '+(tr.score??'—')+'/10، Entry '+fmt(tr.entry)+'، Stop '+fmt(tr.stop)+'، Target '+fmt(tr.target)+'۔':
+   'ابھی تصدیق شدہ ٹریپ نہیں، انتظار کریں۔ دیکھنے والا لیول '+fmt(tr.level||tr.entry)+' ہے۔';
+  autoAnnounce('initial-report',
+   vT('السلام علیکم ظہور، آٹو رپورٹ: '+c.symbol+' قیمت '+fmt(c.price)+'، 24 گھنٹے تبدیلی '+pct(c.change24h)+'۔ رجحان '+(c.bias==='bull'?'ممکنہ اوپر':c.bias==='bear'?'ممکنہ نیچے':'انتظار')+'، RSI '+(c.rsi==null?'—':c.rsi.toFixed(1))+'۔ اوپر رکاوٹ '+fmt(c.resistance)+'، نیچے سپورٹ '+fmt(c.support)+'۔ '+trapTxt+' یہ تعلیمی رپورٹ ہے، منافع کی ضمانت نہیں۔',
+      'Auto report: '+c.symbol+' at '+fmt(c.price)+', RSI '+(c.rsi==null?'—':c.rsi.toFixed(1))+', resistance '+fmt(c.resistance)+', support '+fmt(c.support)+'. Educational only, no guarantee.'),
+   6*60*60*1000);
+  voiceNews().then(items=>{if(items&&items[0])
+   autoAnnounce('news-'+items[0].title.slice(0,40),
+    vT('تازہ خبر: ','Latest news: ')+items[0].title,3*60*60*1000)}).catch(()=>{});
+  return}
+ if(c.rsi!=null&&c.rsi<=30)autoAnnounce('rsi-oversold-'+lvl(c.price),
+  vT('خبردار: RSI '+c.rsi.toFixed(1)+' ہے، قیمت Oversold ہے یعنی بہت زیادہ فروخت ہو چکی ہے۔ نیچے سے واپسی کا امکان بڑھ سکتا ہے، مگر تصدیق کے بغیر Long نہ کریں۔ سپورٹ '+fmt(c.support)+' ہے۔',
+     'RSI '+c.rsi.toFixed(1)+', oversold. Bounce chance rises; wait for confirmation.'));
+ else if(c.rsi!=null&&c.rsi>=70)autoAnnounce('rsi-overbought-'+lvl(c.price),
+  vT('خبردار: RSI '+c.rsi.toFixed(1)+' ہے، قیمت Overbought ہے یعنی بہت زیادہ خریداری ہو چکی ہے۔ اوپر سے واپسی کا امکان بڑھ سکتا ہے، مگر تصدیق کے بغیر Short نہ کریں۔ رکاوٹ '+fmt(c.resistance)+' ہے۔',
+     'RSI '+c.rsi.toFixed(1)+', overbought. Pullback chance rises; wait for confirmation.'));
+ if(tr.stage==='watch')autoAnnounce('trap-watch-'+tr.side+'-'+lvl(tr.level),
+  vT('تیاری کریں: قیمت ٹریپ لیول '+fmt(tr.level)+' کے قریب ہے، '+(tr.side==='long'?'Long':'Short')+' طرف۔ ممکنہ Entry '+fmt(tr.entry)+'، Stop '+fmt(tr.stop)+'، Target '+fmt(tr.target)+'۔ ابھی تصدیق نہیں، انتظار کریں۔',
+     'Get ready: price near trap level '+fmt(tr.level)+'. Wait for confirmation.'));
+ if(tr.stage==='sweep')autoAnnounce('trap-sweep-'+tr.side+'-'+lvl(tr.level),
+  vT('Liquidity Sweep ہو گیا ہے لیول '+fmt(tr.level)+' پر۔ اب 15 منٹ کینڈل بند ہونے کا انتظار کریں، تصدیق سے پہلے انٹری نہ لیں۔',
+     'Liquidity sweep at '+fmt(tr.level)+'. Wait for the 15-minute candle close.'));
+ if(tr.stage==='confirm')autoAnnounce('trap-confirm-'+tr.side+'-'+lvl(tr.level),
+  vT('ٹریپ تصدیق ہو گئی: '+(tr.side==='long'?'Bear Trap، Long طرف':'Bull Trap، Short طرف')+'، اسکور '+(tr.score??'—')+'/10۔ Entry '+fmt(tr.entry)+'، Stop Loss '+fmt(tr.stop)+'، Target '+fmt(tr.target)+(tr.tp1?'، TP1 '+fmt(tr.tp1):'')+'۔ لیوریج زیادہ سے زیادہ 5x، رسک صرف 1 فیصد۔ یہ ضمانت نہیں۔',
+     'Trap confirmed, score '+(tr.score??'—')+'/10. Entry '+fmt(tr.entry)+', Stop '+fmt(tr.stop)+', Target '+fmt(tr.target)+'. Max 5x, 1% risk, no guarantee.'));
+ if(tr.stage==='done'&&tr.result)autoAnnounce('trap-done-'+tr.side+'-'+lvl(tr.level)+'-'+tr.result,
+  tr.result==='tp'?vT('TP لگ گیا ہے، سگنل مکمل ہو گیا۔ اگلے سگنل کا انتظار کریں، قیمت کے پیچھے نہ بھاگیں۔','TP hit. Wait for the next signal.'):
+  vT('Stop Loss لگ گیا ہے، سگنل ختم ہو گیا۔ اگلے سگنل کا انتظار کریں، بدلہ لینے والی ٹریڈ نہ کریں۔','Stop Loss hit. Wait for the next signal.'));
+ if(c.price&&c.support&&Math.abs(c.price/c.support-1)<=0.0025&&tr.stage!=='watch')
+  autoAnnounce('near-support-'+lvl(c.support),
+   vT('قیمت سپورٹ '+fmt(c.support)+' کے بہت قریب ہے۔ یہاں سے واپسی بھی ہو سکتی ہے اور ٹوٹ بھی سکتی ہے، کینڈل تصدیق دیکھیں۔','Price very near support '+fmt(c.support)+'. Watch candle confirmation.'));
+ if(c.price&&c.resistance&&Math.abs(c.price/c.resistance-1)<=0.0025&&tr.stage!=='watch')
+  autoAnnounce('near-resistance-'+lvl(c.resistance),
+   vT('قیمت رکاوٹ '+fmt(c.resistance)+' کے بہت قریب ہے۔ یہاں سے واپسی بھی ہو سکتی ہے اور بریک آؤٹ بھی، کینڈل تصدیق دیکھیں۔','Price very near resistance '+fmt(c.resistance)+'. Watch candle confirmation.'));
+ if(c.rsi!=null&&c.rsi<35&&c.support&&Math.abs(c.price/c.support-1)<=0.006)
+  autoAnnounce('reversal-up-'+lvl(c.support),
+   vT('اوپر واپسی کا امکان: RSI نیچے ہے اور قیمت سپورٹ کے قریب ہے۔ Bear Trap تصدیق آئے تو Long پلان بنے گا، ابھی جلدی نہ کریں۔','Possible upward reversal: low RSI near support. Wait for Bear Trap confirmation.'));
+ if(c.rsi!=null&&c.rsi>65&&c.resistance&&Math.abs(c.price/c.resistance-1)<=0.006)
+  autoAnnounce('reversal-down-'+lvl(c.resistance),
+   vT('نیچے واپسی کا امکان: RSI اوپر ہے اور قیمت رکاوٹ کے قریب ہے۔ Bull Trap تصدیق آئے تو Short پلان بنے گا، ابھی جلدی نہ کریں۔','Possible downward reversal: high RSI near resistance. Wait for Bull Trap confirmation.'))}
+function autoVoiceInit(){
+ if(autoStarted)return;autoStarted=true;autoPaint();
+ const b=$('autoVoiceBtn');
+ if(b)b.onclick=()=>{autoVoiceOn=!autoVoiceOn;
+  try{localStorage.setItem('atpAutoVoice',autoVoiceOn?'1':'0')}catch(e){}
+  autoPaint();if(!autoVoiceOn){try{speechSynthesis.cancel()}catch(e){}autoPending=null}
+  else{autoUnlock();autoCheck(true)}};
+ let tries=0;const iv=setInterval(()=>{tries++;
+  if(voiceContext().price){clearInterval(iv);autoCheck(true)}
+  else if(tries>30)clearInterval(iv)},2000);
+ setInterval(()=>autoCheck(false),20000)}
+voiceInit();autoVoiceInit();
 </script>
 </body></html>
