@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<!-- AI Trading Pro version v2026.12.22-countdown1 -->
+<!-- AI Trading Pro version v2026.12.22-trap5m -->
 <title>AI Trading Pro — Professional Market Workstation</title>
 <meta name="description" content="Educational crypto dashboard: SMC, liquidity, trap detection, indicators and Long/Short position boxes. No trade execution.">
 <style>
@@ -203,11 +203,11 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 <button class="btn" id="closeMulti" data-ur="بند کریں" data-en="Close">بند کریں</button></div>
 <p class="note" id="multiNote">—</p><div class="multi-grid" id="multiGrid"></div></section>
 <section class="card section" id="trapSection" style="border-color:#7a5a1d">
-<div class="row" style="justify-content:space-between"><h2 style="margin:4px 0" data-ur="🪤 ٹریپ سگنل سسٹم · BTC 15m" data-en="🪤 Trap Signal System · BTC 15m">🪤 ٹریپ سگنل سسٹم · BTC 15m</h2>
+<div class="row" style="justify-content:space-between"><h2 style="margin:4px 0" data-ur="🪤 ٹریپ سگنل سسٹم · 5m" data-en="🪤 Trap Signal System · 5m">🪤 ٹریپ سگنل سسٹم · 5m</h2>
 <div class="alert-row"><button class="btn" id="trapAlertBtn">🔔 الرٹ آن کریں</button><button class="btn" id="trapMuteBtn" title="آواز">🔊</button><button class="btn" id="trapRefresh" data-ur="ابھی چیک کریں" data-en="Check now">ابھی چیک کریں</button></div></div>
 <div id="trapAlert" class="idle">⏳ لیول سے فاصلہ دیکھا جا رہا ہے<small id="trapAlertSub">—</small></div>
 <div class="trap-score" id="trapScore"><span class="trap-score-badge wait">⭐ اسکور — انتظار کریں</span></div>
-<p class="note" data-ur="یہ سسٹم منتخب مارکیٹ کی 15 منٹ کینڈلز دیکھتا ہے: پہلے Liquidity لیول، پھر Sweep، پھر واپسی (Reclaim/Reject) اور کینڈل بند ہونے کی تصدیق۔ یہ ممکنہ ٹریپ ہے، منافع کی ضمانت نہیں۔" data-en="Watches BTC 15-minute candles: liquidity level, sweep, then reclaim/reject with candle-close confirmation. Possible trap only, no profit guarantee.">یہ سسٹم منتخب مارکیٹ کی 15 منٹ کینڈلز دیکھتا ہے: پہلے Liquidity لیول، پھر Sweep، پھر واپسی (Reclaim/Reject) اور کینڈل بند ہونے کی تصدیق۔ یہ ممکنہ ٹریپ ہے، منافع کی ضمانت نہیں۔</p>
+<p class="note" data-ur="یہ سسٹم منتخب مارکیٹ کی 5 منٹ کینڈلز دیکھتا ہے: پہلے Liquidity لیول، پھر Sweep، پھر واپسی (Reclaim/Reject) اور کینڈل بند ہونے کی تصدیق۔ یہ ممکنہ ٹریپ ہے، منافع کی ضمانت نہیں۔" data-en="Watches selected-market 5-minute candles: liquidity level, sweep, then reclaim/reject with candle-close confirmation. Possible trap only, no profit guarantee.">یہ سسٹم منتخب مارکیٹ کی 5 منٹ کینڈلز دیکھتا ہے: پہلے Liquidity لیول، پھر Sweep، پھر واپسی (Reclaim/Reject) اور کینڈل بند ہونے کی تصدیق۔ یہ ممکنہ ٹریپ ہے، منافع کی ضمانت نہیں۔</p>
 <div class="big-bias warn" id="trapState">انتظار کریں</div>
 <ul class="score-lines" id="trapScoreLines"></ul>
 <div class="h1-grid">
@@ -252,7 +252,7 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 <button class="btn" id="voiceSend" data-ur="بھیجیں" data-en="Send">بھیجیں</button></div>
 <p class="note" id="voiceMode"></p>
 </section>
-<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.22-countdown1</small></footer>
+<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.22-trap5m</small></footer>
 </div>
 <script>
 'use strict';
@@ -315,8 +315,8 @@ const HI_MAP={
 'ٹائم فریم':'टाइम फ्रेम','● لائیو':'● लाइव','چارٹ فِٹ کریں':'चार्ट फिट करें','⛶ فل اسکرین':'⛶ फुल स्क्रीन','ترتیب محفوظ':'सेटिंग सुरक्षित','ترتیب واپس':'सेटिंग वापस',
 'چارٹ گھسیٹیں · دو انگلیوں سے بڑا/چھوٹا کریں':'चार्ट खींचें · दो उंगलियों से बड़ा/छोटा करें','ملٹی چارٹ':'मल्टी चार्ट','بند کریں':'बंद करें',
 '🪤 ٹریپ سگنل سسٹم':'🪤 ट्रैप सिग्नल सिस्टम','ابھی چیک کریں':'अभी चेक करें',
-'یہ سسٹم منتخب مارکیٹ کی 15 منٹ کینڈلز دیکھتا ہے: پہلے Liquidity لیول، پھر Sweep، پھر واپسی (Reclaim/Reject) اور کینڈل بند ہونے کی تصدیق۔ یہ ممکنہ ٹریپ ہے، منافع کی ضمانت نہیں':
-'यह सिस्टम चुनी हुई मार्केट की 15 मिनट कैंडल देखता है: पहले Liquidity लेवल, फिर Sweep, फिर वापसी (Reclaim/Reject) और कैंडल बंद होने की पुष्टि। यह संभव ट्रैप है, मुनाफ़े की गारंटी नहीं',
+'یہ سسٹم منتخب مارکیٹ کی 5 منٹ کینڈلز دیکھتا ہے: پہلے Liquidity لیول، پھر Sweep، پھر واپسی (Reclaim/Reject) اور کینڈل بند ہونے کی تصدیق۔ یہ ممکنہ ٹریپ ہے، منافع کی ضمانت نہیں':
+'यह सिस्टम चुनी हुई मार्केट की 5 मिनट कैंडल देखता है: पहले Liquidity लेवल, फिर Sweep, फिर वापसी (Reclaim/Reject) और कैंडल बंद होने की पुष्टि। यह संभव ट्रैप है, मुनाफ़े की गारंटी नहीं',
 'Liquidity لیول':'Liquidity लेवल','تصدیق':'पुष्टि','زیادہ سے زیادہ 5x لیوریج · فی ٹریڈ 1% رسک':'ज़्यादा से ज़्यादा 5x लीवरेज · हर ट्रेड पर 1% रिस्क',
 'اس سگنل کا باکس چارٹ پر لگائیں':'इस सिग्नल का बॉक्स चार्ट पर लगाएँ','سگنل ریکارڈ صاف کریں':'सिग्नल रिकॉर्ड साफ़ करें','سگنلز کا ریکارڈ':'सिग्नलों का रिकॉर्ड',
 'دائیں اِنڈیکیٹرز':'दाएँ इंडिकेटर','اِنڈیکیٹرز':'इंडिकेटर',
@@ -332,7 +332,7 @@ const HI_MAP={
 'ممکنہ':'संभव','ٹریپ':'ट्रैप','قیمت':'कीमत','لیول':'लेवल','سپورٹ':'सपोर्ट','رکاوٹ':'रुकावट','رجحان':'रुझान','اوپر':'ऊपर','نیچے':'नीचे',
 'تصدیق ہو گئی':'पुष्टि हो गई','تصدیق نہیں ہوئی':'पुष्टि नहीं हुई','ابھی نہیں':'अभी नहीं','لگ گیا':'लग गया','ختم':'ख़त्म','پرانا سگنل':'पुराना सिग्नल',
 'اگلے سگنل کا انتظار':'अगले सिग्नल का इंतज़ार','اگلے کا انتظار کریں':'अगले का इंतज़ार करें','تیاری کریں':'तैयारी करें','قریب ہے':'पास है','دور ہے':'दूर है',
-'کینڈل بند ہونے کا انتظار':'कैंडल बंद होने का इंतज़ार','کینڈل بند ہونے میں':'कैंडल बंद होने में','کینڈل بند':'कैंडल बंद','15 منٹ':'15 मिनट','15m کینڈل':'15m कैंडल',
+'کینڈل بند ہونے کا انتظار':'कैंडल बंद होने का इंतज़ार','کینڈل بند ہونے میں':'कैंडल बंद होने में','5m کینڈل بند ہونے میں':'5m कैंडल बंद होने में','کینڈل بند':'कैंडल बंद','5 منٹ':'5 मिनट','5m کینڈل':'5m कैंडल',
 'واپسی':'वापसी','واپس':'वापस','آئی':'आई','گئی':'गई','ہو گیا':'हो गया','ہو گئی':'हो गई','ہے':'है','ہیں':'हैं','نہیں':'नहीं','کریں':'करें','کرکے':'करके',
 'دیکھنے والا لیول':'देखने वाला लेवल','لیول سے فاصلہ':'लेवल से दूरी','پوائنٹ':'पॉइंट','بننے والا اسکور تقریباً':'बनने वाला स्कोर लगभग',
 'ممکنہ Entry':'संभव Entry','اگلی Liquidity':'अगली Liquidity','Target اگلی Liquidity':'Target अगली Liquidity',
@@ -346,7 +346,7 @@ const HI_MAP={
 'قیمت اوپر والے لیول کے قریب ہے':'कीमत ऊपर वाले लेवल के पास है','قیمت نیچے والے لیول کے قریب ہے':'कीमत नीचे वाले लेवल के पास है',
 'Liquidity لیول ملا':'Liquidity लेवल मिला','Sweep — قیمت لیول کے باہر گئی':'Sweep — कीमत लेवल के बाहर गई',
 'Reclaim — قیمت واپس اوپر آئی':'Reclaim — कीमत वापस ऊपर आई','Reject — قیمت واپس نیچے آئی':'Reject — कीमत वापस नीचे आई',
-'15 منٹ کینڈل لیول کے اندر بند ہوئی':'15 मिनट कैंडल लेवल के अंदर बंद हुई','Pinpoint Entry — ٹریپ لیول سے':'Pinpoint Entry — ट्रैप लेवल से',
+'5 منٹ کینڈل لیول کے اندر بند ہوئی':'5 मिनट कैंडल लेवल के अंदर बंद हुई','Pinpoint Entry — ٹریپ لیول سے':'Pinpoint Entry — ट्रैप लेवल से',
 'Pinpoint Entry — تصدیق کے بعد ٹریپ لیول سے':'Pinpoint Entry — पुष्टि के बाद ट्रैप लेवल से',
 'ابھی کوئی تصدیق شدہ ممکنہ ٹریپ ریکارڈ نہیں ہوا':'अभी कोई पुष्टि वाला संभव ट्रैप रिकॉर्ड नहीं हुआ',
 'Sweep اور لیول کی مضبوطی':'Sweep और लेवल की मज़बूती','واپسی والی کینڈل کی مضبوطی':'वापसी वाली कैंडल की मज़बूती',
@@ -376,12 +376,12 @@ const HI_MAP={
 'RSI نیچے ہے':'RSI नीचे है','RSI اوپر ہے':'RSI ऊपर है','قیمت سپورٹ کے قریب ہے':'कीमत सपोर्ट के पास है','قیمت رکاوٹ کے قریب ہے':'कीमत रुकावट के पास है',
 'Bear Trap تصدیق آئے تو Long پلان بنے گا':'Bear Trap पुष्टि आए तो Long प्लान बनेगा','Bull Trap تصدیق آئے تو Short پلان بنے گا':'Bull Trap पुष्टि आए तो Short प्लान बनेगा',
 'ٹریپ تصدیق ہو گئی':'ट्रैप पुष्टि हो गई','Bear Trap، Long طرف':'Bear Trap, Long तरफ','Bull Trap، Short طرف':'Bull Trap, Short तरफ',
-'Liquidity Sweep ہو گیا ہے لیول':'Liquidity Sweep हो गया है लेवल','اب 15 منٹ کینڈل بند ہونے کا انتظار کریں':'अब 15 मिनट कैंडल बंद होने का इंतज़ार करें',
+'Liquidity Sweep ہو گیا ہے لیول':'Liquidity Sweep हो गया है लेवल','اب 5 منٹ کینڈل بند ہونے کا انتظار کریں':'अब 5 मिनट कैंडल बंद होने का इंतज़ार करें',
 'تیاری کریں: قیمت ٹریپ لیول':'तैयारी करें: कीमत ट्रैप लेवल','کے قریب ہے،':'के पास है,','طرف':'तरफ','ابھی تصدیق نہیں':'अभी पुष्टि नहीं',
 'TP لگ گیا ہے، سگنل مکمل ہو گیا':'TP लग गया है, सिग्नल पूरा हो गया','Stop Loss لگ گیا ہے، سگنل ختم ہو گیا':'Stop Loss लग गया है, सिग्नल ख़त्म हो गया',
 'بدلہ لینے والی ٹریڈ نہ کریں':'बदला लेने वाली ट्रेड न करें',
 'ابھی ٹریپ کی تصدیق نہیں ہوئی':'अभी ट्रैप की पुष्टि नहीं हुई','ممکنہ انٹری ٹریپ لیول':'संभव एंट्री ट्रैप लेवल','موجودہ قیمت پر نہیں':'मौजूदा कीमत पर नहीं',
-'Sweep، واپسی اور 15 منٹ کینڈل بند ہونے کے بعد ہی پلان بنے گا':'Sweep, वापसी और 15 मिनट कैंडल बंद होने के बाद ही प्लान बनेगा',
+'Sweep، واپسی اور 5 منٹ کینڈل بند ہونے کے بعد ہی پلان بنے گا':'Sweep, वापसी और 5 मिनट कैंडल बंद होने के बाद ही प्लान बनेगा',
 'ابھی واضح پلان نہیں بن رہا':'अभी साफ़ प्लान नहीं बन रहा','کوئی ٹریڈ نہ کھولیں':'कोई ट्रेड न खोलें','تعلیمی پلان':'शिक्षा वाला प्लान',
 'رسک اور منافع کا تناسب تقریباً':'रिस्क और मुनाफ़े का अनुपात लगभग','سرمایہ':'पैसा','فیصد رسک یعنی زیادہ سے زیادہ نقصان':'प्रतिशत रिस्क यानी ज़्यादा से ज़्यादा नुक़सान',
 'پوزیشن تقریباً':'पोज़िशन लगभग','لیوریج زیادہ سے زیادہ 5x رکھیں':'लीवरेज ज़्यादा से ज़्यादा 5x रखें',
@@ -400,7 +400,7 @@ const HI_MAP={
 'یہ تعلیمی تجزیہ ہے':'यह शिक्षा वाला विश्लेषण है',
 'ممکنہ Bear Trap ہے، یعنی Long کی طرف اشارہ':'संभव Bear Trap है, यानी Long की तरफ इशारा','ممکنہ Bull Trap ہے، یعنی Short کی طرف اشارہ':'संभव Bull Trap है, यानी Short की तरफ इशारा',
 'ابھی کوئی تصدیق شدہ ٹریپ نہیں':'अभी कोई पुष्टि वाला ट्रैप नहीं','سپورٹ':'सपोर्ट','اور رکاوٹ':'और रुकावट',
-'قیمت لیول کے باہر جا کر واپس آئے اور 15 منٹ کینڈل بند ہو تو سگنل بنے گا':'कीमत लेवल के बाहर जाकर वापस आए और 15 मिनट कैंडल बंद हो तो सिग्नल बनेगा',
+'قیمت لیول کے باہر جا کر واپس آئے اور 5 منٹ کینڈل بند ہو تو سگنل بنے گا':'कीमत लेवल के बाहर जाकर वापस आए और 5 मिनट कैंडल बंद हो तो सिग्नल बनेगा',
 'اہم لیول: اوپر':'अहम लेवल: ऊपर','نیچے':'नीचे','یہ کینڈلز سے اندازہ ہیں، اصل آرڈرز نظر نہیں آتے':'ये कैंडल से अंदाज़ा हैं, असली ऑर्डर नज़र नहीं आते',
 'قیمت ابھی لوڈ ہو رہی ہے':'कीमत अभी लोड हो रही है','کی موجودہ قیمت':'की मौजूदा कीमत','سمارٹ تجزیہ':'स्मार्ट विश्लेषण','WAIT، یعنی انتظار':'WAIT, यानी इंतज़ार',
 'میں ابھی مفت والے طریقے میں ہوں':'मैं अभी मुफ़्त वाले तरीके में हूँ','قیمت، ٹریپ سگنل، سپورٹ رکاوٹ، خبریں یا ٹریڈنگ پلان پوچھیں':'कीमत, ट्रैप सिग्नल, सपोर्ट रुकावट, खबरें या ट्रेडिंग प्लान पूछें',
@@ -421,8 +421,8 @@ const HI_MAP={
 'Stop Loss اور 1% رسک طے کریں':'Stop Loss और 1% रिस्क तय करें','مارکیٹ لسٹ نہیں ملی۔ اوپر سے جوڑا منتخب کریں':'मार्केट लिस्ट नहीं मिली। ऊपर से जोड़ी चुनें',
 'تعلیمی رجحان':'शिक्षा वाला रुझान','نشانیاں مل رہی ہیں':'निशानियाँ मिल रही हैं','ڈیٹا کم ہے':'डेटा कम है','آخری والا نظر آ رہا ہے':'आख़िरी वाला नज़र आ रहा है',
 'ممکنہ Entry (کمزور/تصدیق باقی)':'संभव Entry (कमज़ोर/पुष्टि बाकी)','Entry (احتیاط، اسکور 6-7)':'Entry (सावधानी, स्कोर 6-7)','Entry (احتیاط)':'Entry (सावधानी)',
-'انتظار کریں — ممکنہ انٹری ٹریپ لیول پر ہے، موجودہ قیمت پر نہیں۔ Sweep، واپسی اور 15m کینڈل بند ہونے کے بعد ہی تصدیق ہوگی':
-'इंतज़ार करें — संभव एंट्री ट्रैप लेवल पर है, मौजूदा कीमत पर नहीं। Sweep, वापसी और 15m कैंडल बंद होने के बाद ही पुष्टि होगी',
+'انتظار کریں — ممکنہ انٹری ٹریپ لیول پر ہے، موجودہ قیمت پر نہیں۔ Sweep، واپسی اور 5m کینڈل بند ہونے کے بعد ہی تصدیق ہوگی':
+'इंतज़ार करें — संभव एंट्री ट्रैप लेवल पर है, मौजूदा कीमत पर नहीं। Sweep, वापसी और 5m कैंडल बंद होने के बाद ही पुष्टि होगी',
 'درمیانہ اسکور (6-7) — احتیاط کریں، مضبوط انٹری صرف اسکور 8 یا زیادہ پر':'दरमियाना स्कोर (6-7) — सावधानी करें, मज़बूत एंट्री सिर्फ़ स्कोर 8 या ज़्यादा पर',
 'مضبوط ممکنہ ٹریپ (اسکور 8+) — Pinpoint Entry ٹریپ لیول سے ہے، قیمت کے پیچھے نہیں بھاگے گی':'मज़बूत संभव ट्रैप (स्कोर 8+) — Pinpoint Entry ट्रैप लेवल से है, कीमत के पीछे नहीं भागेगी',
 'آپ نے قیمتیں خود بدلی ہیں':'आपने कीमतें खुद बदली हैं','⚠ Stop/Target غلط طرف ہے':'⚠ Stop/Target ग़लत तरफ है',
@@ -604,13 +604,13 @@ function analyze(c){
   premium:swingHigh===swingLow?50:(last.close-swingLow)/(swingHigh-swingLow)*100}}
 </script>
 <script>
-/* ---- Trap Signal System (BTC 15m, educational) ---- */
+/* ---- Trap Signal System (selected market 5m, educational) ---- */
 function detectTrap(c){
- // c: completed+current 15m candles. Confirmation needs a CLOSED candle back inside.
+ // c: completed+current 5m candles. Confirmation needs a CLOSED candle back inside.
  if(!c||c.length<60)return{state:'wait',reason:'data'};
  const closed=c.slice(0,-1); // last candle may still be forming
  const atr=atrArr(closed).at(-1)||closed.at(-1).close*0.004;
- const look=closed.slice(-96); // ~24h of 15m
+ const look=closed.slice(-288); // ~24h of 5m
  const sw=swings(look,3,3);
  const eqh=equalLevels(sw.hi),eql=equalLevels(sw.lo);
  const resLevels=[...eqh,...sw.hi.slice(-4).map(x=>x.price)].filter(v=>v>closed.at(-1).close*0.995);
@@ -625,8 +625,8 @@ function detectTrap(c){
   return list.find(v=>side==='long'?v>entry+atr*0.2:v<entry-atr*0.2)||null};
  const minSweep=atr*0.12;
  let best=null;
- for(let i=closed.length-1;i>=Math.max(40,closed.length-16);i--){
-  const before=closed.slice(Math.max(0,i-64),i);
+ for(let i=closed.length-1;i>=Math.max(40,closed.length-48);i--){
+  const before=closed.slice(Math.max(0,i-192),i);
   const hi=Math.max(...before.map(x=>x.high)),lo=Math.min(...before.map(x=>x.low));
   const x=closed[i];
   // Bull trap: wick above prior high/liquidity, close back below it
@@ -672,7 +672,7 @@ function scoreTrap(c,tr,h1c){
  const x=idx>=0?closed[idx]:closed.at(-1),atr=tr.atr||x.close*0.004,long=tr.side==='long';
  // 1) Sweep quality + level strength /2
  const depth=Math.abs(tr.sweep-tr.level)/atr;
- const touches=closed.slice(Math.max(0,idx-96),idx).filter(y=>Math.abs((long?y.low:y.high)/tr.level-1)<0.0015).length;
+ const touches=closed.slice(Math.max(0,idx-288),idx).filter(y=>Math.abs((long?y.low:y.high)/tr.level-1)<0.0015).length;
  add(depth>=0.35&&touches>=2?1.5:depth>=0.2||touches>=2?1:depth>=0.12?0.5:0,1.5,
   'Sweep اور لیول کی مضبوطی','Sweep and level strength');
  // 2) Reclaim/Reject candle body + close position /2
@@ -683,7 +683,7 @@ function scoreTrap(c,tr,h1c){
  add(dirOk&&closePos>=0.75&&bodyAtr>=0.35?2:dirOk&&closePos>=0.65&&bodyAtr>=0.2?1.5:closePos>=0.6?1:0.5,2,
   'واپسی والی کینڈل کی مضبوطی','Reclaim/reject candle strength');
  // 3) Volume vs average /2
- const prior=closed.slice(Math.max(0,idx-20),idx),avgV=prior.length?prior.reduce((a,y)=>a+y.volume,0)/prior.length:0;
+ const prior=closed.slice(Math.max(0,idx-60),idx),avgV=prior.length?prior.reduce((a,y)=>a+y.volume,0)/prior.length:0;
  const vr=avgV?x.volume/avgV:0;
  add(vr>=1.5?1.5:vr>=1.15?1:vr>=0.9?0.5:0,1.5,
   'Volume اوسط سے زیادہ','Volume above average');
@@ -705,8 +705,8 @@ function scoreTrap(c,tr,h1c){
  // 6) Support/Resistance confluence /1: level near strong S/R, touches, flip
  const srLevel=long?tr.support:tr.resistance;
  const srDist=srLevel?Math.abs(tr.level-srLevel)/atr:99;
- const srTouches=closed.slice(Math.max(0,idx-96),idx).filter(y=>srLevel&&Math.abs((long?y.low:y.high)/srLevel-1)<0.002).length;
- const srFlip=srLevel?closed.slice(Math.max(0,idx-48),idx).some(y=>y.close>srLevel)&&closed.slice(Math.max(0,idx-48),idx).some(y=>y.close<srLevel):false;
+ const srTouches=closed.slice(Math.max(0,idx-288),idx).filter(y=>srLevel&&Math.abs((long?y.low:y.high)/srLevel-1)<0.002).length;
+ const srFlip=srLevel?closed.slice(Math.max(0,idx-144),idx).some(y=>y.close>srLevel)&&closed.slice(Math.max(0,idx-144),idx).some(y=>y.close<srLevel):false;
  add(srDist<=0.35&&(srTouches>=2||srFlip)?1:srDist<=0.7||touches>=3?0.5:0,1,
   'سپورٹ/رکاوٹ لیول ساتھ ہے','Support/Resistance level aligned');
  // 7) RSI not against trade /1
@@ -726,7 +726,7 @@ function trapOutcome(c,tr){
  if(Math.floor(Date.now()/1000)-tr.time>4*3600)return'expired';
  return null}
 async function loadTrap(force){
- try{const sym=S.symbol;const[r,h]=await Promise.all([getCandles(sym,'15m',300),getCandles(sym,'1h',240).catch(()=>null)]);
+ try{const sym=S.symbol;const[r,h]=await Promise.all([getCandles(sym,'5m',600),getCandles(sym,'1h',240).catch(()=>null)]);
   const trap=detectTrap(r.candles);trap.score=scoreTrap(r.candles,trap,h?h.candles:null);
   trap.result=trapOutcome(r.candles,trap);
   trap.distPts=Math.abs((trap.price||trap.level)-trap.level);
@@ -736,7 +736,7 @@ async function loadTrap(force){
   else if(trap.sweptUp||trap.sweptDn){trap.stage='sweep';
    const cur=r.candles.at(-1),fake={state:trap.side==='long'?'beartrap':'bulltrap',side:trap.side,level:trap.level,
     sweep:trap.sweepPrice||(trap.side==='long'?cur.low:cur.high),time:cur.time,atr:trap.atr,support:trap.support,resistance:trap.resistance};
-   trap.formingScore=scoreTrap([...r.candles,{...cur,time:cur.time+900}],fake,h?h.candles:null)}
+   trap.formingScore=scoreTrap([...r.candles,{...cur,time:cur.time+300}],fake,h?h.candles:null)}
   else if(trap.distPct<=0.35)trap.stage='watch';
   else trap.stage='idle';
   trap.source=r.source;trap.checkedAt=new Date();trap.symbol=sym;if(sym!==S.symbol)return trap;S.trap=trap;renderTrap();return trap}
@@ -782,7 +782,7 @@ function renderTrapAlert(tr,sc){
  const sideTxt=tr.side==='long'?'Long':'Short';
  const dist=t('لیول سے فاصلہ ','Distance to level ')+fmt(tr.distPts||0)+' '+t('پوائنٹ','pts')+' ('+(tr.distPct||0).toFixed(2)+'%)';
  const zone=t('ممکنہ Entry ','Possible Entry ')+fmt(tr.entry)+' · Stop '+fmt(tr.stop)+' · '+(tr.tp1?'TP1 '+fmt(tr.tp1)+' · TP2 ':'Target ')+fmt(tr.target)+t(' (اگلی Liquidity)',' (next liquidity)');
- const cd=t('کینڈل بند ہونے میں ','Candle closes in ')+'<span id="trapCountdown">'+candleCountdown()+'</span>';
+ const cd=t('5m کینڈل بند ہونے میں ','5m candle closes in ')+'<span id="trapCountdown">'+candleCountdown('5m')+'</span>';
  let cls='idle',title='',sub='';
  if(tr.stage==='watch'){cls='watch';
   title=t('⚠ تیاری کریں: قیمت لیول کے قریب ہے','⚠ Get ready: price near level')+' · '+sideTxt+' · '+fmt(tr.level);
@@ -838,7 +838,7 @@ function renderTrap(){
    tr.nearSup?t('قیمت نیچے والے لیول کے قریب ہے','Price near lower level'):
    t('قیمت لیول سے دور ہے','Price away from levels')):
   t('Sweep کے بعد واپسی ہو گئی','Price returned after sweep');
- $('trapConfirm').textContent=tr.result?(tr.result==='tp'?t('TP لگ گیا · سگنل مکمل','TP hit · complete'):tr.result==='stop'?t('Stop Loss لگ گیا · سگنل ختم','Stop hit · over'):t('پرانا سگنل ختم','Expired')):tr.state==='wait'?t('تصدیق نہیں ہوئی','Not confirmed'):t('15m کینڈل بند · تصدیق','15m candle closed · confirmed');
+ $('trapConfirm').textContent=tr.result?(tr.result==='tp'?t('TP لگ گیا · سگنل مکمل','TP hit · complete'):tr.result==='stop'?t('Stop Loss لگ گیا · سگنل ختم','Stop hit · over'):t('پرانا سگنل ختم','Expired')):tr.state==='wait'?t('تصدیق نہیں ہوئی','Not confirmed'):t('5m کینڈل بند · تصدیق','5m candle closed · confirmed');
  $('trapTime').textContent=tr.time?new Date(tr.time*1000).toLocaleString():
   t('چیک: ','Checked: ')+(tr.checkedAt?tr.checkedAt.toLocaleTimeString():'—');
  const done=v=>v?'✅':'⬜';
@@ -849,7 +849,7 @@ function renderTrap(){
   [confirmed,tr.state==='beartrap'?t('Reclaim — قیمت واپس اوپر آئی','Reclaim back above'):
     tr.state==='bulltrap'?t('Reject — قیمت واپس نیچے آئی','Reject back below'):
     t('Reclaim / Reject — واپسی','Reclaim / Reject')],
-  [confirmed,t('15 منٹ کینڈل لیول کے اندر بند ہوئی','15m candle closed back inside')],
+  [confirmed,t('5 منٹ کینڈل لیول کے اندر بند ہوئی','5m candle closed back inside')],
   [confirmed,confirmed?t('Pinpoint Entry — ٹریپ لیول سے','Pinpoint Entry — at trap level')+' · '+fmt(tr.entry):
     t('Pinpoint Entry — تصدیق کے بعد ٹریپ لیول سے','Pinpoint Entry — at trap level after confirmation')+' · '+fmt(tr.entry)]
  ].map(([ok,txt])=>'<li>'+done(ok)+' <b>'+esc(txt)+'</b></li>').join('');
@@ -1313,7 +1313,7 @@ function updatePosition(){
  const entryZone='<div class="zone-entry">'+(S.posMode==='waiting'?t('ممکنہ Entry (کمزور/تصدیق باقی) ','Possible Entry (weak/unconfirmed) '):S.posMode==='caution'?t('Entry (احتیاط، اسکور 6-7) ','Entry (caution, score 6-7) '):'Entry ')+(entry?fmt(entry):'—')+'</div>';
  vis.classList.toggle('waiting',S.posMode==='waiting');
  const note=$('posModeNote');if(note)note.textContent=S.posMode==='waiting'?
-  t('انتظار کریں — ممکنہ انٹری ٹریپ لیول پر ہے، موجودہ قیمت پر نہیں۔ Sweep، واپسی اور 15m کینڈل بند ہونے کے بعد ہی تصدیق ہوگی۔','Wait — possible entry is at the trap level, not current price. Confirmation needs sweep, return and a closed 15m candle.'):
+  t('انتظار کریں — ممکنہ انٹری ٹریپ لیول پر ہے، موجودہ قیمت پر نہیں۔ Sweep، واپسی اور 5m کینڈل بند ہونے کے بعد ہی تصدیق ہوگی۔','Wait — possible entry is at the trap level, not current price. Confirmation needs sweep, return and a closed 5m candle.'):
   S.posMode==='caution'?t('درمیانہ اسکور (6-7) — احتیاط کریں، مضبوط انٹری صرف اسکور 8 یا زیادہ پر۔','Medium score (6-7) — caution; strong entry only at score 8+.'):
   S.posMode==='confirmed'?t('مضبوط ممکنہ ٹریپ (اسکور 8+) — Pinpoint Entry ٹریپ لیول سے ہے، قیمت کے پیچھے نہیں بھاگے گی۔','Strong possible trap (score 8+) — pinpoint entry at trap level; it will not chase price.'):
   t('آپ نے قیمتیں خود بدلی ہیں۔','You edited these prices manually.');
@@ -1510,7 +1510,7 @@ function initEvents(){
   try{if('Notification'in window&&Notification.permission==='default')await Notification.requestPermission()}catch(e){}
   paintAlertBtns();trapAlertFired.clear();if(S.trap)renderTrap()};
  if(mb)mb.onclick=()=>{try{localStorage.setItem('atpAlertMute',trapMuted()?'0':'1')}catch(e){}paintAlertBtns()};
- paintCandleCountdown();setInterval(()=>{const c=$('trapCountdown');if(c)c.textContent=candleCountdown();paintCandleCountdown()},1000);
+ paintCandleCountdown();setInterval(()=>{const c=$('trapCountdown');if(c)c.textContent=candleCountdown('5m');paintCandleCountdown()},1000);
  $('trapUseBox').onclick=()=>{const confirmed=applyTrapBox(true,true);
    if(!confirmed)alert(t('ابھی تصدیق نہیں ہوئی۔ ممکنہ انٹری ٹریپ لیول پر دکھائی گئی ہے، انتظار کریں۔','Not confirmed yet. Possible entry is shown at the trap level; please wait.'))};
  $('trapClearHistory').onclick=()=>{localStorage.removeItem('atpTrapHistory');renderTrapHistory()};
@@ -1706,7 +1706,7 @@ function voiceContext(){
   eqh:a?a.eqh.map(rnd):null,eql:a?a.eql.map(rnd):null,sweep:a?a.sweep:null,sweepType:a?a.sweepType:null,
   recentCandles:recent,recentGreenCandles:green+' of last 8',
   volumeVsAverage20:avgVol&&last.volume?rnd(last.volume/avgVol):null,
-  trap:tr?{state:tr.state,side:tr.side||null,level:rnd(tr.level),sweep:rnd(tr.sweep??tr.sweepPrice),confirmClose:rnd(tr.confirmClose),
+  trap:tr?{timeframe:'5m',state:tr.state,side:tr.side||null,level:rnd(tr.level),sweep:rnd(tr.sweep??tr.sweepPrice),confirmClose:rnd(tr.confirmClose),
    support:rnd(tr.support),resistance:rnd(tr.resistance),entry:rnd(tr.entry),stop:rnd(tr.stop),target:rnd(tr.target),tp1:rnd(tr.tp1),
    nextLiquidity:rnd(tr.nextLiq),rr:rnd(tr.rr),result:tr.result||null,score:tr.score?tr.score.total:null,
    scoreVerdict:tr.score?tr.score.verdict:null,scoreLines:tr.score?tr.score.lines.map(x=>x.ur+' '+x.pts+'/'+x.max):null,stage:tr.stage||null}:null,
@@ -1759,8 +1759,8 @@ function voicePlanText(c){
  const tr=c.trap,p=c.position;
  const entry=tr&&tr.entry?tr.entry:p.entry,stop=tr&&tr.stop?tr.stop:p.stop,target=tr&&tr.target?tr.target:p.target;
  const side=tr&&tr.side?tr.side:p.side;
- if(tr&&tr.state==='wait')return vT('ابھی ٹریپ کی تصدیق نہیں ہوئی، انتظار کریں۔ ممکنہ انٹری ٹریپ لیول '+fmt(tr.entry)+' پر ہے، موجودہ قیمت پر نہیں۔ Sweep، واپسی اور 15 منٹ کینڈل بند ہونے کے بعد ہی پلان بنے گا۔ کوئی ٹریڈ نہ کھولیں۔',
-  'Trap not confirmed yet; wait. Possible entry is at the trap level '+fmt(tr.entry)+', not current price. A plan needs sweep, return and a closed 15-minute candle. Do not open a trade.');
+ if(tr&&tr.state==='wait')return vT('ابھی ٹریپ کی تصدیق نہیں ہوئی، انتظار کریں۔ ممکنہ انٹری ٹریپ لیول '+fmt(tr.entry)+' پر ہے، موجودہ قیمت پر نہیں۔ Sweep، واپسی اور 5 منٹ کینڈل بند ہونے کے بعد ہی پلان بنے گا۔ کوئی ٹریڈ نہ کھولیں۔',
+  'Trap not confirmed yet; wait. Possible entry is at the trap level '+fmt(tr.entry)+', not current price. A plan needs sweep, return and a closed 5-minute candle. Do not open a trade.');
  if(!entry||!stop||!target)return vT('ابھی واضح پلان نہیں بن رہا۔ قیمت لیول کے قریب ہے، تصدیق کا انتظار کریں۔ کوئی ٹریڈ نہ کھولیں۔',
   'No clear plan yet. Price is near a level; wait for confirmation. Do not open a trade.');
  const risk=Math.abs(entry-stop),rr=risk?Math.abs(target-entry)/risk:0;
@@ -1796,8 +1796,8 @@ async function voiceBuiltinAnswer(q){
    'Possible Bear Trap, a Long-side hint. Level '+fmt(tr.level)+', Entry '+fmt(tr.entry)+', Stop Loss '+fmt(tr.stop)+', Target '+fmt(tr.target)+'. Do not trade without confirmation; no profit guarantee.');
   if(tr.state==='bulltrap')return vT('ممکنہ Bull Trap ہے، یعنی Short کی طرف اشارہ۔ لیول '+fmt(tr.level)+'، Entry '+fmt(tr.entry)+'، Stop Loss '+fmt(tr.stop)+'، Target '+fmt(tr.target)+'۔ تصدیق کے بغیر ٹریڈ نہ کھولیں، یہ منافع کی ضمانت نہیں۔',
    'Possible Bull Trap, a Short-side hint. Level '+fmt(tr.level)+', Entry '+fmt(tr.entry)+', Stop Loss '+fmt(tr.stop)+', Target '+fmt(tr.target)+'. Do not trade without confirmation; no profit guarantee.');
-  return vT('ابھی کوئی تصدیق شدہ ٹریپ نہیں، انتظار کریں۔ سپورٹ '+fmt(tr.support)+' اور رکاوٹ '+fmt(tr.resistance)+' ہے۔ قیمت لیول کے باہر جا کر واپس آئے اور 15 منٹ کینڈل بند ہو تو سگنل بنے گا۔',
-   'No confirmed trap yet; wait. Support '+fmt(tr.support)+', resistance '+fmt(tr.resistance)+'. A signal needs a sweep beyond a level, a return, and a closed 15-minute candle.')}
+  return vT('ابھی کوئی تصدیق شدہ ٹریپ نہیں، انتظار کریں۔ سپورٹ '+fmt(tr.support)+' اور رکاوٹ '+fmt(tr.resistance)+' ہے۔ قیمت لیول کے باہر جا کر واپس آئے اور 5 منٹ کینڈل بند ہو تو سگنل بنے گا۔',
+   'No confirmed trap yet; wait. Support '+fmt(tr.support)+', resistance '+fmt(tr.resistance)+'. A signal needs a sweep beyond a level, a return, and a closed 5-minute candle.')}
  if(has('سپورٹ','رکاوٹ','support','resistance','لیول','level','liquidity','لیکویڈ','सपोर्ट','रुकावट','लेवल')){
   return vT('اہم لیول: اوپر BSL Liquidity '+fmt(c.bsl)+'، Swing High '+fmt(c.swingHigh)+'۔ نیچے SSL Liquidity '+fmt(c.ssl)+'، Swing Low '+fmt(c.swingLow)+'۔ یہ کینڈلز سے اندازہ ہیں، اصل آرڈرز نظر نہیں آتے۔',
    'Key levels: above, BSL liquidity '+fmt(c.bsl)+', swing high '+fmt(c.swingHigh)+'. Below, SSL liquidity '+fmt(c.ssl)+', swing low '+fmt(c.swingLow)+'. These are candle estimates, not visible orders.')}
@@ -1922,8 +1922,8 @@ function autoCheck(initial){
   vT('تیاری کریں: قیمت ٹریپ لیول '+fmt(tr.level)+' کے قریب ہے، '+(tr.side==='long'?'Long':'Short')+' طرف۔ ممکنہ Entry '+fmt(tr.entry)+'، Stop '+fmt(tr.stop)+'، Target '+fmt(tr.target)+'۔ ابھی تصدیق نہیں، انتظار کریں۔',
      'Get ready: price near trap level '+fmt(tr.level)+'. Wait for confirmation.'));
  if(tr.stage==='sweep')autoAnnounce('trap-sweep-'+tr.side+'-'+lvl(tr.level),
-  vT('Liquidity Sweep ہو گیا ہے لیول '+fmt(tr.level)+' پر۔ اب 15 منٹ کینڈل بند ہونے کا انتظار کریں، تصدیق سے پہلے انٹری نہ لیں۔',
-     'Liquidity sweep at '+fmt(tr.level)+'. Wait for the 15-minute candle close.'));
+  vT('Liquidity Sweep ہو گیا ہے لیول '+fmt(tr.level)+' پر۔ اب 5 منٹ کینڈل بند ہونے کا انتظار کریں، تصدیق سے پہلے انٹری نہ لیں۔',
+     'Liquidity sweep at '+fmt(tr.level)+'. Wait for the 5-minute candle close.'));
  if(tr.stage==='confirm')autoAnnounce('trap-confirm-'+tr.side+'-'+lvl(tr.level),
   vT('ٹریپ تصدیق ہو گئی: '+(tr.side==='long'?'Bear Trap، Long طرف':'Bull Trap، Short طرف')+'، اسکور '+(tr.score??'—')+'/10۔ Entry '+fmt(tr.entry)+'، Stop Loss '+fmt(tr.stop)+'، Target '+fmt(tr.target)+(tr.tp1?'، TP1 '+fmt(tr.tp1):'')+'۔ لیوریج زیادہ سے زیادہ 5x، رسک صرف 1 فیصد۔ یہ ضمانت نہیں۔',
      'Trap confirmed, score '+(tr.score??'—')+'/10. Entry '+fmt(tr.entry)+', Stop '+fmt(tr.stop)+', Target '+fmt(tr.target)+'. Max 5x, 1% risk, no guarantee.'));
