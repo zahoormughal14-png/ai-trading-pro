@@ -91,13 +91,26 @@ async function marketData(code, tf) {
   if (!candles.length) throw new Error("market empty");
   const m = res.meta || {};
   const last = m.regularMarketPrice || candles[candles.length - 1].close;
-  const prev = m.chartPreviousClose || m.previousClose || last;
-  const day = candles.slice(-96);
+  // 24h change must use the previous trading day's close, the same on every
+  // timeframe. chartPreviousClose is the close before the chart RANGE starts
+  // (1mo/3mo/2y ago), so it must never be used for the daily change.
+  let prev = m.previousClose || null;
+  if (!prev) {
+    try { prev = (await yahooChart(ySym, "60m", "5d")).meta?.previousClose || null; } catch (e) {}
+  }
+  if (!prev) {
+    const cutoff = candles[candles.length - 1].time - 86400;
+    const before = [...candles].reverse().find(c => c.time <= cutoff);
+    prev = before ? before.close : last;
+  }
+  const dayCutoff = candles[candles.length - 1].time - 86400;
+  const day = candles.filter(c => c.time >= dayCutoff);
+  const dayCandles = day.length ? day : candles.slice(-96);
   return { candles: candles.slice(-600), ticker: { last,
     change: prev ? (last / prev - 1) * 100 : 0,
-    high: m.regularMarketDayHigh || Math.max(...day.map(c => c.high)),
-    low: m.regularMarketDayLow || Math.min(...day.map(c => c.low)),
-    volume: day.reduce((a, c) => a + c.volume, 0) } };
+    high: m.regularMarketDayHigh || Math.max(...dayCandles.map(c => c.high)),
+    low: m.regularMarketDayLow || Math.min(...dayCandles.map(c => c.low)),
+    volume: dayCandles.reduce((a, c) => a + c.volume, 0) } };
 }
 
 const GEMINI_MODELS = ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-2.5-flash"];
