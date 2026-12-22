@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<!-- AI Trading Pro version v2026.12.22-hide2 -->
+<!-- AI Trading Pro version v2026.12.22-ai2 -->
 <title>AI Trading Pro — Professional Market Workstation</title>
 <meta name="description" content="Educational crypto dashboard: SMC, liquidity, trap detection, indicators and Long/Short position boxes. No trade execution.">
 <style>
@@ -256,7 +256,7 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 <p class="note" id="learnA" data-ur="یہ آف لائن تعلیمی جواب ہے، لائیو ٹریڈ کا مشورہ نہیں۔" data-en="Offline educational answers only, not live trade advice.">یہ آف لائن تعلیمی جواب ہے، لائیو ٹریڈ کا مشورہ نہیں۔</p></section>
 <section class="card section disclaimer" id="disclaimerSection"><strong data-ur="ضروری بات:" data-en="Important:">ضروری بات:</strong>
 <span data-ur="یہ ویب سائٹ صرف تعلیم کے لیے ہے۔ سگنل، ٹریپ، SMC اور Liquidity اندازے ہیں، منافع کی ضمانت نہیں۔ یہ آپ کے اکاؤنٹ سے نہیں جُڑتی اور خود ٹریڈ نہیں کرتی۔ زیادہ لیوریج سے پورا سرمایہ ختم ہو سکتا ہے۔" data-en="Education only. Signals, traps, SMC and liquidity are estimates, not a profit guarantee. No account connection or trade execution. High leverage can wipe out capital.">یہ ویب سائٹ صرف تعلیم کے لیے ہے۔ سگنل، ٹریپ، SMC اور Liquidity اندازے ہیں، منافع کی ضمانت نہیں۔ یہ آپ کے اکاؤنٹ سے نہیں جُڑتی اور خود ٹریڈ نہیں کرتی۔ زیادہ لیوریج سے پورا سرمایہ ختم ہو سکتا ہے۔</span></section>
-<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.22-hide2</small></footer>
+<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.22-ai2</small></footer>
 </div>
 <script>
 'use strict';
@@ -1490,14 +1490,29 @@ let voiceLang='ur',voiceHistory=[],voiceNewsCache=null,voiceNewsAt=0,voiceRec=nu
 const vT=(ur,en)=>voiceLang==='ur'?ur:en;
 function voiceContext(){
  const a=S.analysis,tr=S.trap,pv=(typeof positionValues==='function')?positionValues():{};
- const tk=S.ticker||{};
- return{symbol:S.symbol,timeframe:S.tf,
-  price:tk.last??S.candles.at(-1)?.close??null,change24h:tk.change??null,high24h:tk.high??null,low24h:tk.low??null,
-  bias:a?a.bias:null,rsi:a?a.rsi:null,ema20:a?a.ema20:null,atr:a?a.atr:null,structure:a?a.structure:null,
-  bsl:a?a.bsl:null,ssl:a?a.ssl:null,swingHigh:a?a.swingHigh:null,swingLow:a?a.swingLow:null,sweep:a?a.sweep:null,
-  trap:tr?{state:tr.state,side:tr.side||null,level:tr.level??null,support:tr.support??null,resistance:tr.resistance??null,
-   entry:tr.entry??null,stop:tr.stop??null,target:tr.target??null,tp1:tr.tp1??null,score:tr.score?tr.score.total:null,scoreVerdict:tr.score?tr.score.verdict:null,stage:tr.stage||null}:null,
-  position:{side:S.side,entry:pv.entry??null,stop:pv.stop??null,target:pv.target??null,tp1:pv.tp1??null},
+ const tk=S.ticker||{},cs=S.candles||[],last=cs.at(-1)||{};
+ const rnd=v=>v==null||!Number.isFinite(+v)?null:Math.round(+v*100)/100;
+ const ema50=cs.length>50?emaArr(closes(cs),50).at(-1):null;
+ const recent=cs.slice(-8).map(x=>({o:rnd(x.open),h:rnd(x.high),l:rnd(x.low),c:rnd(x.close),v:Math.round(x.volume||0)}));
+ const vols=cs.slice(-21,-1).map(x=>x.volume||0),avgVol=vols.length?vols.reduce((x,y)=>x+y,0)/vols.length:null;
+ const last8=cs.slice(-8),green=last8.filter(x=>x.close>x.open).length;
+ const rangePos=(tk.high&&tk.low&&tk.high>tk.low&&tk.last)?Math.round((tk.last-tk.low)/(tk.high-tk.low)*100):null;
+ return{symbol:S.symbol,timeframe:S.tf,note:'Live website data. Use these numbers; do not say unknown when data is present.',
+  price:rnd(tk.last??last.close),change24h:rnd(tk.change),high24h:rnd(tk.high),low24h:rnd(tk.low),volume24h:tk.volume?Math.round(tk.volume):null,
+  distanceFrom24hLow:tk.last&&tk.low?rnd(tk.last-tk.low):null,distanceTo24hHigh:tk.last&&tk.high?rnd(tk.high-tk.last):null,positionIn24hRangePct:rangePos,
+  bias:a?a.bias:null,trend:a?a.trend:null,rsi:a?rnd(a.rsi):null,ema20:a?rnd(a.ema20):null,ema50:rnd(ema50),
+  priceVsEma20:a&&a.ema20?rnd((tk.last??last.close)-a.ema20):null,priceVsEma50:ema50?rnd((tk.last??last.close)-ema50):null,
+  atr:a?rnd(a.atr):null,macdHist:a?rnd(a.macd):null,structure:a?a.structure:null,
+  support:tr?rnd(tr.support):(a?rnd(a.swingLow):null),resistance:tr?rnd(tr.resistance):(a?rnd(a.swingHigh):null),
+  bsl:a?rnd(a.bsl):null,ssl:a?rnd(a.ssl):null,swingHigh:a?rnd(a.swingHigh):null,swingLow:a?rnd(a.swingLow):null,
+  eqh:a?a.eqh.map(rnd):null,eql:a?a.eql.map(rnd):null,sweep:a?a.sweep:null,sweepType:a?a.sweepType:null,
+  recentCandles:recent,recentGreenCandles:green+' of last 8',
+  volumeVsAverage20:avgVol&&last.volume?rnd(last.volume/avgVol):null,
+  trap:tr?{state:tr.state,side:tr.side||null,level:rnd(tr.level),sweep:rnd(tr.sweep??tr.sweepPrice),confirmClose:rnd(tr.confirmClose),
+   support:rnd(tr.support),resistance:rnd(tr.resistance),entry:rnd(tr.entry),stop:rnd(tr.stop),target:rnd(tr.target),tp1:rnd(tr.tp1),
+   nextLiquidity:rnd(tr.nextLiq),rr:rnd(tr.rr),result:tr.result||null,score:tr.score?tr.score.total:null,
+   scoreVerdict:tr.score?tr.score.verdict:null,scoreLines:tr.score?tr.score.lines.map(x=>x.ur+' '+x.pts+'/'+x.max):null,stage:tr.stage||null}:null,
+  position:{side:S.side,entry:rnd(pv.entry),stop:rnd(pv.stop),target:rnd(pv.target),tp1:rnd(pv.tp1)},
   capital:+S.capital||null,riskPct:+S.riskPct||null}}
 function voiceAddMsg(who,text){
  const log=$('voiceLog'),d=document.createElement('div');
@@ -1507,7 +1522,7 @@ function voiceAddMsg(who,text){
 function voiceSpeak(text){
  try{if(!('speechSynthesis' in window))return;
   speechSynthesis.cancel();
-  const clean=text.replace(/[*_#>`]/g,'').slice(0,900);
+  const clean=text.replace(/[*_#>`]/g,'').slice(0,2400);
   const u=new SpeechSynthesisUtterance(clean);
   u.lang=voiceLang==='ur'?'ur-PK':'en-US';u.rate=0.95;
   const voices=speechSynthesis.getVoices()||[];
@@ -1543,6 +1558,16 @@ function voicePlanText(c){
   '۔ رسک اور منافع کا تناسب تقریباً 1:'+rr.toFixed(2)+' ہے۔ سرمایہ '+fmt(cap,0)+' USDT پر '+rp+' فیصد رسک یعنی زیادہ سے زیادہ نقصان '+fmt(maxLoss)+' USDT، پوزیشن تقریباً '+size.toFixed(6)+' BTC۔ لیوریج زیادہ سے زیادہ 5x رکھیں۔ یہ منافع کی ضمانت نہیں، تصدیق کے بغیر ٹریڈ نہ کھولیں۔',
   'Educational plan: possible '+(side==='long'?'Long':'Short')+'. Entry '+fmt(entry)+', Stop Loss '+fmt(stop)+', Target '+fmt(target)+
   '. Risk to reward about 1:'+rr.toFixed(2)+'. On '+fmt(cap,0)+' USDT at '+rp+'% risk, max loss '+fmt(maxLoss)+' USDT, position about '+size.toFixed(6)+' BTC. Keep leverage at most 5x. No profit guarantee; do not trade without confirmation.')}
+function voiceAnalysisText(c){
+ const tr=c.trap||{};
+ const rsiTxt=c.rsi==null?'—':c.rsi.toFixed(1);
+ const rsiNote=c.rsi!=null&&c.rsi<35?'RSI نیچے ہے، یعنی زیادہ فروخت کے بعد واپسی آ سکتی ہے۔':c.rsi!=null&&c.rsi>65?'RSI اوپر ہے، یعنی زیادہ خریداری کے بعد تھکاوٹ آ سکتی ہے۔':'RSI درمیان میں ہے، کوئی انتہا نہیں۔';
+ const trendTxt=c.bias==='bull'?'ممکنہ اوپر':c.bias==='bear'?'ممکنہ نیچے':'انتظار / رینج';
+ const trapTxt=tr.state==='beartrap'?'Bear Trap بنا ہے: قیمت نیچے Liquidity صاف کرکے واپس اوپر آئی، اس لیے Long طرف اشارہ ہے۔ اسکور '+(tr.score??'—')+'/10، Entry '+fmt(tr.entry)+'، Stop Loss '+fmt(tr.stop)+'، Target '+fmt(tr.target)+(tr.tp1?'، TP1 '+fmt(tr.tp1):'')+'۔':
+  tr.state==='bulltrap'?'Bull Trap بنا ہے: قیمت اوپر Liquidity صاف کرکے واپس نیچے آئی، اس لیے Short طرف اشارہ ہے۔ اسکور '+(tr.score??'—')+'/10، Entry '+fmt(tr.entry)+'، Stop Loss '+fmt(tr.stop)+'، Target '+fmt(tr.target)+(tr.tp1?'، TP1 '+fmt(tr.tp1):'')+'۔':
+  'ابھی تصدیق شدہ ٹریپ نہیں بنا، اس لیے انتظار بہتر ہے۔ ممکنہ لیول '+fmt(tr.level||tr.entry)+' ہے۔';
+ return vT('مکمل رپورٹ: '+c.symbol+' کی قیمت اب '+fmt(c.price)+' USDT ہے، 24 گھنٹے میں تبدیلی '+pct(c.change24h)+'، اونچائی '+fmt(c.high24h)+' اور نیچائی '+fmt(c.low24h)+' ہے۔ قیمت نیچائی سے '+fmt(c.distanceFrom24hLow)+' پوائنٹ اوپر آ چکی ہے۔ ایسی واپسی عام طور پر اس لیے ہوتی ہے کہ نیچے سپورٹ '+fmt(c.support)+' پر خریدار آتے ہیں، نیچے کے Stop Loss یعنی SSL Liquidity '+fmt(c.ssl)+' صاف ہوتی ہے، اور Short والے پوزیشن بند کرتے ہیں تو قیمت اوپر جاتی ہے۔ یہ اندازہ ہے، یقینی وجہ کوئی نہیں بتا سکتا۔ رجحان '+trendTxt+' ہے، Structure '+(c.structure||'—')+'، EMA 20 '+fmt(c.ema20)+'، EMA 50 '+fmt(c.ema50)+'، RSI '+rsiTxt+'۔ '+rsiNote+' اوپر رکاوٹ '+fmt(c.resistance)+' اور BSL Liquidity '+fmt(c.bsl)+' ہے؛ نیچے سپورٹ '+fmt(c.support)+' اور SSL '+fmt(c.ssl)+' ہے۔ '+trapTxt+' پلان: تصدیق کے بغیر قیمت کے پیچھے نہ بھاگیں، لیوریج زیادہ سے زیادہ 5x اور ایک ٹریڈ پر صرف 1 فیصد رسک رکھیں۔ یہ تعلیمی تجزیہ ہے، منافع کی ضمانت نہیں۔',
+  'Full report: '+c.symbol+' is at '+fmt(c.price)+' USDT, 24h change '+pct(c.change24h)+', high '+fmt(c.high24h)+', low '+fmt(c.low24h)+'. Trend '+(c.bias||'wait')+', RSI '+rsiTxt+', EMA20 '+fmt(c.ema20)+', EMA50 '+fmt(c.ema50)+'. Resistance '+fmt(c.resistance)+', support '+fmt(c.support)+'. Educational only, max 5x, 1% risk, no guarantee.')}
 async function voiceBuiltinAnswer(q){
  const c=voiceContext(),s=q.toLowerCase();
  const has=(...ws)=>ws.some(w=>s.includes(w));
@@ -1550,6 +1575,7 @@ async function voiceBuiltinAnswer(q){
   const items=await voiceNews();
   if(!items.length)return vT('خبریں ابھی نہیں مل رہیں۔ انٹرنیٹ چیک کرکے دوبارہ پوچھیں۔','News is unavailable right now. Check internet and ask again.');
   return vT('تازہ کرپٹو خبریں: ','Latest crypto news: ')+items.slice(0,3).map((i,n)=>(n+1)+'. '+i.title+' ('+i.source+')').join(' ')}
+ if(has('کیوں','وجہ','رپورٹ','تجزیہ','ریورس','واپس','kyun','kyon','reverse','report','analysis','why','wajah'))return voiceAnalysisText(c);
  if(has('پلان','plan','ٹریڈ','trade','entry','انٹری'))return voicePlanText(c);
  if(has('ٹریپ','trap','سگنل','signal')){
   const tr=c.trap;
@@ -1585,7 +1611,7 @@ async function voiceAsk(q){
  $('voiceStatus').textContent=vT('سوچ رہا ہے…','Thinking…');
  let answer=null;
  if(VOICE_AI_ENDPOINT){
-  try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),15000);
+  try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),25000);
    const r=await fetch(VOICE_AI_ENDPOINT.replace(/\/$/,'')+'/chat',{method:'POST',signal:ac.signal,
     headers:{'Content-Type':'application/json'},
     body:JSON.stringify({message:q,context:voiceContext(),language:voiceLang==='ur'?'ur-PK':'en-US',history:voiceHistory.slice(-8)})});

@@ -54,7 +54,7 @@ async function askGemini(key, prompt) {
       {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }),
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0.4, maxOutputTokens: 1400 } }),
       }
     );
     const d = await r.json().catch(() => ({}));
@@ -73,7 +73,7 @@ async function askGroq(key, prompt) {
     headers: { "Content-Type": "application/json", Authorization: "Bearer " + key },
     body: JSON.stringify({
       model: "llama-3.3-70b-versatile",
-      messages: [{ role: "user", content: prompt }],
+      messages: [{ role: "user", content: prompt }], temperature: 0.4, max_tokens: 1400,
     }),
   });
   const d = await r.json();
@@ -97,15 +97,25 @@ export default {
       try { body = await request.json(); } catch (e) {}
       const message = String(body.message || body.question || "").slice(0, 2000);
       if (!message) return json({ ok: false, error: "message required" }, 400, origin);
-      const context = (typeof body.context === "string" ? body.context : JSON.stringify(body.context || {})).slice(0, 3000);
+      const context = (typeof body.context === "string" ? body.context : JSON.stringify(body.context || {})).slice(0, 7000);
       const history = (Array.isArray(body.history) ? body.history : []).slice(-8)
         .map(h => (h && h.role === "assistant" ? "Assistant: " : "User: ") +
           String((h && h.content) || "").slice(0, 500))
         .filter(x => x.length > 8).join("\n").slice(0, 4000);
+      const wantsAnalysis = /kyun|kyon|reverse|report|analysis|why|wajah|news|khabar|plan|trap|signal|support|resistance|level/i.test(message) ||
+        /[\u0600-\u06FF]/.test(message);
+      let headlines = [];
+      if (wantsAnalysis) { try { headlines = await news(); } catch (e) {} }
       const prompt =
-        "You are the AI Trading Pro voice assistant. Reply in simple Urdu script unless the user wrote English. " +
-        "Keep it short and clear for listening. Trading answers are educational only, never guarantee profit, " +
-        "always mention stop loss and low risk. Live site context: " + context +
+        "You are the AI Trading Pro voice assistant for Zahoor. Reply in simple Urdu script (reply in English only if the user clearly wrote English). " +
+        "Give a COMPLETE, structured analysis, not a one-line answer: about 8-14 short sentences, easy to listen to, no markdown tables. " +
+        "Use this order when relevant: (1) price now, 24h change, high/low; (2) why the move or reversal likely happened: liquidity sweep below/above a level, support/resistance holding, RSI oversold/overbought, short covering or long closing, EMA20/EMA50 trend and structure; " +
+        "(3) key levels above (resistance/BSL) and below (support/SSL); (4) trap state, score out of 10, pinpoint Entry, Stop Loss, TP1/Target if present; (5) simple plan: wait for confirmation, do not chase price; " +
+        "(6) risk caution: maximum 5x leverage, only 1% risk per trade, educational only, no profit guarantee. " +
+        "ALWAYS use the numbers in the live context below. NEVER say you do not know, unknown, or that there is some issue when the context contains price/levels/trap data; instead explain the most likely reason from that data and clearly say it is an estimate, not certainty. " +
+        "If a number is missing, skip it and use the other numbers. Mention a news headline only if it is truly relevant; do not invent news, ETF flows or events. " +
+        "Live site context JSON: " + context +
+        (headlines.length ? "\nLatest crypto headlines: " + headlines.join(" | ") : "") +
         (history ? "\nRecent conversation:\n" + history : "") + "\nUser: " + message;
       try {
         let reply = "", model = "";
