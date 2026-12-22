@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<!-- AI Trading Pro version v2026.12.22-autovoice -->
+<!-- AI Trading Pro version v2026.12.22-voice2 -->
 <title>AI Trading Pro — Professional Market Workstation</title>
 <meta name="description" content="Educational crypto dashboard: SMC, liquidity, trap detection, indicators and Long/Short position boxes. No trade execution.">
 <style>
@@ -258,7 +258,7 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 <p class="note" id="learnA" data-ur="یہ آف لائن تعلیمی جواب ہے، لائیو ٹریڈ کا مشورہ نہیں۔" data-en="Offline educational answers only, not live trade advice.">یہ آف لائن تعلیمی جواب ہے، لائیو ٹریڈ کا مشورہ نہیں۔</p></section>
 <section class="card section disclaimer" id="disclaimerSection"><strong data-ur="ضروری بات:" data-en="Important:">ضروری بات:</strong>
 <span data-ur="یہ ویب سائٹ صرف تعلیم کے لیے ہے۔ سگنل، ٹریپ، SMC اور Liquidity اندازے ہیں، منافع کی ضمانت نہیں۔ یہ آپ کے اکاؤنٹ سے نہیں جُڑتی اور خود ٹریڈ نہیں کرتی۔ زیادہ لیوریج سے پورا سرمایہ ختم ہو سکتا ہے۔" data-en="Education only. Signals, traps, SMC and liquidity are estimates, not a profit guarantee. No account connection or trade execution. High leverage can wipe out capital.">یہ ویب سائٹ صرف تعلیم کے لیے ہے۔ سگنل، ٹریپ، SMC اور Liquidity اندازے ہیں، منافع کی ضمانت نہیں۔ یہ آپ کے اکاؤنٹ سے نہیں جُڑتی اور خود ٹریڈ نہیں کرتی۔ زیادہ لیوریج سے پورا سرمایہ ختم ہو سکتا ہے۔</span></section>
-<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.22-autovoice</small></footer>
+<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.22-voice2</small></footer>
 </div>
 <script>
 'use strict';
@@ -1521,15 +1521,28 @@ function voiceAddMsg(who,text){
  d.className='voice-msg '+who;d.textContent=text;log.appendChild(d);
  while(log.children.length>30)log.removeChild(log.firstChild);
  log.scrollTop=log.scrollHeight;return d}
+try{if('speechSynthesis' in window){speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}}catch(e){}
 function voiceSpeak(text){
  try{if(!('speechSynthesis' in window))return;
   speechSynthesis.cancel();
   const clean=text.replace(/[*_#>`]/g,'').slice(0,2400);
   const u=new SpeechSynthesisUtterance(clean);
-  u.lang=voiceLang==='ur'?'ur-PK':'en-US';u.rate=0.95;
+  u.lang=voiceLang==='ur'?'ur-PK':'en-US';u.rate=0.95;u.pitch=1.05;
   const voices=speechSynthesis.getVoices()||[];
-  const pick=voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(voiceLang==='ur'?'ur':'en'));
-  if(pick)u.voice=pick;
+  const femaleNames=['uzma','swara','kalpana','lekha','veena','heera','zira','aria','jenny','sara','samantha','female','woman','girl'];
+  const maleNames=['asad','ravi','hemant','david','mark','daniel','male','man'];
+  const scoreVoice=v=>{const n=(v.name||'').toLowerCase(),l=(v.lang||'').toLowerCase();let sc=0;
+   if(voiceLang==='ur'){if(l.startsWith('ur'))sc+=60;else if(l.startsWith('hi'))sc+=45;else if(l.startsWith('en'))sc+=5}
+   else{if(l.startsWith('en'))sc+=60}
+   if(femaleNames.some(x=>n.includes(x)))sc+=40;
+   if(maleNames.some(x=>n.includes(x)))sc-=60;
+   if(/natural|neural|premium|enhanced/.test(n))sc+=25;
+   if(n.includes('google'))sc+=15;
+   if(n.includes('microsoft'))sc+=10;
+   if(v.default)sc+=2;
+   return sc};
+  const pick=voices.slice().sort((a,b)=>scoreVoice(b)-scoreVoice(a))[0];
+  if(pick&&scoreVoice(pick)>0){u.voice=pick;u.lang=pick.lang}
   u.onstart=()=>{$('voiceStatus').textContent=vT('🔊 بول رہا ہے…','🔊 Speaking…')};
   u.onend=u.onerror=()=>{$('voiceStatus').textContent='—'};
   speechSynthesis.speak(u)}catch(e){}}
