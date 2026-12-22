@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<!-- AI Trading Pro version v2026.12.22-stop -->
+<!-- AI Trading Pro version v2026.12.22-entry -->
 <title>AI Trading Pro — Professional Market Workstation</title>
 <meta name="description" content="Educational crypto dashboard: SMC, liquidity, trap detection, indicators and Long/Short position boxes. No trade execution.">
 <style>
@@ -51,7 +51,7 @@ select,input{background:#0a1626;color:var(--text);border:1px solid var(--line);b
 .kv{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid #1c2e47}.kv:last-child{border:0}.kv span{color:var(--muted)}.kv b{text-align:right;overflow-wrap:anywhere}
 .big-bias{font-size:34px;font-weight:950;text-align:center;padding:8px}.check{padding-left:20px;line-height:1.9;color:var(--muted)}.check b{color:var(--text)}
 .position-visual{border-radius:12px;overflow:hidden;border:1px solid var(--line);margin:10px 0;text-align:center;font-weight:900}
-.position-visual div{padding:11px}.zone-stop{background:#ff647c33;color:#ffb3c0}.zone-entry{background:#55b8ff2b;color:#bfe5ff}.zone-target{background:#20c99730;color:#9bf0d4}
+.position-visual div{padding:11px}.position-visual.waiting{opacity:.55;border-style:dashed}.pos-mode-note{font-weight:800}.zone-stop{background:#ff647c33;color:#ffb3c0}.zone-entry{background:#55b8ff2b;color:#bfe5ff}.zone-target{background:#20c99730;color:#9bf0d4}
 label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;margin:9px 0 5px}label.field input{width:100%;margin-top:5px;font-size:16px}
 .section{margin-top:12px}.multi-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .mini{border:1px solid var(--line);border-radius:13px;overflow:hidden;background:#0a1422}.mini h4{margin:0;padding:10px 12px;background:var(--panel2);font-size:13px}.mini canvas{width:100%;height:240px;display:block}
@@ -209,7 +209,7 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 <aside class="analysis">
 <section class="card panel" id="positionPanel"><h3 data-ur="Long / Short باکس" data-en="Long / Short Position Box">Long / Short باکس</h3>
 <div class="grid2"><button class="btn green active" id="sideLong">Long · Buy</button><button class="btn red" id="sideShort">Short · Sell</button></div>
-<div class="position-visual" id="positionVisual"></div>
+<div class="position-visual waiting" id="positionVisual"></div><p class="note pos-mode-note" id="posModeNote"></p>
 <label class="field">Entry<input id="posEntry" type="number" step="0.01" inputmode="decimal"></label>
 <label class="field">Stop Loss<input id="posStop" type="number" step="0.01" inputmode="decimal"></label>
 <label class="field">Target<input id="posTarget" type="number" step="0.01" inputmode="decimal"></label>
@@ -235,7 +235,7 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 <p class="note" id="learnA" data-ur="یہ آف لائن تعلیمی جواب ہے، لائیو ٹریڈ کا مشورہ نہیں۔" data-en="Offline educational answers only, not live trade advice.">یہ آف لائن تعلیمی جواب ہے، لائیو ٹریڈ کا مشورہ نہیں۔</p></section>
 <section class="card section disclaimer" id="disclaimerSection"><strong data-ur="ضروری بات:" data-en="Important:">ضروری بات:</strong>
 <span data-ur="یہ ویب سائٹ صرف تعلیم کے لیے ہے۔ سگنل، ٹریپ، SMC اور Liquidity اندازے ہیں، منافع کی ضمانت نہیں۔ یہ آپ کے اکاؤنٹ سے نہیں جُڑتی اور خود ٹریڈ نہیں کرتی۔ زیادہ لیوریج سے پورا سرمایہ ختم ہو سکتا ہے۔" data-en="Education only. Signals, traps, SMC and liquidity are estimates, not a profit guarantee. No account connection or trade execution. High leverage can wipe out capital.">یہ ویب سائٹ صرف تعلیم کے لیے ہے۔ سگنل، ٹریپ، SMC اور Liquidity اندازے ہیں، منافع کی ضمانت نہیں۔ یہ آپ کے اکاؤنٹ سے نہیں جُڑتی اور خود ٹریڈ نہیں کرتی۔ زیادہ لیوریج سے پورا سرمایہ ختم ہو سکتا ہے۔</span></section>
-<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.22-stop</small></footer>
+<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.22-entry</small></footer>
 </div>
 <script>
 'use strict';
@@ -251,7 +251,7 @@ const INDS=[['ema9','EMA 9'],['ema20','EMA 20'],['ema50','EMA 50'],['ema200','EM
 const OSC=['rsi','stoch','cci','adx','roc','atr','macd'];
 let S={symbol:'BTCUSDT',tf:'15m',candles:[],ticker:null,source:'—',lang:'ur',side:'long',
  smc:new Set(['fvg','ob','liquidity']),inds:new Set(['ema20','volume']),mark:null,drawings:[],pending:null,preview:null,selDraw:null,drawColor:'#f3bd55',drawWidth:2.5,undoStack:[],redoStack:[],
- view:{count:90,end:null},analysis:null,h1:null,trap:null,loadSeq:0,timers:[]};
+ view:{count:90,end:null},analysis:null,h1:null,trap:null,loadSeq:0,timers:[],posMode:'waiting',posSource:'trap',posTrapKey:null};
 const fmt=(v,d)=>{v=+v;if(!Number.isFinite(v))return '—';if(d==null)d=Math.abs(v)>=1000?2:Math.abs(v)>=1?4:6;
  return v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})};
 const r2=v=>{v=+v;return Number.isFinite(v)?(Math.round(v*100)/100).toFixed(2):''};
@@ -452,11 +452,11 @@ function detectTrap(c){
   // Bull trap: wick above prior high/liquidity, close back below it
   if(x.high>hi+minSweep&&x.close<hi){
    best={state:'bulltrap',side:'short',level:hi,sweep:x.high,confirmClose:x.close,time:x.time,
-    entry:x.close,stop:x.high+atr*0.15,target:Math.min(support,x.close-(x.high-x.close)*1.5)};break}
+    entry:Math.max(x.close,hi-atr*0.05),stop:x.high+atr*0.15,target:Math.min(support,x.close-(x.high-x.close)*1.5)};break}
   // Bear trap: wick below prior low/liquidity, close back above it
   if(x.low<lo-minSweep&&x.close>lo){
    best={state:'beartrap',side:'long',level:lo,sweep:x.low,confirmClose:x.close,time:x.time,
-    entry:x.close,stop:x.low-atr*0.15,target:Math.max(resistance,x.close+(x.close-x.low)*1.5)};break}
+    entry:Math.min(x.close,lo+atr*0.05),stop:x.low-atr*0.15,target:Math.max(resistance,x.close+(x.close-x.low)*1.5)};break}
  }
  if(best){best.support=support;best.resistance=resistance;best.atr=atr;
   // target sanity: at least 1.2R away, else extend
@@ -470,8 +470,14 @@ function detectTrap(c){
  const last=closed.at(-1),cur=c.at(-1);
  const nearRes=Math.abs(cur.close/resistance-1)<0.004,nearSup=Math.abs(cur.close/support-1)<0.004;
  const sweptUp=cur.high>resistance&&cur.close<resistance,sweptDn=cur.low<support&&cur.close>support;
- return{state:'wait',support,resistance,atr,nearRes,nearSup,sweptUp,sweptDn,
-  level:sweptUp||nearRes?resistance:support,lastClose:last.close}}
+ const side=(sweptDn||nearSup)?'long':(sweptUp||nearRes)?'short':
+  (Math.abs(cur.close-support)<=Math.abs(cur.close-resistance)?'long':'short');
+ const level=side==='long'?support:resistance,entry=level,risk=atr*0.65;
+ const stop=side==='long'?entry-risk:entry+risk;
+ let target=side==='long'?Math.max(resistance,entry+risk*1.5):Math.min(support,entry-risk*1.5);
+ target=side==='long'?Math.min(target,entry+risk*3):Math.max(target,entry-risk*3);
+ return{state:'wait',side,support,resistance,atr,nearRes,nearSup,sweptUp,sweptDn,
+  level,entry,stop,target,lastClose:last.close}}
 async function loadTrap(force){
  try{const r=await getCandles('BTCUSDT','15m',300);const trap=detectTrap(r.candles);
   trap.source=r.source;trap.checkedAt=new Date();S.trap=trap;renderTrap();return trap}
@@ -506,26 +512,32 @@ function renderTrap(){
   [confirmed,tr.state==='beartrap'?t('Reclaim — قیمت واپس اوپر آئی','Reclaim back above'):
     tr.state==='bulltrap'?t('Reject — قیمت واپس نیچے آئی','Reject back below'):
     t('Reclaim / Reject — واپسی','Reclaim / Reject')],
-  [confirmed,t('15 منٹ کینڈل لیول کے اندر بند ہوئی','15m candle closed back inside')]
+  [confirmed,t('15 منٹ کینڈل لیول کے اندر بند ہوئی','15m candle closed back inside')],
+  [confirmed,confirmed?t('Pinpoint Entry — ٹریپ لیول سے','Pinpoint Entry — at trap level')+' · '+fmt(tr.entry):
+    t('Pinpoint Entry — تصدیق کے بعد ٹریپ لیول سے','Pinpoint Entry — at trap level after confirmation')+' · '+fmt(tr.entry)]
  ].map(([ok,txt])=>'<li>'+done(ok)+' <b>'+esc(txt)+'</b></li>').join('');
  if(confirmed){
   const hist=trapHistory(),key=tr.state+'-'+tr.time;
   if(!hist.some(h=>h.key===key)){
    hist.unshift({key,state:tr.state,level:tr.level,sweep:tr.sweep,entry:tr.entry,stop:tr.stop,target:tr.target,time:tr.time});
    localStorage.setItem('atpTrapHistory',JSON.stringify(hist.slice(0,30)))}
-  applyTrapBox(false)}
+  try{localStorage.setItem('atpConfirmedTrap',JSON.stringify({key,state:tr.state,side:tr.side,level:tr.level,sweep:tr.sweep,entry:tr.entry,stop:tr.stop,target:tr.target,time:tr.time}))}catch(e){}}
+ if(S.symbol==='BTCUSDT')applyTrapBox(false);
  renderTrapHistory()}
 function renderTrapHistory(){
  const hist=trapHistory(),box=$('trapHistory');
  if(!hist.length){box.innerHTML='<p class="note">'+t('ابھی کوئی تصدیق شدہ ممکنہ ٹریپ ریکارڈ نہیں ہوا۔','No confirmed possible trap recorded yet.')+'</p>';return}
  box.innerHTML=hist.map(h=>'<div class="kv"><span>'+(h.state==='beartrap'?'🟢 Bear Trap · Long':'🔴 Bull Trap · Short')+
   '<br><small>'+new Date(h.time*1000).toLocaleString()+'</small></span><b>Entry '+fmt(h.entry)+'<br>SL '+fmt(h.stop)+' · Target '+fmt(h.target)+'</b></div>').join('')}
-function applyTrapBox(scroll=true){
- const tr=S.trap;if(!tr||tr.state==='wait')return false;
- setSide(tr.side);$('posEntry').value=r2(tr.entry);$('posStop').value=r2(tr.stop);$('posTarget').value=r2(tr.target);
+function applyTrapBox(scroll=true,force=false){
+ const tr=S.trap;if(!tr||!tr.entry)return false;
+ if(S.posSource==='manual'&&!force)return false;
+ S.posSource='trap';S.posMode=tr.state==='wait'?'waiting':'confirmed';
+ S.posTrapKey=tr.state+'-'+(tr.time||tr.level);
+ setSide(tr.side,true);$('posEntry').value=r2(tr.entry);$('posStop').value=r2(tr.stop);$('posTarget').value=r2(tr.target);
  updatePosition();drawChart();
  if(scroll)$('chartCard').scrollIntoView({behavior:'smooth',block:'start'});
- return true}
+ return tr.state!=='wait'}
 /* ---- chart drawing ---- */
 function fitCanvas(cv){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;
  cv.width=Math.max(50,Math.round(r.width*d));cv.height=Math.max(50,Math.round(r.height*d));
@@ -713,10 +725,13 @@ function drawChart(){
  if(pos.entry&&pos.stop&&pos.target){
   const x1=padL+pw*0.52,x2=padL+pw;
   const yE=Y(pos.entry),yS=Y(pos.stop),yT=Y(pos.target);
-  ctx.fillStyle='rgba(255,100,124,.15)';ctx.fillRect(x1,Math.min(yE,yS),x2-x1,Math.abs(yS-yE));
-  ctx.fillStyle='rgba(32,201,151,.15)';ctx.fillRect(x1,Math.min(yE,yT),x2-x1,Math.abs(yT-yE));
+  const waitBox=S.posMode==='waiting',ba=waitBox?'.07':'.15';
+  ctx.fillStyle='rgba(255,100,124,'+ba+')';ctx.fillRect(x1,Math.min(yE,yS),x2-x1,Math.abs(yS-yE));
+  ctx.fillStyle='rgba(32,201,151,'+ba+')';ctx.fillRect(x1,Math.min(yE,yT),x2-x1,Math.abs(yT-yE));
+  if(waitBox)ctx.setLineDash([6,5]);
   ctx.strokeStyle='#ff647c';ctx.strokeRect(x1,Math.min(yE,yS),x2-x1,Math.abs(yS-yE));
   ctx.strokeStyle='#20c997';ctx.strokeRect(x1,Math.min(yE,yT),x2-x1,Math.abs(yT-yE));
+  ctx.setLineDash([]);
   ctx.strokeStyle='#55b8ff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x1,yE);ctx.lineTo(x2,yE);ctx.stroke();ctx.lineWidth=1;
 }
  // volume
@@ -765,7 +780,7 @@ function drawChart(){
  const priceLabels=[];
  if(pos.entry&&pos.stop&&pos.target){
   priceLabels.push({text:'Target '+fmt(pos.target),price:pos.target,bg:'rgba(13,92,70,.96)',axis:false});
-  priceLabels.push({text:'Entry '+fmt(pos.entry),price:pos.entry,bg:'rgba(23,69,110,.96)',axis:false});
+  priceLabels.push({text:(S.posMode==='waiting'?t('ممکنہ Entry ','Possible Entry '):'Entry ')+fmt(pos.entry),price:pos.entry,bg:S.posMode==='waiting'?'rgba(70,85,105,.96)':'rgba(23,69,110,.96)',axis:false});
   priceLabels.push({text:'Stop Loss '+fmt(pos.stop),price:pos.stop,bg:'rgba(109,36,52,.96)',axis:false})}
  if(Number.isFinite(curPrice))
   priceLabels.push({text:fmt(curPrice),price:curPrice,bg:curUp?'#0d5c46':'#6d2434',axis:true});
@@ -887,36 +902,35 @@ function buildControls(){
  const dc=$('drawColors');if(dc)dc.innerHTML=DRAW_COLORS.map(c=>'<button class="swatch'+(S.drawColor===c?' active':'')+'" data-color="'+c+'" style="background:'+c+'" aria-label="colour"></button>').join('')}
 function refreshToolStates(){buildControls();bindDynamic()}
 function positionValues(){return{entry:+$('posEntry').value||null,stop:+$('posStop').value||null,target:+$('posTarget').value||null}}
-function setSide(side){S.side=side;$('sideLong').classList.toggle('active',side==='long');
- $('sideShort').classList.toggle('active',side==='short');updatePosition();drawChart()}
+function setSide(side,fromTrap=false){S.side=side;$('sideLong').classList.toggle('active',side==='long');
+ $('sideShort').classList.toggle('active',side==='short');
+ if(!fromTrap)buildWatchBox(side);else{updatePosition();drawChart()}}
+function buildWatchBox(side){
+ // Pinpoint only: entry sits at the watched liquidity/swing level, never at current price.
+ const tr=S.symbol==='BTCUSDT'?S.trap:null,a=S.analysis;
+ const support=tr?tr.support:(a?a.swingLow:null),resistance=tr?tr.resistance:(a?a.swingHigh:null);
+ const atr=(tr&&tr.atr)||(a&&a.atr)||((a?a.last.close:0)*0.004);
+ if(!support||!resistance||!atr)return false;
+ const entry=side==='long'?support:resistance,risk=atr*0.65;
+ const stop=side==='long'?entry-risk:entry+risk;
+ let target=side==='long'?Math.max(resistance,entry+risk*1.5):Math.min(support,entry-risk*1.5);
+ target=side==='long'?Math.min(target,entry+risk*3):Math.max(target,entry-risk*3);
+ S.posSource='trap';S.posMode='waiting';S.posTrapKey='watch-'+side+'-'+entry;
+ $('posEntry').value=r2(entry);$('posStop').value=r2(stop);$('posTarget').value=r2(target);
+ updatePosition();drawChart();return true}
 function autoPosition(){
- const a=S.analysis;if(!a)return;const price=a.last.close,atr=a.atr||price*.004;
- // Realistic near stop: nearest invalidation (swing/liquidity), but always
- // between 0.5 and 1.0 ATR away so it is never thousands of points far.
- const clampRisk=d=>Math.max(atr*0.5,Math.min(d,atr*1.0));
- if(S.side==='long'){
-  const inval=[a.swingLow,a.ssl,...(a.eql||[])].filter(v=>Number.isFinite(v)&&v<price);
-  const nearDist=inval.length?price-Math.max(...inval)+atr*0.12:atr*0.8;
-  const risk=clampRisk(nearDist),stop=price-risk;
-  const above=[a.swingHigh,a.bsl,...(a.eqh||[])].filter(v=>Number.isFinite(v)&&v>price+atr*0.25);
-  let target=above.length?Math.min(...above):price+atr*2;
-  target=Math.min(target,price+risk*3);
-  if(target<price+risk*1.2)target=price+risk*1.5;
-  $('posEntry').value=r2(price);$('posStop').value=r2(stop);$('posTarget').value=r2(target)}
- else{
-  const inval=[a.swingHigh,a.bsl,...(a.eqh||[])].filter(v=>Number.isFinite(v)&&v>price);
-  const nearDist=inval.length?Math.min(...inval)-price+atr*0.12:atr*0.8;
-  const risk=clampRisk(nearDist),stop=price+risk;
-  const below=[a.swingLow,a.ssl,...(a.eql||[])].filter(v=>Number.isFinite(v)&&v<price-atr*0.25);
-  let target=below.length?Math.max(...below):price-atr*2;
-  target=Math.max(target,price-risk*3);
-  if(target>price-risk*1.2)target=price-risk*1.5;
-  $('posEntry').value=r2(price);$('posStop').value=r2(stop);$('posTarget').value=r2(target)}
- S.posAuto=true;updatePosition();drawChart()}
+ if(S.symbol==='BTCUSDT'&&S.trap){applyTrapBox(false,true);return}
+ if(buildWatchBox(S.side))return;
+ loadTrap().then(()=>{if(S.symbol==='BTCUSDT')applyTrapBox(false,true)})}
 function updatePosition(){
  const{entry,stop,target}=positionValues(),vis=$('positionVisual');
  const stopZone='<div class="zone-stop">Stop Loss '+(stop?fmt(stop):'—')+'</div>';
- const entryZone='<div class="zone-entry">Entry '+(entry?fmt(entry):'—')+'</div>';
+ const entryZone='<div class="zone-entry">'+(S.posMode==='waiting'?t('ممکنہ Entry (تصدیق باقی) ','Possible Entry (unconfirmed) '):'Entry ')+(entry?fmt(entry):'—')+'</div>';
+ vis.classList.toggle('waiting',S.posMode==='waiting');
+ const note=$('posModeNote');if(note)note.textContent=S.posMode==='waiting'?
+  t('انتظار کریں — ممکنہ انٹری ٹریپ لیول پر ہے، موجودہ قیمت پر نہیں۔ Sweep، واپسی اور 15m کینڈل بند ہونے کے بعد ہی تصدیق ہوگی۔','Wait — possible entry is at the trap level, not current price. Confirmation needs sweep, return and a closed 15m candle.'):
+  S.posMode==='confirmed'?t('تصدیق شدہ ممکنہ ٹریپ — Pinpoint Entry ٹریپ لیول سے ہے، قیمت کے پیچھے نہیں بھاگے گی۔','Confirmed possible trap — pinpoint entry at the trap level; it will not chase price.'):
+  t('آپ نے قیمتیں خود بدلی ہیں۔','You edited these prices manually.');
  const targetZone='<div class="zone-target">Target '+(target?fmt(target):'—')+'</div>';
  vis.innerHTML=S.side==='long'?targetZone+entryZone+stopZone:stopZone+entryZone+targetZone;
  if(!entry||!stop||!target){kvRows($('positionRows'),[[t('حالت','Status'),t('قیمتیں لکھیں یا خود بنائیں','Enter prices or build from levels')]]);
@@ -1007,9 +1021,8 @@ async function loadMarket(symbol,tf){
   S.view={count:90,end:null};S.analysis=analyze(S.candles);loadDrawings();
   showChartMsg(false);setStatus('live','● LIVE · '+S.source);
   renderTicker();renderAnalysis();
-  const pv=positionValues();
-  const oversized=pv.entry&&pv.stop&&Math.abs(pv.entry-pv.stop)/pv.entry>0.015;
-  if(!pv.entry||oversized)autoPosition();else{updatePosition();drawChart()}
+  if(S.symbol!=='BTCUSDT'&&S.posSource!=='manual')buildWatchBox(S.side);
+  else{updatePosition();drawChart()}
   renderMarketStrip();loadH1();loadTrap();
  }catch(e){if(seq!==S.loadSeq)return;console.error(e);
   setStatus('error','● '+t('ڈیٹا نہیں ملا','Data unavailable'));
@@ -1050,13 +1063,15 @@ function applyLanguage(){
  if(S.trap)renderTrap();
  setStatus(S.candles.length?'live':'loading',S.candles.length?'● LIVE · '+S.source:'● '+t('لوڈ ہو رہا ہے','Loading'))}
 function saveLayout(){localStorage.setItem('atpLayout',JSON.stringify({symbol:S.symbol,tf:S.tf,side:S.side,
- smc:[...S.smc],inds:[...S.inds],pos:positionValues(),capital:$('capital').value,riskPct:$('riskPct').value,lang:S.lang}))}
+ smc:[...S.smc],inds:[...S.inds],pos:positionValues(),posMode:S.posMode,posSource:S.posSource,posTrapKey:S.posTrapKey,capital:$('capital').value,riskPct:$('riskPct').value,lang:S.lang}))}
 function restoreLayout(){try{const d=JSON.parse(localStorage.getItem('atpLayout')||'null');if(!d)return false;
  S.smc=new Set(d.smc||[]);S.inds=new Set(d.inds||[]);S.side=d.side||'long';
- if(d.pos){$('posEntry').value=d.pos.entry?r2(d.pos.entry):'';$('posStop').value=d.pos.stop?r2(d.pos.stop):'';$('posTarget').value=d.pos.target?r2(d.pos.target):''}
+ S.posMode=d.posMode||'waiting';S.posSource=d.posSource||'trap';S.posTrapKey=d.posTrapKey||null;
+ if(d.pos&&(S.posSource==='manual'||S.posMode==='confirmed')){$('posEntry').value=d.pos.entry?r2(d.pos.entry):'';$('posStop').value=d.pos.stop?r2(d.pos.stop):'';$('posTarget').value=d.pos.target?r2(d.pos.target):''}
+ else{$('posEntry').value='';$('posStop').value='';$('posTarget').value=''}
  if(d.capital)$('capital').value=d.capital;if(d.riskPct)$('riskPct').value=d.riskPct;
  if(d.lang){$('language').value=d.lang;applyLanguage()}
- refreshToolStates();setSide(S.side);loadMarket(d.symbol||'BTCUSDT',d.tf||'15m');return true}catch(e){return false}}
+ refreshToolStates();setSide(S.side,true);loadMarket(d.symbol||'BTCUSDT',d.tf||'15m');return true}catch(e){return false}}
 function bindDynamic(){
  document.querySelectorAll('.tf').forEach(b=>b.onclick=()=>loadMarket(S.symbol,b.dataset.tf));
  document.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{
@@ -1094,11 +1109,12 @@ function initEvents(){
  $('closeMulti').onclick=()=>$('multiSection').style.display='none';
  $('sideLong').onclick=()=>setSide('long');$('sideShort').onclick=()=>setSide('short');
  $('autoPosition').onclick=autoPosition;
- ['posEntry','posStop','posTarget','capital','riskPct'].forEach(id=>$(id).addEventListener('input',()=>{updatePosition();drawChart()}));
+ ['posEntry','posStop','posTarget'].forEach(id=>$(id).addEventListener('input',()=>{S.posSource='manual';S.posMode='manual';updatePosition();drawChart()}));
+ ['capital','riskPct'].forEach(id=>$(id).addEventListener('input',()=>{updatePosition();drawChart()}));
  ['posEntry','posStop','posTarget'].forEach(id=>$(id).addEventListener('change',()=>{if($(id).value)$(id).value=r2($(id).value);updatePosition();drawChart()}));
  $('refreshH1').onclick=loadH1;$('trapRefresh').onclick=()=>loadTrap(true);
- $('trapUseBox').onclick=()=>{if(!applyTrapBox(true))
-   alert(t('ابھی تصدیق شدہ ممکنہ ٹریپ نہیں ہے۔ انتظار کریں۔','No confirmed possible trap yet. Please wait.'))};
+ $('trapUseBox').onclick=()=>{const confirmed=applyTrapBox(true,true);
+   if(!confirmed)alert(t('ابھی تصدیق نہیں ہوئی۔ ممکنہ انٹری ٹریپ لیول پر دکھائی گئی ہے، انتظار کریں۔','Not confirmed yet. Possible entry is shown at the trap level; please wait.'))};
  $('trapClearHistory').onclick=()=>{localStorage.removeItem('atpTrapHistory');renderTrapHistory()};
  $('undoDraw').onclick=()=>{if(!S.undoStack.length)return;
   S.redoStack.push(JSON.stringify(S.drawings));restoreDrawings(S.undoStack.pop())};
@@ -1317,6 +1333,8 @@ function voicePlanText(c){
  const tr=c.trap,p=c.position;
  const entry=tr&&tr.entry?tr.entry:p.entry,stop=tr&&tr.stop?tr.stop:p.stop,target=tr&&tr.target?tr.target:p.target;
  const side=tr&&tr.side?tr.side:p.side;
+ if(tr&&tr.state==='wait')return vT('ابھی ٹریپ کی تصدیق نہیں ہوئی، انتظار کریں۔ ممکنہ انٹری ٹریپ لیول '+fmt(tr.entry)+' پر ہے، موجودہ قیمت پر نہیں۔ Sweep، واپسی اور 15 منٹ کینڈل بند ہونے کے بعد ہی پلان بنے گا۔ کوئی ٹریڈ نہ کھولیں۔',
+  'Trap not confirmed yet; wait. Possible entry is at the trap level '+fmt(tr.entry)+', not current price. A plan needs sweep, return and a closed 15-minute candle. Do not open a trade.');
  if(!entry||!stop||!target)return vT('ابھی واضح پلان نہیں بن رہا۔ قیمت لیول کے قریب ہے، تصدیق کا انتظار کریں۔ کوئی ٹریڈ نہ کھولیں۔',
   'No clear plan yet. Price is near a level; wait for confirmation. Do not open a trade.');
  const risk=Math.abs(entry-stop),rr=risk?Math.abs(target-entry)/risk:0;
