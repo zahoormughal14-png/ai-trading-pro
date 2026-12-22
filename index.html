@@ -54,6 +54,7 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 .disclaimer{border-color:#6b5320;background:#211a0d;color:#f5dfae;line-height:1.75}footer{color:var(--muted);text-align:center;padding:22px 10px;font-size:13px;line-height:1.7}
 .collapse-head{width:100%;display:flex;justify-content:space-between;align-items:center;background:none;border:0;color:var(--text);padding:0;min-height:46px;text-align:left}.collapse-head h3{margin:0}
 :fullscreen .chart-card{height:100%;display:flex;flex-direction:column}:fullscreen #chartWrap{flex:1;height:auto}
+@media(min-width:1281px){.wrap{max-width:1780px}.layout{grid-template-columns:300px minmax(0,1fr) 300px;gap:14px}#chartWrap{height:min(72vh,760px)}}
 @media(max-width:1280px) and (min-width:900px){.layout{grid-template-columns:205px minmax(0,1fr) 205px;gap:9px}.h1-grid{grid-template-columns:1fr 1fr}.tool{font-size:12px;padding:8px}.tf-grid{grid-template-columns:repeat(3,1fr)}#chartWrap{height:min(62vh,620px);min-height:360px}.stats .stat strong{font-size:17px}}
 @media(max-width:899px){html,body{overflow-x:hidden}.wrap{padding:9px;width:100%;display:flex;flex-wrap:wrap;column-gap:12px}
 .wrap>*{order:20;min-width:0;width:100%}.wrap>header{order:0}.wrap>.stats{order:1}.wrap>.market-strip{order:2}
@@ -71,6 +72,8 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 .stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:1/-1}
 #chartWrap{height:min(58vh,560px);min-height:340px}.price{font-size:25px}.symbol{font-size:20px}.multi-grid,.h1-grid{grid-template-columns:1fr}
 .btn,select,input{min-height:48px}.tool{min-height:40px}.toolbar .btn{flex:1 1 auto}.head-actions{width:100%}.head-actions>*{flex:1}}
+.swatches{display:flex;gap:7px;flex-wrap:wrap;margin:9px 0}.swatch{width:34px;height:34px;min-height:34px;border-radius:50%;border:2px solid #33506f;padding:0}.swatch.active{border-color:#fff;box-shadow:0 0 0 2px #55b8ff}
+.mark-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}.mark-actions .btn{min-height:42px;padding:8px 6px;font-size:13px}
 .voice-top{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:10px 0}
 .voice-mic{background:#0d5c46;border-color:var(--green);color:#fff;font-size:17px;padding:13px 22px;border-radius:999px}
 .voice-mic.listening{background:#6d2434;border-color:var(--red);animation:voicePulse 1s infinite}
@@ -113,8 +116,18 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 <p class="note" data-ur="یہ باکس اور لائنیں کینڈلز سے اندازہ ہیں، خفیہ آرڈرز کا ثبوت نہیں۔" data-en="These boxes and lines are candle-based estimates, not proof of hidden orders.">یہ باکس اور لائنیں کینڈلز سے اندازہ ہیں، خفیہ آرڈرز کا ثبوت نہیں۔</p></div></section>
 <section class="card panel" style="margin-top:12px"><button class="collapse-head" data-collapse="markBody"><h3 data-ur="چارٹ پر نشان لگائیں" data-en="Marking tools">چارٹ پر نشان لگائیں</h3><span>▾</span></button>
 <div id="markBody"><div class="tool-list" id="markTools"></div>
-<div class="grid2" style="margin-top:8px"><button class="btn" id="undoDraw" data-ur="واپس" data-en="Undo">واپس</button><button class="btn" id="clearDraw" data-ur="سب صاف" data-en="Clear">سب صاف</button></div>
-<p class="note" id="markHint" data-ur="ٹول منتخب کرکے چارٹ پر ٹیپ کریں۔" data-en="Choose a tool, then tap the chart.">ٹول منتخب کرکے چارٹ پر ٹیپ کریں۔</p></div></section>
+<div class="note" style="margin-top:9px" data-ur="رنگ منتخب کریں" data-en="Choose colour">رنگ منتخب کریں</div>
+<div class="swatches" id="drawColors"></div>
+<label class="field"><span data-ur="لائن کی موٹائی" data-en="Line thickness">لائن کی موٹائی</span>
+<select id="drawWidth" class="full"><option value="1.5">پتلی · Thin</option><option value="2.5" selected>درمیانی · Medium</option><option value="4">موٹی · Thick</option></select></label>
+<div class="mark-actions">
+<button class="btn" id="undoDraw" data-ur="↩ واپس" data-en="↩ Undo">↩ واپس</button>
+<button class="btn" id="redoDraw" data-ur="↪ آگے" data-en="↪ Redo">↪ آگے</button>
+<button class="btn" id="deleteDraw" data-ur="🗑 منتخب حذف" data-en="🗑 Delete selected">🗑 منتخب حذف</button>
+<button class="btn" id="exitDraw" data-ur="✕ ٹول بند کریں" data-en="✕ Exit tool">✕ ٹول بند کریں</button>
+<button class="btn" id="clearDraw" data-ur="سب صاف" data-en="Clear all">سب صاف</button>
+</div>
+<p class="note" id="markHint" data-ur="ٹول منتخب کریں، پھر چارٹ پر دو جگہ ٹیپ کریں۔ نشان منتخب کرکے گھسیٹ بھی سکتے ہیں۔" data-en="Choose a tool, then tap two points on the chart. Tap a drawing to select and drag it.">ٹول منتخب کریں، پھر چارٹ پر دو جگہ ٹیپ کریں۔ نشان منتخب کرکے گھسیٹ بھی سکتے ہیں۔</p></div></section>
 </aside>
 <section class="chart-area">
 <div class="card chart-card" id="chartCard">
@@ -225,11 +238,13 @@ const POPULAR=['BTCUSDT','ETHUSDT','BNBUSDT','SOLUSDT','XRPUSDT','ADAUSDT','DOGE
 const TFS=['1m','3m','5m','15m','1h','4h','1d','1w','1M'];
 const OKX_BAR={'1m':'1m','3m':'3m','5m':'5m','15m':'15m','1h':'1H','4h':'4H','1d':'1D','1w':'1W','1M':'1M'};
 const SMC=[['fvg','FVG Boxes'],['ob','Order Blocks'],['sr','S/R Levels'],['bos','BOS / CHoCH'],['liquidity','Liquidity BSL/SSL'],['sweep','Sweeps'],['eq','EQH / EQL'],['void','Liquidity Void']];
-const MARKS=[['trend','Trend Line'],['hline','Horizontal'],['rect','Rectangle'],['fib','Fibonacci'],['arrow','Arrow'],['text','Text']];
+const MARKS=[['trend','Trend Line','ٹرینڈ لائن'],['ray','Ray','آگے بڑھتی لائن'],['hline','Horizontal Line','افقی لائن'],['rect','Rectangle / Zone','باکس / زون'],['fib','Fibonacci','Fibonacci'],['arrow','Arrow','تیر'],['text','Text','لکھائی'],['measure','Measure','ناپ'],['eraser','Eraser','مٹائیں']];
+const MARK_KEYS={trend:'T',ray:'Y',hline:'H',rect:'B',fib:'F',arrow:'A',text:'X',measure:'M',eraser:'E'};
+const DRAW_COLORS=['#f3bd55','#55b8ff','#20c997','#ff647c','#c792ff','#ffffff'];
 const INDS=[['ema9','EMA 9'],['ema20','EMA 20'],['ema50','EMA 50'],['ema200','EMA 200'],['sma20','SMA 20'],['sma50','SMA 50'],['wma','WMA 20'],['vwma','VWMA 20'],['hma','HMA 20'],['ichimoku','Ichimoku 9/26/52'],['supertrend','Supertrend 10/3'],['sar','Parabolic SAR'],['bb','Bollinger 20/2'],['keltner','Keltner 20'],['donchian','Donchian 20'],['volume','Volume'],['rsi','RSI 14'],['stoch','Stochastic 14/3/3'],['cci','CCI 20'],['adx','ADX 14'],['roc','ROC 12'],['atr','ATR 14'],['macd','MACD 12/26/9']];
 const OSC=['rsi','stoch','cci','adx','roc','atr','macd'];
 let S={symbol:'BTCUSDT',tf:'15m',candles:[],ticker:null,source:'—',lang:'ur',side:'long',
- smc:new Set(['fvg','ob','liquidity']),inds:new Set(['ema20','volume']),mark:null,drawings:[],pending:null,
+ smc:new Set(['fvg','ob','liquidity']),inds:new Set(['ema20','volume']),mark:null,drawings:[],pending:null,preview:null,selDraw:null,drawColor:'#f3bd55',drawWidth:2.5,undoStack:[],redoStack:[],
  view:{count:90,end:null},analysis:null,h1:null,trap:null,loadSeq:0,timers:[]};
 const fmt=(v,d)=>{v=+v;if(!Number.isFinite(v))return '—';if(d==null)d=Math.abs(v)>=1000?2:Math.abs(v)>=1?4:6;
  return v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})};
@@ -541,6 +556,109 @@ function overlaySeries(){const c=S.candles,cl=closes(c),out=[];
 let drawQueued=false;
 function requestDraw(){if(drawQueued)return;drawQueued=true;
  requestAnimationFrame(()=>{drawQueued=false;drawChart()})}
+
+/* ---- upgraded marking tools: price/time anchored, persistent ---- */
+function drawKey(){return S.symbol+'|'+S.tf}
+function saveDrawings(){try{const all=JSON.parse(localStorage.getItem('atpDrawingsV2')||'{}');
+ all[drawKey()]=S.drawings;localStorage.setItem('atpDrawingsV2',JSON.stringify(all))}catch(e){}}
+function loadDrawings(){try{const all=JSON.parse(localStorage.getItem('atpDrawingsV2')||'{}');
+ const list=Array.isArray(all[drawKey()])?all[drawKey()]:[];
+ S.drawings=list.filter(d=>d&&d.type&&d.p1&&Number.isFinite(d.p1.time)&&Number.isFinite(d.p1.price))
+  .map(d=>({id:d.id||('d'+Math.random().toString(36).slice(2,9)),type:d.type,p1:d.p1,p2:d.p2||null,
+   color:d.color||'#f3bd55',width:+d.width||2.5,text:d.text||''}))}catch(e){S.drawings=[]}
+ S.pending=null;S.preview=null;S.selDraw=null;S.undoStack=[];S.redoStack=[]}
+function pushHistory(){S.undoStack.push(JSON.stringify(S.drawings));
+ if(S.undoStack.length>60)S.undoStack.shift();S.redoStack=[]}
+function restoreDrawings(json){try{S.drawings=JSON.parse(json)||[]}catch(e){S.drawings=[]}
+ S.selDraw=null;S.pending=null;S.preview=null;saveDrawings();drawChart()}
+function timeToX(time){const g=chartGeom;if(!g||!g.vis.length)return 0;
+ const sec=(typeof TF_SECONDS!=='undefined'&&TF_SECONDS[S.tf])||900;
+ return g.X(0)+(time-g.vis[0].time)/sec*(g.pw/g.vis.length)}
+function pointXY(p){return{x:timeToX(p.time),y:chartGeom.Y(p.price)}}
+function snapPoint(x,y){const g=chartGeom;if(!g)return null;
+ const vi=Math.max(0,Math.min(g.vis.length-1,g.indexAtX(x))),cd=g.vis[vi];
+ let price=g.priceAtY(y),best=15;
+ [cd.open,cd.high,cd.low,cd.close].forEach(v=>{const d=Math.abs(g.Y(v)-y);
+  if(d<best){best=d;price=v}});
+ return{time:cd.time,price}}
+function segDist(px,py,a,b){const dx=b.x-a.x,dy=b.y-a.y,L2=dx*dx+dy*dy;
+ if(!L2)return Math.hypot(px-a.x,py-a.y);
+ let u=((px-a.x)*dx+(py-a.y)*dy)/L2;u=Math.max(0,Math.min(1,u));
+ return Math.hypot(px-(a.x+u*dx),py-(a.y+u*dy))}
+function hitDrawing(x,y){const g=chartGeom;if(!g)return null;
+ for(let i=S.drawings.length-1;i>=0;i--){const d=S.drawings[i],a=pointXY(d.p1);
+  if(d.type==='hline'){if(Math.abs(y-a.y)<14)return d;continue}
+  if(d.type==='text'){if(Math.abs(x-a.x)<70&&Math.abs(y-a.y)<16)return d;continue}
+  if(!d.p2)continue;const b=pointXY(d.p2);
+  if(d.type==='rect'){const x1=Math.min(a.x,b.x),x2=Math.max(a.x,b.x),y1=Math.min(a.y,b.y),y2=Math.max(a.y,b.y);
+   if(x>=x1-10&&x<=x2+10&&y>=y1-10&&y<=y2+10)return d;continue}
+  if(d.type==='fib'){let hit=false;
+   [0,.236,.382,.5,.618,.786,1].forEach(r=>{const yy=a.y+(b.y-a.y)*r;
+    if(Math.abs(y-yy)<11&&x>=Math.min(a.x,b.x)-8&&x<=Math.max(a.x,b.x)+8)hit=true});
+   if(hit)return d;continue}
+  if(d.type==='ray'){const dx=b.x-a.x,dy=b.y-a.y;
+   const ext=Math.abs(dx)>1?{x:g.padL+g.pw,y:a.y+dy/dx*(g.padL+g.pw-a.x)}:b;
+   if(segDist(x,y,a,ext)<14)return d;continue}
+  if(segDist(x,y,a,b)<14)return d}
+ return null}
+function drawOne(ctx,d,preview){const g=chartGeom,a=pointXY(d.p1),b=d.p2?pointXY(d.p2):null;
+ const col=d.color||'#f3bd55',sel=S.selDraw===d.id;
+ ctx.save();ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=(+d.width||2.5)+(sel?1.2:0);
+ if(preview)ctx.setLineDash([6,4]);
+ const label=(txt,x,y)=>{ctx.font='bold 11px system-ui';const tw=ctx.measureText(txt).width;
+  ctx.fillStyle='rgba(10,20,34,.85)';ctx.beginPath();ctx.roundRect(x-3,y-10,tw+8,20,5);ctx.fill();
+  ctx.fillStyle=col;ctx.fillText(txt,x+1,y);ctx.font='11px system-ui'};
+ if(d.type==='hline'){ctx.beginPath();ctx.moveTo(g.padL,a.y);ctx.lineTo(g.padL+g.pw,a.y);ctx.stroke();
+  label(fmt(d.p1.price),g.padL+8,a.y-13)}
+ else if(d.type==='text'){ctx.font='bold 14px system-ui';const tw=ctx.measureText(d.text||'').width;
+  ctx.fillStyle='rgba(10,20,34,.85)';ctx.beginPath();ctx.roundRect(a.x-4,a.y-12,tw+10,24,6);ctx.fill();
+  ctx.fillStyle=col;ctx.fillText(d.text||'',a.x+1,a.y);ctx.font='11px system-ui'}
+ else if(b){
+  if(d.type==='rect'){ctx.globalAlpha=.16;ctx.fillRect(a.x,a.y,b.x-a.x,b.y-a.y);ctx.globalAlpha=1;
+   ctx.strokeRect(a.x,a.y,b.x-a.x,b.y-a.y);
+   label(fmt(Math.max(d.p1.price,d.p2.price)),Math.min(a.x,b.x)+5,Math.min(a.y,b.y)-13);
+   label(fmt(Math.min(d.p1.price,d.p2.price)),Math.min(a.x,b.x)+5,Math.max(a.y,b.y)+15)}
+  else if(d.type==='fib'){[0,.236,.382,.5,.618,.786,1].forEach(r=>{
+    const price=d.p1.price+(d.p2.price-d.p1.price)*r,yy=g.Y(price);
+    ctx.globalAlpha=r===0||r===1?1:.75;ctx.beginPath();
+    ctx.moveTo(Math.min(a.x,b.x),yy);ctx.lineTo(Math.max(a.x,b.x),yy);ctx.stroke();ctx.globalAlpha=1;
+    label((r*100).toFixed(1)+'%  '+fmt(price),Math.min(a.x,b.x)+5,yy-11)});
+   ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.setLineDash([])}
+  else{let end=b;
+   if(d.type==='ray'&&Math.abs(b.x-a.x)>1){const ex=g.padL+g.pw;
+    end={x:ex,y:a.y+(b.y-a.y)/(b.x-a.x)*(ex-a.x)}}
+   ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(end.x,end.y);ctx.stroke();
+   if(d.type==='arrow'){const ang=Math.atan2(b.y-a.y,b.x-a.x);
+    ctx.beginPath();ctx.moveTo(b.x,b.y);
+    ctx.lineTo(b.x-13*Math.cos(ang-.45),b.y-13*Math.sin(ang-.45));
+    ctx.lineTo(b.x-13*Math.cos(ang+.45),b.y-13*Math.sin(ang+.45));
+    ctx.closePath();ctx.fill()}
+   if(d.type==='measure'){const dp=d.p2.price-d.p1.price;
+    const sec=(typeof TF_SECONDS!=='undefined'&&TF_SECONDS[S.tf])||900;
+    const bars=Math.round(Math.abs(d.p2.time-d.p1.time)/sec);
+    label((dp>=0?'+':'')+fmt(dp)+'  ·  '+pct(d.p1.price?dp/d.p1.price*100:0)+'  ·  '+bars+' bars',
+     Math.min(a.x,b.x)+4,Math.min(a.y,b.y)-14)}}}
+ if(sel&&!preview){[a,b].filter(Boolean).forEach(pt=>{
+   ctx.fillStyle='#fff';ctx.strokeStyle=col;ctx.lineWidth=2;
+   ctx.beginPath();ctx.arc(pt.x,pt.y,7,0,7);ctx.fill();ctx.stroke()})}
+ ctx.restore()}
+function renderDrawings(ctx){S.drawings.forEach(d=>drawOne(ctx,d,false));
+ if(S.pending&&S.preview&&S.mark&&!['hline','text','eraser'].includes(S.mark))
+  drawOne(ctx,{id:'__preview',type:S.mark,p1:S.pending,p2:S.preview,
+   color:S.drawColor,width:S.drawWidth},true);
+ if(S.pending){const a=pointXY(S.pending);ctx.save();ctx.fillStyle='#fff';
+  ctx.strokeStyle=S.drawColor;ctx.lineWidth=2;ctx.beginPath();ctx.arc(a.x,a.y,6,0,7);
+  ctx.fill();ctx.stroke();ctx.restore()}}
+function setMarkHint(txt){const el=$('markHint');if(el)el.textContent=txt}
+function finishDrawing(p2){if(!S.pending||!p2)return;
+ pushHistory();
+ const d={id:'d'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),
+  type:S.mark,p1:S.pending,p2,color:S.drawColor,width:S.drawWidth};
+ S.drawings.push(d);S.selDraw=d.id;S.pending=null;S.preview=null;
+ saveDrawings();drawChart();
+ setMarkHint(t('نشان لگ گیا۔ اسی ٹول سے اور نشان لگائیں، یا ٹول بند کریں۔',
+  'Drawing added. Add more, or exit the tool.'))}
+
 function drawChart(){
  const cv=$('chart');if(!cv||!S.candles.length)return;
  const{ctx,w,h}=fitCanvas(cv),vis=visibleCandles();if(!vis.length)return;
@@ -619,20 +737,8 @@ function drawChart(){
    ctx.fillStyle=o.color;ctx.fillRect(padL+10,ly-2,8,3);
    ctx.fillStyle='#e6eef8';ctx.fillText(txt,padL+22,ly);ly+=21});
   ctx.font='11px system-ui'}
- // drawings
- ctx.strokeStyle='#f3bd55';ctx.fillStyle='#f3bd55';ctx.lineWidth=1.8;
- S.drawings.forEach(d=>{
-  const px=p=>{const i=vis.findIndex(v=>v.idx>=p.idx);return i<0?padL+pw:X(i)};
-  if(d.type==='hline'){ctx.beginPath();ctx.moveTo(padL,Y(d.p1.price));ctx.lineTo(padL+pw,Y(d.p1.price));ctx.stroke();
-   ctx.fillText(fmt(d.p1.price),padL+8,Y(d.p1.price)-9)}
-  else if(d.type==='rect'){ctx.strokeRect(px(d.p1),Y(d.p1.price),px(d.p2)-px(d.p1),Y(d.p2.price)-Y(d.p1.price))}
-  else if(d.type==='fib'){[0,.236,.382,.5,.618,.786,1].forEach(r=>{const p=d.p1.price+(d.p2.price-d.p1.price)*r;
-    ctx.beginPath();ctx.moveTo(px(d.p1),Y(p));ctx.lineTo(px(d.p2),Y(p));ctx.stroke();
-    ctx.fillText((r*100).toFixed(1)+'% '+fmt(p),px(d.p1)+5,Y(p)-8)})}
-  else if(d.type==='text'){ctx.font='bold 13px system-ui';ctx.fillText(d.text||'',px(d.p1),Y(d.p1.price));ctx.font='11px system-ui'}
-  else{ctx.beginPath();ctx.moveTo(px(d.p1),Y(d.p1.price));ctx.lineTo(px(d.p2),Y(d.p2.price));ctx.stroke();
-   if(d.type==='arrow'){ctx.beginPath();ctx.arc(px(d.p2),Y(d.p2.price),4,0,7);ctx.fill()}}});
- ctx.lineWidth=1;
+ // drawings (upgraded marking tools)
+ renderDrawings(ctx);
  // ONE price label per price, on its own line at the right edge (TradingView style)
  const lastC=vis.at(-1),curPrice=(S.ticker&&S.ticker.last)||lastC.close;
  const curUp=(S.ticker&&S.ticker.change!=null)?S.ticker.change>=0:lastC.close>=lastC.open;
@@ -766,7 +872,8 @@ function buildControls(){
  const toolBtn=(setName,[k,label])=>'<button class="tool'+(S[setName].has(k)?' active':'')+'" data-set="'+setName+'" data-key="'+k+'" aria-pressed="'+S[setName].has(k)+'"><span>'+label+'</span><span class="tick">✓</span></button>';
  $('smcTools').innerHTML=SMC.map(x=>toolBtn('smc',x)).join('');
  $('indicators').innerHTML=INDS.map(x=>toolBtn('inds',x)).join('');
- $('markTools').innerHTML=MARKS.map(([k,label])=>'<button class="tool'+(S.mark===k?' active':'')+'" data-mark="'+k+'" aria-pressed="'+(S.mark===k)+'"><span>'+label+'</span><span class="tick">✓</span></button>').join('')}
+ $('markTools').innerHTML=MARKS.map(([k,en,ur])=>'<button class="tool'+(S.mark===k?' active':'')+'" data-mark="'+k+'" title="'+en+' ('+MARK_KEYS[k]+')" aria-pressed="'+(S.mark===k)+'"><span>'+(S.lang==='ur'?ur+' · '+en:en)+'</span><span class="tick">✓</span></button>').join('');
+ const dc=$('drawColors');if(dc)dc.innerHTML=DRAW_COLORS.map(c=>'<button class="swatch'+(S.drawColor===c?' active':'')+'" data-color="'+c+'" style="background:'+c+'" aria-label="colour"></button>').join('')}
 function refreshToolStates(){buildControls();bindDynamic()}
 function positionValues(){return{entry:+$('posEntry').value||null,stop:+$('posStop').value||null,target:+$('posTarget').value||null}}
 function setSide(side){S.side=side;$('sideLong').classList.toggle('active',side==='long');
@@ -877,7 +984,7 @@ async function loadMarket(symbol,tf){
   S.ticker=ticker||{source:candleRes.source,last:S.candles.at(-1).close,change:0,
    high:Math.max(...S.candles.slice(-96).map(x=>x.high)),low:Math.min(...S.candles.slice(-96).map(x=>x.low)),
    volume:S.candles.slice(-96).reduce((a,x)=>a+x.volume,0)};
-  S.view={count:90,end:null};S.analysis=analyze(S.candles);
+  S.view={count:90,end:null};S.analysis=analyze(S.candles);loadDrawings();
   showChartMsg(false);setStatus('live','● LIVE · '+S.source);
   renderTicker();renderAnalysis();
   if(!$('posEntry').value)autoPosition();else{updatePosition();drawChart()}
@@ -917,7 +1024,7 @@ async function showMulti(count){
 function applyLanguage(){
  S.lang=$('language').value;document.documentElement.lang=S.lang;
  document.querySelectorAll('[data-ur]').forEach(el=>{el.textContent=S.lang==='ur'?el.dataset.ur:el.dataset.en});
- if(S.candles.length){renderAnalysis();updatePosition()}
+ refreshToolStates();if(S.candles.length){renderAnalysis();updatePosition();drawChart()}
  if(S.trap)renderTrap();
  setStatus(S.candles.length?'live':'loading',S.candles.length?'● LIVE · '+S.source:'● '+t('لوڈ ہو رہا ہے','Loading'))}
 function saveLayout(){localStorage.setItem('atpLayout',JSON.stringify({symbol:S.symbol,tf:S.tf,side:S.side,
@@ -936,8 +1043,14 @@ function bindDynamic(){
   b.classList.toggle('active',set.has(key));
   b.setAttribute('aria-pressed',set.has(key));drawChart()});
  document.querySelectorAll('[data-mark]').forEach(b=>b.onclick=()=>{
-  S.mark=S.mark===b.dataset.mark?null:b.dataset.mark;S.pending=null;refreshToolStates();
-  $('markHint').textContent=S.mark?t('اب چارٹ پر ٹیپ کریں۔','Now tap the chart.'):t('ٹول بند ہو گیا۔','Tool off.')})}
+  S.mark=S.mark===b.dataset.mark?null:b.dataset.mark;S.pending=null;S.preview=null;refreshToolStates();
+  setMarkHint(S.mark?t('اب چارٹ پر ٹیپ کریں۔ دو نقطوں والے ٹول میں دوسری جگہ بھی ٹیپ کریں۔','Now tap the chart. For two-point tools, tap a second point.')
+   :t('ٹول بند ہو گیا۔ اب چارٹ گھسیٹ سکتے ہیں۔','Tool off. You can drag the chart now.'))});
+ document.querySelectorAll('[data-color]').forEach(b=>b.onclick=()=>{
+  S.drawColor=b.dataset.color;
+  const sel=S.drawings.find(d=>d.id===S.selDraw);
+  if(sel){pushHistory();sel.color=S.drawColor;saveDrawings()}
+  refreshToolStates();drawChart()})}
 function chartPoint(e){const r=$('chart').getBoundingClientRect();
  const x=(e.touches?e.touches[0].clientX:e.clientX)-r.left;
  const y=(e.touches?e.touches[0].clientY:e.clientY)-r.top;return{x,y}}
@@ -964,8 +1077,20 @@ function initEvents(){
  $('trapUseBox').onclick=()=>{if(!applyTrapBox(true))
    alert(t('ابھی تصدیق شدہ ممکنہ ٹریپ نہیں ہے۔ انتظار کریں۔','No confirmed possible trap yet. Please wait.'))};
  $('trapClearHistory').onclick=()=>{localStorage.removeItem('atpTrapHistory');renderTrapHistory()};
- $('undoDraw').onclick=()=>{S.drawings.pop();drawChart()};
- $('clearDraw').onclick=()=>{S.drawings=[];S.pending=null;drawChart()};
+ $('undoDraw').onclick=()=>{if(!S.undoStack.length)return;
+  S.redoStack.push(JSON.stringify(S.drawings));restoreDrawings(S.undoStack.pop())};
+ $('redoDraw').onclick=()=>{if(!S.redoStack.length)return;
+  S.undoStack.push(JSON.stringify(S.drawings));restoreDrawings(S.redoStack.pop())};
+ $('deleteDraw').onclick=()=>{if(!S.selDraw){setMarkHint(t('پہلے چارٹ پر نشان کو ٹیپ کرکے منتخب کریں۔','Tap a drawing on the chart first.'));return}
+  pushHistory();S.drawings=S.drawings.filter(d=>d.id!==S.selDraw);S.selDraw=null;
+  saveDrawings();drawChart()};
+ $('exitDraw').onclick=()=>{S.mark=null;S.pending=null;S.preview=null;refreshToolStates();
+  setMarkHint(t('ٹول بند ہو گیا۔ اب چارٹ گھسیٹ سکتے ہیں۔','Tool off. You can drag the chart now.'))};
+ $('drawWidth').onchange=e=>{S.drawWidth=+e.target.value||2.5;
+  const sel=S.drawings.find(d=>d.id===S.selDraw);
+  if(sel){pushHistory();sel.width=S.drawWidth;saveDrawings();drawChart()}};
+ $('clearDraw').onclick=()=>{if(!S.drawings.length)return;pushHistory();
+  S.drawings=[];S.pending=null;S.preview=null;S.selDraw=null;saveDrawings();drawChart()};
  $('saveLayout').onclick=()=>{saveLayout();alert(t('ترتیب محفوظ ہو گئی۔','Layout saved.'))};
  $('restoreLayout').onclick=()=>{if(!restoreLayout())alert(t('محفوظ ترتیب نہیں ملی۔','No saved layout found.'))};
  $('exportPng').onclick=()=>{const a=document.createElement('a');a.download=S.symbol+'-'+S.tf+'.png';
@@ -985,15 +1110,43 @@ function initEvents(){
   else if(q.includes('rsi'))ans=t('RSI رفتار ناپتا ہے۔ 70 سے اوپر زیادہ خریداری اور 30 سے نیچے زیادہ فروخت کی نشانی ہو سکتی ہے۔','RSI measures momentum. Above 70 may be overbought, below 30 oversold.');
   else ans=t('FVG، Liquidity، Trap، Order Block یا RSI کے بارے میں پوچھیں۔','Ask about FVG, Liquidity, Trap, Order Block or RSI.');
   $('learnA').textContent=ans};
- // chart pan / zoom / marking
- const cv=$('chart');let drag=null,pinch=null;
- cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);
-  drag={...chartPoint(e),count:S.view.count,end:S.view.end??S.candles.length,moved:false}});
+ // chart pan / zoom / marking (touch-first: tap-tap or drag)
+ const cv=$('chart');let drag=null,pinch=null,drawDrag=null;
+ cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catch(err){}
+  const p=chartPoint(e);
+  drag={...p,count:S.view.count,end:S.view.end??S.candles.length,moved:false};
+  if(!chartGeom)return;
+  if(S.mark){const pt=snapPoint(p.x,p.y);
+   drawDrag={kind:'tool',start:p,hadPending:!!S.pending,moved:false};
+   if(!['hline','text','eraser'].includes(S.mark)&&!S.pending){S.pending=pt;S.preview=pt;drawChart()}
+   else if(S.pending){S.preview=pt;drawChart()}
+   return}
+  // no tool: select / move / resize a drawing, else pan
+  const sel=S.drawings.find(d=>d.id===S.selDraw);
+  if(sel){const pts=[['p1',sel.p1],['p2',sel.p2]].filter(x=>x[1]);
+   for(const[name,pt]of pts){const xy=pointXY(pt);
+    if(Math.hypot(p.x-xy.x,p.y-xy.y)<22){
+     pushHistory();drawDrag={kind:'handle',d:sel,name,start:p,moved:false};return}}}
+  const hit=hitDrawing(p.x,p.y);
+  if(hit){S.selDraw=hit.id;pushHistory();
+   drawDrag={kind:'move',d:hit,start:p,orig:JSON.parse(JSON.stringify(hit)),moved:false};
+   setMarkHint(t('نشان منتخب ہو گیا۔ گھسیٹ کر حرکت دیں، یا حذف دبائیں۔',
+    'Drawing selected. Drag to move, or tap Delete.'));
+   drawChart()}});
  cv.addEventListener('pointermove',e=>{if(!chartGeom)return;const p=chartPoint(e);
+  if(drawDrag){const moved=Math.hypot(p.x-drawDrag.start.x,p.y-drawDrag.start.y)>8;
+   if(moved)drawDrag.moved=true;
+   if(drawDrag.kind==='tool'){S.preview=snapPoint(p.x,p.y);requestDraw();return}
+   if(drawDrag.kind==='handle'){drawDrag.d[drawDrag.name]=snapPoint(p.x,p.y);requestDraw();return}
+   if(drawDrag.kind==='move'){const a=snapPoint(drawDrag.start.x,drawDrag.start.y),b=snapPoint(p.x,p.y);
+    const dt=b.time-a.time,dp=b.price-a.price,o=drawDrag.orig;
+    drawDrag.d.p1={time:o.p1.time+dt,price:o.p1.price+dp};
+    if(o.p2)drawDrag.d.p2={time:o.p2.time+dt,price:o.p2.price+dp};
+    requestDraw();return}}
   if(drag){const dx=p.x-drag.x;if(Math.abs(dx)>6)drag.moved=true;
    if(drag.moved&&!S.mark){const per=chartGeom.pw/S.view.count;
     S.view.end=Math.max(S.view.count,Math.min(S.candles.length,Math.round(drag.end-dx/per)));requestDraw();return}}
-  if(S.mark)return;
+  if(S.mark&&S.pending){S.preview=snapPoint(p.x,p.y);requestDraw()}
   const vi=Math.max(0,Math.min(chartGeom.vis.length-1,chartGeom.indexAtX(p.x)));
   const cd=chartGeom.vis[vi];if(!cd)return;
   S.cross={idx:cd.idx,y:p.y};
@@ -1003,16 +1156,58 @@ function initEvents(){
    ' · Vol '+fmtInt(cd.volume);
   requestDraw()});
  cv.addEventListener('pointerleave',()=>{S.cross=null;requestDraw()});
- cv.addEventListener('pointerup',e=>{const wasDrag=drag?.moved;drag=null;
-  if(wasDrag||!S.mark||!chartGeom)return;const p=chartPoint(e);
-  const vi=Math.max(0,Math.min(chartGeom.vis.length-1,chartGeom.indexAtX(p.x)));
-  const point={idx:chartGeom.vis[vi].idx,price:chartGeom.priceAtY(p.y)};
-  if(S.mark==='hline'){S.drawings.push({type:'hline',p1:point})}
-  else if(S.mark==='text'){const txt=prompt(t('چارٹ پر کیا لکھنا ہے؟','Text for chart?'));
-   if(txt)S.drawings.push({type:'text',p1:point,text:txt.slice(0,40)})}
-  else if(!S.pending){S.pending=point;$('markHint').textContent=t('اب دوسری جگہ ٹیپ کریں۔','Now tap the second point.');return}
-  else{S.drawings.push({type:S.mark,p1:S.pending,p2:point});S.pending=null}
-  drawChart()});
+ cv.addEventListener('pointerup',e=>{const p=chartPoint(e);
+  const dd=drawDrag;drawDrag=null;const wasDrag=drag?.moved;drag=null;
+  if(!chartGeom)return;
+  if(dd&&(dd.kind==='move'||dd.kind==='handle')){
+   if(dd.moved){saveDrawings()}
+   else{S.undoStack.pop()} /* simple tap select: no history entry */
+   drawChart();return}
+  if(S.mark){const pt=snapPoint(p.x,p.y);
+   if(S.mark==='eraser'){const hit=hitDrawing(p.x,p.y);
+    if(hit){pushHistory();S.drawings=S.drawings.filter(d=>d.id!==hit.id);
+     if(S.selDraw===hit.id)S.selDraw=null;saveDrawings();
+     setMarkHint(t('نشان مٹ گیا۔','Drawing erased.'))}
+    else setMarkHint(t('مٹانے کے لیے نشان پر ٹیپ کریں۔','Tap a drawing to erase it.'));
+    drawChart();return}
+   if(S.mark==='hline'){pushHistory();
+    const d={id:'d'+Date.now().toString(36),type:'hline',p1:pt,p2:null,
+     color:S.drawColor,width:S.drawWidth};
+    S.drawings.push(d);S.selDraw=d.id;saveDrawings();drawChart();return}
+   if(S.mark==='text'){const txt=prompt(t('چارٹ پر کیا لکھنا ہے؟','Text for chart?'));
+    if(txt&&txt.trim()){pushHistory();
+     const d={id:'d'+Date.now().toString(36),type:'text',p1:pt,p2:null,
+      color:S.drawColor,width:S.drawWidth,text:txt.trim().slice(0,40)};
+     S.drawings.push(d);S.selDraw=d.id;saveDrawings()}
+    drawChart();return}
+   // two-point tools: tap-tap, or press-drag-release
+   if(dd&&dd.hadPending){finishDrawing(pt);return}
+   if(dd&&dd.moved){finishDrawing(pt);return}
+   S.pending=pt;S.preview=pt;
+   setMarkHint(t('پہلا نقطہ لگ گیا۔ اب دوسری جگہ ٹیپ کریں۔','First point set. Now tap the second point.'));
+   drawChart();return}
+  if(!wasDrag&&!dd){ /* tap empty chart: deselect */
+   if(S.selDraw&&!hitDrawing(p.x,p.y)){S.selDraw=null;drawChart()}}});
+ cv.addEventListener('pointercancel',()=>{drag=null;drawDrag=null});
+ cv.addEventListener('contextmenu',e=>{e.preventDefault();
+  if(S.pending){S.pending=null;S.preview=null;drawChart();
+   setMarkHint(t('نشان منسوخ ہو گیا۔','Drawing cancelled.'))}
+  else if(S.mark){$('exitDraw').click()}});
+ document.addEventListener('keydown',e=>{
+  const tag=(e.target&&e.target.tagName)||'';
+  if(['INPUT','SELECT','TEXTAREA'].includes(tag))return;
+  const k=e.key.toLowerCase();
+  if((e.ctrlKey||e.metaKey)&&k==='z'){e.preventDefault();
+   (e.shiftKey?$('redoDraw'):$('undoDraw')).click();return}
+  if((e.ctrlKey||e.metaKey)&&k==='y'){e.preventDefault();$('redoDraw').click();return}
+  if(e.key==='Escape'){if(S.pending){S.pending=null;S.preview=null;drawChart()}
+   else if(S.mark)$('exitDraw').click();
+   else{S.selDraw=null;drawChart()}return}
+  if((e.key==='Delete'||e.key==='Backspace')&&S.selDraw){e.preventDefault();
+   $('deleteDraw').click();return}
+  const tool=Object.keys(MARK_KEYS).find(x=>MARK_KEYS[x].toLowerCase()===k);
+  if(tool&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
+   const btn=document.querySelector('[data-mark="'+tool+'"]');if(btn)btn.click()}});
  cv.addEventListener('wheel',e=>{e.preventDefault();
   S.view.count=Math.max(25,Math.min(300,Math.round(S.view.count*(e.deltaY>0?1.15:0.87))));drawChart()},{passive:false});
  cv.addEventListener('touchmove',e=>{if(e.touches.length===2){e.preventDefault();
