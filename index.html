@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<!-- AI Trading Pro version v2026.12.22-box -->
+<!-- AI Trading Pro version v2026.12.22-bright -->
 <title>AI Trading Pro — Professional Market Workstation</title>
 <meta name="description" content="Educational crypto dashboard: SMC, liquidity, trap detection, indicators and Long/Short position boxes. No trade execution.">
 <style>
@@ -61,7 +61,7 @@ select,input{background:#0a1626;color:var(--text);border:1px solid var(--line);b
 #trapAlert small{display:block;font-size:15px;font-weight:700}
 .alert-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.check{padding-left:20px;line-height:1.9;color:var(--muted)}.check b{color:var(--text)}
 .position-visual{border-radius:12px;overflow:hidden;border:1px solid var(--line);margin:10px 0;text-align:center;font-weight:900}
-.position-visual div{padding:11px}.position-visual.waiting{opacity:.55;border-style:dashed}.pos-mode-note{font-weight:800}.zone-stop{background:#ff647c33;color:#ffb3c0}.zone-entry{background:#55b8ff2b;color:#bfe5ff}.zone-target{background:#20c99730;color:#9bf0d4}
+.position-visual div{padding:11px}.position-visual.waiting{opacity:.9;border-style:dashed}.pos-mode-note{font-weight:800}.zone-stop{background:rgba(255,45,85,.38);color:#ffffff;font-weight:800;border:2px solid #ff2d55}.zone-entry{background:rgba(56,182,255,.34);color:#ffffff;font-weight:800;border:2px solid #38b6ff}.zone-target{background:rgba(0,230,160,.36);color:#ffffff;font-weight:800;border:2px solid #00e6a0}
 label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;margin:9px 0 5px}label.field input{width:100%;margin-top:5px;font-size:16px}
 .section{margin-top:12px}.chart-area>#trapSection{margin-top:12px}.multi-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .mini{border:1px solid var(--line);border-radius:13px;overflow:hidden;background:#0a1422}.mini h4{margin:0;padding:10px 12px;background:var(--panel2);font-size:13px}.mini canvas{width:100%;height:240px;display:block}
@@ -255,7 +255,7 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 <p class="note" id="learnA" data-ur="یہ آف لائن تعلیمی جواب ہے، لائیو ٹریڈ کا مشورہ نہیں۔" data-en="Offline educational answers only, not live trade advice.">یہ آف لائن تعلیمی جواب ہے، لائیو ٹریڈ کا مشورہ نہیں۔</p></section>
 <section class="card section disclaimer" id="disclaimerSection"><strong data-ur="ضروری بات:" data-en="Important:">ضروری بات:</strong>
 <span data-ur="یہ ویب سائٹ صرف تعلیم کے لیے ہے۔ سگنل، ٹریپ، SMC اور Liquidity اندازے ہیں، منافع کی ضمانت نہیں۔ یہ آپ کے اکاؤنٹ سے نہیں جُڑتی اور خود ٹریڈ نہیں کرتی۔ زیادہ لیوریج سے پورا سرمایہ ختم ہو سکتا ہے۔" data-en="Education only. Signals, traps, SMC and liquidity are estimates, not a profit guarantee. No account connection or trade execution. High leverage can wipe out capital.">یہ ویب سائٹ صرف تعلیم کے لیے ہے۔ سگنل، ٹریپ، SMC اور Liquidity اندازے ہیں، منافع کی ضمانت نہیں۔ یہ آپ کے اکاؤنٹ سے نہیں جُڑتی اور خود ٹریڈ نہیں کرتی۔ زیادہ لیوریج سے پورا سرمایہ ختم ہو سکتا ہے۔</span></section>
-<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.22-box</small></footer>
+<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.22-bright</small></footer>
 </div>
 <script>
 'use strict';
@@ -876,16 +876,16 @@ function drawChart(){
  if(pos.entry&&pos.stop&&pos.target){
   const x1=padL+pw*0.10,x2=padL+pw; // long box toward next-liquidity target
   const yE=Y(pos.entry),yS=Y(pos.stop),yT=Y(pos.target);
-  const waitBox=S.posMode==='waiting'||S.posMode==='caution',ba=S.posMode==='waiting'?'.07':S.posMode==='caution'?'.10':'.15';
-  ctx.fillStyle='rgba(255,100,124,'+ba+')';ctx.fillRect(x1,Math.min(yE,yS),x2-x1,Math.abs(yS-yE));
-  ctx.fillStyle='rgba(32,201,151,'+ba+')';ctx.fillRect(x1,Math.min(yE,yT),x2-x1,Math.abs(yT-yE));
-  if(waitBox)ctx.setLineDash([6,5]);
-  ctx.strokeStyle='#ff647c';ctx.strokeRect(x1,Math.min(yE,yS),x2-x1,Math.abs(yS-yE));
-  ctx.strokeStyle='#20c997';ctx.strokeRect(x1,Math.min(yE,yT),x2-x1,Math.abs(yT-yE));
-  ctx.setLineDash([]);
-  ctx.strokeStyle='#55b8ff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x1,yE);ctx.lineTo(x2,yE);ctx.stroke();ctx.lineWidth=1;
-  if(pos.tp1){const y1=Y(pos.tp1);ctx.strokeStyle='#20c997';ctx.setLineDash([4,4]);
-   ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y1);ctx.stroke();ctx.setLineDash([])}
+  const ba=S.posMode==='waiting'?'.22':S.posMode==='caution'?'.28':'.36';
+  ctx.fillStyle='rgba(255,45,85,'+ba+')';ctx.fillRect(x1,Math.min(yE,yS),x2-x1,Math.abs(yS-yE));
+  ctx.fillStyle='rgba(0,230,160,'+ba+')';ctx.fillRect(x1,Math.min(yE,yT),x2-x1,Math.abs(yT-yE));
+  ctx.setLineDash([]);ctx.lineWidth=2.5;
+  ctx.strokeStyle='#ff2d55';ctx.strokeRect(x1,Math.min(yE,yS),x2-x1,Math.abs(yS-yE));
+  ctx.strokeStyle='#00e6a0';ctx.strokeRect(x1,Math.min(yE,yT),x2-x1,Math.abs(yT-yE));
+  ctx.lineWidth=1;
+  ctx.strokeStyle='#38b6ff';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x1,yE);ctx.lineTo(x2,yE);ctx.stroke();ctx.lineWidth=1;
+  if(pos.tp1){const y1=Y(pos.tp1);ctx.strokeStyle='#00ffb0';ctx.lineWidth=2;ctx.setLineDash([6,4]);
+   ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y1);ctx.stroke();ctx.setLineDash([]);ctx.lineWidth=1}
 }
  // volume
  if(S.inds.has('volume')){const mv=Math.max(...vis.map(x=>x.volume))||1;
@@ -932,14 +932,14 @@ function drawChart(){
  // collect labels: Entry / Stop Loss / Target inside right edge, current price in axis
  const priceLabels=[];
  if(pos.entry&&pos.stop&&pos.target){
-  priceLabels.push({text:(pos.tp1?'TP2 ':'Target ')+fmt(pos.target),price:pos.target,bg:'rgba(13,92,70,.96)',axis:false});
-  if(pos.tp1)priceLabels.push({text:'TP1 '+fmt(pos.tp1),price:pos.tp1,bg:'rgba(13,92,70,.75)',axis:false});
-  priceLabels.push({text:(S.posMode==='waiting'?t('ممکنہ Entry ','Possible Entry '):S.posMode==='caution'?t('Entry (احتیاط) ','Entry (caution) '):'Entry ')+fmt(pos.entry),price:pos.entry,bg:S.posMode==='waiting'?'rgba(70,85,105,.96)':S.posMode==='caution'?'rgba(122,90,29,.96)':'rgba(23,69,110,.96)',axis:false});
-  priceLabels.push({text:'Stop Loss '+fmt(pos.stop),price:pos.stop,bg:'rgba(109,36,52,.96)',axis:false})}
+  priceLabels.push({text:(pos.tp1?'TP2 ':'Target ')+fmt(pos.target),price:pos.target,bg:'rgba(0,150,95,1)',axis:false});
+  if(pos.tp1)priceLabels.push({text:'TP1 '+fmt(pos.tp1),price:pos.tp1,bg:'rgba(0,170,110,.98)',axis:false});
+  priceLabels.push({text:(S.posMode==='waiting'?t('ممکنہ Entry ','Possible Entry '):S.posMode==='caution'?t('Entry (احتیاط) ','Entry (caution) '):'Entry ')+fmt(pos.entry),price:pos.entry,bg:S.posMode==='waiting'?'rgba(90,110,140,1)':S.posMode==='caution'?'rgba(190,125,0,1)':'rgba(0,105,205,1)',axis:false});
+  priceLabels.push({text:'Stop Loss '+fmt(pos.stop),price:pos.stop,bg:'rgba(205,15,55,1)',axis:false})}
  if(Number.isFinite(curPrice))
   priceLabels.push({text:fmt(curPrice),price:curPrice,bg:curUp?'#0d5c46':'#6d2434',axis:true});
  // place each chip centred on its price line; nudge apart only if they would overlap
- const chipH=22,minGap=24,topY=padT+chipH/2+1,botY=padT+ph-chipH/2-1;
+ const chipH=27,minGap=29,topY=padT+chipH/2+1,botY=padT+ph-chipH/2-1;
  priceLabels.forEach(L=>{L.yRaw=Y(L.price);
   L.edge=L.yRaw<padT?'▲ ':L.yRaw>padT+ph?'▼ ':'';
   if(L.edge&&!L.axis)L.text=L.edge+L.text;
@@ -954,7 +954,7 @@ function drawChart(){
   for(let i=1;i<sorted.length;i++)
    if(sorted[i].cy-sorted[i-1].cy<minGap)sorted[i].cy=sorted[i-1].cy+minGap}
  priceLabels.forEach(L=>{
-  ctx.font='bold 11px system-ui';const tw=ctx.measureText(L.text).width;
+  ctx.font='bold 13px system-ui';const tw=ctx.measureText(L.text).width;
   let cx,cw;
   if(L.axis){cx=padL+pw+3;cw=Math.max(padR-6,tw+10)}
   else{cw=tw+12;cx=padL+pw-cw-2}
@@ -962,7 +962,7 @@ function drawChart(){
   const lineY=Math.max(padT+2,Math.min(L.yRaw,padT+ph-2));
   if(Math.abs(L.cy-lineY)>3){ctx.strokeStyle=L.bg;ctx.lineWidth=1.4;ctx.beginPath();
    ctx.moveTo(L.axis?padL+pw:cx+cw,lineY);ctx.lineTo(L.axis?cx:cx+cw,L.cy);ctx.stroke();ctx.lineWidth=1}
-  ctx.fillStyle=L.bg;ctx.beginPath();ctx.roundRect(cx,L.cy-chipH/2,cw,chipH,6);ctx.fill();
+  ctx.fillStyle=L.bg;ctx.beginPath();ctx.roundRect(cx,L.cy-chipH/2,cw,chipH,6);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=1.4;ctx.stroke();ctx.lineWidth=1;
   ctx.fillStyle='#ffffff';ctx.fillText(L.text,cx+6,L.cy);ctx.font='11px system-ui'});
  if(S.cross&&chartGeom){const ci=vis.findIndex(v=>v.idx===S.cross.idx);
   if(ci>=0){ctx.strokeStyle='rgba(199,214,234,.55)';ctx.setLineDash([4,4]);
