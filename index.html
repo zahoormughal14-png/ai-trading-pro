@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<!-- AI Trading Pro version v2026.12.22-levels1 -->
+<!-- AI Trading Pro version v2026.12.22-countdown1 -->
 <title>AI Trading Pro — Professional Market Workstation</title>
 <meta name="description" content="Educational crypto dashboard: SMC, liquidity, trap detection, indicators and Long/Short position boxes. No trade execution.">
 <style>
@@ -38,7 +38,7 @@ select,input{background:#0a1626;color:var(--text);border:1px solid var(--line);b
 .tool.active .tick{color:#8ff5d2}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.grow{flex:1}.full{width:100%}
 .chart-card{padding:0;overflow:hidden}.chart-head{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;padding:14px 16px 10px}
-.symbol{font-size:24px;font-weight:900}.price{font-size:30px;font-weight:900}
+.symbol{font-size:24px;font-weight:900}.price{font-size:30px;font-weight:900}.price-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.candle-countdown{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--amber);color:var(--amber);border-radius:999px;padding:5px 11px;font-size:15px;font-weight:900;font-variant-numeric:tabular-nums;direction:ltr;white-space:nowrap}
 .badge{border:1px solid var(--amber);color:var(--amber);border-radius:999px;padding:8px 12px;font-weight:900;font-size:12px}
 .badge.bull{border-color:var(--green);color:var(--green)}.badge.bear{border-color:var(--red);color:var(--red)}
 .tf-row{padding:0 14px 10px}.tf-label{color:var(--muted);font-size:11px;font-weight:850;letter-spacing:.07em;margin-bottom:6px}.tf-grid{display:grid;grid-template-columns:repeat(9,1fr);gap:7px}.tf-grid .btn{min-height:42px;padding:8px 4px}.toolbar{display:flex;gap:7px;flex-wrap:wrap;padding:0 14px 12px}.toolbar .btn{min-height:42px;padding:8px 11px}
@@ -177,7 +177,7 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 </aside>
 <section class="chart-area">
 <div class="card chart-card" id="chartCard">
-<div class="chart-head"><div><div class="symbol" id="pairName">BTC / USDT</div><div class="price" id="lastPrice">—</div><div class="note" id="priceMeta">—</div></div>
+<div class="chart-head"><div><div class="symbol" id="pairName">BTC / USDT</div><div class="price-row"><div class="price" id="lastPrice">—</div><span class="candle-countdown" id="candleCountdown" title="Candle countdown">⏱ 15m --:--</span></div><div class="note" id="priceMeta">—</div></div>
 <span class="badge" id="biasBadge">WAIT — لوڈ ہو رہا ہے</span></div>
 <div class="tf-row"><div class="tf-label" data-ur="ٹائم فریم" data-en="TIMEFRAME">ٹائم فریم</div><div class="tf-grid" id="timeframes"></div></div>
 <div class="toolbar">
@@ -252,7 +252,7 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 <button class="btn" id="voiceSend" data-ur="بھیجیں" data-en="Send">بھیجیں</button></div>
 <p class="note" id="voiceMode"></p>
 </section>
-<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.22-levels1</small></footer>
+<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.22-countdown1</small></footer>
 </div>
 <script>
 'use strict';
@@ -763,8 +763,20 @@ function fireTrapAlert(tr,title,body){
  trapBeep(tr.stage==='confirm'?3:2);
  try{if(navigator.vibrate)navigator.vibrate([200,100,200])}catch(e){}
  try{if('Notification'in window&&Notification.permission==='granted')new Notification(title,{body})}catch(e){}}
-function candleCountdown(){const now=Math.floor(Date.now()/1000),rem=900-(now%900);
- return String(Math.floor(rem/60)).padStart(2,'0')+':'+String(rem%60).padStart(2,'0')}
+const TF_COUNTDOWN_SECONDS={'1m':60,'3m':180,'5m':300,'15m':900,'1h':3600,'4h':14400,'1d':86400,'1w':604800,'1M':2592000};
+function candleCountdown(tf){tf=tf||'15m';const sec=TF_COUNTDOWN_SECONDS[tf]||900,now=Math.floor(Date.now()/1000);let rem;
+ if(tf==='1M'){const d=new Date(now*1000),next=Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,1)/1000;rem=next-now}
+ else{const last=(typeof S!=='undefined'&&S.tf===tf&&S.candles&&S.candles.length)?S.candles.at(-1):null;
+  rem=(last&&Number.isFinite(last.time))?last.time+sec-now:sec-(now%sec);
+  if(!(rem>0)||rem>sec)rem=sec-(now%sec)}
+ rem=Math.max(0,Math.ceil(rem));
+ const h=Math.floor(rem/3600),m=Math.floor(rem%3600/60),ss=rem%60;
+ const mm=String(m).padStart(2,'0'),sss=String(ss).padStart(2,'0');
+ return h>0?String(h).padStart(2,'0')+':'+mm+':'+sss:mm+':'+sss}
+function paintCandleCountdown(){const el=$('candleCountdown');if(!el)return;
+ const tf=(typeof S!=='undefined'&&S.tf)?S.tf:'15m';
+ el.textContent='⏱ '+tf+' '+candleCountdown(tf);
+ el.title=t('کینڈل بند ہونے میں ','Candle closes in ')+candleCountdown(tf)}
 function renderTrapAlert(tr,sc){
  const el=$('trapAlert');if(!el)return;
  const sideTxt=tr.side==='long'?'Long':'Short';
@@ -1326,7 +1338,7 @@ function renderAnalysis(){
  const a=S.analysis;if(!a)return;const last=a.last;
  $('pairName').textContent=symLabel(S.symbol);
  $('lastPrice').textContent=fmt(S.ticker?.last??last.close);
- $('priceMeta').textContent=S.tf.toUpperCase()+' · '+new Date().toLocaleTimeString();
+ $('priceMeta').textContent=S.tf.toUpperCase()+' · '+new Date().toLocaleTimeString();paintCandleCountdown();
  const badge=$('biasBadge'),big=$('biasBig');
  const biasText=a.bias==='bull'?t('ممکنہ اوپر کا رجحان','Possible bullish bias'):
   a.bias==='bear'?t('ممکنہ نیچے کا رجحان','Possible bearish bias'):t('انتظار کریں','Wait');
@@ -1498,7 +1510,7 @@ function initEvents(){
   try{if('Notification'in window&&Notification.permission==='default')await Notification.requestPermission()}catch(e){}
   paintAlertBtns();trapAlertFired.clear();if(S.trap)renderTrap()};
  if(mb)mb.onclick=()=>{try{localStorage.setItem('atpAlertMute',trapMuted()?'0':'1')}catch(e){}paintAlertBtns()};
- setInterval(()=>{const c=$('trapCountdown');if(c)c.textContent=candleCountdown()},1000);
+ paintCandleCountdown();setInterval(()=>{const c=$('trapCountdown');if(c)c.textContent=candleCountdown();paintCandleCountdown()},1000);
  $('trapUseBox').onclick=()=>{const confirmed=applyTrapBox(true,true);
    if(!confirmed)alert(t('ابھی تصدیق نہیں ہوئی۔ ممکنہ انٹری ٹریپ لیول پر دکھائی گئی ہے، انتظار کریں۔','Not confirmed yet. Possible entry is shown at the trap level; please wait.'))};
  $('trapClearHistory').onclick=()=>{localStorage.removeItem('atpTrapHistory');renderTrapHistory()};
