@@ -38,18 +38,27 @@ async function news() {
   }
   return [];
 }
+const GEMINI_MODELS = ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-2.5-flash"];
 async function askGemini(key, prompt) {
-  const r = await fetch(
-    "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent?key=" + key,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }),
+  let lastStatus = 0;
+  for (const model of GEMINI_MODELS) {
+    const r = await fetch(
+      "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }),
+      }
+    );
+    const d = await r.json().catch(() => ({}));
+    if (r.ok) {
+      const text = d?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "";
+      if (text) return { text, model };
     }
-  );
-  const d = await r.json();
-  if (!r.ok) throw new Error("Gemini " + r.status);
-  return d?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "";
+    lastStatus = r.status;
+    if (r.status !== 404) break;
+  }
+  throw new Error("Gemini " + lastStatus);
 }
 async function askGroq(key, prompt) {
   const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
@@ -73,24 +82,25 @@ export default {
       return json({ ok: true, service: "ai-trading-pro voice", ai: !!(env.GEMINI_API_KEY || env.GROQ_API_KEY) }, 200, origin);
     }
     if (url.pathname === "/news") {
-      return json({ ok: true, headlines: await news() }, 200, origin);
+      const headlines = await news();
+      return json({ ok: true, headlines, items: headlines.map(title => ({ title, source: "Crypto news" })) }, 200, origin);
     }
     if (url.pathname === "/chat" && request.method === "POST") {
       let body = {};
       try { body = await request.json(); } catch (e) {}
       const message = String(body.message || body.question || "").slice(0, 2000);
       if (!message) return json({ ok: false, error: "message required" }, 400, origin);
-      const context = String(body.context || "").slice(0, 3000);
+      const context = (typeof body.context === "string" ? body.context : JSON.stringify(body.context || {})).slice(0, 3000);
       const prompt =
         "You are the AI Trading Pro voice assistant. Reply in simple Urdu script unless the user wrote English. " +
         "Keep it short and clear for listening. Trading answers are educational only, never guarantee profit, " +
         "always mention stop loss and low risk. Live site context: " + context + "\nUser: " + message;
       try {
-        let reply = "";
-        if (env.GEMINI_API_KEY) reply = await askGemini(env.GEMINI_API_KEY, prompt);
+        let reply = "", model = "";
+        if (env.GEMINI_API_KEY) { const g = await askGemini(env.GEMINI_API_KEY, prompt); reply = g.text; model = g.model; }
         else if (env.GROQ_API_KEY) reply = await askGroq(env.GROQ_API_KEY, prompt);
         else return json({ ok: false, error: "AI key not set yet. Add GEMINI_API_KEY secret in Cloudflare." }, 503, origin);
-        return json({ ok: true, reply }, 200, origin);
+        return json({ ok: true, reply, model }, 200, origin);
       } catch (e) {
         return json({ ok: false, error: String(e && e.message || e) }, 502, origin);
       }

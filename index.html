@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<!-- AI Trading Pro version v2026.12.22-bright -->
+<!-- AI Trading Pro version v2026.12.22-ai -->
 <title>AI Trading Pro — Professional Market Workstation</title>
 <meta name="description" content="Educational crypto dashboard: SMC, liquidity, trap detection, indicators and Long/Short position boxes. No trade execution.">
 <style>
@@ -255,7 +255,7 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 <p class="note" id="learnA" data-ur="یہ آف لائن تعلیمی جواب ہے، لائیو ٹریڈ کا مشورہ نہیں۔" data-en="Offline educational answers only, not live trade advice.">یہ آف لائن تعلیمی جواب ہے، لائیو ٹریڈ کا مشورہ نہیں۔</p></section>
 <section class="card section disclaimer" id="disclaimerSection"><strong data-ur="ضروری بات:" data-en="Important:">ضروری بات:</strong>
 <span data-ur="یہ ویب سائٹ صرف تعلیم کے لیے ہے۔ سگنل، ٹریپ، SMC اور Liquidity اندازے ہیں، منافع کی ضمانت نہیں۔ یہ آپ کے اکاؤنٹ سے نہیں جُڑتی اور خود ٹریڈ نہیں کرتی۔ زیادہ لیوریج سے پورا سرمایہ ختم ہو سکتا ہے۔" data-en="Education only. Signals, traps, SMC and liquidity are estimates, not a profit guarantee. No account connection or trade execution. High leverage can wipe out capital.">یہ ویب سائٹ صرف تعلیم کے لیے ہے۔ سگنل، ٹریپ، SMC اور Liquidity اندازے ہیں، منافع کی ضمانت نہیں۔ یہ آپ کے اکاؤنٹ سے نہیں جُڑتی اور خود ٹریڈ نہیں کرتی۔ زیادہ لیوریج سے پورا سرمایہ ختم ہو سکتا ہے۔</span></section>
-<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.22-bright</small></footer>
+<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.22-ai</small></footer>
 </div>
 <script>
 'use strict';
@@ -1450,7 +1450,7 @@ loadMarket('BTCUSDT','15m');
 </script>
 <script>
 /* ---- Voice Assistant (free built-in mode + optional free AI worker) ---- */
-const VOICE_AI_ENDPOINT=''; // بعد میں Worker کا لنک یہاں لگے گا، مثلاً https://ai-trading-pro-voice.xxx.workers.dev
+const VOICE_AI_ENDPOINT='https://ai-trading-pro.zahoor-mughal14.workers.dev'; // Cloudflare Worker: /chat + /news
 let voiceLang='ur',voiceHistory=[],voiceNewsCache=null,voiceNewsAt=0,voiceRec=null,voiceListening=false;
 const vT=(ur,en)=>voiceLang==='ur'?ur:en;
 function voiceContext(){
@@ -1461,8 +1461,8 @@ function voiceContext(){
   bias:a?a.bias:null,rsi:a?a.rsi:null,ema20:a?a.ema20:null,atr:a?a.atr:null,structure:a?a.structure:null,
   bsl:a?a.bsl:null,ssl:a?a.ssl:null,swingHigh:a?a.swingHigh:null,swingLow:a?a.swingLow:null,sweep:a?a.sweep:null,
   trap:tr?{state:tr.state,side:tr.side||null,level:tr.level??null,support:tr.support??null,resistance:tr.resistance??null,
-   entry:tr.entry??null,stop:tr.stop??null,target:tr.target??null}:null,
-  position:{side:S.side,entry:pv.entry??null,stop:pv.stop??null,target:pv.target??null},
+   entry:tr.entry??null,stop:tr.stop??null,target:tr.target??null,tp1:tr.tp1??null,score:tr.score?tr.score.total:null,scoreVerdict:tr.score?tr.score.verdict:null,stage:tr.stage||null}:null,
+  position:{side:S.side,entry:pv.entry??null,stop:pv.stop??null,target:pv.target??null,tp1:pv.tp1??null},
   capital:+S.capital||null,riskPct:+S.riskPct||null}}
 function voiceAddMsg(who,text){
  const log=$('voiceLog'),d=document.createElement('div');
@@ -1489,7 +1489,7 @@ async function voiceNews(){
    const items=(r.items||[]).slice(0,5).map(i=>({title:i.title,source:src,time:i.pubDate,link:i.link}));
    if(items.length){voiceNewsCache=items;voiceNewsAt=Date.now();return items}}catch(e){}}
  if(VOICE_AI_ENDPOINT){try{const r=await fetchJSON(VOICE_AI_ENDPOINT.replace(/\/$/,'')+'/news',10000);
-  if(r.items&&r.items.length){voiceNewsCache=r.items;voiceNewsAt=Date.now();return r.items}}catch(e){}}
+  const items=(r.items&&r.items.length)?r.items:(r.headlines||[]).map(t=>({title:t,source:'Crypto news'}));if(items.length){voiceNewsCache=items;voiceNewsAt=Date.now();return items}}catch(e){}}
  return[]}
 function voicePlanText(c){
  const tr=c.trap,p=c.position;
