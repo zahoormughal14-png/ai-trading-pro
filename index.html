@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<!-- AI Trading Pro version v2026.12.22-score -->
+<!-- AI Trading Pro version v2026.12.22-score2 -->
 <title>AI Trading Pro — Professional Market Workstation</title>
 <meta name="description" content="Educational crypto dashboard: SMC, liquidity, trap detection, indicators and Long/Short position boxes. No trade execution.">
 <style>
@@ -49,7 +49,7 @@ select,input{background:#0a1626;color:var(--text);border:1px solid var(--line);b
 #osc{width:100%;height:100%;display:block}#oscLabel{position:absolute;left:12px;top:8px;color:var(--muted);font-size:12px;font-weight:800;z-index:2}
 .legend{display:flex;gap:14px;flex-wrap:wrap;padding:11px 15px;color:var(--muted);font-size:12px}.dot{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px}
 .kv{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid #1c2e47}.kv:last-child{border:0}.kv span{color:var(--muted)}.kv b{text-align:right;overflow-wrap:anywhere}
-.big-bias{font-size:34px;font-weight:950;text-align:center;padding:8px}.trap-score{text-align:center;margin:6px 0}.trap-score b{font-size:30px}.score-lines{list-style:none;padding:0;margin:8px auto;max-width:560px;line-height:1.9;color:var(--muted);text-align:start}.score-lines b{color:var(--text)}.check{padding-left:20px;line-height:1.9;color:var(--muted)}.check b{color:var(--text)}
+.big-bias{font-size:34px;font-weight:950;text-align:center;padding:8px}.trap-score{text-align:center;margin:10px 0 4px}.trap-score-badge{display:inline-block;font-size:clamp(24px,6vw,38px);font-weight:950;line-height:1.35;padding:12px 22px;border-radius:16px;border:3px solid}.trap-score-badge.strong{background:#0d3b2a;color:#5ff2b8;border-color:#20c997}.trap-score-badge.caution{background:#3d2f0d;color:#ffd166;border-color:#e0a800}.trap-score-badge.weak{background:#3d1220;color:#ff8fa3;border-color:#ff647c}.trap-score-badge.wait{background:#2a2410;color:#ffd166;border-color:#7a5a1d}.score-lines{list-style:none;padding:0;margin:8px auto;max-width:560px;line-height:2;font-size:16px;color:var(--muted);text-align:start}#chartScoreChip{position:absolute;left:10px;top:10px;z-index:2;pointer-events:none;font-size:17px;font-weight:950;padding:8px 14px;border-radius:999px;border:2px solid;background:#0d3b2ae6;color:#5ff2b8;border-color:#20c997}#chartScoreChip.caution{background:#3d2f0de6;color:#ffd166;border-color:#e0a800}#chartScoreChip.weak{background:#3d1220e6;color:#ff8fa3;border-color:#ff647c}#chartScoreChip.wait{background:#2a2410e6;color:#ffd166;border-color:#7a5a1d}.score-lines b{color:var(--text)}.check{padding-left:20px;line-height:1.9;color:var(--muted)}.check b{color:var(--text)}
 .position-visual{border-radius:12px;overflow:hidden;border:1px solid var(--line);margin:10px 0;text-align:center;font-weight:900}
 .position-visual div{padding:11px}.position-visual.waiting{opacity:.55;border-style:dashed}.pos-mode-note{font-weight:800}.zone-stop{background:#ff647c33;color:#ffb3c0}.zone-entry{background:#55b8ff2b;color:#bfe5ff}.zone-target{background:#20c99730;color:#9bf0d4}
 label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;margin:9px 0 5px}label.field input{width:100%;margin-top:5px;font-size:16px}
@@ -147,7 +147,7 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 <button class="btn" id="exportPng">Export PNG</button><button class="btn" id="exportCsv">Export CSV</button>
 <button class="btn" id="saveLayout" data-ur="ترتیب محفوظ" data-en="Save Layout">ترتیب محفوظ</button>
 <button class="btn" id="restoreLayout" data-ur="ترتیب واپس" data-en="Restore Layout">ترتیب واپس</button></div>
-<div id="chartWrap"><canvas id="chart"></canvas>
+<div id="chartWrap"><div id="chartScoreChip" class="wait">⭐ اسکور — انتظار کریں</div><canvas id="chart"></canvas>
 <div id="chartMsg"><div><div class="spinner" id="chartSpinner"></div><strong id="chartMsgTitle">مارکیٹ لوڈ ہو رہی ہے…</strong>
 <p class="note" id="chartMsgText">براہ کرم تھوڑا انتظار کریں۔</p><button class="btn" id="retryChart" style="display:none">دوبارہ کوشش</button></div></div></div>
 <div id="chartReadout" class="note" style="min-height:20px;padding:4px 2px">—</div>
@@ -172,9 +172,10 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 <section class="card section" id="trapSection" style="border-color:#7a5a1d">
 <div class="row" style="justify-content:space-between"><h2 style="margin:4px 0" data-ur="🪤 ٹریپ سگنل سسٹم · BTC 15m" data-en="🪤 Trap Signal System · BTC 15m">🪤 ٹریپ سگنل سسٹم · BTC 15m</h2>
 <button class="btn" id="trapRefresh" data-ur="ابھی چیک کریں" data-en="Check now">ابھی چیک کریں</button></div>
+<div class="trap-score" id="trapScore"><span class="trap-score-badge wait">⭐ اسکور — انتظار کریں</span></div>
 <p class="note" data-ur="یہ سسٹم BTC کی 15 منٹ کینڈلز دیکھتا ہے: پہلے Liquidity لیول، پھر Sweep، پھر واپسی (Reclaim/Reject) اور کینڈل بند ہونے کی تصدیق۔ یہ ممکنہ ٹریپ ہے، منافع کی ضمانت نہیں۔" data-en="Watches BTC 15-minute candles: liquidity level, sweep, then reclaim/reject with candle-close confirmation. Possible trap only, no profit guarantee.">یہ سسٹم BTC کی 15 منٹ کینڈلز دیکھتا ہے: پہلے Liquidity لیول، پھر Sweep، پھر واپسی (Reclaim/Reject) اور کینڈل بند ہونے کی تصدیق۔ یہ ممکنہ ٹریپ ہے، منافع کی ضمانت نہیں۔</p>
 <div class="big-bias warn" id="trapState">انتظار کریں</div>
-<div class="trap-score" id="trapScore"></div><ul class="score-lines" id="trapScoreLines"></ul>
+<ul class="score-lines" id="trapScoreLines"></ul>
 <div class="h1-grid">
 <div class="card"><h4 data-ur="Liquidity لیول" data-en="Liquidity level">Liquidity لیول</h4><strong id="trapLevel">—</strong><p class="note" id="trapLevelNote">—</p></div>
 <div class="card"><h4>Sweep</h4><strong id="trapSweep">—</strong><p class="note" id="trapSweepNote">—</p></div>
@@ -236,7 +237,7 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 <p class="note" id="learnA" data-ur="یہ آف لائن تعلیمی جواب ہے، لائیو ٹریڈ کا مشورہ نہیں۔" data-en="Offline educational answers only, not live trade advice.">یہ آف لائن تعلیمی جواب ہے، لائیو ٹریڈ کا مشورہ نہیں۔</p></section>
 <section class="card section disclaimer" id="disclaimerSection"><strong data-ur="ضروری بات:" data-en="Important:">ضروری بات:</strong>
 <span data-ur="یہ ویب سائٹ صرف تعلیم کے لیے ہے۔ سگنل، ٹریپ، SMC اور Liquidity اندازے ہیں، منافع کی ضمانت نہیں۔ یہ آپ کے اکاؤنٹ سے نہیں جُڑتی اور خود ٹریڈ نہیں کرتی۔ زیادہ لیوریج سے پورا سرمایہ ختم ہو سکتا ہے۔" data-en="Education only. Signals, traps, SMC and liquidity are estimates, not a profit guarantee. No account connection or trade execution. High leverage can wipe out capital.">یہ ویب سائٹ صرف تعلیم کے لیے ہے۔ سگنل، ٹریپ، SMC اور Liquidity اندازے ہیں، منافع کی ضمانت نہیں۔ یہ آپ کے اکاؤنٹ سے نہیں جُڑتی اور خود ٹریڈ نہیں کرتی۔ زیادہ لیوریج سے پورا سرمایہ ختم ہو سکتا ہے۔</span></section>
-<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.22-score</small></footer>
+<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.22-score2</small></footer>
 </div>
 <script>
 'use strict';
@@ -548,9 +549,11 @@ function renderTrap(){
  else if(sc.verdict==='caution'){st.textContent=t('درمیانہ ٹریپ، احتیاط · ','Medium trap, caution · ')+(tr.state==='beartrap'?'Bear Trap · Long':'Bull Trap · Short');st.className='big-bias warn'}
  else{st.textContent=t('کمزور ٹریپ، انتظار کریں · ','Weak trap, wait · ')+(tr.state==='beartrap'?'Bear Trap · Long':'Bull Trap · Short');st.className='big-bias negative'}
  const scEl=$('trapScore'),scLines=$('trapScoreLines');
- if(scEl)scEl.innerHTML=tr.state==='wait'
-  ?'<b class="warn">'+t('اسکور: تصدیق کے بعد','Score: after confirmation')+'</b>'
-  :'<b class="'+(sc.verdict==='strong'?'positive':sc.verdict==='caution'?'warn':'negative')+'">'+t('اسکور ','Score ')+sc.total+'/10</b>';
+ const scCls=tr.state==='wait'?'wait':sc.verdict;
+ const scTxt=tr.state==='wait'?t('⭐ اسکور — تصدیق کے بعد','⭐ Score — after confirmation')
+  :'⭐ '+t('اسکور ','Score ')+sc.total+'/10 · '+(sc.verdict==='strong'?t('مضبوط','Strong'):sc.verdict==='caution'?t('درمیانہ، احتیاط','Medium, caution'):t('کمزور، انتظار کریں','Weak, wait'));
+ if(scEl)scEl.innerHTML='<span class="trap-score-badge '+scCls+'">'+scTxt+'</span>';
+ const chip=$('chartScoreChip');if(chip){chip.className=scCls;chip.textContent=scTxt}
  if(scLines)scLines.innerHTML=(sc.lines||[]).map(l=>'<li>'+(l.ok?'✅':'✗')+' <b>'+esc(t(l.ur,l.en))+'</b> — '+l.pts+'/'+l.max+'</li>').join('');
  $('trapLevel').textContent=fmt(tr.level);
  $('trapLevelNote').textContent='Support '+fmt(tr.support)+' · Resistance '+fmt(tr.resistance);
