@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<!-- AI Trading Pro version v2026.12.22-side2 -->
+<!-- AI Trading Pro version v2026.12.22-clean -->
 <title>AI Trading Pro — Professional Market Workstation</title>
 <meta name="description" content="Educational crypto dashboard: SMC, liquidity, trap detection, indicators and Long/Short position boxes. No trade execution.">
 <style>
@@ -107,7 +107,7 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 .voice-msg.bot{align-self:flex-start;background:#0a1626;border:1px solid var(--line)}
 .voice-msg .vsrc{display:block;color:var(--muted);font-size:12px;margin-top:5px}
 #voiceSection .grow{min-width:0}
-/* v2026.12.22-side2: explicit mobile grid, tools left / chart centre / indicators right */
+/* v2026.12.22-clean: explicit mobile grid, tools left / chart centre / indicators right */
 @media(max-width:1100px){
 .wrap{display:block!important}
 .layout{display:grid!important;grid-template-columns:62px minmax(0,1fr) 80px!important;gap:6px!important;align-items:start!important;width:100%!important}
@@ -238,36 +238,13 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 <button class="btn" id="voiceSend" data-ur="بھیجیں" data-en="Send">بھیجیں</button></div>
 <p class="note" id="voiceMode"></p>
 </section>
-<aside class="analysis">
-<section class="card panel" id="positionPanel"><h3 data-ur="Long / Short باکس" data-en="Long / Short Position Box">Long / Short باکس</h3>
-<div class="grid2"><button class="btn green active" id="sideLong">Long · Buy</button><button class="btn red" id="sideShort">Short · Sell</button></div>
-<div class="position-visual waiting" id="positionVisual"></div><p class="note pos-mode-note" id="posModeNote"></p>
-<label class="field">Entry<input id="posEntry" type="number" step="0.01" inputmode="decimal"></label>
-<label class="field">Stop Loss<input id="posStop" type="number" step="0.01" inputmode="decimal"></label>
-<label class="field">Target<input id="posTarget" type="number" step="0.01" inputmode="decimal"></label>
-<button class="btn full" id="autoPosition" data-ur="لیولز سے خود بنائیں" data-en="Build from levels">لیولز سے خود بنائیں</button>
-<div id="positionRows" style="margin-top:8px"></div>
-<h4 data-ur="رسک کیلکولیٹر" data-en="RISK CALCULATOR">رسک کیلکولیٹر</h4>
-<div class="grid2"><label class="field"><span data-ur="سرمایہ USDT" data-en="Capital USDT">سرمایہ USDT</span><input id="capital" type="number" value="100" min="0" step="any"></label>
-<label class="field"><span data-ur="رسک %" data-en="Risk %">رسک %</span><input id="riskPct" type="number" value="1" min="0" max="100" step="0.1"></label></div>
-<div id="riskRows"></div>
-<p class="note" data-ur="یہ صرف منصوبہ بندی کا باکس ہے۔ ویب سائٹ ٹریڈ نہیں کھولتی۔" data-en="Planning box only. The website does not place trades.">یہ صرف منصوبہ بندی کا باکس ہے۔ ویب سائٹ ٹریڈ نہیں کھولتی۔</p></section>
-<section class="card panel" id="smartPanel"><h3 data-ur="سمارٹ تجزیہ" data-en="Smart Market Analysis">سمارٹ تجزیہ</h3>
-<div class="big-bias warn" id="biasBig">WAIT</div><div id="analysisRows"></div><p class="note" id="analysisText">—</p></section>
-<section class="card panel" id="levelsPanel"><h3>SMC · Liquidity Levels</h3><div id="levelRows"></div>
-<p class="note" data-ur="Liquidity کینڈلز سے اندازہ ہے، اصل آرڈرز نظر نہیں آتے۔" data-en="Liquidity is inferred from candles; actual orders are not visible.">Liquidity کینڈلز سے اندازہ ہے، اصل آرڈرز نظر نہیں آتے۔</p></section>
-<section class="card panel" id="checklistPanel"><h3 data-ur="تصدیق کی فہرست" data-en="Confirmation checklist">تصدیق کی فہرست</h3><ul class="check" id="checkList"></ul></section>
-</aside>
-<section class="section" id="h1Section"><div class="row" style="justify-content:space-between"><h2 style="margin:8px 0">1H Smart Money + Liquidity Analyzer</h2>
-<button class="btn" id="refreshH1" data-ur="تازہ کریں" data-en="Refresh">تازہ کریں</button></div>
-<p class="note" id="h1Status">—</p><div class="h1-grid" id="h1Grid"></div></section>
 <section class="card section" id="learnSection"><h3 data-ur="SMC سیکھیں — سوال پوچھیں" data-en="Learn SMC — ask a question">SMC سیکھیں — سوال پوچھیں</h3>
 <div class="row"><input id="learnQ" class="grow" placeholder="FVG کیا ہے؟ / What is liquidity?">
 <button class="btn" id="learnBtn" data-ur="جواب" data-en="Answer">جواب</button></div>
 <p class="note" id="learnA" data-ur="یہ آف لائن تعلیمی جواب ہے، لائیو ٹریڈ کا مشورہ نہیں۔" data-en="Offline educational answers only, not live trade advice.">یہ آف لائن تعلیمی جواب ہے، لائیو ٹریڈ کا مشورہ نہیں۔</p></section>
 <section class="card section disclaimer" id="disclaimerSection"><strong data-ur="ضروری بات:" data-en="Important:">ضروری بات:</strong>
 <span data-ur="یہ ویب سائٹ صرف تعلیم کے لیے ہے۔ سگنل، ٹریپ، SMC اور Liquidity اندازے ہیں، منافع کی ضمانت نہیں۔ یہ آپ کے اکاؤنٹ سے نہیں جُڑتی اور خود ٹریڈ نہیں کرتی۔ زیادہ لیوریج سے پورا سرمایہ ختم ہو سکتا ہے۔" data-en="Education only. Signals, traps, SMC and liquidity are estimates, not a profit guarantee. No account connection or trade execution. High leverage can wipe out capital.">یہ ویب سائٹ صرف تعلیم کے لیے ہے۔ سگنل، ٹریپ، SMC اور Liquidity اندازے ہیں، منافع کی ضمانت نہیں۔ یہ آپ کے اکاؤنٹ سے نہیں جُڑتی اور خود ٹریڈ نہیں کرتی۔ زیادہ لیوریج سے پورا سرمایہ ختم ہو سکتا ہے۔</span></section>
-<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.22-side2</small></footer>
+<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.22-clean</small></footer>
 </div>
 <script>
 'use strict';
@@ -283,7 +260,8 @@ const INDS=[['ema9','EMA 9'],['ema20','EMA 20'],['ema50','EMA 50'],['ema200','EM
 const OSC=['rsi','stoch','cci','adx','roc','atr','macd'];
 let S={symbol:'BTCUSDT',tf:'15m',candles:[],ticker:null,source:'—',lang:'ur',side:'long',
  smc:new Set(['fvg','ob','liquidity']),inds:new Set(['ema20','volume']),mark:null,drawings:[],pending:null,preview:null,selDraw:null,drawColor:'#f3bd55',drawWidth:2.5,undoStack:[],redoStack:[],
- view:{count:90,end:null},analysis:null,h1:null,trap:null,loadSeq:0,timers:[],posMode:'waiting',posSource:'trap',posTrapKey:null};
+ view:{count:90,end:null},analysis:null,h1:null,trap:null,loadSeq:0,timers:[],posMode:'waiting',posSource:'trap',posTrapKey:null,
+ pos:{entry:null,stop:null,target:null},capital:100,riskPct:1};
 const fmt=(v,d)=>{v=+v;if(!Number.isFinite(v))return '—';if(d==null)d=Math.abs(v)>=1000?2:Math.abs(v)>=1?4:6;
  return v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})};
 const r2=v=>{v=+v;return Number.isFinite(v)?(Math.round(v*100)/100).toFixed(2):''};
@@ -629,7 +607,7 @@ function applyTrapBox(scroll=true,force=false){
  if(S.posSource==='manual'&&!force)return false;
  S.posSource='trap';S.posMode=tr.state==='wait'||(tr.score&&tr.score.verdict==='weak')?'waiting':(tr.score&&tr.score.verdict==='caution')?'caution':'confirmed';
  S.posTrapKey=tr.state+'-'+(tr.time||tr.level);
- setSide(tr.side,true);$('posEntry').value=r2(tr.entry);$('posStop').value=r2(tr.stop);$('posTarget').value=r2(tr.target);
+ setSide(tr.side,true);setPositionValues(tr.entry,tr.stop,tr.target);
  updatePosition();drawChart();
  if(scroll)$('chartCard').scrollIntoView({behavior:'smooth',block:'start'});
  return S.posMode==='confirmed'}
@@ -996,9 +974,10 @@ function buildControls(){
  $('markTools').innerHTML=MARKS.map(([k,en,ur])=>'<button class="tool'+(S.mark===k?' active':'')+'" data-mark="'+k+'" title="'+en+' ('+MARK_KEYS[k]+')" aria-pressed="'+(S.mark===k)+'"><span>'+(S.lang==='ur'?ur+' · '+en:en)+'</span><span class="tick">✓</span></button>').join('');
  const dc=$('drawColors');if(dc)dc.innerHTML=DRAW_COLORS.map(c=>'<button class="swatch'+(S.drawColor===c?' active':'')+'" data-color="'+c+'" style="background:'+c+'" aria-label="colour"></button>').join('')}
 function refreshToolStates(){buildControls();bindDynamic()}
-function positionValues(){return{entry:+$('posEntry').value||null,stop:+$('posStop').value||null,target:+$('posTarget').value||null}}
-function setSide(side,fromTrap=false){S.side=side;$('sideLong').classList.toggle('active',side==='long');
- $('sideShort').classList.toggle('active',side==='short');
+function positionValues(){return{entry:S.pos.entry||null,stop:S.pos.stop||null,target:S.pos.target||null}}
+function setPositionValues(entry,stop,target){S.pos={entry:+entry||null,stop:+stop||null,target:+target||null}}
+function setSide(side,fromTrap=false){S.side=side;const sl=$('sideLong'),ss=$('sideShort');
+ if(sl)sl.classList.toggle('active',side==='long');if(ss)ss.classList.toggle('active',side==='short');
  if(!fromTrap)buildWatchBox(side);else{updatePosition();drawChart()}}
 function buildWatchBox(side){
  // Pinpoint only: entry sits at the watched liquidity/swing level, never at current price.
@@ -1011,14 +990,14 @@ function buildWatchBox(side){
  let target=side==='long'?Math.max(resistance,entry+risk*1.5):Math.min(support,entry-risk*1.5);
  target=side==='long'?Math.min(target,entry+risk*3):Math.max(target,entry-risk*3);
  S.posSource='trap';S.posMode='waiting';S.posTrapKey='watch-'+side+'-'+entry;
- $('posEntry').value=r2(entry);$('posStop').value=r2(stop);$('posTarget').value=r2(target);
+ setPositionValues(entry,stop,target);
  updatePosition();drawChart();return true}
 function autoPosition(){
  if(S.symbol==='BTCUSDT'&&S.trap){applyTrapBox(false,true);return}
  if(buildWatchBox(S.side))return;
  loadTrap().then(()=>{if(S.symbol==='BTCUSDT')applyTrapBox(false,true)})}
 function updatePosition(){
- const{entry,stop,target}=positionValues(),vis=$('positionVisual');
+ const{entry,stop,target}=positionValues(),vis=$('positionVisual');if(!vis)return;
  const stopZone='<div class="zone-stop">Stop Loss '+(stop?fmt(stop):'—')+'</div>';
  const entryZone='<div class="zone-entry">'+(S.posMode==='waiting'?t('ممکنہ Entry (کمزور/تصدیق باقی) ','Possible Entry (weak/unconfirmed) '):S.posMode==='caution'?t('Entry (احتیاط، اسکور 6-7) ','Entry (caution, score 6-7) '):'Entry ')+(entry?fmt(entry):'—')+'</div>';
  vis.classList.toggle('waiting',S.posMode==='waiting');
@@ -1037,7 +1016,7 @@ function updatePosition(){
   [t('حالت','Status'),valid?(S.side==='long'?'Long ✓':'Short ✓'):t('⚠ Stop/Target غلط طرف ہے','⚠ Stop/Target on wrong side'),valid?'positive':'negative'],
   ['Stop distance',pct(-risk/entry*100),'negative'],['Target distance',pct(reward/entry*100),'positive'],
   ['Risk : Reward','1 : '+rr.toFixed(2),rr>=1.5?'positive':'warn']]);
- const cap=+$('capital').value||0,rp=+$('riskPct').value||0,riskAmt=cap*rp/100;
+ const cap=+S.capital||0,rp=+S.riskPct||0,riskAmt=cap*rp/100;
  const qty=risk?riskAmt/risk:0,notional=qty*entry,lev=cap?notional/cap:0;
  kvRows($('riskRows'),[
   [t('زیادہ سے زیادہ نقصان','Max loss'),fmt(riskAmt,2)+' USDT','negative'],
@@ -1054,19 +1033,19 @@ function renderAnalysis(){
   a.bias==='bear'?t('ممکنہ نیچے کا رجحان','Possible bearish bias'):t('انتظار کریں','Wait');
  badge.textContent=S.tf.toUpperCase()+' · '+biasText;
  badge.className='badge '+(a.bias==='bull'?'bull':a.bias==='bear'?'bear':'');
- big.textContent=a.bias==='wait'?'WAIT':biasText;
- big.className='big-bias '+(a.bias==='bull'?'positive':a.bias==='bear'?'negative':'warn');
- kvRows($('analysisRows'),[
+ if(big){big.textContent=a.bias==='wait'?'WAIT':biasText;
+ big.className='big-bias '+(a.bias==='bull'?'positive':a.bias==='bear'?'negative':'warn')}
+ if($('analysisRows'))kvRows($('analysisRows'),[
   ['Price vs EMA 20',fmt(last.close)+' / '+fmt(a.ema20),last.close>a.ema20?'positive':'negative'],
   ['RSI (14)',fmt(a.rsi,1),a.rsi>70?'negative':a.rsi<30?'positive':''],
   ['MACD histogram',fmt(a.macd,4),a.macd>0?'positive':'negative'],
   ['ATR',fmt(a.atr)],['Structure',a.structure],
   [t('حالیہ Sweep','Latest sweep'),a.sweep]]);
- $('analysisText').textContent=a.bias==='wait'?
+ if($('analysisText'))$('analysisText').textContent=a.bias==='wait'?
   t('نشانیاں ملی جلی ہیں۔ جلدی نہ کریں، تصدیق کا انتظار کریں۔','Signals are mixed. Do not rush; wait for confirmation.'):
   t('یہ تعلیمی اندازہ ہے، خرید/فروخت کا حکم نہیں۔ Stop Loss پہلے طے کریں۔','Educational estimate only, not a buy/sell instruction. Set stop loss first.');
  const f=a.fvg.at(-1),o=a.ob.at(-1);
- kvRows($('levelRows'),[
+ if($('levelRows'))kvRows($('levelRows'),[
   ['BSL · Buy-side Liquidity',fmt(a.bsl),'warn'],['SSL · Sell-side Liquidity',fmt(a.ssl),'warn'],
   ['Swing High',fmt(a.swingHigh)],['Swing Low',fmt(a.swingLow)],
   ['EQH',a.eqh.length?a.eqh.map(v=>fmt(v)).join(' · '):'—'],
@@ -1080,7 +1059,7 @@ function renderAnalysis(){
   [a.rsi>30&&a.rsi<70,'RSI 30–70'],
   [Math.abs(last.close-a.ema20)/(a.atr||1)<2.5,t('قیمت EMA 20 سے بہت دور نہیں','Price not too far from EMA 20')],
   [true,t('Stop Loss اور 1% رسک طے کریں','Set stop loss and 1% risk')]];
- $('checkList').innerHTML=checks.map(([ok,txt])=>'<li>'+(ok?'✅':'⬜')+' <b>'+esc(txt)+'</b></li>').join('')}
+ if($('checkList'))$('checkList').innerHTML=checks.map(([ok,txt])=>'<li>'+(ok?'✅':'⬜')+' <b>'+esc(txt)+'</b></li>').join('')}
 function renderTicker(){
  const x=S.ticker;if(!x)return;
  $('statPrice').textContent=fmt(x.last);
@@ -1125,9 +1104,9 @@ async function loadMarket(symbol,tf){
   showChartMsg(true,t('ڈیٹا لوڈ نہیں ہوا','Data failed to load'),
    t('انٹرنیٹ چیک کرکے دوبارہ کوشش کریں۔ Binance اور OKX دونوں آزمائے گئے۔','Check internet and retry. Both Binance and OKX were tried.'),true)}}
 async function loadH1(){
- $('h1Status').textContent=t('1H ڈیٹا لوڈ ہو رہا ہے…','Loading 1H data…');
+ if($('h1Status'))$('h1Status').textContent=t('1H ڈیٹا لوڈ ہو رہا ہے…','Loading 1H data…');
  try{const r=await getCandles(S.symbol,'1h',240);const a=analyze(r.candles.slice(0,-1));S.h1=a;
-  $('h1Status').textContent=S.symbol+' · '+r.source+' · '+t('مکمل 1H کینڈلز','completed 1H candles')+' · '+new Date().toLocaleTimeString();
+  if($('h1Status'))$('h1Status').textContent=S.symbol+' · '+r.source+' · '+t('مکمل 1H کینڈلز','completed 1H candles')+' · '+new Date().toLocaleTimeString();
   const bias=a.bias==='bull'?t('ممکنہ اوپر','Possible bullish'):a.bias==='bear'?t('ممکنہ نیچے','Possible bearish'):'WAIT';
   const f=a.fvg.at(-1),o=a.ob.at(-1);
   const cards=[
@@ -1139,8 +1118,8 @@ async function loadH1(){
    [t('حالیہ Sweep','Latest sweep'),a.sweep,''],['Premium / Discount',fmt(a.premium,0)+'%',''],
    ['EQH / EQL',(a.eqh.map(v=>fmt(v)).join(' · ')||'—')+' / '+(a.eql.map(v=>fmt(v)).join(' · ')||'—'),''],
    [t('تصدیق','Confirmation'),a.bias==='wait'?t('انتظار کریں','Wait'):t('نشانیاں مل رہی ہیں','Signals align'),'']];
-  $('h1Grid').innerHTML=cards.map(([h,v,cls])=>'<div class="card"><h4>'+esc(h)+'</h4><strong class="'+cls+'">'+esc(v)+'</strong></div>').join('');
- }catch(e){$('h1Status').textContent=t('1H ڈیٹا نہیں ملا۔ تازہ کریں دبائیں۔','1H data unavailable. Tap Refresh.')}}
+  if($('h1Grid'))$('h1Grid').innerHTML=cards.map(([h,v,cls])=>'<div class="card"><h4>'+esc(h)+'</h4><strong class="'+cls+'">'+esc(v)+'</strong></div>').join('');
+ }catch(e){if($('h1Status'))$('h1Status').textContent=t('1H ڈیٹا نہیں ملا۔ تازہ کریں دبائیں۔','1H data unavailable. Tap Refresh.')}}
 async function showMulti(count){
  const section=$('multiSection');section.style.display='block';
  $('multiNote').textContent=t('لوڈ ہو رہا ہے…','Loading…');$('multiGrid').innerHTML='';
@@ -1159,13 +1138,13 @@ function applyLanguage(){
  if(S.trap)renderTrap();
  setStatus(S.candles.length?'live':'loading',S.candles.length?'● LIVE · '+S.source:'● '+t('لوڈ ہو رہا ہے','Loading'))}
 function saveLayout(){localStorage.setItem('atpLayout',JSON.stringify({symbol:S.symbol,tf:S.tf,side:S.side,
- smc:[...S.smc],inds:[...S.inds],pos:positionValues(),posMode:S.posMode,posSource:S.posSource,posTrapKey:S.posTrapKey,capital:$('capital').value,riskPct:$('riskPct').value,lang:S.lang}))}
+ smc:[...S.smc],inds:[...S.inds],pos:positionValues(),posMode:S.posMode,posSource:S.posSource,posTrapKey:S.posTrapKey,capital:S.capital,riskPct:S.riskPct,lang:S.lang}))}
 function restoreLayout(){try{const d=JSON.parse(localStorage.getItem('atpLayout')||'null');if(!d)return false;
  S.smc=new Set(d.smc||[]);S.inds=new Set(d.inds||[]);S.side=d.side||'long';
  S.posMode=d.posMode||'waiting';S.posSource=d.posSource||'trap';S.posTrapKey=d.posTrapKey||null;
- if(d.pos&&(S.posSource==='manual'||S.posMode==='confirmed')){$('posEntry').value=d.pos.entry?r2(d.pos.entry):'';$('posStop').value=d.pos.stop?r2(d.pos.stop):'';$('posTarget').value=d.pos.target?r2(d.pos.target):''}
- else{$('posEntry').value='';$('posStop').value='';$('posTarget').value=''}
- if(d.capital)$('capital').value=d.capital;if(d.riskPct)$('riskPct').value=d.riskPct;
+ if(d.pos&&(S.posSource==='manual'||S.posMode==='confirmed'))setPositionValues(d.pos.entry,d.pos.stop,d.pos.target);
+ else setPositionValues(null,null,null);
+ if(d.capital)S.capital=d.capital;if(d.riskPct)S.riskPct=d.riskPct;
  if(d.lang){$('language').value=d.lang;applyLanguage()}
  refreshToolStates();setSide(S.side,true);loadMarket(d.symbol||'BTCUSDT',d.tf||'15m');return true}catch(e){return false}}
 function bindDynamic(){
@@ -1203,12 +1182,7 @@ function initEvents(){
  document.addEventListener('fullscreenchange',()=>setTimeout(drawChart,300));
  $('twoCharts').onclick=()=>showMulti(2);$('fourCharts').onclick=()=>showMulti(4);
  $('closeMulti').onclick=()=>$('multiSection').style.display='none';
- $('sideLong').onclick=()=>setSide('long');$('sideShort').onclick=()=>setSide('short');
- $('autoPosition').onclick=autoPosition;
- ['posEntry','posStop','posTarget'].forEach(id=>$(id).addEventListener('input',()=>{S.posSource='manual';S.posMode='manual';updatePosition();drawChart()}));
- ['capital','riskPct'].forEach(id=>$(id).addEventListener('input',()=>{updatePosition();drawChart()}));
- ['posEntry','posStop','posTarget'].forEach(id=>$(id).addEventListener('change',()=>{if($(id).value)$(id).value=r2($(id).value);updatePosition();drawChart()}));
- $('refreshH1').onclick=loadH1;$('trapRefresh').onclick=()=>loadTrap(true);
+ $('trapRefresh').onclick=()=>loadTrap(true);
  $('trapUseBox').onclick=()=>{const confirmed=applyTrapBox(true,true);
    if(!confirmed)alert(t('ابھی تصدیق نہیں ہوئی۔ ممکنہ انٹری ٹریپ لیول پر دکھائی گئی ہے، انتظار کریں۔','Not confirmed yet. Possible entry is shown at the trap level; please wait.'))};
  $('trapClearHistory').onclick=()=>{localStorage.removeItem('atpTrapHistory');renderTrapHistory()};
@@ -1397,7 +1371,7 @@ function voiceContext(){
   trap:tr?{state:tr.state,side:tr.side||null,level:tr.level??null,support:tr.support??null,resistance:tr.resistance??null,
    entry:tr.entry??null,stop:tr.stop??null,target:tr.target??null}:null,
   position:{side:S.side,entry:pv.entry??null,stop:pv.stop??null,target:pv.target??null},
-  capital:+$('capital').value||null,riskPct:+$('riskPct').value||null}}
+  capital:+S.capital||null,riskPct:+S.riskPct||null}}
 function voiceAddMsg(who,text){
  const log=$('voiceLog'),d=document.createElement('div');
  d.className='voice-msg '+who;d.textContent=text;log.appendChild(d);
