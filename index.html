@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<!-- AI Trading Pro version v2026.12.23-goldplan2 -->
+<!-- AI Trading Pro version v2026.12.23-goldcard1 -->
 <title>AI Trading Pro — Professional Market Workstation</title>
 <meta name="description" content="Educational crypto dashboard: SMC, liquidity, trap detection, indicators and Long/Short position boxes. No trade execution.">
 <style>
@@ -275,12 +275,12 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 <button class="btn" id="voiceSend" data-ur="بھیجیں" data-en="Send">بھیجیں</button></div>
 <p class="note" id="voiceMode"></p>
 </section>
-<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.23-goldplan2</small></footer>
+<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.23-goldcard1</small></footer>
 </div>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
-const POPULAR=['BTCUSDT','ETHUSDT','BNBUSDT','SOLUSDT','XRPUSDT','ADAUSDT','DOGEUSDT','AVAXUSDT','LINKUSDT','POLUSDT','DOTUSDT','LTCUSDT','XAUUSD','XAGUSD','WTIUSD','BRENTUSD','EURUSD','GBPUSD','USDJPY','USDCHF','AUDUSD','USDCAD'];
+const POPULAR=['BTCUSDT','ETHUSDT','BNBUSDT','SOLUSDT','XRPUSDT','XAUUSD','DOGEUSDT','AVAXUSDT','LINKUSDT','POLUSDT','DOTUSDT','LTCUSDT','XAGUSD','WTIUSD','BRENTUSD','EURUSD','GBPUSD','USDJPY','USDCHF','AUDUSD','USDCAD'];
 const EXTRA={XAUUSD:{label:'Gold · XAU/USD',ur:'سونا · XAU/USD',hi:'सोना · XAU/USD',dec:2,unit:'USD'},
 XAGUSD:{label:'Silver · XAG/USD',ur:'چاندی · XAG/USD',hi:'चाँदी · XAG/USD',dec:3,unit:'USD'},
 WTIUSD:{label:'Oil WTI · USD',ur:'تیل WTI · USD',hi:'तेल WTI · USD',dec:2,unit:'USD'},
@@ -629,12 +629,13 @@ async function getMarketList(){
  try{const q=encodeURIComponent(JSON.stringify(crypto));
   const d=await fetchJSON('https://data-api.binance.vision/api/v3/ticker/24hr?symbols='+q);
   const rows=d.map(x=>({symbol:x.symbol,last:+x.lastPrice,change:+x.priceChangePercent}));
-  return{source:'',rows:[...rows,...await extraP]}}
+  const all=[...rows,...await extraP];return{source:'',rows:POPULAR.map(sym=>all.find(r=>r.symbol===sym)).filter(Boolean)}}
  catch(e){const d=await fetchJSON('https://www.okx.com/api/v5/market/tickers?instType=SPOT',12000);
   if(d.code!=='0')throw new Error('market list unavailable');
   const map=new Map(d.data.map(x=>[x.instId.replace('-',''),x]));
-  return{source:'',rows:[...crypto.filter(s=>map.has(s)).map(s=>{const x=map.get(s);
-   return{symbol:s,last:+x.last,change:(+x.last/+x.open24h-1)*100}}),...await extraP]}}}
+  const all=[...crypto.filter(s=>map.has(s)).map(s=>{const x=map.get(s);
+   return{symbol:s,last:+x.last,change:(+x.last/+x.open24h-1)*100}}),...await extraP];
+  return{source:'',rows:POPULAR.map(sym=>all.find(r=>r.symbol===sym)).filter(Boolean)}}}
 /* ---- indicator maths ---- */
 const closes=c=>c.map(x=>x.close);
 function emaArr(vals,p){const k=2/(p+1),out=Array(vals.length).fill(null);let prev=null,seed=0,seedN=0;
@@ -1843,7 +1844,7 @@ function renderTicker(){
 async function renderMarketStrip(){
  try{const{rows}=await getMarketList();
   $('marketStrip').innerHTML=rows.map(r=>'<button class="market-card'+(r.symbol===S.symbol?' active':'')+'" data-symbol="'+r.symbol+'"><b>'+
-   r.symbol.replace('USDT',' / USDT')+'</b><span>'+fmt(r.last)+'</span><em class="'+(r.change>=0?'positive':'negative')+'">'+pct(r.change)+'</em></button>').join('');
+   symLabel(r.symbol)+'</b><span>'+fmt(r.last)+'</span><em class="'+(r.change>=0?'positive':'negative')+'">'+pct(r.change)+'</em></button>').join('');
   document.querySelectorAll('.market-card').forEach(b=>b.onclick=()=>loadMarket(b.dataset.symbol,S.tf))}
  catch(e){$('marketStrip').innerHTML='<div class="note">'+t('مارکیٹ لسٹ نہیں ملی۔ اوپر سے جوڑا منتخب کریں۔','Market list unavailable. Select a pair above.')+'</div>'}}
 async function loadMarket(symbol,tf){
