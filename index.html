@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<!-- AI Trading Pro version v2026.12.23-axis1001 -->
+<!-- AI Trading Pro version v2026.12.23-axis1002 -->
 <title>AI Trading Pro — Professional Market Workstation</title>
 <meta name="description" content="Educational crypto dashboard: SMC, liquidity, trap detection, indicators and Long/Short position boxes. No trade execution.">
 <style>
@@ -287,7 +287,7 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 <button class="btn" id="voiceSend" data-ur="بھیجیں" data-en="Send">بھیجیں</button></div>
 <p class="note" id="voiceMode"></p>
 </section>
-<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.23-axis1001</small></footer>
+<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.23-axis1002</small></footer>
 </div>
 <script>
 'use strict';
@@ -338,7 +338,7 @@ function niceTicks(lo,hi,heightPx){
  const ticks=[],start=Math.ceil(lo/step)*step;
  for(let p=start;p<=hi+step*1e-9;p+=step)ticks.push(Math.round(p/step)*step);
  const pxPerTick=(heightPx||420)*step/(hi-lo); /* label every Nth tick if labels would overlap */
- const labelEvery=pxPerTick>=11?1:Math.ceil(11/pxPerTick);
+ const labelEvery=pxPerTick>=9?1:Math.ceil(9/pxPerTick);
  return{step,ticks,labelEvery}}
 function fmtTick(v,step){let d=0;while(d<10&&Math.abs(step*Math.pow(10,d)-Math.round(step*Math.pow(10,d)))>1e-9)d++;
  return (+v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})}
@@ -1496,7 +1496,7 @@ function drawChart(){
  chartGeom={vis,slots,padL,padR,padT,padB,pw,ph,hi,lo,w,h,X,Y,
   priceAtY:y=>hi-(y-padT)/ph*(hi-lo),indexAtX:x=>Math.floor((x-padL)/pw*slots)};
  ctx.clearRect(0,0,w,h);ctx.fillStyle='#0a1422';ctx.fillRect(0,0,w,h);
- ctx.font='10px system-ui';ctx.textBaseline='middle';
+ ctx.font='9px system-ui';ctx.textBaseline='middle';
  const axis=niceTicks(lo,hi,ph);
  axis.ticks.forEach(p=>{const y=Y(p);
   ctx.strokeStyle='#182a42';ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(padL+pw,y);ctx.stroke();
