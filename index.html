@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<!-- AI Trading Pro version v2026.12.23-goldcard2 -->
+<!-- AI Trading Pro version v2026.12.23-goldcard3 -->
 <title>AI Trading Pro — Professional Market Workstation</title>
 <meta name="description" content="Educational crypto dashboard: SMC, liquidity, trap detection, indicators and Long/Short position boxes. No trade execution.">
 <style>
@@ -80,6 +80,10 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 .layout:fullscreen #chartCard{flex:1;display:flex;flex-direction:column;min-height:0}
 .layout:fullscreen #chartWrap{flex:1;height:auto;min-height:0}
 .layout:fullscreen #multiSection,.layout:fullscreen #momentumSection,.layout:fullscreen #trapSection,.layout:fullscreen #breakoutSection{display:none!important}
+.layout:fullscreen .tf-row,.layout:fullscreen .toolbar,.layout:fullscreen .legend,.layout:fullscreen #chartReadout,.layout:fullscreen #oscWrap,.layout:fullscreen .side-label,.layout:fullscreen .toggle-stack{display:none!important}
+.layout:fullscreen .left-controls>.panel:first-of-type{display:none!important}
+.layout:fullscreen .chart-head{padding:8px 12px 4px}
+.layout:fullscreen .chart-head .symbol,.layout:fullscreen .chart-head .price,.layout:fullscreen .chart-head .note,.layout:fullscreen .chart-head .badge{display:none!important}
 @media(max-width:1100px){.layout:fullscreen{display:flex;flex-direction:row;gap:6px}.layout:fullscreen .left-controls{width:68px;flex:0 0 68px;order:1}.layout:fullscreen .chart-area{order:2;flex:1 1 0}.layout:fullscreen .right-controls{width:82px;flex:0 0 82px;order:3}}
 @media(max-width:1100px) and (min-width:701px){.layout:fullscreen .left-controls{width:150px;flex-basis:150px}.layout:fullscreen .right-controls{width:170px;flex-basis:170px}}
 @media(min-width:1281px){.wrap{max-width:1780px}.layout{grid-template-columns:300px minmax(0,1fr) 300px;gap:14px}#chartWrap{height:min(72vh,760px)}}
@@ -283,7 +287,7 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 <button class="btn" id="voiceSend" data-ur="بھیجیں" data-en="Send">بھیجیں</button></div>
 <p class="note" id="voiceMode"></p>
 </section>
-<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.23-goldcard2</small></footer>
+<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.23-goldcard3</small></footer>
 </div>
 <script>
 'use strict';
