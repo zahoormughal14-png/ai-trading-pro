@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<!-- AI Trading Pro version v2026.12.22-traptoggle1 -->
+<!-- AI Trading Pro version v2026.12.23-norecord1 -->
 <title>AI Trading Pro — Professional Market Workstation</title>
 <meta name="description" content="Educational crypto dashboard: SMC, liquidity, trap detection, indicators and Long/Short position boxes. No trade execution.">
 <style>
@@ -219,10 +219,7 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 <div class="card"><p class="note" data-ur="زیادہ سے زیادہ 5x لیوریج · فی ٹریڈ 1% رسک" data-en="Max 5x leverage · 1% risk per trade">زیادہ سے زیادہ 5x لیوریج · فی ٹریڈ 1% رسک</p></div>
 </div>
 <ul class="check" id="trapCheck"></ul>
-<div class="row"><button class="btn" id="trapUseBox" data-ur="اس سگنل کا باکس چارٹ پر لگائیں" data-en="Draw this signal box on chart">اس سگنل کا باکس چارٹ پر لگائیں</button>
-<button class="btn" id="trapClearHistory" data-ur="سگنل ریکارڈ صاف کریں" data-en="Clear signal history">سگنل ریکارڈ صاف کریں</button></div>
-<h4 style="color:var(--muted)" data-ur="سگنلز کا ریکارڈ" data-en="Signal history">سگنلز کا ریکارڈ</h4>
-<div id="trapHistory"><p class="note">ابھی کوئی تصدیق شدہ ممکنہ ٹریپ ریکارڈ نہیں ہوا۔</p></div>
+<div class="row"><button class="btn" id="trapUseBox" data-ur="اس سگنل کا باکس چارٹ پر لگائیں" data-en="Draw this signal box on chart">اس سگنل کا باکس چارٹ پر لگائیں</button></div>
 </section>
 </section>
 <aside class="right-controls" aria-label="دائیں اِنڈیکیٹرز">
@@ -254,7 +251,7 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 <button class="btn" id="voiceSend" data-ur="بھیجیں" data-en="Send">بھیجیں</button></div>
 <p class="note" id="voiceMode"></p>
 </section>
-<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.22-traptoggle1</small></footer>
+<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.23-norecord1</small></footer>
 </div>
 <script>
 'use strict';
@@ -321,7 +318,7 @@ const HI_MAP={
 'یہ سسٹم منتخب مارکیٹ کی 5 منٹ کینڈلز دیکھتا ہے: پہلے Liquidity لیول، پھر Sweep، پھر واپسی (Reclaim/Reject) اور کینڈل بند ہونے کی تصدیق۔ یہ ممکنہ ٹریپ ہے، منافع کی ضمانت نہیں':
 'यह सिस्टम चुनी हुई मार्केट की 5 मिनट कैंडल देखता है: पहले Liquidity लेवल, फिर Sweep, फिर वापसी (Reclaim/Reject) और कैंडल बंद होने की पुष्टि। यह संभव ट्रैप है, मुनाफ़े की गारंटी नहीं',
 'Liquidity لیول':'Liquidity लेवल','تصدیق':'पुष्टि','زیادہ سے زیادہ 5x لیوریج · فی ٹریڈ 1% رسک':'ज़्यादा से ज़्यादा 5x लीवरेज · हर ट्रेड पर 1% रिस्क',
-'اس سگنل کا باکس چارٹ پر لگائیں':'इस सिग्नल का बॉक्स चार्ट पर लगाएँ','سگنل ریکارڈ صاف کریں':'सिग्नल रिकॉर्ड साफ़ करें','سگنلز کا ریکارڈ':'सिग्नलों का रिकॉर्ड',
+'اس سگنل کا باکس چارٹ پر لگائیں':'इस सिग्नल का बॉक्स चार्ट पर लगाएँ',
 'دائیں اِنڈیکیٹرز':'दाएँ इंडिकेटर','اِنڈیکیٹرز':'इंडिकेटर',
 'نام پر ٹک کریں تو پوری لائن سبز ہو جائے گی اور انڈیکیٹر آن ہوگا۔ دوبارہ ٹک کریں تو آف ہو جائے گا':'नाम पर टैप करें तो पूरी लाइन हरी हो जाएगी और इंडिकेटर ऑन होगा। दोबारा टैप करें तो ऑफ़ हो जाएगा',
 '🎙 وائس اسسٹنٹ':'🎙 वॉइस असिस्टेंट',
@@ -804,7 +801,7 @@ async function loadTrap(force){
   trap.source=r.source;trap.checkedAt=new Date();trap.symbol=sym;if(sym!==S.symbol)return trap;S.trap=trap;renderTrap();return trap}
  catch(e){$('trapState').textContent=t('ڈیٹا نہیں ملا — دوبارہ کوشش کریں','Data unavailable — retry');
   $('trapState').className='big-bias negative';return null}}
-function trapHistory(){try{return JSON.parse(localStorage.getItem('atpTrapHistory')||'[]')}catch(e){return[]}}
+try{localStorage.removeItem('atpTrapHistory')}catch(e){}
 /* ---- early pre-alerts (watch -> sweep -> confirm) ---- */
 const trapAlertFired=new Set();
 let trapAudio=null;
@@ -923,18 +920,9 @@ function renderTrap(){
     t('Pinpoint Entry — تصدیق کے بعد ٹریپ لیول سے','Pinpoint Entry — at trap level after confirmation')+' · '+fmt(tr.entry)]
  ].map(([ok,txt])=>'<li>'+done(ok)+' <b>'+esc(txt)+'</b></li>').join('');
  if(confirmed){
-  const hist=trapHistory(),key=tr.state+'-'+tr.time;
-  if(!hist.some(h=>h.key===key)){
-   hist.unshift({key,state:tr.state,side:tr.side,level:tr.level,sweep:tr.sweep,entry:tr.entry,stop:tr.stop,target:tr.target,time:tr.time,score:tr.score?tr.score.total:null});
-   localStorage.setItem('atpTrapHistory',JSON.stringify(hist.slice(0,30)))}
+  const key=tr.state+'-'+tr.time;
   try{localStorage.setItem('atpConfirmedTrap',JSON.stringify({key,state:tr.state,side:tr.side,level:tr.level,sweep:tr.sweep,entry:tr.entry,stop:tr.stop,target:tr.target,time:tr.time,score:tr.score?tr.score.total:null}))}catch(e){}}
- applyTrapBox(false);
- renderTrapHistory()}
-function renderTrapHistory(){
- const hist=trapHistory(),box=$('trapHistory');
- if(!hist.length){box.innerHTML='<p class="note">'+t('ابھی کوئی تصدیق شدہ ممکنہ ٹریپ ریکارڈ نہیں ہوا۔','No confirmed possible trap recorded yet.')+'</p>';return}
- box.innerHTML=hist.map(h=>'<div class="kv"><span>'+(h.state==='srbounce'?(h.side==='long'?'🟢 S/R Bounce · Long':'🔴 S/R Bounce · Short'):h.state==='beartrap'?'🟢 Bear Trap · Long':'🔴 Bull Trap · Short')+
-  (h.score!=null?' · '+t('اسکور ','Score ')+h.score+'/10':'')+'<br><small>'+new Date(h.time*1000).toLocaleString()+'</small></span><b>Entry '+fmt(h.entry)+'<br>SL '+fmt(h.stop)+' · Target '+fmt(h.target)+'</b></div>').join('')}
+ applyTrapBox(false)}
 function applyTrapBox(scroll=true,force=false){
  if(!S.trapOn)return false;
  const tr=S.trap;if(!tr||!tr.entry)return false;
@@ -1588,7 +1576,6 @@ function initEvents(){
  paintCandleCountdown();setInterval(()=>{const c=$('trapCountdown');if(c)c.textContent=candleCountdown('5m');paintCandleCountdown()},1000);
  $('trapUseBox').onclick=()=>{if(!S.trapOn)return;const confirmed=applyTrapBox(true,true);
    if(!confirmed)alert(t('ابھی تصدیق نہیں ہوئی۔ ممکنہ انٹری ٹریپ لیول پر دکھائی گئی ہے، انتظار کریں۔','Not confirmed yet. Possible entry is shown at the trap level; please wait.'))};
- $('trapClearHistory').onclick=()=>{localStorage.removeItem('atpTrapHistory');renderTrapHistory()};
  $('undoDraw').onclick=()=>{if(!S.undoStack.length)return;
   S.redoStack.push(JSON.stringify(S.drawings));restoreDrawings(S.undoStack.pop())};
  $('redoDraw').onclick=()=>{if(!S.redoStack.length)return;
@@ -1753,7 +1740,7 @@ async function refreshCandlesSilent(){
   else if(S.view.end!=null)S.view.end=Math.min(S.candles.length+maxFutureBars(),S.view.end+(S.candles.length-oldLen));
   S.analysis=analyze(S.candles);renderAnalysis();requestDraw();loadTrap()}
  catch(e){/* keep showing last good candles */}}
-buildControls();initEvents();renderTrapHistory();updatePosition();
+buildControls();initEvents();updatePosition();
 loadMarket('BTCUSDT','15m');
 </script>
 <script>
