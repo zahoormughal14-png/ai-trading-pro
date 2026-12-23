@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<!-- AI Trading Pro version v2026.12.23-strategy1 -->
+<!-- AI Trading Pro version v2026.12.23-trapbtn1 -->
 <title>AI Trading Pro — Professional Market Workstation</title>
 <meta name="description" content="Educational crypto dashboard: SMC, liquidity, trap detection, indicators and Long/Short position boxes. No trade execution.">
 <style>
@@ -18,6 +18,8 @@ header{display:flex;gap:12px;align-items:center;justify-content:space-between;fl
 select,input{background:#0a1626;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px 12px;min-height:46px}
 .btn{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 13px;min-height:46px;font-weight:750}
 .btn.trap-toggle.active{background:#0d5c46;border-color:var(--green);color:#eafff6;box-shadow:inset 0 0 0 1px #20c99788}
+.right-controls .trap-toggle{width:100%;white-space:normal;line-height:1.6;padding:12px 8px;font-size:15px;font-weight:800;border-radius:12px;position:sticky;bottom:6px;z-index:6;box-shadow:0 6px 18px #0009}
+@media(max-width:1100px){.right-controls .trap-toggle{font-size:11px!important;padding:9px 2px!important;min-height:56px!important}}
 .btn.active{background:#17456e;border-color:var(--blue);color:#fff;box-shadow:inset 0 0 0 1px #55b8ff66}
 .btn.green.active{background:#0d5c46;border-color:var(--green)}.btn.red.active{background:#6d2434;border-color:var(--red)}
 .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:10px}
@@ -182,7 +184,6 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 <span class="badge" id="biasBadge">WAIT — لوڈ ہو رہا ہے</span></div>
 <div class="tf-row"><div class="tf-label" data-ur="ٹائم فریم" data-en="TIMEFRAME">ٹائم فریم</div><div class="tf-grid" id="timeframes"></div></div>
 <div class="toolbar">
-<button class="btn trap-toggle active" data-trap-toggle aria-pressed="true">🪤 ٹریپ ٹریڈنگ آن ہے</button>
 <button class="btn" id="liveChart" data-ur="● لائیو" data-en="● Live">● لائیو</button>
 <button class="btn" id="fitChart" data-ur="چارٹ فِٹ کریں" data-en="Fit Chart">چارٹ فِٹ کریں</button>
 <button class="btn" id="fullScreen" data-ur="⛶ فل اسکرین" data-en="⛶ Full Screen">⛶ فل اسکرین</button>
@@ -206,7 +207,7 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 <p class="note" id="multiNote">—</p><div class="multi-grid" id="multiGrid"></div></section>
 <section class="card section" id="trapSection" style="border-color:#7a5a1d">
 <div class="row" style="justify-content:space-between"><h2 style="margin:4px 0" data-ur="🪤 ٹریپ سگنل سسٹم · 5m" data-en="🪤 Trap Signal System · 5m">🪤 ٹریپ سگنل سسٹم · 5m</h2>
-<div class="alert-row"><button class="btn trap-toggle active" data-trap-toggle aria-pressed="true">🪤 ٹریپ ٹریڈنگ آن ہے</button><button class="btn" id="trapAlertBtn">🔔 الرٹ آن کریں</button><button class="btn" id="trapMuteBtn" title="آواز">🔊</button><button class="btn" id="trapRefresh" data-ur="ابھی چیک کریں" data-en="Check now">ابھی چیک کریں</button></div></div>
+<div class="alert-row"><button class="btn" id="trapAlertBtn">🔔 الرٹ آن کریں</button><button class="btn" id="trapMuteBtn" title="آواز">🔊</button><button class="btn" id="trapRefresh" data-ur="ابھی چیک کریں" data-en="Check now">ابھی چیک کریں</button></div></div>
 <div id="trapAlert" class="idle">⏳ لیول سے فاصلہ دیکھا جا رہا ہے<small id="trapAlertSub">—</small></div>
 <div class="trap-score" id="trapScore"><span class="trap-score-badge wait">⭐ اسکور — انتظار کریں</span></div>
 <p class="note" data-ur="یہ سسٹم منتخب مارکیٹ کی 5 منٹ کینڈلز دیکھتا ہے: پہلے Liquidity لیول، پھر Sweep، پھر واپسی (Reclaim/Reject) اور کینڈل بند ہونے کی تصدیق۔ یہ ممکنہ ٹریپ ہے، منافع کی ضمانت نہیں۔" data-en="Watches selected-market 5-minute candles: liquidity level, sweep, then reclaim/reject with candle-close confirmation. Possible trap only, no profit guarantee.">یہ سسٹم منتخب مارکیٹ کی 5 منٹ کینڈلز دیکھتا ہے: پہلے Liquidity لیول، پھر Sweep، پھر واپسی (Reclaim/Reject) اور کینڈل بند ہونے کی تصدیق۔ یہ ممکنہ ٹریپ ہے، منافع کی ضمانت نہیں۔</p>
@@ -228,6 +229,7 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 <section class="card panel" id="indicatorsPanel"><button class="collapse-head" data-collapse="indBody"><h3 data-ur="اِنڈیکیٹرز" data-en="Indicators">اِنڈیکیٹرز</h3><span>▾</span></button>
 <div id="indBody"><div class="tool-list" id="indicators"></div>
 <p class="note" data-ur="نام پر ٹک کریں تو پوری لائن سبز ہو جائے گی اور انڈیکیٹر آن ہوگا۔ دوبارہ ٹک کریں تو آف ہو جائے گا۔" data-en="Tap a name and the whole row turns green = on. Tap again to turn it off.">نام پر ٹک کریں تو پوری لائن سبز ہو جائے گی اور انڈیکیٹر آن ہوگا۔ دوبارہ ٹک کریں تو آف ہو جائے گا۔</p></div></section>
+<button class="btn full trap-toggle active" data-trap-toggle aria-pressed="true">🪤 ٹریپ ٹریڈنگ آن ہے</button>
 </aside>
 </main>
 <section class="card section" id="voiceSection" style="border-color:#1d6b55">
@@ -252,7 +254,7 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 <button class="btn" id="voiceSend" data-ur="بھیجیں" data-en="Send">بھیجیں</button></div>
 <p class="note" id="voiceMode"></p>
 </section>
-<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.23-strategy1</small></footer>
+<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.23-trapbtn1</small></footer>
 </div>
 <script>
 'use strict';
@@ -315,7 +317,7 @@ const HI_MAP={
 'ٹول منتخب کریں، پھر چارٹ پر دو جگہ ٹیپ کریں۔ نشان منتخب کرکے گھسیٹ بھی سکتے ہیں':'टूल चुनें, फिर चार्ट पर दो जगह टैप करें। निशान चुनकर खींच भी सकते हैं',
 'ٹائم فریم':'टाइम फ्रेम','● لائیو':'● लाइव','چارٹ فِٹ کریں':'चार्ट फिट करें','⛶ فل اسکرین':'⛶ फुल स्क्रीन','ترتیب محفوظ':'सेटिंग सुरक्षित','ترتیب واپس':'सेटिंग वापस',
 'چارٹ گھسیٹیں · دو انگلیوں سے بڑا/چھوٹا کریں':'चार्ट खींचें · दो उंगलियों से बड़ा/छोटा करें','ملٹی چارٹ':'मल्टी चार्ट','بند کریں':'बंद करें',
-'🪤 ٹریپ سگنل سسٹم':'🪤 ट्रैप सिग्नल सिस्टम','🪤 ٹریپ ٹریڈنگ آن ہے':'🪤 ट्रैप ट्रेडिंग ऑन है','🪤 ٹریپ ٹریڈنگ آف ہے':'🪤 ट्रैप ट्रेडिंग ऑफ़ है','ٹریپ ٹریڈنگ بند ہے، آن کرنے کے لیے اوپر والا بٹن دبائیں':'ट्रैप ट्रेडिंग बंद है, ऑन करने के लिए ऊपर वाला बटन दबाएँ','ابھی چیک کریں':'अभी चेक करें',
+'🪤 ٹریپ سگنل سسٹم':'🪤 ट्रैप सिग्नल सिस्टम','🪤 ٹریپ ٹریڈنگ آن ہے':'🪤 ट्रैप ट्रेडिंग ऑन है','🪤 ٹریپ ٹریڈنگ آف ہے':'🪤 ट्रैप ट्रेडिंग ऑफ़ है','ٹریپ ٹریڈنگ بند ہے، آن کرنے کے لیے انڈیکیٹرز کے نیچے والا بٹن دبائیں':'ट्रैप ट्रेडिंग बंद है, ऑन करने के लिए इंडिकेटर्स के नीचे वाला बटन दबाएँ','ابھی چیک کریں':'अभी चेक करें',
 'یہ سسٹم منتخب مارکیٹ کی 5 منٹ کینڈلز دیکھتا ہے: پہلے Liquidity لیول، پھر Sweep، پھر واپسی (Reclaim/Reject) اور کینڈل بند ہونے کی تصدیق۔ یہ ممکنہ ٹریپ ہے، منافع کی ضمانت نہیں':
 'यह सिस्टम चुनी हुई मार्केट की 5 मिनट कैंडल देखता है: पहले Liquidity लेवल, फिर Sweep, फिर वापसी (Reclaim/Reject) और कैंडल बंद होने की पुष्टि। यह संभव ट्रैप है, मुनाफ़े की गारंटी नहीं',
 'Liquidity لیول':'Liquidity लेवल','تصدیق':'पुष्टि','زیادہ سے زیادہ 5x لیوریج · فی ٹریڈ 1% رسک':'ज़्यादा से ज़्यादा 5x लीवरेज · हर ट्रेड पर 1% रिस्क',
@@ -1877,7 +1879,7 @@ async function voiceNews(){
   if(items.length){voiceNewsCache=items;voiceNewsAt=Date.now();return items}}catch(e){}}
  return[]}
 function voicePlanText(c){
- if(c.trapOn===false)return vT('ٹریپ ٹریڈنگ بند ہے، آن کرنے کے لیے اوپر والا بٹن دبائیں۔ تب تک آپ خود لیول مارک کر سکتے ہیں۔','Trap Trading is OFF. Press the Trap Trading button to turn it on. Until then you can mark levels yourself.');
+ if(c.trapOn===false)return vT('ٹریپ ٹریڈنگ بند ہے، آن کرنے کے لیے انڈیکیٹرز کے نیچے والا بٹن دبائیں۔ تب تک آپ خود لیول مارک کر سکتے ہیں۔','Trap Trading is OFF. Press the Trap Trading button below the indicators to turn it on. Until then you can mark levels yourself.');
  const tr=c.trap,p=c.position;
  const entry=tr&&tr.entry?tr.entry:p.entry,stop=tr&&tr.stop?tr.stop:p.stop,target=tr&&tr.target?tr.target:p.target;
  const side=tr&&tr.side?tr.side:p.side;
@@ -1915,7 +1917,7 @@ async function voiceBuiltinAnswer(q){
  if(has('کیوں','وجہ','رپورٹ','تجزیہ','ریورس','واپس','kyun','kyon','reverse','report','analysis','why','wajah','क्यों','रिपोर्ट','विश्लेषण','वापसी'))return voiceAnalysisText(c);
  if(has('پلان','plan','ٹریڈ','trade','entry','انٹری','प्लान','ट्रेड','एंट्री'))return voicePlanText(c);
  if(has('ٹریپ','trap','سگنل','signal','ट्रैप','सिग्नल')){
-  if(c.trapOn===false)return vT('ٹریپ ٹریڈنگ بند ہے، آن کرنے کے لیے اوپر والا بٹن دبائیں۔','Trap Trading is OFF. Press the Trap Trading button to turn it on.');
+  if(c.trapOn===false)return vT('ٹریپ ٹریڈنگ بند ہے، آن کرنے کے لیے انڈیکیٹرز کے نیچے والا بٹن دبائیں۔','Trap Trading is OFF. Press the Trap Trading button below the indicators to turn it on.');
   const tr=c.trap;
   if(!tr)return vT('ٹریپ ڈیٹا ابھی لوڈ ہو رہا ہے، تھوڑا انتظار کرکے دوبارہ پوچھیں۔','Trap data is still loading; wait a moment and ask again.');
   if(tr.state==='beartrap')return vT('ممکنہ Bear Trap ہے، یعنی Long کی طرف اشارہ۔ لیول '+fmt(tr.level)+'، Entry '+fmt(tr.entry)+'، Stop Loss '+fmt(tr.stop)+'، Target '+fmt(tr.target)+'۔ تصدیق کے بغیر ٹریڈ نہ کھولیں، یہ منافع کی ضمانت نہیں۔',
