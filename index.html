@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<!-- AI Trading Pro version v2026.12.23-prepare1 -->
+<!-- AI Trading Pro version v2026.12.23-mobile1 -->
 <title>AI Trading Pro — Professional Market Workstation</title>
 <meta name="description" content="Educational crypto dashboard: SMC, liquidity, trap detection, indicators and Long/Short position boxes. No trade execution.">
 <style>
@@ -226,6 +226,22 @@ label.field{margin:6px 0 3px}
 #trapSection .trap-method-badge{font-size:16px;padding:4px 10px}
 #trapSection .h1-grid{grid-template-columns:1fr 1fr;gap:5px}
 }
+
+/* mobile1: Momentum/Trap/Breakout full width stacked below chart, no squeeze */
+@media(max-width:1100px){
+#momentumSection{grid-column:1/-1!important;grid-row:2!important;width:auto!important;min-width:0!important;margin-top:0!important}
+#trapSection{grid-column:1/-1!important;grid-row:3!important;width:auto!important;min-width:0!important;margin-top:0!important}
+#breakoutSection{grid-column:1/-1!important;grid-row:4!important;width:auto!important;min-width:0!important;margin-top:0!important}
+#multiSection{grid-column:1/-1!important;grid-row:5!important;width:auto!important;min-width:0!important;margin-top:0!important}
+#momentumSection,#trapSection,#breakoutSection,#multiSection{box-sizing:border-box;overflow-wrap:break-word}
+#momentumSection .big-bias,#trapSection .big-bias,#breakoutSection .big-bias{white-space:normal;overflow-wrap:break-word}
+#momentumSection .note,#trapSection .note,#breakoutSection .note{overflow-wrap:break-word}
+#momentumLines,#trapMethodLines,#breakoutLines{max-width:none}
+}
+@media(max-width:700px){
+#momentumLines,#trapMethodLines,#breakoutLines{columns:1!important}
+#momentumSection .check-lines,#trapSection .check-lines,#breakoutSection .check-lines{font-size:12.5px;line-height:1.55}
+}
 </style></head><body><div class="wrap">
 <header>
 <div><div class="brand">AI Trading <span>Pro</span></div><div class="sub" data-ur="تعلیمی مارکیٹ ڈیش بورڈ · SMC · Liquidity · Trap" data-en="Educational market dashboard · SMC · Liquidity · Trap">تعلیمی مارکیٹ ڈیش بورڈ · SMC · Liquidity · Trap</div></div>
@@ -362,7 +378,7 @@ label.field{margin:6px 0 3px}
 <button class="btn" id="voiceSend" data-ur="بھیجیں" data-en="Send">بھیجیں</button></div>
 <p class="note" id="voiceMode"></p>
 </section>
-<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.23-prepare1</small></footer>
+<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.23-mobile1</small></footer>
 </div>
 <script>
 'use strict';
