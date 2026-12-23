@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<!-- AI Trading Pro version v2026.12.23-priority1 -->
+<!-- AI Trading Pro version v2026.12.23-breakout1 -->
 <title>AI Trading Pro — Professional Market Workstation</title>
 <meta name="description" content="Educational crypto dashboard: SMC, liquidity, trap detection, indicators and Long/Short position boxes. No trade execution.">
 <style>
@@ -343,11 +343,11 @@ label.field{margin:6px 0 3px}
 <div class="row"><button class="btn" id="trapUseBox" data-ur="اس سگنل کا باکس چارٹ پر لگائیں" data-en="Draw this signal box on chart">اس سگنل کا باکس چارٹ پر لگائیں</button></div>
 </section>
 <section class="card section" id="breakoutSection" style="border-color:#1d5a6b">
-<div class="row" style="justify-content:space-between"><h2 style="margin:4px 0" data-ur="🥇 Priority 1 · Breakout + Retest · 5m" data-en="🥇 Priority 1 · Breakout + Retest · 5m">🥇 Priority 1 · Breakout + Retest · 5m</h2></div>
+<div class="row" style="justify-content:space-between"><h2 style="margin:4px 0" data-ur="🥇 Priority 1 · Breakout · 5m" data-en="🥇 Priority 1 · Breakout · 5m">🥇 Priority 1 · Breakout · 5m</h2></div>
 <div class="big-bias warn" id="breakoutState">انتظار کریں</div>
 <div class="note" id="breakoutPlan" style="font-weight:700;line-height:1.9">—</div>
 <ul class="check-lines" id="breakoutLines"></ul>
-<p class="note" data-ur="Priority 1: مضبوط Breakout کے بعد Retest پر لیول رکے تبھی Entry پلان بنے گا۔ پیچھے نہ بھاگیں۔ ایک وقت میں ایک ہی پلان آئے گا۔" data-en="Priority 1: entry plan only after a strong breakout retests and holds the level. Do not chase. One plan at a time.">یہ Trap سے الگ ہے: بڑا لیول ٹوٹے تو پیچھے نہ بھاگیں، قیمت واپس اسی لیول پر آ کر رکے (Retest) تبھی پلان بنے گا۔</p>
+<p class="note" data-ur="Priority 1: مضبوط Breakout کے بعد Retest پر لیول رکے تبھی Entry پلان بنے گا۔ پیچھے نہ بھاگیں۔ ایک وقت میں ایک ہی پلان آئے گا۔" data-en="Priority 1: entry plan only after a strong breakout, when price retests and holds the level. Do not chase. One plan at a time.">یہ Trap سے الگ ہے: بڑا لیول ٹوٹے تو پیچھے نہ بھاگیں، قیمت واپس اسی لیول پر آ کر رکے (Retest) تبھی پلان بنے گا۔</p>
 </section>
 </section>
 <aside class="right-controls" aria-label="دائیں اِنڈیکیٹرز">
@@ -385,7 +385,7 @@ label.field{margin:6px 0 3px}
 <button class="btn" id="voiceSend" data-ur="بھیجیں" data-en="Send">بھیجیں</button></div>
 <p class="note" id="voiceMode"></p>
 </section>
-<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.23-priority1</small></footer>
+<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.23-breakout1</small></footer>
 </div>
 <script>
 'use strict';
@@ -599,10 +599,10 @@ const HI_MAP={
 'یہ صرف دیکھنے کے لیے ہے، Buy سگنل نہیں':'यह सिर्फ़ देखने के लिए है, Buy सिग्नल नहीं',
 'یہ صرف دیکھنے کے لیے ہے، Sell سگنل نہیں':'यह सिर्फ़ देखने के लिए है, Sell सिग्नल नहीं',
 'چارٹ پر باکس صرف بڑے ٹریڈ پلان پر آئے گا':'चार्ट पर बॉक्स सिर्फ़ बड़े ट्रेड प्लान पर आएगा',
-'🚀 Breakout + Retest الرٹ · 5m':'🚀 Breakout + Retest अलर्ट · 5m',
+'🚀 Breakout الرٹ · 5m':'🚀 Breakout अलर्ट · 5m',
 'یہ Trap سے الگ ہے: بڑا لیول ٹوٹے تو پیچھے نہ بھاگیں، قیمت واپس اسی لیول پر آ کر رکے (Retest) تبھی پلان بنے گا':'यह Trap से अलग है: बड़ा लेवल टूटे तो पीछे न भागें, कीमत वापस उसी लेवल पर आकर रुके (Retest) तभी प्लान बनेगा',
 'Breakout ہوا، پیچھے نہ بھاگیں، Retest کا انتظار کریں':'Breakout हुआ, पीछे न भागें, Retest का इंतज़ार करें',
-'Breakout Retest تصدیق ہو گئی':'Breakout Retest पुष्टि हो गई','ابھی کوئی Breakout نہیں':'अभी कोई Breakout नहीं',
+'Breakout تصدیق ہو گئی':'Breakout पुष्टि हो गई','ابھی کوئی Breakout نہیں':'अभी कोई Breakout नहीं',
 'Breakout ناکام ہو گیا، صرف دیکھیں':'Breakout नाकाम हो गया, सिर्फ़ देखें',
 'Breakout لیول':'Breakout लेवल','Retest لیول پر تیار رہیں':'Retest लेवल पर तैयार रहें',
 'Breakout کینڈل مضبوط':'Breakout कैंडल मज़बूत','Breakout پر Volume مضبوط':'Breakout पर Volume मज़बूत',
@@ -612,8 +612,8 @@ const HI_MAP={
 'وجہ: اسکور 6 سے کم ہے، صرف دیکھیں':'वजह: स्कोर 6 से कम है, सिर्फ़ देखें',
 'وجہ: اسکور 7 سے کم ہے':'वजह: स्कोर 7 से कम है',
 'وجہ: اسکور 7 سے کم ہے، صرف دیکھیں':'वजह: स्कोर 7 से कम है, सिर्फ़ देखें',
-'ٹریڈ پلان صرف اسکور 7 یا اوپر والے اصل Trap یا Breakout Retest پر':'ट्रेड प्लान सिर्फ़ स्कोर 7 या ऊपर वाले असली Trap या Breakout Retest पर',
-'ٹریڈ پلان صرف اسکور 6 یا اوپر والے اصل Trap یا Breakout Retest پر':'ट्रेड प्लान सिर्फ़ स्कोर 6 या ऊपर वाले असली Trap या Breakout Retest पर',
+'ٹریڈ پلان صرف اسکور 7 یا اوپر والے اصل Trap یا Breakout پر':'ट्रेड प्लान सिर्फ़ स्कोर 7 या ऊपर वाले असली Trap या Breakout पर',
+'ٹریڈ پلان صرف اسکور 6 یا اوپر والے اصل Trap یا Breakout پر':'ट्रेड प्लान सिर्फ़ स्कोर 6 या ऊपर वाले असली Trap या Breakout पर',
 '📋 پلان آن':'📋 प्लान ऑन','📋 پلان آف':'📋 प्लान ऑफ़',
 'وجہ: آج کے 2 پلان پورے ہو گئے، صرف دیکھیں':'वजह: आज के 2 प्लान पूरे हो गए, सिर्फ़ देखें',
 'آج کے پلان':'आज के प्लान',
@@ -621,10 +621,10 @@ const HI_MAP={
 'BTC ٹریڈنگ پلان آن ہے: اسکور 7 یا زیادہ، بڑا لیول، 1H رجحان اور مومینٹم دونوں ساتھ':'BTC ट्रेडिंग प्लान ऑन है: स्कोर 7 या ज़्यादा, बड़ा लेवल, 1H रुझान और मोमेंटम दोनों साथ',
 '📋 BTC پلان آن':'📋 BTC प्लान ऑन','📋 BTC پلان آف':'📋 BTC प्लान ऑफ़','📋 Gold پلان آن':'📋 Gold प्लान ऑन','📋 Gold پلان آف':'📋 Gold प्लान ऑफ़',
 'BTC ٹریڈنگ پلان':'BTC ट्रेडिंग प्लान','Gold ٹریڈنگ پلان':'Gold ट्रेडिंग प्लान','وجہ: اسکور 8 سے کم ہے':'वजह: स्कोर 8 से कम है','وجہ: اسکور 8 سے کم ہے، صرف دیکھیں':'वजह: स्कोर 8 से कम है, सिर्फ़ देखें',
-'BTC پلان: Trap یا Breakout Retest اسکور 7 یا زیادہ، بڑا لیول، 1H رجحان اور مومینٹم دونوں ساتھ':'BTC प्लान: Trap या Breakout Retest स्कोर 7 या ज़्यादा, बड़ा लेवल, 1H रुझान और मोमेंटम दोनों साथ',
-'Gold پلان: Breakout Retest اسکور 8 یا زیادہ پہلے، Trap اسکور 7 یا زیادہ صرف 1H رجحان اور مومینٹم ساتھ، اسکور 6 کبھی نہیں':'Gold प्लान: Breakout Retest स्कोर 8 या ज़्यादा पहले, Trap स्कोर 7 या ज़्यादा सिर्फ़ 1H रुझान और मोमेंटम साथ, स्कोर 6 कभी नहीं',
-'پلان آف ہے: اسکور 6 یا زیادہ پر پرانا طریقہ':'प्लान ऑफ़ है: स्कोर 6 या ज़्यादा पर पुराना तरीका','💧 لیکویڈیٹی سویپ آن':'💧 Liquidity Sweep ऑन','💧 لیکویڈیٹی سویپ آف':'💧 Liquidity Sweep ऑफ़','وجہ: Gold Liquidity Sweep آف ہے، صرف دیکھیں':'वजह: Gold Liquidity Sweep ऑफ़ है, सिर्फ़ देखें','پلان: Trap یا Breakout Retest اسکور 7 یا زیادہ، بڑا لیول، 1H رجحان اور مومینٹم دونوں ساتھ':'प्लान: Trap या Breakout Retest स्कोर 7 या ज़्यादा, बड़ा लेवल, 1H रुझान और मोमेंटम दोनों साथ',
-'واچ الرٹ':'वॉच अलर्ट','آدھا رسک':'आधा रिस्क','تیاری':'तैयारी','وجہ: یہ الٹے رجحان والا Reversal Trap ہے، پورا پلان نہیں، صرف آدھا رسک':'वजह: यह उल्टे रुझान वाला Reversal Trap है, पूरा प्लान नहीं, सिर्फ़ आधा रिस्क','واچ Entry (آدھا رسک)':'वॉच Entry (आधा रिस्क)','طریقہ مکمل':'तरीक़ा पूरा','طریقہ نامکمل':'तरीक़ा अधूरा','وجہ: قیمت رینج کے بیرونی حصے میں نہیں':'वजह: कीमत रेंज के बाहरी हिस्से में नहीं','وجہ: واپسی والی کینڈل مضبوط نہیں':'वजह: वापसी वाली कैंडल मज़बूत नहीं','وجہ: بڑا یا کمزور High/Low لیول نہیں':'वजह: बड़ा या कमज़ोर High/Low लेवल नहीं','تیاری الرٹ':'तैयारी अलर्ट','قیمت Support کے قریب ہے':'कीमत Support के पास है','قیمت Resistance کے قریب ہے':'कीमत Resistance के पास है','Liquidity Sweep الرٹ':'Liquidity Sweep अलर्ट','Support سے نیچے Sweep ہوا، تصدیق باقی':'Support से नीचे Sweep हुआ, पुष्टि बाकी','Resistance سے اوپر Sweep ہوا، تصدیق باقی':'Resistance से ऊपर Sweep हुआ, पुष्टि बाकी','منصوبہ Entry':'योजना Entry','تصدیق باقی ہے، ابھی ٹریڈ نہیں':'पुष्टि बाकी है, अभी ट्रेड नहीं','کمزور واپسی، صرف تیاری/واچ، Entry نہیں':'कमज़ोर वापसी, सिर्फ़ तैयारी/वॉच, Entry नहीं','وجہ: واپسی لائن سے واضح اندر بند نہیں ہوئی':'वजह: वापसी लाइन से साफ़ अंदर बंद नहीं हुई','وجہ: Volume کمزور ہے':'वजह: Volume कमज़ोर है','وجہ: لائن بار بار ٹوٹ رہی ہے، مارکیٹ چوپی ہے':'वजह: लाइन बार-बार टूट रही है, मार्केट चॉपी है','لائن بار بار نہیں ٹوٹی':'लाइन बार-बार नहीं टूटी','وجہ: Priority 1 Breakout Retest پلان چل رہا ہے، ایک ہی پلان':'वजह: Priority 1 Breakout Retest प्लान चल रहा है, एक ही प्लान','وجہ: Breakout مضبوط نہیں، صرف دیکھیں':'वजह: Breakout मज़बूत नहीं, सिर्फ़ देखें','تیاری الرٹ، تیار ہو جائیں':'तैयारी अलर्ट, तैयार हो जाएँ','بڑا لیول قریب ہے، Breakout کا انتظار کریں':'बड़ा लेवल पास है, Breakout का इंतज़ार करें','Breakout کے بعد Retest پر Entry بنے گی، ابھی ٹریڈ نہیں':'Breakout के बाद Retest पर Entry बनेगी, अभी ट्रेड नहीं','Entry بن گئی':'Entry बन गई'
+'BTC پلان: Trap یا Breakout اسکور 7 یا زیادہ، بڑا لیول، 1H رجحان اور مومینٹم دونوں ساتھ':'BTC प्लान: Trap या Breakout स्कोर 7 या ज़्यादा, बड़ा लेवल, 1H रुझान और मोमेंटम दोनों साथ',
+'Gold پلان: Breakout اسکور 8 یا زیادہ پہلے، Trap اسکور 7 یا زیادہ صرف 1H رجحان اور مومینٹم ساتھ، اسکور 6 کبھی نہیں':'Gold प्लान: Breakout स्कोर 8 या ज़्यादा पहले, Trap स्कोर 7 या ज़्यादा सिर्फ़ 1H रुझान और मोमेंटम साथ, स्कोर 6 कभी नहीं',
+'پلان آف ہے: اسکور 6 یا زیادہ پر پرانا طریقہ':'प्लान ऑफ़ है: स्कोर 6 या ज़्यादा पर पुराना तरीका','💧 لیکویڈیٹی سویپ آن':'💧 Liquidity Sweep ऑन','💧 لیکویڈیٹی سویپ آف':'💧 Liquidity Sweep ऑफ़','وجہ: Gold Liquidity Sweep آف ہے، صرف دیکھیں':'वजह: Gold Liquidity Sweep ऑफ़ है, सिर्फ़ देखें','پلان: Trap یا Breakout اسکور 7 یا زیادہ، بڑا لیول، 1H رجحان اور مومینٹم دونوں ساتھ':'प्लान: Trap या Breakout स्कोर 7 या ज़्यादा, बड़ा लेवल, 1H रुझान और मोमेंटम दोनों साथ',
+'واچ الرٹ':'वॉच अलर्ट','آدھا رسک':'आधा रिस्क','تیاری':'तैयारी','وجہ: یہ الٹے رجحان والا Reversal Trap ہے، پورا پلان نہیں، صرف آدھا رسک':'वजह: यह उल्टे रुझान वाला Reversal Trap है, पूरा प्लान नहीं, सिर्फ़ आधा रिस्क','واچ Entry (آدھا رسک)':'वॉच Entry (आधा रिस्क)','طریقہ مکمل':'तरीक़ा पूरा','طریقہ نامکمل':'तरीक़ा अधूरा','وجہ: قیمت رینج کے بیرونی حصے میں نہیں':'वजह: कीमत रेंज के बाहरी हिस्से में नहीं','وجہ: واپسی والی کینڈل مضبوط نہیں':'वजह: वापसी वाली कैंडल मज़बूत नहीं','وجہ: بڑا یا کمزور High/Low لیول نہیں':'वजह: बड़ा या कमज़ोर High/Low लेवल नहीं','تیاری الرٹ':'तैयारी अलर्ट','قیمت Support کے قریب ہے':'कीमत Support के पास है','قیمت Resistance کے قریب ہے':'कीमत Resistance के पास है','Liquidity Sweep الرٹ':'Liquidity Sweep अलर्ट','Support سے نیچے Sweep ہوا، تصدیق باقی':'Support से नीचे Sweep हुआ, पुष्टि बाकी','Resistance سے اوپر Sweep ہوا، تصدیق باقی':'Resistance से ऊपर Sweep हुआ, पुष्टि बाकी','منصوبہ Entry':'योजना Entry','تصدیق باقی ہے، ابھی ٹریڈ نہیں':'पुष्टि बाकी है, अभी ट्रेड नहीं','کمزور واپسی، صرف تیاری/واچ، Entry نہیں':'कमज़ोर वापसी, सिर्फ़ तैयारी/वॉच, Entry नहीं','وجہ: واپسی لائن سے واضح اندر بند نہیں ہوئی':'वजह: वापसी लाइन से साफ़ अंदर बंद नहीं हुई','وجہ: Volume کمزور ہے':'वजह: Volume कमज़ोर है','وجہ: لائن بار بار ٹوٹ رہی ہے، مارکیٹ چوپی ہے':'वजह: लाइन बार-बार टूट रही है, मार्केट चॉपी है','لائن بار بار نہیں ٹوٹی':'लाइन बार-बार नहीं टूटी','وجہ: Priority 1 Breakout پلان چل رہا ہے، ایک ہی پلان':'वजह: Priority 1 Breakout प्लान चल रहा है, एक ही प्लान','وجہ: Breakout مضبوط نہیں، صرف دیکھیں':'वजह: Breakout मज़बूत नहीं, सिर्फ़ देखें','تیاری الرٹ، تیار ہو جائیں':'तैयारी अलर्ट, तैयार हो जाएँ','بڑا لیول قریب ہے، Breakout کا انتظار کریں':'बड़ा लेवल पास है, Breakout का इंतज़ार करें','Breakout کے بعد Retest پر Entry بنے گی، ابھی ٹریڈ نہیں':'Breakout के बाद Retest पर Entry बनेगी, अभी ट्रेड नहीं','Entry بن گئی':'Entry बन गई'
 };
 function hiText(txt){let out=String(txt==null?'':txt);
  Object.keys(HI_MAP).sort((a,b)=>b.length-a.length).forEach(k=>{out=out.split(k).join(HI_MAP[k])});
@@ -665,8 +665,8 @@ function planMarketName(){return isGoldMarket()?'Gold':isBtcMarket()?'BTC':''}
 function planNameText(){const m=planMarketName();return t((m?m+' ':'')+'ٹریڈنگ پلان',(m?m+' ':'')+'Trading Plan')}
 function planRuleText(){
  const m=planMarketName();
- return t('Priority 1: مضبوط Breakout + Retest · Priority 2: Strong Trap · S/R Bounce صرف واچ · ایک وقت میں ایک ہی پلان، اسکور نہیں',
-  'Priority 1: strong Breakout + Retest · Priority 2: Strong Trap · S/R Bounce watch only · one plan at a time, no score')}
+ return t('Priority 1: مضبوط Breakout · Priority 2: Strong Trap · S/R Bounce صرف واچ · ایک وقت میں ایک ہی پلان، اسکور نہیں',
+  'Priority 1: strong Breakout · Priority 2: Strong Trap · S/R Bounce watch only · one plan at a time, no score')}
 function paintSweepToggle(){
  document.querySelectorAll('[data-sweep-toggle]').forEach(b=>{
   b.style.display=isGoldMarket()?'flex':'none';
@@ -1127,9 +1127,9 @@ function strategyPlan(tr){
  const reversalForming=!!tr&&tr.state==='wait'&&!tr.weakConfirm&&(tr.stage==='watch'||tr.stage==='sweep')&&outerThird&&(tr.nearWeak||weakSweep)&&!(isGoldMarket()&&!S.sweepOn);
  const readyAtLevel=!!tr&&!tr.result&&(tr.stage==='watch'||tr.stage==='sweep');
  return{priority:2,tradePlan,watchOnly:!tradePlan,reversalWatch,reversalForming,methodComplete,strongReclaim,outerThird,weakSweep,reasons,against,planOn:!!S.planOn,dailyCount,majorLevel:tr?tr.majorLevel!==false:false,readyAtLevel,middle,
-  rule:'Priority 2 Strong Trap (Priority 1 is strong Breakout + Retest; one plan at a time). '+(planMarketName()||'Trading')+' method, no score: major support/resistance + liquidity sweep + strong 5m close clearly back inside + volume okay + line not repeatedly broken (not choppy) + outer-third range. Weak tiny close = prepare/watch only, not an entry. Full plan only when 1H trend and Momentum are both in trade direction (Plan ON) and daily limit allows; if trend/momentum against, reversal watch alert half risk with dashed box. S/R Bounce, middle, incomplete method = watch only, no bright box, never call buy/sell. TP1 half, stop to entry, rest big target. Max 2/day, max 5x, 1% risk (watch half). Prepare at level, do not chase.'}}
+  rule:'Priority 2 Strong Trap (Priority 1 is strong Breakout; one plan at a time). '+(planMarketName()||'Trading')+' method, no score: major support/resistance + liquidity sweep + strong 5m close clearly back inside + volume okay + line not repeatedly broken (not choppy) + outer-third range. Weak tiny close = prepare/watch only, not an entry. Full plan only when 1H trend and Momentum are both in trade direction (Plan ON) and daily limit allows; if trend/momentum against, reversal watch alert half risk with dashed box. S/R Bounce, middle, incomplete method = watch only, no bright box, never call buy/sell. TP1 half, stop to entry, rest big target. Max 2/day, max 5x, 1% risk (watch half). Prepare at level, do not chase.'}}
 function strategyReasonText(r){
- return r==='priority'?t('وجہ: Priority 1 Breakout Retest پلان چل رہا ہے، ایک ہی پلان','Reason: Priority 1 Breakout Retest plan is active — one plan only'):
+ return r==='priority'?t('وجہ: Priority 1 Breakout پلان چل رہا ہے، ایک ہی پلان','Reason: Priority 1 Breakout plan is active — one plan only'):
   r==='bounce'?t('وجہ: یہ S/R Bounce ہے، اصل Trap نہیں','Reason: S/R Bounce, not a real Trap'):
   r==='range'?t('وجہ: قیمت رینج کے بیرونی حصے میں نہیں','Reason: price not in outer range'):r==='level'?t('وجہ: بڑا یا کمزور High/Low لیول نہیں','Reason: not a major/weak high-low level'):r==='reclaim'||r==='weakclose'?t('وجہ: واپسی لائن سے واضح اندر بند نہیں ہوئی','Reason: close not clearly back inside the line'):
   r==='volume'?t('وجہ: Volume کمزور ہے','Reason: volume is weak'):
@@ -1220,7 +1220,7 @@ function renderMomentum(){
   ' Support '+fmt(m.support)+' · Resistance '+fmt(m.resistance)+(matchTxt?' · '+matchTxt:'');
  if(lines)lines.innerHTML=m.lines.map(l=>'<li>'+(l.sign>0?'🟢':l.sign<0?'🔴':'🟡')+' <b>'+esc(t(l.ur,l.en))+'</b></li>').join('')}
 
-/* ---- Breakout + Retest Alert (2026-12-23): separate from Trap.
+/* ---- Breakout Alert (2026-12-23): separate from Trap.
    Strong 5m close beyond a major (~16h) level = breakout alert, do NOT
    chase. Plan only after price retests the level, holds/rejects and a
    5m candle confirms, complete method, 1H trend + momentum matched. ---- */
@@ -1327,10 +1327,10 @@ function renderBreakout(){
   plan.textContent=t('Retest لیول پر تیار رہیں','Be ready at the retest level')+' '+fmt(b.level)+' · '+zone}
  else if(b.stage==='failed'){st.textContent='👀 '+t('Breakout ناکام ہو گیا، صرف دیکھیں','Breakout failed — watch only')+' · '+fmt(b.level);
   st.className='big-bias warn';plan.textContent=t('قیمت لیول کے اندر واپس آ گئی، یہ پلان نہیں ہے۔','Price came back inside the level; this is not a plan.')}
- else if(b.tradePlan){st.textContent='✅ '+t('Breakout Retest تصدیق ہو گئی','Breakout retest confirmed')+' · '+sideTxt;
+ else if(b.tradePlan){st.textContent='✅ '+t('Breakout تصدیق ہو گئی','Breakout confirmed')+' · '+sideTxt;
   st.className='big-bias positive';
   plan.textContent=zone+' · '+t('TP1 پر آدھا منافع لے لیں، Stop Entry پر لے آئیں، باقی بڑے Target کے لیے چھوڑ دیں','At TP1 take half profit, move Stop to Entry, leave the rest for the big Target')}
- else{st.textContent='👀 '+t('صرف دیکھیں، انتظار کریں','Watch only, wait')+' · Breakout Retest '+sideTxt;
+ else{st.textContent='👀 '+t('صرف دیکھیں، انتظار کریں','Watch only, wait')+' · Breakout '+sideTxt;
   st.className='big-bias warn';
   plan.textContent=(b.strong===false?t('وجہ: Breakout مضبوط نہیں، صرف دیکھیں','Reason: breakout is not strong — watch only')
    :!b.momentumOk?t('وجہ: مومینٹم خلاف ہے، صرف دیکھیں','Reason: momentum is against it — watch only')
@@ -2393,7 +2393,7 @@ function voiceContext(){
   breakout:(S.trapOn&&S.breakout)?{stage:S.breakout.stage,side:S.breakout.side||null,level:rnd(S.breakout.level),
    entry:rnd(S.breakout.entry),stop:rnd(S.breakout.stop),tp1:rnd(S.breakout.tp1),target:rnd(S.breakout.target),
    tradePlan:!!S.breakout.tradePlan,
-   rule:'Priority 1 strong Breakout + Retest; Priority 2 Strong Trap; S/R Bounce watch only; one plan at a time. Breakout is separate from Trap. Do not chase; wait for retest. Bright box/trade plan only after retest holds with 5m confirmation, major level and retest hold, no score'+(S.planOn?' and BOTH 1H trend and Momentum aligned':' and momentum matched')+'; otherwise watch only, never a buy/sell signal. Max 2 trades/day, max 5x, 1% risk.'}:null,
+   rule:'Priority 1 strong Breakout; Priority 2 Strong Trap; S/R Bounce watch only; one plan at a time. Breakout is separate from Trap. Do not chase; wait for retest. Bright box/trade plan only after retest holds with 5m confirmation, major level and retest hold, no score'+(S.planOn?' and BOTH 1H trend and Momentum aligned':' and momentum matched')+'; otherwise watch only, never a buy/sell signal. Max 2 trades/day, max 5x, 1% risk.'}:null,
   position:{side:S.side,entry:rnd(pv.entry),stop:rnd(pv.stop),target:rnd(pv.target),tp1:rnd(pv.tp1)},
   capital:+S.capital||null,riskPct:+S.riskPct||null}}
 function voiceAddMsg(who,text){
@@ -2637,9 +2637,9 @@ function autoCheck(initial){
   vT('Breakout ہوا، پیچھے نہ بھاگیں، Retest کا انتظار کریں۔ لیول '+fmt(bo.level)+' ہے، قیمت واپس اسی لیول پر آ کر رکے تو پلان بنے گا۔',
      'Breakout happened. Do not chase; wait for the retest at '+fmt(bo.level)+'.'));
  if(c.trapOn!==false&&bo.stage==='retest')autoAnnounce('breakout-retest-'+bo.side+'-'+lvl(bo.level),
-  bo.tradePlan?vT('Breakout Retest تصدیق ہو گئی، Entry '+fmt(bo.entry)+'، Stop Loss '+fmt(bo.stop)+'، TP1 '+fmt(bo.tp1)+'، بڑا Target '+fmt(bo.target)+'۔ TP1 پر آدھا منافع لے لیں، Stop Entry پر لے آئیں۔ دن میں زیادہ سے زیادہ 2 ٹریڈ، لیوریج زیادہ سے زیادہ 5x، رسک صرف 1 فیصد۔ یہ ضمانت نہیں۔',
-     'Breakout retest confirmed, Entry '+fmt(bo.entry)+', Stop '+fmt(bo.stop)+', TP1 '+fmt(bo.tp1)+', Target '+fmt(bo.target)+'. Max 5x, 1% risk, no guarantee.')
-   :vT('Breakout Retest آیا ہے مگر صرف دیکھیں، انتظار کریں۔ یہ ٹریڈ پلان نہیں ہے۔','Breakout retest came, but watch only. This is not a trade plan.'));
+  bo.tradePlan?vT('Breakout تصدیق ہو گئی، Entry '+fmt(bo.entry)+'، Stop Loss '+fmt(bo.stop)+'، TP1 '+fmt(bo.tp1)+'، بڑا Target '+fmt(bo.target)+'۔ TP1 پر آدھا منافع لے لیں، Stop Entry پر لے آئیں۔ دن میں زیادہ سے زیادہ 2 ٹریڈ، لیوریج زیادہ سے زیادہ 5x، رسک صرف 1 فیصد۔ یہ ضمانت نہیں۔',
+     'Breakout confirmed, Entry '+fmt(bo.entry)+', Stop '+fmt(bo.stop)+', TP1 '+fmt(bo.tp1)+', Target '+fmt(bo.target)+'. Max 5x, 1% risk, no guarantee.')
+   :vT('Breakout آیا ہے مگر صرف دیکھیں، انتظار کریں۔ یہ ٹریڈ پلان نہیں ہے۔','Breakout came, but watch only. This is not a trade plan.'));
  if(c.price&&c.support&&Math.abs(c.price/c.support-1)<=0.0025&&tr.stage!=='watch')
   autoAnnounce('near-support-'+lvl(c.support),
    vT('قیمت سپورٹ '+fmt(c.support)+' کے بہت قریب ہے۔ یہاں سے واپسی بھی ہو سکتی ہے اور ٹوٹ بھی سکتی ہے، کینڈل تصدیق دیکھیں۔','Price very near support '+fmt(c.support)+'. Watch candle confirmation.'));
