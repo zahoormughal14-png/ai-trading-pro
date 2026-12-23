@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<!-- AI Trading Pro version v2026.12.23-strongtrap1 -->
+<!-- AI Trading Pro version v2026.12.23-priority1 -->
 <title>AI Trading Pro — Professional Market Workstation</title>
 <meta name="description" content="Educational crypto dashboard: SMC, liquidity, trap detection, indicators and Long/Short position boxes. No trade execution.">
 <style>
@@ -246,7 +246,7 @@ label.field{margin:6px 0 3px}
 /* mobile2: panels moved out of chart grid on <=1100, forced full-width stacked */
 @media(max-width:1100px){
 .wrap>#momentumSection,.wrap>#trapSection,.wrap>#breakoutSection,.wrap>#multiSection{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;flex:0 0 100%!important;grid-column:1/-1!important;box-sizing:border-box!important;margin:6px 0 0!important;overflow-wrap:break-word}
-.wrap>#momentumSection{order:21}.wrap>#trapSection{order:22}.wrap>#breakoutSection{order:23}.wrap>#multiSection{order:24}
+.wrap>#breakoutSection{order:21}.wrap>#trapSection{order:22}.wrap>#momentumSection{order:23}.wrap>#multiSection{order:24}
 #momentumLines,#trapMethodLines,#breakoutLines{columns:1!important;max-width:none!important}
 }
 </style></head><body><div class="wrap">
@@ -325,7 +325,7 @@ label.field{margin:6px 0 3px}
 <p class="note" data-ur="ٹریڈ پلان صرف تب جب Trap کی سمت مومینٹم کی سمت سے ملے، ورنہ صرف دیکھیں اور انتظار کریں۔" data-en="A trade plan only when the Trap direction matches the momentum direction; otherwise watch and wait.">ٹریڈ پلان صرف تب جب Trap کی سمت مومینٹم کی سمت سے ملے، ورنہ صرف دیکھیں اور انتظار کریں۔</p>
 </section>
 <section class="card section" id="trapSection" style="border-color:#7a5a1d">
-<div class="row" style="justify-content:space-between"><h2 style="margin:4px 0" data-ur="🪤 ٹریپ سگنل سسٹم · 5m" data-en="🪤 Trap Signal System · 5m">🪤 ٹریپ سگنل سسٹم · 5m</h2>
+<div class="row" style="justify-content:space-between"><h2 style="margin:4px 0" data-ur="🥈 Priority 2 · Strong Trap · 5m" data-en="🥈 Priority 2 · Strong Trap · 5m">🥈 Priority 2 · Strong Trap · 5m</h2>
 <div class="alert-row"><button class="btn" id="trapAlertBtn">🔔 الرٹ آن کریں</button><button class="btn" id="trapMuteBtn" title="آواز">🔊</button><button class="btn" id="trapRefresh" data-ur="ابھی چیک کریں" data-en="Check now">ابھی چیک کریں</button></div></div>
 <div id="trapAlert" class="idle">⏳ لیول سے فاصلہ دیکھا جا رہا ہے<small id="trapAlertSub">—</small></div>
 <div class="trap-method" id="trapMethod"><span class="trap-method-badge wait">🪤 طریقہ — انتظار کریں</span></div>
@@ -343,11 +343,11 @@ label.field{margin:6px 0 3px}
 <div class="row"><button class="btn" id="trapUseBox" data-ur="اس سگنل کا باکس چارٹ پر لگائیں" data-en="Draw this signal box on chart">اس سگنل کا باکس چارٹ پر لگائیں</button></div>
 </section>
 <section class="card section" id="breakoutSection" style="border-color:#1d5a6b">
-<div class="row" style="justify-content:space-between"><h2 style="margin:4px 0" data-ur="🚀 Breakout + Retest الرٹ · 5m" data-en="🚀 Breakout + Retest Alert · 5m">🚀 Breakout + Retest الرٹ · 5m</h2></div>
+<div class="row" style="justify-content:space-between"><h2 style="margin:4px 0" data-ur="🥇 Priority 1 · Breakout + Retest · 5m" data-en="🥇 Priority 1 · Breakout + Retest · 5m">🥇 Priority 1 · Breakout + Retest · 5m</h2></div>
 <div class="big-bias warn" id="breakoutState">انتظار کریں</div>
 <div class="note" id="breakoutPlan" style="font-weight:700;line-height:1.9">—</div>
 <ul class="check-lines" id="breakoutLines"></ul>
-<p class="note" data-ur="یہ Trap سے الگ ہے: بڑا لیول ٹوٹے تو پیچھے نہ بھاگیں، قیمت واپس اسی لیول پر آ کر رکے (Retest) تبھی پلان بنے گا۔" data-en="Separate from Trap: if a major level breaks, do not chase; a plan forms only when price retests that level and holds.">یہ Trap سے الگ ہے: بڑا لیول ٹوٹے تو پیچھے نہ بھاگیں، قیمت واپس اسی لیول پر آ کر رکے (Retest) تبھی پلان بنے گا۔</p>
+<p class="note" data-ur="Priority 1: مضبوط Breakout کے بعد Retest پر لیول رکے تبھی Entry پلان بنے گا۔ پیچھے نہ بھاگیں۔ ایک وقت میں ایک ہی پلان آئے گا۔" data-en="Priority 1: entry plan only after a strong breakout retests and holds the level. Do not chase. One plan at a time.">یہ Trap سے الگ ہے: بڑا لیول ٹوٹے تو پیچھے نہ بھاگیں، قیمت واپس اسی لیول پر آ کر رکے (Retest) تبھی پلان بنے گا۔</p>
 </section>
 </section>
 <aside class="right-controls" aria-label="دائیں اِنڈیکیٹرز">
@@ -385,7 +385,7 @@ label.field{margin:6px 0 3px}
 <button class="btn" id="voiceSend" data-ur="بھیجیں" data-en="Send">بھیجیں</button></div>
 <p class="note" id="voiceMode"></p>
 </section>
-<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.23-strongtrap1</small></footer>
+<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.23-priority1</small></footer>
 </div>
 <script>
 'use strict';
@@ -624,7 +624,7 @@ const HI_MAP={
 'BTC پلان: Trap یا Breakout Retest اسکور 7 یا زیادہ، بڑا لیول، 1H رجحان اور مومینٹم دونوں ساتھ':'BTC प्लान: Trap या Breakout Retest स्कोर 7 या ज़्यादा, बड़ा लेवल, 1H रुझान और मोमेंटम दोनों साथ',
 'Gold پلان: Breakout Retest اسکور 8 یا زیادہ پہلے، Trap اسکور 7 یا زیادہ صرف 1H رجحان اور مومینٹم ساتھ، اسکور 6 کبھی نہیں':'Gold प्लान: Breakout Retest स्कोर 8 या ज़्यादा पहले, Trap स्कोर 7 या ज़्यादा सिर्फ़ 1H रुझान और मोमेंटम साथ, स्कोर 6 कभी नहीं',
 'پلان آف ہے: اسکور 6 یا زیادہ پر پرانا طریقہ':'प्लान ऑफ़ है: स्कोर 6 या ज़्यादा पर पुराना तरीका','💧 لیکویڈیٹی سویپ آن':'💧 Liquidity Sweep ऑन','💧 لیکویڈیٹی سویپ آف':'💧 Liquidity Sweep ऑफ़','وجہ: Gold Liquidity Sweep آف ہے، صرف دیکھیں':'वजह: Gold Liquidity Sweep ऑफ़ है, सिर्फ़ देखें','پلان: Trap یا Breakout Retest اسکور 7 یا زیادہ، بڑا لیول، 1H رجحان اور مومینٹم دونوں ساتھ':'प्लान: Trap या Breakout Retest स्कोर 7 या ज़्यादा, बड़ा लेवल, 1H रुझान और मोमेंटम दोनों साथ',
-'واچ الرٹ':'वॉच अलर्ट','آدھا رسک':'आधा रिस्क','تیاری':'तैयारी','وجہ: یہ الٹے رجحان والا Reversal Trap ہے، پورا پلان نہیں، صرف آدھا رسک':'वजह: यह उल्टे रुझान वाला Reversal Trap है, पूरा प्लान नहीं, सिर्फ़ आधा रिस्क','واچ Entry (آدھا رسک)':'वॉच Entry (आधा रिस्क)','طریقہ مکمل':'तरीक़ा पूरा','طریقہ نامکمل':'तरीक़ा अधूरा','وجہ: قیمت رینج کے بیرونی حصے میں نہیں':'वजह: कीमत रेंज के बाहरी हिस्से में नहीं','وجہ: واپسی والی کینڈل مضبوط نہیں':'वजह: वापसी वाली कैंडल मज़बूत नहीं','وجہ: بڑا یا کمزور High/Low لیول نہیں':'वजह: बड़ा या कमज़ोर High/Low लेवल नहीं','تیاری الرٹ':'तैयारी अलर्ट','قیمت Support کے قریب ہے':'कीमत Support के पास है','قیمت Resistance کے قریب ہے':'कीमत Resistance के पास है','Liquidity Sweep الرٹ':'Liquidity Sweep अलर्ट','Support سے نیچے Sweep ہوا، تصدیق باقی':'Support से नीचे Sweep हुआ, पुष्टि बाकी','Resistance سے اوپر Sweep ہوا، تصدیق باقی':'Resistance से ऊपर Sweep हुआ, पुष्टि बाकी','منصوبہ Entry':'योजना Entry','تصدیق باقی ہے، ابھی ٹریڈ نہیں':'पुष्टि बाकी है, अभी ट्रेड नहीं','کمزور واپسی، صرف تیاری/واچ، Entry نہیں':'कमज़ोर वापसी, सिर्फ़ तैयारी/वॉच, Entry नहीं','وجہ: واپسی لائن سے واضح اندر بند نہیں ہوئی':'वजह: वापसी लाइन से साफ़ अंदर बंद नहीं हुई','وجہ: Volume کمزور ہے':'वजह: Volume कमज़ोर है','وجہ: لائن بار بار ٹوٹ رہی ہے، مارکیٹ چوپی ہے':'वजह: लाइन बार-बार टूट रही है, मार्केट चॉपी है','لائن بار بار نہیں ٹوٹی':'लाइन बार-बार नहीं टूटी'
+'واچ الرٹ':'वॉच अलर्ट','آدھا رسک':'आधा रिस्क','تیاری':'तैयारी','وجہ: یہ الٹے رجحان والا Reversal Trap ہے، پورا پلان نہیں، صرف آدھا رسک':'वजह: यह उल्टे रुझान वाला Reversal Trap है, पूरा प्लान नहीं, सिर्फ़ आधा रिस्क','واچ Entry (آدھا رسک)':'वॉच Entry (आधा रिस्क)','طریقہ مکمل':'तरीक़ा पूरा','طریقہ نامکمل':'तरीक़ा अधूरा','وجہ: قیمت رینج کے بیرونی حصے میں نہیں':'वजह: कीमत रेंज के बाहरी हिस्से में नहीं','وجہ: واپسی والی کینڈل مضبوط نہیں':'वजह: वापसी वाली कैंडल मज़बूत नहीं','وجہ: بڑا یا کمزور High/Low لیول نہیں':'वजह: बड़ा या कमज़ोर High/Low लेवल नहीं','تیاری الرٹ':'तैयारी अलर्ट','قیمت Support کے قریب ہے':'कीमत Support के पास है','قیمت Resistance کے قریب ہے':'कीमत Resistance के पास है','Liquidity Sweep الرٹ':'Liquidity Sweep अलर्ट','Support سے نیچے Sweep ہوا، تصدیق باقی':'Support से नीचे Sweep हुआ, पुष्टि बाकी','Resistance سے اوپر Sweep ہوا، تصدیق باقی':'Resistance से ऊपर Sweep हुआ, पुष्टि बाकी','منصوبہ Entry':'योजना Entry','تصدیق باقی ہے، ابھی ٹریڈ نہیں':'पुष्टि बाकी है, अभी ट्रेड नहीं','کمزور واپسی، صرف تیاری/واچ، Entry نہیں':'कमज़ोर वापसी, सिर्फ़ तैयारी/वॉच, Entry नहीं','وجہ: واپسی لائن سے واضح اندر بند نہیں ہوئی':'वजह: वापसी लाइन से साफ़ अंदर बंद नहीं हुई','وجہ: Volume کمزور ہے':'वजह: Volume कमज़ोर है','وجہ: لائن بار بار ٹوٹ رہی ہے، مارکیٹ چوپی ہے':'वजह: लाइन बार-बार टूट रही है, मार्केट चॉपी है','لائن بار بار نہیں ٹوٹی':'लाइन बार-बार नहीं टूटी','وجہ: Priority 1 Breakout Retest پلان چل رہا ہے، ایک ہی پلان':'वजह: Priority 1 Breakout Retest प्लान चल रहा है, एक ही प्लान','وجہ: Breakout مضبوط نہیں، صرف دیکھیں':'वजह: Breakout मज़बूत नहीं, सिर्फ़ देखें','تیاری الرٹ، تیار ہو جائیں':'तैयारी अलर्ट, तैयार हो जाएँ','بڑا لیول قریب ہے، Breakout کا انتظار کریں':'बड़ा लेवल पास है, Breakout का इंतज़ार करें','Breakout کے بعد Retest پر Entry بنے گی، ابھی ٹریڈ نہیں':'Breakout के बाद Retest पर Entry बनेगी, अभी ट्रेड नहीं','Entry بن گئی':'Entry बन गई'
 };
 function hiText(txt){let out=String(txt==null?'':txt);
  Object.keys(HI_MAP).sort((a,b)=>b.length-a.length).forEach(k=>{out=out.split(k).join(HI_MAP[k])});
@@ -665,9 +665,8 @@ function planMarketName(){return isGoldMarket()?'Gold':isBtcMarket()?'BTC':''}
 function planNameText(){const m=planMarketName();return t((m?m+' ':'')+'ٹریڈنگ پلان',(m?m+' ':'')+'Trading Plan')}
 function planRuleText(){
  const m=planMarketName();
- if(!S.planOn)return t('پلان آف ہے: طریقہ مکمل ہو تو پلان، رجحان یا مومینٹم خلاف ہو تو واچ','Plan OFF: complete method = plan; trend/momentum against = watch');
- return t((m?m+' ':'')+'پلان: بڑا Support/Resistance + Liquidity Sweep + لائن سے واضح اندر مضبوط 5m واپسی + Volume ٹھیک + لائن بار بار نہ ٹوٹے + رینج کا بیرونی حصہ، اور 1H رجحان و مومینٹم دونوں ساتھ ہوں تو پورا پلان؛ خلاف ہوں تو واچ الرٹ آدھا رسک۔ کمزور چھوٹی واپسی صرف تیاری/واچ، Entry نہیں',
-  (m?m+' ':'')+'plan: major support/resistance + liquidity sweep + strong 5m close clearly back inside + volume okay + line not repeatedly broken (not choppy) + outer range; full plan only with 1H trend and Momentum together, otherwise watch alert half risk. A weak tiny close is prepare/watch only, not an entry')}
+ return t('Priority 1: مضبوط Breakout + Retest · Priority 2: Strong Trap · S/R Bounce صرف واچ · ایک وقت میں ایک ہی پلان، اسکور نہیں',
+  'Priority 1: strong Breakout + Retest · Priority 2: Strong Trap · S/R Bounce watch only · one plan at a time, no score')}
 function paintSweepToggle(){
  document.querySelectorAll('[data-sweep-toggle]').forEach(b=>{
   b.style.display=isGoldMarket()?'flex':'none';
@@ -1118,17 +1117,20 @@ function strategyPlan(tr){
   if(q.trendAgainst||(S.planOn&&!q.trendAligned))reasons.push('trend');
   if(S.planOn?(!S.momentumOn||!S.momentum||S.momentum.dir!==tr.side):(S.momentumOn&&S.momentum&&tr.side&&S.momentum.dir!==tr.side))reasons.push('momentum');
  }
- let tradePlan=methodComplete&&!tr.result&&!reasons.includes('trend')&&!reasons.includes('momentum')&&!reasons.includes('sweepoff');
+ const breakoutPriority=!!(S.breakout&&S.breakout.tradePlan);
+ if(breakoutPriority&&isTrap)reasons.push('priority');
+ let tradePlan=methodComplete&&!tr.result&&!breakoutPriority&&!reasons.includes('trend')&&!reasons.includes('momentum')&&!reasons.includes('sweepoff');
  let dailyCount=dailyPlanCount();
  if(tradePlan){const reg=dailyPlanRegister((S.symbol||'')+'|'+tr.side+'|'+Math.round((tr.level||0)/Math.max(1,(tr.level||1)*0.002)));dailyCount=reg.count;if(!reg.allowed){tradePlan=false;reasons.push('dailylimit')}}
  const against=reasons.includes('momentum')||reasons.includes('trend');
  const reversalWatch=methodComplete&&!tr.result&&!tradePlan&&against&&!reasons.includes('sweepoff');
  const reversalForming=!!tr&&tr.state==='wait'&&!tr.weakConfirm&&(tr.stage==='watch'||tr.stage==='sweep')&&outerThird&&(tr.nearWeak||weakSweep)&&!(isGoldMarket()&&!S.sweepOn);
  const readyAtLevel=!!tr&&!tr.result&&(tr.stage==='watch'||tr.stage==='sweep');
- return{tradePlan,watchOnly:!tradePlan,reversalWatch,reversalForming,methodComplete,strongReclaim,outerThird,weakSweep,reasons,against,planOn:!!S.planOn,dailyCount,majorLevel:tr?tr.majorLevel!==false:false,readyAtLevel,middle,
-  rule:(planMarketName()||'Trading')+' method, no score: major support/resistance + liquidity sweep + strong 5m close clearly back inside + volume okay + line not repeatedly broken (not choppy) + outer-third range. Weak tiny close = prepare/watch only, not an entry. Full plan only when 1H trend and Momentum are both in trade direction (Plan ON) and daily limit allows; if trend/momentum against, reversal watch alert half risk with dashed box. S/R Bounce, middle, incomplete method = watch only, no bright box, never call buy/sell. TP1 half, stop to entry, rest big target. Max 2/day, max 5x, 1% risk (watch half). Prepare at level, do not chase.'}}
+ return{priority:2,tradePlan,watchOnly:!tradePlan,reversalWatch,reversalForming,methodComplete,strongReclaim,outerThird,weakSweep,reasons,against,planOn:!!S.planOn,dailyCount,majorLevel:tr?tr.majorLevel!==false:false,readyAtLevel,middle,
+  rule:'Priority 2 Strong Trap (Priority 1 is strong Breakout + Retest; one plan at a time). '+(planMarketName()||'Trading')+' method, no score: major support/resistance + liquidity sweep + strong 5m close clearly back inside + volume okay + line not repeatedly broken (not choppy) + outer-third range. Weak tiny close = prepare/watch only, not an entry. Full plan only when 1H trend and Momentum are both in trade direction (Plan ON) and daily limit allows; if trend/momentum against, reversal watch alert half risk with dashed box. S/R Bounce, middle, incomplete method = watch only, no bright box, never call buy/sell. TP1 half, stop to entry, rest big target. Max 2/day, max 5x, 1% risk (watch half). Prepare at level, do not chase.'}}
 function strategyReasonText(r){
- return r==='bounce'?t('وجہ: یہ S/R Bounce ہے، اصل Trap نہیں','Reason: S/R Bounce, not a real Trap'):
+ return r==='priority'?t('وجہ: Priority 1 Breakout Retest پلان چل رہا ہے، ایک ہی پلان','Reason: Priority 1 Breakout Retest plan is active — one plan only'):
+  r==='bounce'?t('وجہ: یہ S/R Bounce ہے، اصل Trap نہیں','Reason: S/R Bounce, not a real Trap'):
   r==='range'?t('وجہ: قیمت رینج کے بیرونی حصے میں نہیں','Reason: price not in outer range'):r==='level'?t('وجہ: بڑا یا کمزور High/Low لیول نہیں','Reason: not a major/weak high-low level'):r==='reclaim'||r==='weakclose'?t('وجہ: واپسی لائن سے واضح اندر بند نہیں ہوئی','Reason: close not clearly back inside the line'):
   r==='volume'?t('وجہ: Volume کمزور ہے','Reason: volume is weak'):
   r==='choppy'?t('وجہ: لائن بار بار ٹوٹ رہی ہے، مارکیٹ چوپی ہے','Reason: line repeatedly broken, market is choppy'):
@@ -1240,7 +1242,29 @@ function detectBreakout(c,h1c){
   if(x.close<lo-atr*0.15&&x.close<x.open&&body/range>=0.55){
    bo={side:'short',level:lo,time:x.time,idx:i,bodyAtr:body/atr,vr,touches:touchesLo};break}
  }
- if(!bo)return{stage:'none',price,atr};
+ if(!bo){
+  const before=closed.slice(-193,-1);
+  if(before.length>100){
+   const hi=Math.max(...before.map(y=>y.high)),lo=Math.min(...before.map(y=>y.low));
+   const near=Math.max(atr*0.8,price*0.0035);
+   const dHi=hi-price,dLo=price-lo;
+   let side=null,level=null;
+   if(dHi>=0&&dHi<=near&&dHi<=dLo){side='long';level=hi}
+   else if(dLo>=0&&dLo<=near){side='short';level=lo}
+   if(side){
+    const lng=side==='long';
+    const touches=before.filter(y=>lng?Math.abs(y.high/level-1)<0.0015:Math.abs(y.low/level-1)<0.0015).length;
+    const entry=level+(lng?atr*0.03:-atr*0.03);
+    const stop=entry+(lng?-atr*0.65:atr*0.65);
+    const minDist=Math.max(entry*0.0175,/BTC/.test(S.symbol||'')?800:0);
+    const target=lng?entry+minDist:entry-minDist;
+    const tp1=lng?entry+minDist*0.4:entry-minDist*0.4;
+    return{stage:'prepare',priority:1,side,level,entry,stop,tp1,target,price,atr,touches,
+     majorLevel:touches>=2,tradePlan:false,watchOnly:true,lines:[
+      {ok:touches>=2,ur:'بڑا لیول، کئی بار ٹیسٹ ہوا',en:'Major level, tested many times'},
+      {ok:false,ur:'Breakout کینڈل مضبوط',en:'Strong breakout candle'},
+      {ok:false,ur:'Retest پر لیول برقرار رہا',en:'Level held on retest'}]}}}
+  return{stage:'none',priority:1,price,atr}}
  const long=bo.side==='long';
  // failed breakout: closed back inside the level by >0.35 ATR after breakout
  const after=closed.slice(bo.idx+1);
@@ -1278,10 +1302,11 @@ function detectBreakout(c,h1c){
  const stage=failed&&!retest?'failed':retest?'retest':'breakout';
  const momentumOk=S.planOn?(!!S.momentumOn&&!!S.momentum&&S.momentum.dir===bo.side):(!S.momentumOn||!S.momentum||S.momentum.dir===bo.side);
  const done=retest?closed.some(y=>y.time>retest.time&&(long?(y.low<=stop||y.high>=target):(y.high>=stop||y.low<=target))):false;
- let tradePlan=stage==='retest'&&!done&&majorLevel&&momentumOk&&!trendAgainst&&(!S.planOn||trendAligned);
+ const strongBreakout=bo.bodyAtr>=0.5&&(bo.vr>=0.9||bo.vr===0)&&majorLevel;
+ let tradePlan=stage==='retest'&&!done&&strongBreakout&&momentumOk&&!trendAgainst&&(!S.planOn||trendAligned);
  let dailyLimit=false,dailyCount=dailyPlanCount();
  if(tradePlan){const reg=dailyPlanRegister((S.symbol||'')+'|'+bo.side+'|'+Math.round(bo.level/Math.max(1,bo.level*0.002)));dailyCount=reg.count;if(!reg.allowed){tradePlan=false;dailyLimit=true}}
- return{stage,side:bo.side,level:bo.level,time:bo.time,retestTime:retest?retest.time:null,
+ return{stage,priority:1,strong:strongBreakout,side:bo.side,level:bo.level,time:bo.time,retestTime:retest?retest.time:null,
   entry,stop,tp1,target,lines,price,atr,vr:bo.vr,touches:bo.touches,majorLevel,trendAligned,
   momentumOk,trendAgainst,done,tradePlan,watchOnly:!tradePlan,dailyLimit,dailyCount,planOn:!!S.planOn}}
 function renderBreakout(){
@@ -1294,7 +1319,10 @@ function renderBreakout(){
   if(lines)lines.innerHTML='';return}
  const sideTxt=b.side==='long'?'Long':'Short';
  const zone='Entry '+fmt(b.entry)+' · Stop '+fmt(b.stop)+' · TP1 '+fmt(b.tp1)+' · Target '+fmt(b.target);
- if(b.stage==='breakout'){st.textContent='🚀 '+t('Breakout ہوا، پیچھے نہ بھاگیں، Retest کا انتظار کریں','Breakout happened — do not chase, wait for the retest')+' · '+sideTxt+' · '+t('Breakout لیول','Breakout level')+' '+fmt(b.level);
+ if(b.stage==='prepare'){st.textContent='⚠ '+t('تیاری الرٹ، تیار ہو جائیں','Prepare alert, get ready')+' · Priority 1 Breakout '+sideTxt+' · '+t('بڑا لیول قریب ہے، Breakout کا انتظار کریں','Major level near — wait for the breakout')+' '+fmt(b.level);
+  st.className='big-bias warn';
+  plan.textContent=t('Breakout کے بعد Retest پر Entry بنے گی، ابھی ٹریڈ نہیں','Entry forms on the retest after breakout — no trade yet')+' · '+zone}
+ else if(b.stage==='breakout'){st.textContent='🚀 '+t('Breakout ہوا، پیچھے نہ بھاگیں، Retest کا انتظار کریں','Breakout happened — do not chase, wait for the retest')+' · '+sideTxt+' · '+t('Breakout لیول','Breakout level')+' '+fmt(b.level);
   st.className='big-bias warn';
   plan.textContent=t('Retest لیول پر تیار رہیں','Be ready at the retest level')+' '+fmt(b.level)+' · '+zone}
  else if(b.stage==='failed'){st.textContent='👀 '+t('Breakout ناکام ہو گیا، صرف دیکھیں','Breakout failed — watch only')+' · '+fmt(b.level);
@@ -1304,14 +1332,15 @@ function renderBreakout(){
   plan.textContent=zone+' · '+t('TP1 پر آدھا منافع لے لیں، Stop Entry پر لے آئیں، باقی بڑے Target کے لیے چھوڑ دیں','At TP1 take half profit, move Stop to Entry, leave the rest for the big Target')}
  else{st.textContent='👀 '+t('صرف دیکھیں، انتظار کریں','Watch only, wait')+' · Breakout Retest '+sideTxt;
   st.className='big-bias warn';
-  plan.textContent=(!b.momentumOk?t('وجہ: مومینٹم خلاف ہے، صرف دیکھیں','Reason: momentum is against it — watch only')
+  plan.textContent=(b.strong===false?t('وجہ: Breakout مضبوط نہیں، صرف دیکھیں','Reason: breakout is not strong — watch only')
+   :!b.momentumOk?t('وجہ: مومینٹم خلاف ہے، صرف دیکھیں','Reason: momentum is against it — watch only')
    :b.trendAgainst?t('وجہ: بڑا 1H رجحان خلاف ہے','Reason: bigger 1H trend is against it')
    :b.dailyLimit?t('وجہ: آج کے 2 پلان پورے ہو گئے، صرف دیکھیں','Reason: today\'s 2-plan limit is full — watch only')
    :t('وجہ: بڑا لیول نہیں، صرف دیکھیں','Reason: not a major level — watch only'))+' · '+zone}
  if(lines)lines.innerHTML=(b.lines||[]).map(l=>'<li>'+(l.ok?'✅':'✗')+' <b>'+esc(t(l.ur,l.en))+'</b></li>').join('');
- if(b.stage==='breakout'||b.stage==='retest')
+ if(b.stage==='prepare'||b.stage==='breakout'||b.stage==='retest')
   fireTrapAlert({stage:'breakout-'+b.stage,side:b.side,level:b.level},
-   'AI Trading Pro — Breakout '+sideTxt,zone)}
+   'AI Trading Pro — Priority 1 Breakout '+sideTxt+(b.stage==='retest'&&b.tradePlan?' · Entry':''),zone)}
 async function loadTrap(force){
  if(!S.trapOn&&!S.momentumOn)return null;
  try{const sym=S.symbol;const[r,h,h4,d1]=await Promise.all([getCandles(sym,'5m',600),getCandles(sym,'1h',240).catch(()=>null),
@@ -1351,6 +1380,7 @@ function trapBeep(times=2){if(trapMuted())return;
    const t0=trapAudio.currentTime+i*0.35;o.start(t0);o.stop(t0+0.25)}}catch(e){}}
 function fireTrapAlert(tr,title,body){
  if(!S.trapOn)return;
+ if(S.breakout&&S.breakout.tradePlan&&!String(tr.stage||'').startsWith('breakout'))return;
  if(isGoldMarket()&&!S.sweepOn&&!String(tr.stage||'').startsWith('breakout'))return;
  const day=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Dubai'});
  const bucket=Math.round(tr.level/Math.max(1,tr.level*0.001));const key=day+'-'+S.symbol+'-'+(tr.plan&&tr.plan.reversalWatch?'rev-':'')+(tr.plan&&tr.plan.reversalForming?'revform-':'')+tr.stage+'-'+tr.side+'-'+bucket;
@@ -1410,7 +1440,7 @@ function renderTrapAlert(tr){
  else{cls='idle';title=t('👀 صرف دیکھیں، انتظار کریں','👀 Watch only, wait')+' · '+t('وجہ: قیمت درمیان میں ہے، لیول کے قریب نہیں','Reason: price is in the middle, not near a level');
   sub=dist+' · '+t('دیکھنے والا لیول ','Watch level ')+fmt(tr.level)+' ('+sideTxt+')<br>'+cd}
  el.className=cls;el.innerHTML=esc(title)+'<small>'+sub+'</small>';
- if((tr.stage==='watch'||tr.stage==='sweep'||tr.stage==='confirm'))
+ if(tr.state!=='srbounce'&&(tr.stage==='watch'||tr.stage==='sweep'||tr.stage==='confirm'))
   fireTrapAlert(tr,'AI Trading Pro — '+title,zone.replace(/<[^>]+>/g,''))}
 function renderTrap(){
  if(!S.trapOn){paintTrapToggle();renderMomentum();return}
@@ -1492,7 +1522,7 @@ function applyTrapBox(scroll=true,force=false){
  const tr=S.trap;if(!tr||!tr.entry)return false;
  if(S.posSource==='manual'&&!force)return false;
  const bo=S.breakout;
- if(bo&&bo.tradePlan&&!(tr.plan&&tr.plan.tradePlan)){
+ if(bo&&bo.tradePlan){
   S.posSource='breakout';S.posMode='confirmed';S.posTrapKey='breakout-'+bo.time;
   setSide(bo.side,true);setPositionValues(bo.entry,bo.stop,bo.target,bo.tp1);
   updatePosition();drawChart();
@@ -2363,7 +2393,7 @@ function voiceContext(){
   breakout:(S.trapOn&&S.breakout)?{stage:S.breakout.stage,side:S.breakout.side||null,level:rnd(S.breakout.level),
    entry:rnd(S.breakout.entry),stop:rnd(S.breakout.stop),tp1:rnd(S.breakout.tp1),target:rnd(S.breakout.target),
    tradePlan:!!S.breakout.tradePlan,
-   rule:'Breakout is separate from Trap. Do not chase; wait for retest. Bright box/trade plan only after retest holds with 5m confirmation, major level and retest hold, no score'+(S.planOn?' and BOTH 1H trend and Momentum aligned':' and momentum matched')+'; otherwise watch only, never a buy/sell signal. Max 2 trades/day, max 5x, 1% risk.'}:null,
+   rule:'Priority 1 strong Breakout + Retest; Priority 2 Strong Trap; S/R Bounce watch only; one plan at a time. Breakout is separate from Trap. Do not chase; wait for retest. Bright box/trade plan only after retest holds with 5m confirmation, major level and retest hold, no score'+(S.planOn?' and BOTH 1H trend and Momentum aligned':' and momentum matched')+'; otherwise watch only, never a buy/sell signal. Max 2 trades/day, max 5x, 1% risk.'}:null,
   position:{side:S.side,entry:rnd(pv.entry),stop:rnd(pv.stop),target:rnd(pv.target),tp1:rnd(pv.tp1)},
   capital:+S.capital||null,riskPct:+S.riskPct||null}}
 function voiceAddMsg(who,text){
@@ -2643,7 +2673,7 @@ var mobile=window.innerWidth<=1100;
 ids.forEach(function(id){var el=document.getElementById(id);if(!el)return;
 if(mobile){if(el.parentNode!==wrap)wrap.insertBefore(el,foot||null)}
 else{if(el.parentNode!==chart)chart.appendChild(el)}});
-if(!mobile){['multiSection','momentumSection','trapSection','breakoutSection'].forEach(function(id){var el=document.getElementById(id);if(el)chart.appendChild(el)})}}
+if(!mobile){['multiSection','breakoutSection','trapSection','momentumSection'].forEach(function(id){var el=document.getElementById(id);if(el)chart.appendChild(el)})}}
 place();window.addEventListener('resize',place);document.addEventListener('DOMContentLoaded',place);})();
 </script>
 </body></html>
