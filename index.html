@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<!-- AI Trading Pro version v2026.12.23-goldplan1 -->
+<!-- AI Trading Pro version v2026.12.23-goldplan2 -->
 <title>AI Trading Pro — Professional Market Workstation</title>
 <meta name="description" content="Educational crypto dashboard: SMC, liquidity, trap detection, indicators and Long/Short position boxes. No trade execution.">
 <style>
@@ -17,11 +17,11 @@ header{display:flex;gap:12px;align-items:center;justify-content:space-between;fl
 .pill.live{color:var(--green);border-color:#1d6b55}.pill.error{color:var(--red);border-color:#7a2c3b}.pill.loading{color:var(--amber)}
 select,input{background:#0a1626;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px 12px;min-height:46px}
 .btn{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 13px;min-height:46px;font-weight:750}
-.btn.trap-toggle,.btn.momentum-toggle,.btn.plan-toggle{background:#26384d;border:2px solid #7d93ad;color:#fff}
-.btn.trap-toggle.active,.btn.momentum-toggle.active,.btn.plan-toggle.active{background:#087a4f;border-color:#2ee59d;color:#fff;box-shadow:0 0 0 2px #2ee59d55,0 6px 18px #0009}
-.toggle-stack{position:sticky;bottom:6px;z-index:6;display:grid;grid-template-rows:64px 64px 64px;gap:8px;margin-top:8px}
-.right-controls .trap-toggle,.right-controls .momentum-toggle,.right-controls .plan-toggle{width:100%;height:64px;min-height:64px;margin:0;padding:4px 2px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;white-space:normal;overflow-wrap:break-word;line-height:1.35;font-size:17px;font-weight:900;border-radius:12px}
-@media(max-width:1100px){.toggle-stack{grid-template-rows:64px 64px 64px}.right-controls .trap-toggle,.right-controls .momentum-toggle,.right-controls .plan-toggle{height:64px!important;min-height:64px!important;font-size:15px!important;padding:4px 1px!important}}
+.btn.trap-toggle,.btn.sweep-toggle,.btn.momentum-toggle,.btn.plan-toggle{background:#26384d;border:2px solid #7d93ad;color:#fff}
+.btn.trap-toggle.active,.btn.sweep-toggle.active,.btn.momentum-toggle.active,.btn.plan-toggle.active{background:#087a4f;border-color:#2ee59d;color:#fff;box-shadow:0 0 0 2px #2ee59d55,0 6px 18px #0009}
+.toggle-stack{position:sticky;bottom:6px;z-index:6;display:grid;grid-auto-rows:64px;gap:8px;margin-top:8px}
+.right-controls .trap-toggle,.right-controls .sweep-toggle,.right-controls .momentum-toggle,.right-controls .plan-toggle{width:100%;height:64px;min-height:64px;margin:0;padding:4px 2px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;white-space:normal;overflow-wrap:break-word;line-height:1.35;font-size:17px;font-weight:900;border-radius:12px}
+@media(max-width:1100px){.toggle-stack{grid-auto-rows:64px}.right-controls .trap-toggle,.right-controls .sweep-toggle,.right-controls .momentum-toggle,.right-controls .plan-toggle{height:64px!important;min-height:64px!important;font-size:15px!important;padding:4px 1px!important}}
 .btn.active{background:#17456e;border-color:var(--blue);color:#fff;box-shadow:inset 0 0 0 1px #55b8ff66}
 .btn.green.active{background:#0d5c46;border-color:var(--green)}.btn.red.active{background:#6d2434;border-color:var(--red)}
 .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:10px}
@@ -247,6 +247,7 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 <p class="note" data-ur="نام پر ٹک کریں تو پوری لائن سبز ہو جائے گی اور انڈیکیٹر آن ہوگا۔ دوبارہ ٹک کریں تو آف ہو جائے گا۔" data-en="Tap a name and the whole row turns green = on. Tap again to turn it off.">نام پر ٹک کریں تو پوری لائن سبز ہو جائے گی اور انڈیکیٹر آن ہوگا۔ دوبارہ ٹک کریں تو آف ہو جائے گا۔</p></div></section>
 <div class="toggle-stack">
 <button class="btn full trap-toggle active" data-trap-toggle aria-pressed="true">🪤 ٹریپ آن</button>
+<button class="btn full sweep-toggle active" data-sweep-toggle aria-pressed="true" style="display:none" title="Gold Liquidity Sweep">💧 لیکویڈیٹی سویپ آن</button>
 <button class="btn full momentum-toggle active" data-momentum-toggle aria-pressed="true">🧭 مومینٹم آن</button>
 <button class="btn full plan-toggle active" data-plan-toggle aria-pressed="true" title="BTC ٹریڈنگ پلان">📋 BTC پلان آن</button>
 </div>
@@ -274,7 +275,7 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 <button class="btn" id="voiceSend" data-ur="بھیجیں" data-en="Send">بھیجیں</button></div>
 <p class="note" id="voiceMode"></p>
 </section>
-<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.23-goldplan1</small></footer>
+<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.23-goldplan2</small></footer>
 </div>
 <script>
 'use strict';
@@ -307,10 +308,11 @@ const OSC=['rsi','stoch','cci','adx','roc','atr','macd'];
 let S={symbol:'BTCUSDT',tf:'15m',candles:[],ticker:null,source:'—',lang:'ur',side:'long',
  smc:new Set(['fvg','ob','liquidity','sr','eq','sweep']),inds:new Set(['ema20','volume']),mark:null,drawings:[],pending:null,preview:null,selDraw:null,drawColor:'#f3bd55',drawWidth:2.5,undoStack:[],redoStack:[],
  view:{count:90,end:null},analysis:null,h1:null,trap:null,loadSeq:0,timers:[],posMode:'waiting',posSource:'trap',posTrapKey:null,
- pos:{entry:null,stop:null,target:null},capital:100,riskPct:1,trapOn:true,momentumOn:true,planOn:true,momentum:null,breakout:null};
+ pos:{entry:null,stop:null,target:null},capital:100,riskPct:1,trapOn:true,sweepOn:true,momentumOn:true,planOn:true,momentum:null,breakout:null};
 try{S.trapOn=localStorage.getItem('atpTrapOn')!=='0'}catch(e){}
 try{S.momentumOn=localStorage.getItem('atpMomentumOn')!=='0'}catch(e){}
 try{S.planOn=localStorage.getItem('atpPlanOn')!=='0'}catch(e){}
+try{S.sweepOn=localStorage.getItem('atpGoldSweepOn')!=='0'}catch(e){}
 const fmt=(v,d)=>{v=+v;if(!Number.isFinite(v))return '—';if(d==null){const sd=typeof S!=='undefined'?symDec(S.symbol):null;d=sd!=null&&Math.abs(v)<1000?sd:Math.abs(v)>=1000?2:Math.abs(v)>=1?4:6}
  return v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})};
 const r2=v=>{v=+v;return Number.isFinite(v)?(Math.round(v*100)/100).toFixed(2):''};
@@ -509,7 +511,7 @@ const HI_MAP={
 'BTC ٹریڈنگ پلان':'BTC ट्रेडिंग प्लान','Gold ٹریڈنگ پلان':'Gold ट्रेडिंग प्लान','وجہ: اسکور 8 سے کم ہے':'वजह: स्कोर 8 से कम है','وجہ: اسکور 8 سے کم ہے، صرف دیکھیں':'वजह: स्कोर 8 से कम है, सिर्फ़ देखें',
 'BTC پلان: Trap یا Breakout Retest اسکور 7 یا زیادہ، بڑا لیول، 1H رجحان اور مومینٹم دونوں ساتھ':'BTC प्लान: Trap या Breakout Retest स्कोर 7 या ज़्यादा, बड़ा लेवल, 1H रुझान और मोमेंटम दोनों साथ',
 'Gold پلان: Breakout Retest اسکور 8 یا زیادہ پہلے، Trap اسکور 7 یا زیادہ صرف 1H رجحان اور مومینٹم ساتھ، اسکور 6 کبھی نہیں':'Gold प्लान: Breakout Retest स्कोर 8 या ज़्यादा पहले, Trap स्कोर 7 या ज़्यादा सिर्फ़ 1H रुझान और मोमेंटम साथ, स्कोर 6 कभी नहीं',
-'پلان آف ہے: اسکور 6 یا زیادہ پر پرانا طریقہ':'प्लान ऑफ़ है: स्कोर 6 या ज़्यादा पर पुराना तरीका','پلان: Trap یا Breakout Retest اسکور 7 یا زیادہ، بڑا لیول، 1H رجحان اور مومینٹم دونوں ساتھ':'प्लान: Trap या Breakout Retest स्कोर 7 या ज़्यादा, बड़ा लेवल, 1H रुझान और मोमेंटम दोनों साथ'
+'پلان آف ہے: اسکور 6 یا زیادہ پر پرانا طریقہ':'प्लान ऑफ़ है: स्कोर 6 या ज़्यादा पर पुराना तरीका','💧 لیکویڈیٹی سویپ آن':'💧 Liquidity Sweep ऑन','💧 لیکویڈیٹی سویپ آف':'💧 Liquidity Sweep ऑफ़','وجہ: Gold Liquidity Sweep آف ہے، صرف دیکھیں':'वजह: Gold Liquidity Sweep ऑफ़ है, सिर्फ़ देखें','پلان: Trap یا Breakout Retest اسکور 7 یا زیادہ، بڑا لیول، 1H رجحان اور مومینٹم دونوں ساتھ':'प्लान: Trap या Breakout Retest स्कोर 7 या ज़्यादा, बड़ा लेवल, 1H रुझान और मोमेंटम दोनों साथ'
 };
 function hiText(txt){let out=String(txt==null?'':txt);
  Object.keys(HI_MAP).sort((a,b)=>b.length-a.length).forEach(k=>{out=out.split(k).join(HI_MAP[k])});
@@ -553,7 +555,19 @@ function planRuleText(){
  if(isGoldMarket())return t('Gold پلان: Breakout Retest اسکور 8 یا زیادہ پہلے، Trap اسکور 7 یا زیادہ صرف 1H رجحان اور مومینٹم ساتھ، اسکور 6 کبھی نہیں','Gold plan: Breakout Retest score 8+ first, Trap score 7+ only with 1H trend and Momentum together, score 6 never');
  if(isBtcMarket())return t('BTC پلان: Trap یا Breakout Retest اسکور 7 یا زیادہ، بڑا لیول، 1H رجحان اور مومینٹم دونوں ساتھ','BTC plan: Trap or Breakout Retest score 7+, major level, both 1H trend and Momentum together');
  return t('پلان: Trap یا Breakout Retest اسکور 7 یا زیادہ، بڑا لیول، 1H رجحان اور مومینٹم دونوں ساتھ','Plan: Trap or Breakout Retest score 7+, major level, both 1H trend and Momentum together')}
+function paintSweepToggle(){
+ document.querySelectorAll('[data-sweep-toggle]').forEach(b=>{
+  b.style.display=isGoldMarket()?'flex':'none';
+  b.textContent=S.sweepOn?t('💧 لیکویڈیٹی سویپ آن','💧 Liquidity Sweep ON'):t('💧 لیکویڈیٹی سویپ آف','💧 Liquidity Sweep OFF');
+  b.title='Gold Liquidity Sweep';
+  b.classList.toggle('active',S.sweepOn);b.setAttribute('aria-pressed',S.sweepOn)})}
+function setSweepOn(on){
+ S.sweepOn=!!on;try{localStorage.setItem('atpGoldSweepOn',S.sweepOn?'1':'0')}catch(e){}
+ paintSweepToggle();
+ if(!S.sweepOn&&S.posSource==='trap'){setPositionValues(null,null,null,null);updatePosition()}
+ loadTrap(true)}
 function paintPlanToggle(){
+ paintSweepToggle();
  document.querySelectorAll('[data-plan-toggle]').forEach(b=>{
   const m=planMarketName();
   b.textContent=S.planOn?t('📋 '+(m?m+' ':'')+'پلان آن','📋 '+(m?m+' ':'')+'Plan ON'):t('📋 '+(m?m+' ':'')+'پلان آف','📋 '+(m?m+' ':'')+'Plan OFF');
@@ -913,13 +927,14 @@ function strategyPlan(tr){
  else{
   if((sc.total||0)<planThreshold('trap'))reasons.push('score');
   if(tr.majorLevel===false)reasons.push('minor');
+  if(isGoldMarket()&&!S.sweepOn)reasons.push('sweepoff');
   if(sc.trendAgainst||(S.planOn&&!sc.trendAligned))reasons.push('trend');
   if(S.planOn?(!S.momentumOn||!S.momentum||S.momentum.dir!==tr.side):(S.momentumOn&&S.momentum&&tr.side&&S.momentum.dir!==tr.side))reasons.push('momentum');
  }
  if(tr&&!tr.result&&tr.side&&isTrap){
   if((sc.trendAgainst||(S.planOn&&!sc.trendAligned))&&!reasons.includes('trend'))reasons.push('trend');
   if((S.planOn?(!S.momentumOn||!S.momentum||S.momentum.dir!==tr.side):(S.momentumOn&&S.momentum&&S.momentum.dir!==tr.side))&&!reasons.includes('momentum'))reasons.push('momentum')}
- let tradePlan=isTrap&&!tr.result&&(sc.total||0)>=planThreshold('trap')&&tr.majorLevel!==false&&!reasons.includes('trend')&&!reasons.includes('momentum');
+ let tradePlan=isTrap&&!tr.result&&(sc.total||0)>=planThreshold('trap')&&tr.majorLevel!==false&&!reasons.includes('trend')&&!reasons.includes('momentum')&&!reasons.includes('sweepoff');
  let dailyCount=dailyPlanCount();
  if(tradePlan){const reg=dailyPlanRegister((S.symbol||'')+'|'+tr.side+'|'+Math.round((tr.level||0)/Math.max(1,(tr.level||1)*0.002)));dailyCount=reg.count;if(!reg.allowed){tradePlan=false;reasons.push('dailylimit')}}
  const against=reasons.includes('momentum')||reasons.includes('trend');
@@ -935,6 +950,7 @@ function strategyReasonText(r){
   r==='middle'?t('وجہ: قیمت درمیان میں ہے، لیول کے قریب نہیں','Reason: price is in the middle, not near a level'):
   r==='momentum'?t('وجہ: مومینٹم خلاف ہے','Reason: momentum is against it'):
   r==='minor'?t('وجہ: یہ چھوٹا لیول ہے، بڑی Liquidity والا لیول نہیں','Reason: minor level, not a major liquidity level'):
+  r==='sweepoff'?t('وجہ: Gold Liquidity Sweep آف ہے، صرف دیکھیں','Reason: Gold Liquidity Sweep is OFF — watch only'):
   r==='done'?t('وجہ: سگنل ختم ہو گیا','Reason: signal is over'):
   t('وجہ: ابھی تصدیق نہیں ہوئی','Reason: not confirmed yet')}
 function onlyOppositeText(side){return side==='long'?t('آج صرف Short دیکھیں','Today only watch Short'):t('آج صرف Long دیکھیں','Today only watch Long')}
@@ -1151,6 +1167,7 @@ function trapBeep(times=2){if(trapMuted())return;
    const t0=trapAudio.currentTime+i*0.35;o.start(t0);o.stop(t0+0.25)}}catch(e){}}
 function fireTrapAlert(tr,title,body){
  if(!S.trapOn)return;
+ if(isGoldMarket()&&!S.sweepOn&&!String(tr.stage||'').startsWith('breakout'))return;
  const day=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Dubai'});
  const key=day+'-'+S.symbol+'-'+tr.stage+'-'+tr.side+'-'+tr.level.toFixed(symDec(S.symbol)??2);
  if(trapAlertFired.has(key))return;trapAlertFired.add(key);
@@ -1946,6 +1963,7 @@ function initEvents(){
  document.querySelectorAll('[data-trap-toggle]').forEach(b=>b.onclick=()=>setTrapOn(!S.trapOn));
  document.querySelectorAll('[data-momentum-toggle]').forEach(b=>b.onclick=()=>setMomentumOn(!S.momentumOn));
  document.querySelectorAll('[data-plan-toggle]').forEach(b=>b.onclick=()=>setPlanOn(!S.planOn));
+ document.querySelectorAll('[data-sweep-toggle]').forEach(b=>b.onclick=()=>setSweepOn(!S.sweepOn));
  paintTrapToggle();paintMomentumToggle();paintPlanToggle();
  $('trapRefresh').onclick=()=>loadTrap(true);
  const ab=$('trapAlertBtn'),mb=$('trapMuteBtn');
@@ -2152,7 +2170,7 @@ function voiceContext(){
   eqh:a?a.eqh.map(rnd):null,eql:a?a.eql.map(rnd):null,sweep:a?a.sweep:null,sweepType:a?a.sweepType:null,
   recentCandles:recent,recentGreenCandles:green+' of last 8',
   volumeVsAverage20:avgVol&&last.volume?rnd(last.volume/avgVol):null,
-  momentumOn:!!S.momentumOn,momentum:(S.momentumOn&&S.momentum)?{direction:S.momentum.dir,score:S.momentum.score,dailyPlan:S.momentum.plan,
+  sweepOn:isGoldMarket()?!!S.sweepOn:null,momentumOn:!!S.momentumOn,momentum:(S.momentumOn&&S.momentum)?{direction:S.momentum.dir,score:S.momentum.score,dailyPlan:S.momentum.plan,
    reasons:S.momentum.lines.map(x=>x.en+' '+x.pts),support:rnd(S.momentum.support),resistance:rnd(S.momentum.resistance),
    rule:'Trade plan only if Trap direction matches momentum direction; otherwise watch/wait.'}:null,
   trapOn:!!S.trapOn,trap:(S.trapOn&&tr)?{timeframe:'5m',state:tr.state,side:tr.side||null,level:rnd(tr.level),sweep:rnd(tr.sweep??tr.sweepPrice),confirmClose:rnd(tr.confirmClose),
