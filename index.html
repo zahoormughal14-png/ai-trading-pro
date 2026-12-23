@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<!-- AI Trading Pro version v2026.12.23-breakoutbtn1 -->
+<!-- AI Trading Pro version v2026.12.23-noplanbtn1 -->
 <title>AI Trading Pro — Professional Market Workstation</title>
 <meta name="description" content="Educational crypto dashboard: SMC, liquidity, trap detection, indicators and Long/Short position boxes. No trade execution.">
 <style>
@@ -360,7 +360,7 @@ label.field{margin:6px 0 3px}
 <button class="btn full trap-toggle active" data-trap-toggle aria-pressed="true">🪤 ٹریپ آن</button>
 <button class="btn full sweep-toggle active" data-sweep-toggle aria-pressed="true" style="display:none" title="Gold Liquidity Sweep">💧 لیکویڈیٹی سویپ آن</button>
 <button class="btn full momentum-toggle active" data-momentum-toggle aria-pressed="true">🧭 مومینٹم آن</button>
-<button class="btn full plan-toggle active" data-plan-toggle aria-pressed="true" title="BTC ٹریڈنگ پلان">📋 BTC پلان آن</button>
+<button class="btn full plan-toggle active" data-plan-toggle aria-pressed="true" style="display:none" title="Gold ٹریڈنگ پلان">📋 Gold پلان آن</button>
 </div>
 </aside>
 </main>
@@ -386,7 +386,7 @@ label.field{margin:6px 0 3px}
 <button class="btn" id="voiceSend" data-ur="بھیجیں" data-en="Send">بھیجیں</button></div>
 <p class="note" id="voiceMode"></p>
 </section>
-<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.23-breakoutbtn1</small></footer>
+<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.23-noplanbtn1</small></footer>
 </div>
 <script>
 'use strict';
@@ -693,18 +693,21 @@ function setSweepOn(on){
  paintSweepToggle();
  if(!S.sweepOn&&S.posSource==='trap'){setPositionValues(null,null,null,null);updatePosition()}
  loadTrap(true)}
+function planEnabled(){return isBtcMarket()?true:!!S.planOn}
 function paintPlanToggle(){
  paintSweepToggle();
  document.querySelectorAll('[data-plan-toggle]').forEach(b=>{
+  b.style.display=isBtcMarket()?'none':'flex';
   const m=planMarketName();
   b.textContent=S.planOn?t('📋 '+(m?m+' ':'')+'پلان آن','📋 '+(m?m+' ':'')+'Plan ON'):t('📋 '+(m?m+' ':'')+'پلان آف','📋 '+(m?m+' ':'')+'Plan OFF');
   b.title=planNameText();
   b.classList.toggle('active',S.planOn);b.setAttribute('aria-pressed',S.planOn)})}
 function setPlanOn(on){
+ if(isBtcMarket())return;
  S.planOn=!!on;try{localStorage.setItem('atpPlanOn',S.planOn?'1':'0')}catch(e){}
  paintPlanToggle();loadTrap(true)}
 function dailyPlanRegister(key){
- if(!S.planOn)return{count:0,allowed:true};
+ if(!planEnabled())return{count:0,allowed:true};
  const now=new Date(),date=now.getFullYear()+'-'+(now.getMonth()+1)+'-'+now.getDate();
  let rec={date,keys:[]};
  try{const raw=JSON.parse(localStorage.getItem('atpPlanDay')||'null');if(raw&&raw.date===date&&Array.isArray(raw.keys))rec=raw}catch(e){}
@@ -713,7 +716,7 @@ function dailyPlanRegister(key){
  rec.keys.push(key);try{localStorage.setItem('atpPlanDay',JSON.stringify(rec))}catch(e){}
  return{count:rec.keys.length,allowed:true}}
 function dailyPlanCount(){
- if(!S.planOn)return 0;
+ if(!planEnabled())return 0;
  const now=new Date(),date=now.getFullYear()+'-'+(now.getMonth()+1)+'-'+now.getDate();
  try{const raw=JSON.parse(localStorage.getItem('atpPlanDay')||'null');return raw&&raw.date===date&&Array.isArray(raw.keys)?raw.keys.length:0}catch(e){return 0}}
 function setStatus(kind,text){const p=$('statusPill');p.className='pill '+kind;p.textContent=text}
@@ -1129,8 +1132,8 @@ function strategyPlan(tr){
   if(q.volumeOk===false)reasons.push('volume');
   if(q.choppy)reasons.push('choppy');
   if(isGoldMarket()&&!S.sweepOn)reasons.push('sweepoff');
-  if(q.trendAgainst||(S.planOn&&!q.trendAligned))reasons.push('trend');
-  if(S.planOn?(!S.momentumOn||!S.momentum||S.momentum.dir!==tr.side):(S.momentumOn&&S.momentum&&tr.side&&S.momentum.dir!==tr.side))reasons.push('momentum');
+  if(q.trendAgainst||(planEnabled()&&!q.trendAligned))reasons.push('trend');
+  if(planEnabled()?(!S.momentumOn||!S.momentum||S.momentum.dir!==tr.side):(S.momentumOn&&S.momentum&&tr.side&&S.momentum.dir!==tr.side))reasons.push('momentum');
  }
  const breakoutPriority=!!(S.breakout&&S.breakout.tradePlan);
  if(breakoutPriority&&isTrap)reasons.push('priority');
@@ -1141,7 +1144,7 @@ function strategyPlan(tr){
  const reversalWatch=methodComplete&&!tr.result&&!tradePlan&&against&&!reasons.includes('sweepoff');
  const reversalForming=!!tr&&tr.state==='wait'&&!tr.weakConfirm&&(tr.stage==='watch'||tr.stage==='sweep')&&outerThird&&(tr.nearWeak||weakSweep)&&!(isGoldMarket()&&!S.sweepOn);
  const readyAtLevel=!!tr&&!tr.result&&(tr.stage==='watch'||tr.stage==='sweep');
- return{priority:2,tradePlan,watchOnly:!tradePlan,reversalWatch,reversalForming,methodComplete,strongReclaim,outerThird,weakSweep,reasons,against,planOn:!!S.planOn,dailyCount,majorLevel:tr?tr.majorLevel!==false:false,readyAtLevel,middle,
+ return{priority:2,tradePlan,watchOnly:!tradePlan,reversalWatch,reversalForming,methodComplete,strongReclaim,outerThird,weakSweep,reasons,against,planOn:planEnabled(),dailyCount,majorLevel:tr?tr.majorLevel!==false:false,readyAtLevel,middle,
   rule:'Priority 2 Strong Trap (Priority 1 is strong Breakout; one plan at a time). '+(planMarketName()||'Trading')+' method, no score: major support/resistance + liquidity sweep + strong 5m close clearly back inside + volume okay + line not repeatedly broken (not choppy) + outer-third range. Weak tiny close = prepare/watch only, not an entry. Full plan only when 1H trend and Momentum are both in trade direction (Plan ON) and daily limit allows; if trend/momentum against, reversal watch alert half risk with dashed box. S/R Bounce, middle, incomplete method = watch only, no bright box, never call buy/sell. TP1 half, stop to entry, rest big target. Max 2/day, max 5x, 1% risk (watch half). Prepare at level, do not chase.'}}
 function strategyReasonText(r){
  return r==='priority'?t('وجہ: Priority 1 Breakout پلان چل رہا ہے، ایک ہی پلان','Reason: Priority 1 Breakout plan is active — one plan only'):
@@ -1315,15 +1318,15 @@ function detectBreakout(c,h1c){
  const tp1=long?entry+Math.min(Math.max(risk*1.5,minDist*0.4),minDist*0.65)
                :entry-Math.min(Math.max(risk*1.5,minDist*0.4),minDist*0.65);
  const stage=failed&&!retest?'failed':retest?'retest':'breakout';
- const momentumOk=S.planOn?(!!S.momentumOn&&!!S.momentum&&S.momentum.dir===bo.side):(!S.momentumOn||!S.momentum||S.momentum.dir===bo.side);
+ const momentumOk=planEnabled()?(!!S.momentumOn&&!!S.momentum&&S.momentum.dir===bo.side):(!S.momentumOn||!S.momentum||S.momentum.dir===bo.side);
  const done=retest?closed.some(y=>y.time>retest.time&&(long?(y.low<=stop||y.high>=target):(y.high>=stop||y.low<=target))):false;
  const strongBreakout=bo.bodyAtr>=0.5&&(bo.vr>=0.9||bo.vr===0)&&majorLevel;
- let tradePlan=stage==='retest'&&!done&&strongBreakout&&momentumOk&&!trendAgainst&&(!S.planOn||trendAligned);
+ let tradePlan=stage==='retest'&&!done&&strongBreakout&&momentumOk&&!trendAgainst&&(!planEnabled()||trendAligned);
  let dailyLimit=false,dailyCount=dailyPlanCount();
  if(tradePlan){const reg=dailyPlanRegister((S.symbol||'')+'|'+bo.side+'|'+Math.round(bo.level/Math.max(1,bo.level*0.002)));dailyCount=reg.count;if(!reg.allowed){tradePlan=false;dailyLimit=true}}
  return{stage,priority:1,strong:strongBreakout,side:bo.side,level:bo.level,time:bo.time,retestTime:retest?retest.time:null,
   entry,stop,tp1,target,lines,price,atr,vr:bo.vr,touches:bo.touches,majorLevel,trendAligned,
-  momentumOk,trendAgainst,done,tradePlan,watchOnly:!tradePlan,dailyLimit,dailyCount,planOn:!!S.planOn}}
+  momentumOk,trendAgainst,done,tradePlan,watchOnly:!tradePlan,dailyLimit,dailyCount,planOn:planEnabled()}}
 function renderBreakout(){
  const sec=$('breakoutSection');if(!sec)return;
  sec.style.display=S.breakoutOn?'':'none';if(!S.breakoutOn)return;
@@ -1498,7 +1501,7 @@ function renderTrap(){
      :t('👀 صرف دیکھیں، انتظار کریں','👀 Watch only, wait')+' · '+pl.reasons.map(strategyReasonText).join(' · '))
   +'<br>'+esc(t('لیول پر تیار رہیں، قیمت نکلنے کے بعد پیچھا نہ کریں','Be ready at the level; do not chase after price leaves')+' · '+
    planRuleText()+' · '+
-   t('دن میں زیادہ سے زیادہ 2 ٹریڈ','Max 2 trades per day')+(S.planOn?' · '+t('آج کے پلان','Today\'s plans')+' '+(pl.dailyCount||0)+'/2':'')+' · '+
+   t('دن میں زیادہ سے زیادہ 2 ٹریڈ','Max 2 trades per day')+(planEnabled()?' · '+t('آج کے پلان','Today\'s plans')+' '+(pl.dailyCount||0)+'/2':'')+' · '+
    t('لیوریج زیادہ سے زیادہ 5x، ایک ٹریڈ پر رسک صرف 1%','Max 5x leverage, only 1% risk per trade')
   +(S.momentumOn&&S.momentum?'<br>'+esc('🧭 '+momentumPlanText(S.momentum)):''))}
  renderTrapAlert(tr);
@@ -2410,7 +2413,7 @@ function voiceContext(){
   breakout:(S.breakoutOn&&S.breakout)?{stage:S.breakout.stage,side:S.breakout.side||null,level:rnd(S.breakout.level),
    entry:rnd(S.breakout.entry),stop:rnd(S.breakout.stop),tp1:rnd(S.breakout.tp1),target:rnd(S.breakout.target),
    tradePlan:!!S.breakout.tradePlan,
-   rule:'Priority 1 strong Breakout; Priority 2 Strong Trap; S/R Bounce watch only; one plan at a time. Breakout is separate from Trap. Do not chase; wait for retest. Bright box/trade plan only after retest holds with 5m confirmation, major level and retest hold, no score'+(S.planOn?' and BOTH 1H trend and Momentum aligned':' and momentum matched')+'; otherwise watch only, never a buy/sell signal. Max 2 trades/day, max 5x, 1% risk.'}:null,
+   rule:'Priority 1 strong Breakout; Priority 2 Strong Trap; S/R Bounce watch only; one plan at a time. Breakout is separate from Trap. Do not chase; wait for retest. Bright box/trade plan only after retest holds with 5m confirmation, major level and retest hold, no score'+(planEnabled()?' and BOTH 1H trend and Momentum aligned':' and momentum matched')+'; otherwise watch only, never a buy/sell signal. Max 2 trades/day, max 5x, 1% risk.'}:null,
   position:{side:S.side,entry:rnd(pv.entry),stop:rnd(pv.stop),target:rnd(pv.target),tp1:rnd(pv.tp1)},
   capital:+S.capital||null,riskPct:+S.riskPct||null}}
 function voiceAddMsg(who,text){
