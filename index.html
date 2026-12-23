@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<!-- AI Trading Pro version v2026.12.23-compact1 -->
+<!-- AI Trading Pro version v2026.12.23-nogrid1 -->
 <title>AI Trading Pro — Professional Market Workstation</title>
 <meta name="description" content="Educational crypto dashboard: SMC, liquidity, trap detection, indicators and Long/Short position boxes. No trade execution.">
 <style>
@@ -307,7 +307,7 @@ label.field{margin:6px 0 3px}
 <button class="btn" id="voiceSend" data-ur="بھیجیں" data-en="Send">بھیجیں</button></div>
 <p class="note" id="voiceMode"></p>
 </section>
-<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.23-compact1</small></footer>
+<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.23-nogrid1</small></footer>
 </div>
 <script>
 'use strict';
@@ -1519,7 +1519,7 @@ function drawChart(){
  ctx.font='9px system-ui';ctx.textBaseline='middle';
  const axis=niceTicks(lo,hi,ph);
  axis.ticks.forEach(p=>{const y=Y(p);
-  ctx.strokeStyle='#182a42';ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(padL+pw,y);ctx.stroke();
+  /* gridlines removed per Zahoor; axis labels kept */
   if(Math.round(p/axis.step)%axis.labelEvery===0){ctx.fillStyle='#91a7c2';ctx.fillText(fmtTick(p,axis.step),padL+pw+7,Math.max(padT+7,Math.min(y,padT+ph-7)))}})
  const step=Math.ceil(vis.length/6);
  vis.forEach((x,i)=>{if(i%step)return;const d=new Date(x.time*1000);
@@ -1750,7 +1750,7 @@ function drawMini(canvas,candles){
  const X=i=>6+(w-76)*(i+.5)/vis.length,Y=v=>12+(h-34)*(hi-v)/(hi-lo);
  ctx.font='11px system-ui';ctx.fillStyle='#91a7c2';
  const ax=niceTicks(lo,hi,h-34);
- ax.ticks.forEach(v=>{ctx.strokeStyle='#182a42';ctx.beginPath();ctx.moveTo(6,Y(v));ctx.lineTo(w-70,Y(v));ctx.stroke();
+ ax.ticks.forEach(v=>{/* no gridlines */
   if(Math.round(v/ax.step)%ax.labelEvery===0){ctx.fillStyle='#91a7c2';ctx.fillText(fmtTick(v,ax.step),w-68,Y(v))}});
  const mv=Math.max(...vis.map(x=>x.volume))||1;
  vis.forEach((x,i)=>{const bh=(h-34)*0.14*x.volume/mv;
