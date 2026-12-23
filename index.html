@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<!-- AI Trading Pro version v2026.12.23-goldcard3 -->
+<!-- AI Trading Pro version v2026.12.23-axis1001 -->
 <title>AI Trading Pro — Professional Market Workstation</title>
 <meta name="description" content="Educational crypto dashboard: SMC, liquidity, trap detection, indicators and Long/Short position boxes. No trade execution.">
 <style>
@@ -287,7 +287,7 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 <button class="btn" id="voiceSend" data-ur="بھیجیں" data-en="Send">بھیجیں</button></div>
 <p class="note" id="voiceMode"></p>
 </section>
-<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.23-goldcard3</small></footer>
+<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.23-axis1001</small></footer>
 </div>
 <script>
 'use strict';
@@ -329,15 +329,17 @@ const fmt=(v,d)=>{v=+v;if(!Number.isFinite(v))return '—';if(d==null){const sd=
  return v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})};
 const r2=v=>{v=+v;return Number.isFinite(v)?(Math.round(v*100)/100).toFixed(2):''};
 const fmtInt=v=>Number.isFinite(+v)?Math.round(+v).toLocaleString('en-US'):'—';
-/* Round price-axis ticks: nice step (1/2/2.5/5 x 10^n), e.g. 44,900 / 44,800 / 44,700 */
+/* Round price-axis ticks: small nice step (1/2/2.5/5 x 10^n), e.g. BTC 49,500 / 49,400 / 49,300 */
 function niceTicks(lo,hi,heightPx){
  if(!Number.isFinite(lo)||!Number.isFinite(hi)||hi<=lo)return{step:1,ticks:[]};
- const target=Math.max(4,Math.round((heightPx||420)/46)); /* a tick roughly every 46px */
+ const target=Math.max(6,Math.round((heightPx||420)/16)); /* dense ticks, roughly every 16px */
  const raw=(hi-lo)/target,mag=Math.pow(10,Math.floor(Math.log10(raw))),norm=raw/mag;
- const step=(norm<=1.4?1:norm<=2.8?2:norm<=3.6?2.5:norm<=7?5:10)*mag;
+ const step=(norm<=1.8?1:norm<=3.4?2:norm<=4.6?2.5:norm<=8.5?5:10)*mag;
  const ticks=[],start=Math.ceil(lo/step)*step;
  for(let p=start;p<=hi+step*1e-9;p+=step)ticks.push(Math.round(p/step)*step);
- return{step,ticks}}
+ const pxPerTick=(heightPx||420)*step/(hi-lo); /* label every Nth tick if labels would overlap */
+ const labelEvery=pxPerTick>=11?1:Math.ceil(11/pxPerTick);
+ return{step,ticks,labelEvery}}
 function fmtTick(v,step){let d=0;while(d<10&&Math.abs(step*Math.pow(10,d)-Math.round(step*Math.pow(10,d)))>1e-9)d++;
  return (+v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})}
 const pct=v=>Number.isFinite(+v)?(+v>=0?'+':'')+(+v).toFixed(2)+'%':'—';
@@ -1494,11 +1496,11 @@ function drawChart(){
  chartGeom={vis,slots,padL,padR,padT,padB,pw,ph,hi,lo,w,h,X,Y,
   priceAtY:y=>hi-(y-padT)/ph*(hi-lo),indexAtX:x=>Math.floor((x-padL)/pw*slots)};
  ctx.clearRect(0,0,w,h);ctx.fillStyle='#0a1422';ctx.fillRect(0,0,w,h);
- ctx.font='11px system-ui';ctx.textBaseline='middle';
+ ctx.font='10px system-ui';ctx.textBaseline='middle';
  const axis=niceTicks(lo,hi,ph);
  axis.ticks.forEach(p=>{const y=Y(p);
   ctx.strokeStyle='#182a42';ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(padL+pw,y);ctx.stroke();
-  ctx.fillStyle='#91a7c2';ctx.fillText(fmtTick(p,axis.step),padL+pw+7,Math.max(padT+7,Math.min(y,padT+ph-7)))})
+  if(Math.round(p/axis.step)%axis.labelEvery===0){ctx.fillStyle='#91a7c2';ctx.fillText(fmtTick(p,axis.step),padL+pw+7,Math.max(padT+7,Math.min(y,padT+ph-7)))}})
  const step=Math.ceil(vis.length/6);
  vis.forEach((x,i)=>{if(i%step)return;const d=new Date(x.time*1000);
   ctx.fillStyle='#7187a3';ctx.fillText(d.toLocaleDateString([],{day:'2-digit',month:'short'})+' '+
@@ -1627,7 +1629,7 @@ function drawChart(){
   ctx.beginPath();ctx.moveTo(padL,yC);ctx.lineTo(padL+pw,yC);ctx.stroke();ctx.setLineDash([]);ctx.lineWidth=1}
  // right axis numbers (drawn before chips so chips sit above them)
  ctx.fillStyle='rgba(10,20,34,.75)';ctx.fillRect(padL+pw+1,padT,padR-2,ph);
- axis.ticks.forEach(p=>{ctx.fillStyle='#c7d6ea';
+ axis.ticks.forEach(p=>{if(Math.round(p/axis.step)%axis.labelEvery!==0)return;ctx.fillStyle='#c7d6ea';
   ctx.fillText(fmtTick(p,axis.step),padL+pw+7,Math.max(padT+7,Math.min(Y(p),padT+ph-7)))})
  // collect labels: Entry / Stop Loss / Target inside right edge, current price in axis
  const priceLabels=[];
@@ -1729,7 +1731,7 @@ function drawMini(canvas,candles){
  ctx.font='11px system-ui';ctx.fillStyle='#91a7c2';
  const ax=niceTicks(lo,hi,h-34);
  ax.ticks.forEach(v=>{ctx.strokeStyle='#182a42';ctx.beginPath();ctx.moveTo(6,Y(v));ctx.lineTo(w-70,Y(v));ctx.stroke();
-  ctx.fillStyle='#91a7c2';ctx.fillText(fmtTick(v,ax.step),w-68,Y(v))});
+  if(Math.round(v/ax.step)%ax.labelEvery===0){ctx.fillStyle='#91a7c2';ctx.fillText(fmtTick(v,ax.step),w-68,Y(v))}});
  const mv=Math.max(...vis.map(x=>x.volume))||1;
  vis.forEach((x,i)=>{const bh=(h-34)*0.14*x.volume/mv;
   ctx.fillStyle=x.close>=x.open?'rgba(32,201,151,.35)':'rgba(255,100,124,.35)';
