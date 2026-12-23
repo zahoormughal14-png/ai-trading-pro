@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<!-- AI Trading Pro version v2026.12.23-symbol1 -->
+<!-- AI Trading Pro version v2026.12.23-compact1 -->
 <title>AI Trading Pro — Professional Market Workstation</title>
 <meta name="description" content="Educational crypto dashboard: SMC, liquidity, trap detection, indicators and Long/Short position boxes. No trade execution.">
 <style>
@@ -150,6 +150,27 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 @media(max-width:1100px) and (min-width:701px){
 .layout{grid-template-columns:150px minmax(0,1fr) 170px!important;gap:10px!important}
 }
+
+/* compact1: boxes closer - top cards + side panels */
+.stats{gap:6px;margin-bottom:6px}.stats .card{padding:8px 10px;border-radius:12px}.stat strong{margin-top:2px}
+.market-strip{gap:5px;padding:1px 1px 7px}.market-card{flex-basis:128px;padding:7px 9px;min-height:58px;border-radius:11px;font-size:13px}.market-card span{margin-top:2px}.market-card em{font-size:12px}
+.layout{gap:8px}.left-controls>.panel,.right-controls>.panel{margin-bottom:6px;padding:9px 8px}
+.side-label{margin:1px 2px 4px}.panel h3{margin:1px 0 6px}.panel h4{margin:10px 0 5px}
+.tool{padding:4px 5px;min-height:32px;gap:5px}
+.collapse-head{min-height:34px}
+label.field{margin:6px 0 3px}
+.toggle-stack{gap:5px;margin-top:5px}
+@media(max-width:1100px){
+.stats{gap:5px}.stats .card{padding:6px 8px}
+.market-strip{gap:4px;padding-bottom:6px}.market-card{flex-basis:104px;padding:6px 7px;min-height:52px;font-size:12px}
+.layout{gap:4px!important}
+.left-controls>.panel,.right-controls>.panel{margin:0 0 4px!important;padding:4px 3px}
+.side-label{margin:1px 0 3px}
+.tool{padding:3px 2px;min-height:30px;gap:2px}
+.collapse-head{min-height:30px}
+.left-controls select,.left-controls input,.right-controls select,.right-controls input{padding:4px 2px;min-height:32px}
+.left-controls .btn,.right-controls .btn{padding:4px 2px;min-height:32px}
+}
 </style></head><body><div class="wrap">
 <header>
 <div><div class="brand">AI Trading <span>Pro</span></div><div class="sub" data-ur="تعلیمی مارکیٹ ڈیش بورڈ · SMC · Liquidity · Trap" data-en="Educational market dashboard · SMC · Liquidity · Trap">تعلیمی مارکیٹ ڈیش بورڈ · SMC · Liquidity · Trap</div></div>
@@ -286,7 +307,7 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 <button class="btn" id="voiceSend" data-ur="بھیجیں" data-en="Send">بھیجیں</button></div>
 <p class="note" id="voiceMode"></p>
 </section>
-<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.23-symbol1</small></footer>
+<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.23-compact1</small></footer>
 </div>
 <script>
 'use strict';
