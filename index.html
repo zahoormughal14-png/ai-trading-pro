@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<!-- AI Trading Pro version v2026.12.23-nobtn1 -->
+<!-- AI Trading Pro version v2026.12.23-symbol1 -->
 <title>AI Trading Pro — Professional Market Workstation</title>
 <meta name="description" content="Educational crypto dashboard: SMC, liquidity, trap detection, indicators and Long/Short position boxes. No trade execution.">
 <style>
@@ -286,22 +286,22 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 <button class="btn" id="voiceSend" data-ur="بھیجیں" data-en="Send">بھیجیں</button></div>
 <p class="note" id="voiceMode"></p>
 </section>
-<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.23-nobtn1</small></footer>
+<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.23-symbol1</small></footer>
 </div>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
 const POPULAR=['BTCUSDT','ETHUSDT','BNBUSDT','SOLUSDT','XRPUSDT','XAUUSD','DOGEUSDT','AVAXUSDT','LINKUSDT','POLUSDT','DOTUSDT','LTCUSDT','XAGUSD','WTIUSD','BRENTUSD','EURUSD','GBPUSD','USDJPY','USDCHF','AUDUSD','USDCAD'];
-const EXTRA={XAUUSD:{label:'Gold · XAU/USD',ur:'سونا · XAU/USD',hi:'सोना · XAU/USD',dec:2,unit:'USD'},
-XAGUSD:{label:'Silver · XAG/USD',ur:'چاندی · XAG/USD',hi:'चाँदी · XAG/USD',dec:3,unit:'USD'},
-WTIUSD:{label:'Oil WTI · USD',ur:'تیل WTI · USD',hi:'तेल WTI · USD',dec:2,unit:'USD'},
-BRENTUSD:{label:'Oil Brent · USD',ur:'تیل Brent · USD',hi:'तेल Brent · USD',dec:2,unit:'USD'},
-EURUSD:{label:'EUR/USD',ur:'EUR/USD یورو',hi:'EUR/USD यूरो',dec:5,unit:'USD'},
-GBPUSD:{label:'GBP/USD',ur:'GBP/USD پاؤنڈ',hi:'GBP/USD पाउंड',dec:5,unit:'USD'},
-USDJPY:{label:'USD/JPY',ur:'USD/JPY ین',hi:'USD/JPY येन',dec:3,unit:'JPY'},
-USDCHF:{label:'USD/CHF',ur:'USD/CHF فرانک',hi:'USD/CHF फ्रैंक',dec:5,unit:'CHF'},
-AUDUSD:{label:'AUD/USD',ur:'AUD/USD آسٹریلوی ڈالر',hi:'AUD/USD ऑस्ट्रेलियाई डॉलर',dec:5,unit:'USD'},
-USDCAD:{label:'USD/CAD',ur:'USD/CAD کینیڈین ڈالر',hi:'USD/CAD कनाडाई डॉलर',dec:5,unit:'CAD'}};
+const EXTRA={XAUUSD:{label:'XAU/USD',ur:'XAU/USD',hi:'XAU/USD',dec:2,unit:'USD'},
+XAGUSD:{label:'XAG/USD',ur:'XAG/USD',hi:'XAG/USD',dec:3,unit:'USD'},
+WTIUSD:{label:'WTI/USD',ur:'WTI/USD',hi:'WTI/USD',dec:2,unit:'USD'},
+BRENTUSD:{label:'BRENT/USD',ur:'BRENT/USD',hi:'BRENT/USD',dec:2,unit:'USD'},
+EURUSD:{label:'EUR/USD',ur:'EUR/USD',hi:'EUR/USD',dec:5,unit:'USD'},
+GBPUSD:{label:'GBP/USD',ur:'GBP/USD',hi:'GBP/USD',dec:5,unit:'USD'},
+USDJPY:{label:'USD/JPY',ur:'USD/JPY',hi:'USD/JPY',dec:3,unit:'JPY'},
+USDCHF:{label:'USD/CHF',ur:'USD/CHF',hi:'USD/CHF',dec:5,unit:'CHF'},
+AUDUSD:{label:'AUD/USD',ur:'AUD/USD',hi:'AUD/USD',dec:5,unit:'USD'},
+USDCAD:{label:'USD/CAD',ur:'USD/CAD',hi:'USD/CAD',dec:5,unit:'CAD'}};
 const isExtra=sym=>!!EXTRA[sym];
 const VOICE_API='https://ai-trading-pro.zahoor-mughal14.workers.dev';
 function symLabel(sym){const e=EXTRA[sym];if(e)return S.lang==='hi'?e.hi:S.lang==='ur'?e.ur:e.label;
