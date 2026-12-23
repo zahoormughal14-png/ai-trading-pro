@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<!-- AI Trading Pro version v2026.12.23-score6 -->
+<!-- AI Trading Pro version v2026.12.23-breakout1 -->
 <title>AI Trading Pro — Professional Market Workstation</title>
 <meta name="description" content="Educational crypto dashboard: SMC, liquidity, trap detection, indicators and Long/Short position boxes. No trade execution.">
 <style>
@@ -232,6 +232,13 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 <ul class="check" id="trapCheck"></ul>
 <div class="row"><button class="btn" id="trapUseBox" data-ur="اس سگنل کا باکس چارٹ پر لگائیں" data-en="Draw this signal box on chart">اس سگنل کا باکس چارٹ پر لگائیں</button></div>
 </section>
+<section class="card section" id="breakoutSection" style="border-color:#1d5a6b">
+<div class="row" style="justify-content:space-between"><h2 style="margin:4px 0" data-ur="🚀 Breakout + Retest الرٹ · 5m" data-en="🚀 Breakout + Retest Alert · 5m">🚀 Breakout + Retest الرٹ · 5m</h2></div>
+<div class="big-bias warn" id="breakoutState">انتظار کریں</div>
+<div class="note" id="breakoutPlan" style="font-weight:700;line-height:1.9">—</div>
+<ul class="score-lines" id="breakoutLines"></ul>
+<p class="note" data-ur="یہ Trap سے الگ ہے: بڑا لیول ٹوٹے تو پیچھے نہ بھاگیں، قیمت واپس اسی لیول پر آ کر رکے (Retest) تبھی پلان بنے گا۔" data-en="Separate from Trap: if a major level breaks, do not chase; a plan forms only when price retests that level and holds.">یہ Trap سے الگ ہے: بڑا لیول ٹوٹے تو پیچھے نہ بھاگیں، قیمت واپس اسی لیول پر آ کر رکے (Retest) تبھی پلان بنے گا۔</p>
+</section>
 </section>
 <aside class="right-controls" aria-label="دائیں اِنڈیکیٹرز">
 <div class="side-label" data-ur="دائیں اِنڈیکیٹرز ➡" data-en="Right indicators ➡">دائیں اِنڈیکیٹرز ➡</div>
@@ -266,7 +273,7 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 <button class="btn" id="voiceSend" data-ur="بھیجیں" data-en="Send">بھیجیں</button></div>
 <p class="note" id="voiceMode"></p>
 </section>
-<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.23-score6</small></footer>
+<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.23-breakout1</small></footer>
 </div>
 <script>
 'use strict';
@@ -299,7 +306,7 @@ const OSC=['rsi','stoch','cci','adx','roc','atr','macd'];
 let S={symbol:'BTCUSDT',tf:'15m',candles:[],ticker:null,source:'—',lang:'ur',side:'long',
  smc:new Set(['fvg','ob','liquidity','sr','eq','sweep']),inds:new Set(['ema20','volume']),mark:null,drawings:[],pending:null,preview:null,selDraw:null,drawColor:'#f3bd55',drawWidth:2.5,undoStack:[],redoStack:[],
  view:{count:90,end:null},analysis:null,h1:null,trap:null,loadSeq:0,timers:[],posMode:'waiting',posSource:'trap',posTrapKey:null,
- pos:{entry:null,stop:null,target:null},capital:100,riskPct:1,trapOn:true,momentumOn:true,momentum:null};
+ pos:{entry:null,stop:null,target:null},capital:100,riskPct:1,trapOn:true,momentumOn:true,momentum:null,breakout:null};
 try{S.trapOn=localStorage.getItem('atpTrapOn')!=='0'}catch(e){}
 try{S.momentumOn=localStorage.getItem('atpMomentumOn')!=='0'}catch(e){}
 const fmt=(v,d)=>{v=+v;if(!Number.isFinite(v))return '—';if(d==null){const sd=typeof S!=='undefined'?symDec(S.symbol):null;d=sd!=null&&Math.abs(v)<1000?sd:Math.abs(v)>=1000?2:Math.abs(v)>=1?4:6}
@@ -476,6 +483,17 @@ const HI_MAP={
 'یہ صرف دیکھنے کے لیے ہے، Buy سگنل نہیں':'यह सिर्फ़ देखने के लिए है, Buy सिग्नल नहीं',
 'یہ صرف دیکھنے کے لیے ہے، Sell سگنل نہیں':'यह सिर्फ़ देखने के लिए है, Sell सिग्नल नहीं',
 'چارٹ پر باکس صرف بڑے ٹریڈ پلان پر آئے گا':'चार्ट पर बॉक्स सिर्फ़ बड़े ट्रेड प्लान पर आएगा'
+'🚀 Breakout + Retest الرٹ · 5m':'🚀 Breakout + Retest अलर्ट · 5m',
+'یہ Trap سے الگ ہے: بڑا لیول ٹوٹے تو پیچھے نہ بھاگیں، قیمت واپس اسی لیول پر آ کر رکے (Retest) تبھی پلان بنے گا':'यह Trap से अलग है: बड़ा लेवल टूटे तो पीछे न भागें, कीमत वापस उसी लेवल पर आकर रुके (Retest) तभी प्लान बनेगा',
+'Breakout ہوا، پیچھے نہ بھاگیں، Retest کا انتظار کریں':'Breakout हुआ, पीछे न भागें, Retest का इंतज़ार करें',
+'Breakout Retest تصدیق ہو گئی':'Breakout Retest पुष्टि हो गई','ابھی کوئی Breakout نہیں':'अभी कोई Breakout नहीं',
+'Breakout ناکام ہو گیا، صرف دیکھیں':'Breakout नाकाम हो गया, सिर्फ़ देखें',
+'Breakout لیول':'Breakout लेवल','Retest لیول پر تیار رہیں':'Retest लेवल पर तैयार रहें',
+'Breakout کینڈل مضبوط':'Breakout कैंडल मज़बूत','Breakout پر Volume مضبوط':'Breakout पर Volume मज़बूत',
+'بڑا لیول، کئی بار ٹیسٹ ہوا':'बड़ा लेवल, कई बार टेस्ट हुआ','Retest پر لیول برقرار رہا':'Retest पर लेवल बरकरार रहा',
+'1H رجحان ساتھ ہے':'1H रुझान साथ है','RSI خلاف نہیں':'RSI ख़िलाफ़ नहीं',
+'وجہ: مومینٹم خلاف ہے، صرف دیکھیں':'वजह: मोमेंटम ख़िलाफ़ है, सिर्फ़ देखें',
+'وجہ: اسکور 6 سے کم ہے، صرف دیکھیں':'वजह: स्कोर 6 से कम है, सिर्फ़ देखें'
 };
 function hiText(txt){let out=String(txt==null?'':txt);
  Object.keys(HI_MAP).sort((a,b)=>b.length-a.length).forEach(k=>{out=out.split(k).join(HI_MAP[k])});
@@ -487,6 +505,7 @@ function paintTrapToggle(){
   b.textContent=S.trapOn?t('🪤 ٹریپ آن','🪤 Trap ON'):t('🪤 ٹریپ آف','🪤 Trap OFF');
   b.classList.toggle('active',S.trapOn);b.setAttribute('aria-pressed',S.trapOn)});
  const sec=$('trapSection');if(sec)sec.style.display=S.trapOn?'':'none';
+ const bsec=$('breakoutSection');if(bsec)bsec.style.display=S.trapOn?'':'none';
  const chip=$('chartScoreChip');if(chip)chip.style.display=S.trapOn?'':'none'}
 function setTrapOn(on){
  S.trapOn=!!on;try{localStorage.setItem('atpTrapOn',S.trapOn?'1':'0')}catch(e){}
@@ -945,6 +964,100 @@ function renderMomentum(){
  if(plan)plan.textContent='📋 '+momentumPlanText(m)+' · '+t('دیکھنے والے لیول','Watch levels')+
   ' Support '+fmt(m.support)+' · Resistance '+fmt(m.resistance)+(matchTxt?' · '+matchTxt:'');
  if(lines)lines.innerHTML=m.lines.map(l=>'<li>'+(l.pts>0?'🟢':l.pts<0?'🔴':'🟡')+' <b>'+esc(t(l.ur,l.en))+'</b> — '+(l.pts>0?'+':'')+l.pts+'</li>').join('')}
+
+/* ---- Breakout + Retest Alert (2026-12-23): separate from Trap.
+   Strong 5m close beyond a major (~16h) level = breakout alert, do NOT
+   chase. Plan only after price retests the level, holds/rejects and a
+   5m candle confirms, score >=6 and momentum matched. ---- */
+function detectBreakout(c,h1c){
+ if(!c||c.length<260)return{stage:'none'};
+ const closed=c.slice(0,-1),atr=atrArr(closed).at(-1)||closed.at(-1).close*0.004;
+ const price=c.at(-1).close;
+ let bo=null;
+ for(let i=closed.length-1;i>=Math.max(200,closed.length-48);i--){
+  const before=closed.slice(i-192,i),x=closed[i];
+  const hi=Math.max(...before.map(y=>y.high)),lo=Math.min(...before.map(y=>y.low));
+  const body=Math.abs(x.close-x.open),range=Math.max(1e-9,x.high-x.low);
+  const prior=closed.slice(Math.max(0,i-60),i),avgV=prior.length?prior.reduce((a,y)=>a+(y.volume||0),0)/prior.length:0;
+  const vr=avgV?(x.volume||0)/avgV:0;
+  const touchesHi=before.filter(y=>Math.abs(y.high/hi-1)<0.0015).length;
+  const touchesLo=before.filter(y=>Math.abs(y.low/lo-1)<0.0015).length;
+  if(x.close>hi+atr*0.15&&x.close>x.open&&body/range>=0.55){
+   bo={side:'long',level:hi,time:x.time,idx:i,bodyAtr:body/atr,vr,touches:touchesHi};break}
+  if(x.close<lo-atr*0.15&&x.close<x.open&&body/range>=0.55){
+   bo={side:'short',level:lo,time:x.time,idx:i,bodyAtr:body/atr,vr,touches:touchesLo};break}
+ }
+ if(!bo)return{stage:'none',price,atr};
+ const long=bo.side==='long';
+ // failed breakout: closed back inside the level by >0.35 ATR after breakout
+ const after=closed.slice(bo.idx+1);
+ const failed=after.some(y=>long?y.close<bo.level-atr*0.35:y.close>bo.level+atr*0.35);
+ // retest: later candle comes back to level, holds, closes back in direction
+ let retest=null;
+ for(let j=bo.idx+1;j<closed.length;j++){const y=closed[j];
+  const touched=long?(y.low<=bo.level+atr*0.35&&y.low>=bo.level-atr*0.6)
+                    :(y.high>=bo.level-atr*0.35&&y.high<=bo.level+atr*0.6);
+  const hold=long?(y.close>bo.level+atr*0.1&&y.close>=y.open)
+                 :(y.close<bo.level-atr*0.1&&y.close<=y.open);
+  if(touched&&hold){retest={time:y.time,extreme:long?y.low:y.high,close:y.close};break}}
+ // score /10
+ const lines=[];let total=0;
+ const add=(pts,max,ur,en)=>{total+=pts;lines.push({pts,max,ok:pts>=max*0.75,ur,en})};
+ add(bo.bodyAtr>=0.8?2:bo.bodyAtr>=0.5?1.5:1,2,'Breakout کینڈل مضبوط','Strong breakout candle');
+ add(bo.vr>=1.5?2:bo.vr>=1.15?1.5:bo.vr>=0.9?1:0,2,'Breakout پر Volume مضبوط','Strong volume on breakout');
+ add(bo.touches>=3?2:bo.touches>=2?1.5:1,2,'بڑا لیول، کئی بار ٹیسٹ ہوا','Major level, tested many times');
+ add(retest?2:0,2,'Retest پر لیول برقرار رہا','Level held on retest');
+ let trendAgainst=false,htfPts=0;
+ if(h1c&&h1c.length>30){const hc=h1c.slice(0,-1),e=emaArr(closes(hc),20).at(-1);
+  const above=hc.at(-1).close>e;htfPts=(long===above)?1:0;
+  trendAgainst=(long&&!above)||(!long&&above)}
+ add(htfPts,1,'1H رجحان ساتھ ہے','1H trend aligned');
+ const r=rsiArr(closed).at(-1);
+ add(r!=null&&(long?r<72:r>28)?1:0,1,'RSI خلاف نہیں','RSI not against');
+ total=Math.round(total*2)/2;
+ const entry=bo.level+(long?atr*0.03:-atr*0.03);
+ let stop=retest?(long?Math.min(retest.extreme,bo.level)-atr*0.35:Math.max(retest.extreme,bo.level)+atr*0.35)
+                :(long?bo.level-atr*0.65:bo.level+atr*0.65);
+ if(Math.abs(entry-stop)<atr*0.65)stop=entry+(long?-atr*0.65:atr*0.65);
+ const minDist=Math.max(entry*0.0175,/BTC/.test(S.symbol||'')?800:0);
+ const target=long?entry+minDist:entry-minDist;
+ const risk=Math.abs(entry-stop);
+ const tp1=long?entry+Math.min(Math.max(risk*1.5,minDist*0.4),minDist*0.65)
+               :entry-Math.min(Math.max(risk*1.5,minDist*0.4),minDist*0.65);
+ const stage=failed&&!retest?'failed':retest?'retest':'breakout';
+ const momentumOk=!S.momentumOn||!S.momentum||S.momentum.dir===bo.side;
+ const done=retest?closed.some(y=>y.time>retest.time&&(long?(y.low<=stop||y.high>=target):(y.high>=stop||y.low<=target))):false;
+ const tradePlan=stage==='retest'&&!done&&total>=6&&momentumOk&&!trendAgainst;
+ return{stage,side:bo.side,level:bo.level,time:bo.time,retestTime:retest?retest.time:null,
+  entry,stop,tp1,target,score:total,lines,price,atr,vr:bo.vr,touches:bo.touches,
+  momentumOk,trendAgainst,done,tradePlan,watchOnly:!tradePlan}}
+function renderBreakout(){
+ const sec=$('breakoutSection');if(!sec)return;
+ sec.style.display=S.trapOn?'':'none';if(!S.trapOn)return;
+ const b=S.breakout,st=$('breakoutState'),plan=$('breakoutPlan'),lines=$('breakoutLines');
+ if(!st||!plan)return;
+ if(!b||b.stage==='none'){st.textContent=t('ابھی کوئی Breakout نہیں','No breakout yet');st.className='big-bias warn';
+  plan.textContent=t('بڑا لیول ٹوٹے گا تو یہاں الرٹ آئے گا۔ پیچھے نہ بھاگیں، Retest کا انتظار کریں۔','When a major level breaks, an alert will show here. Do not chase; wait for the retest.');
+  if(lines)lines.innerHTML='';return}
+ const sideTxt=b.side==='long'?'Long':'Short';
+ const zone='Entry '+fmt(b.entry)+' · Stop '+fmt(b.stop)+' · TP1 '+fmt(b.tp1)+' · Target '+fmt(b.target);
+ if(b.stage==='breakout'){st.textContent='🚀 '+t('Breakout ہوا، پیچھے نہ بھاگیں، Retest کا انتظار کریں','Breakout happened — do not chase, wait for the retest')+' · '+sideTxt+' · '+t('Breakout لیول','Breakout level')+' '+fmt(b.level);
+  st.className='big-bias warn';
+  plan.textContent=t('Retest لیول پر تیار رہیں','Be ready at the retest level')+' '+fmt(b.level)+' · '+zone+' · '+t('اسکور','Score')+' '+b.score+'/10'}
+ else if(b.stage==='failed'){st.textContent='👀 '+t('Breakout ناکام ہو گیا، صرف دیکھیں','Breakout failed — watch only')+' · '+fmt(b.level);
+  st.className='big-bias warn';plan.textContent=t('قیمت لیول کے اندر واپس آ گئی، یہ پلان نہیں ہے۔','Price came back inside the level; this is not a plan.')}
+ else if(b.tradePlan){st.textContent='✅ '+t('Breakout Retest تصدیق ہو گئی','Breakout retest confirmed')+' · '+sideTxt+' · '+t('اسکور','Score')+' '+b.score+'/10';
+  st.className='big-bias positive';
+  plan.textContent=zone+' · '+t('TP1 پر آدھا منافع لے لیں، Stop Entry پر لے آئیں، باقی بڑے Target کے لیے چھوڑ دیں','At TP1 take half profit, move Stop to Entry, leave the rest for the big Target')}
+ else{st.textContent='👀 '+t('صرف دیکھیں، انتظار کریں','Watch only, wait')+' · Breakout Retest '+sideTxt+' · '+t('اسکور','Score')+' '+b.score+'/10';
+  st.className='big-bias warn';
+  plan.textContent=(!b.momentumOk?t('وجہ: مومینٹم خلاف ہے، صرف دیکھیں','Reason: momentum is against it — watch only')
+   :b.trendAgainst?t('وجہ: بڑا 1H رجحان خلاف ہے','Reason: bigger 1H trend is against it')
+   :t('وجہ: اسکور 6 سے کم ہے، صرف دیکھیں','Reason: score below 6 — watch only'))+' · '+zone}
+ if(lines)lines.innerHTML=(b.lines||[]).map(l=>'<li>'+(l.ok?'✅':'✗')+' <b>'+esc(t(l.ur,l.en))+'</b> — '+l.pts+'/'+l.max+'</li>').join('');
+ if(b.stage==='breakout'||b.stage==='retest')
+  fireTrapAlert({stage:'breakout-'+b.stage,side:b.side,level:b.level},
+   'AI Trading Pro — Breakout '+sideTxt,zone)}
 async function loadTrap(force){
  if(!S.trapOn&&!S.momentumOn)return null;
  try{const sym=S.symbol;const[r,h,h4,d1]=await Promise.all([getCandles(sym,'5m',600),getCandles(sym,'1h',240).catch(()=>null),
@@ -966,7 +1079,8 @@ async function loadTrap(force){
    trap.formingScore=scoreTrap([...r.candles,{...cur,time:cur.time+300}],fake,h?h.candles:null)}
   else trap.stage='idle';
   S.momentum=S.momentumOn?computeMomentum(r.candles,h?h.candles:null,h4?h4.candles:null,d1?d1.candles:null,trap):null;
-  trap.plan=strategyPlan(trap);trap.source=r.source;trap.checkedAt=new Date();trap.symbol=sym;if(sym!==S.symbol)return trap;S.trap=trap;renderMomentum();renderTrap();return trap}
+  S.breakout=detectBreakout(r.candles,h?h.candles:null);
+  trap.plan=strategyPlan(trap);trap.source=r.source;trap.checkedAt=new Date();trap.symbol=sym;if(sym!==S.symbol)return trap;S.trap=trap;renderMomentum();renderTrap();renderBreakout();return trap}
  catch(e){$('trapState').textContent=t('ڈیٹا نہیں ملا — دوبارہ کوشش کریں','Data unavailable — retry');
   $('trapState').className='big-bias negative';return null}}
 try{localStorage.removeItem('atpTrapHistory')}catch(e){}
@@ -1116,6 +1230,13 @@ function applyTrapBox(scroll=true,force=false){
  if(!S.trapOn)return false;
  const tr=S.trap;if(!tr||!tr.entry)return false;
  if(S.posSource==='manual'&&!force)return false;
+ const bo=S.breakout;
+ if(bo&&bo.tradePlan&&!(tr.plan&&tr.plan.tradePlan)){
+  S.posSource='breakout';S.posMode='confirmed';S.posTrapKey='breakout-'+bo.time;
+  setSide(bo.side,true);setPositionValues(bo.entry,bo.stop,bo.target,bo.tp1);
+  updatePosition();drawChart();
+  if(scroll)$('chartCard').scrollIntoView({behavior:'smooth',block:'start'});
+  return true}
  if(tr.result||(tr.state==='wait'&&(tr.distPct||0)>0.6)){setPositionValues(null,null,null,null);updatePosition();drawChart();return false}
  const pl=tr.plan||strategyPlan(tr);tr.plan=pl;
  S.posSource='trap';S.posMode=pl.tradePlan?'confirmed':'waiting';
@@ -1346,6 +1467,13 @@ function drawChart(){
    ctx.beginPath();ctx.moveTo(padL,wy);ctx.lineTo(padL+pw,wy);ctx.stroke();ctx.setLineDash([]);ctx.lineWidth=1;
    window.__levelChips=window.__levelChips||[];
    window.__levelChips.push({y:wy,text:t('👀 صرف دیکھیں','👀 Watch only')+' '+fmt(S.trap.level),color:'#9fb2cc'})}}
+ // breakout watch level: thin dashed line, bright box only on confirmed retest plan
+ if(S.trapOn&&S.breakout&&S.posSource!=='manual'&&S.breakout.level&&!S.breakout.tradePlan&&(S.breakout.stage==='breakout'||S.breakout.stage==='retest')){
+  const by=Y(S.breakout.level);
+  if(by>=padT&&by<=padT+ph){ctx.strokeStyle='rgba(85,184,255,.8)';ctx.lineWidth=1.4;ctx.setLineDash([8,4]);
+   ctx.beginPath();ctx.moveTo(padL,by);ctx.lineTo(padL+pw,by);ctx.stroke();ctx.setLineDash([]);ctx.lineWidth=1;
+   window.__levelChips=window.__levelChips||[];
+   window.__levelChips.push({y:by,text:'🚀 Breakout '+fmt(S.breakout.level),color:'#55b8ff'})}}
  // position box (TradingView style) — bright box ONLY for a real trade plan (or manual)
  if(pos.entry&&pos.stop&&pos.target&&(S.posSource==='manual'||S.posMode==='confirmed')){
   const x1=padL+pw*0.10,x2=padL+pw; // long box toward next-liquidity target
@@ -1975,6 +2103,10 @@ function voiceContext(){
    support:rnd(tr.support),resistance:rnd(tr.resistance),entry:rnd(tr.entry),stop:rnd(tr.stop),target:rnd(tr.target),tp1:rnd(tr.tp1),
    nextLiquidity:rnd(tr.nextLiq),rr:rnd(tr.rr),result:tr.result||null,score:tr.score?tr.score.total:null,
    scoreVerdict:tr.score?tr.score.verdict:null,targetInfo:tr.targetInfo?{bigTarget:tr.targetInfo.bigTarget,targetPct:Math.round(tr.targetInfo.targetPct*100)/100,rr:Math.round(tr.targetInfo.rr*100)/100,minTargetPct:1.75,note:'Final target always big (800+ BTC). Watch-only setups are NOT buy/sell signals and get no chart box; never present them as a signal.'}:null,tradePlanAllowed:!!(tr.plan&&tr.plan.tradePlan),strategy:tr.plan?{tradePlan:tr.plan.tradePlan,watchOnly:tr.plan.watchOnly,againstMomentumOrTrend:!!tr.plan.against,majorLevel:!!tr.plan.majorLevel,reasons:tr.plan.reasons,formingScore:tr.plan.forming,readyAtLevel:tr.plan.readyAtLevel,rule:tr.plan.rule}:null,scoreLines:tr.score?tr.score.lines.map(x=>x.ur+' '+x.pts+'/'+x.max):null,stage:tr.stage||null}:null,
+  breakout:(S.trapOn&&S.breakout)?{stage:S.breakout.stage,side:S.breakout.side||null,level:rnd(S.breakout.level),
+   entry:rnd(S.breakout.entry),stop:rnd(S.breakout.stop),tp1:rnd(S.breakout.tp1),target:rnd(S.breakout.target),
+   score:S.breakout.score??null,tradePlan:!!S.breakout.tradePlan,
+   rule:'Breakout is separate from Trap. On breakout: do not chase, wait for retest of the level. Bright box/trade plan only after retest holds with 5m confirmation, score >=6 and momentum matched; otherwise watch only, never a buy/sell signal.'}:null,
   position:{side:S.side,entry:rnd(pv.entry),stop:rnd(pv.stop),target:rnd(pv.target),tp1:rnd(pv.tp1)},
   capital:+S.capital||null,riskPct:+S.riskPct||null}}
 function voiceAddMsg(who,text){
@@ -2213,6 +2345,14 @@ function autoCheck(initial){
  if(c.trapOn!==false&&tr.stage==='done'&&tr.result)autoAnnounce('trap-done-'+tr.side+'-'+lvl(tr.level)+'-'+tr.result,
   tr.result==='tp'?vT('TP لگ گیا ہے، سگنل مکمل ہو گیا۔ اگلے سگنل کا انتظار کریں، قیمت کے پیچھے نہ بھاگیں۔','TP hit. Wait for the next signal.'):
   vT('Stop Loss لگ گیا ہے، سگنل ختم ہو گیا۔ اگلے سگنل کا انتظار کریں، بدلہ لینے والی ٹریڈ نہ کریں۔','Stop Loss hit. Wait for the next signal.'));
+ const bo=c.breakout||{};
+ if(c.trapOn!==false&&bo.stage==='breakout')autoAnnounce('breakout-'+bo.side+'-'+lvl(bo.level),
+  vT('Breakout ہوا، پیچھے نہ بھاگیں، Retest کا انتظار کریں۔ لیول '+fmt(bo.level)+' ہے، قیمت واپس اسی لیول پر آ کر رکے تو پلان بنے گا۔',
+     'Breakout happened. Do not chase; wait for the retest at '+fmt(bo.level)+'.'));
+ if(c.trapOn!==false&&bo.stage==='retest')autoAnnounce('breakout-retest-'+bo.side+'-'+lvl(bo.level),
+  bo.tradePlan?vT('Breakout Retest تصدیق ہو گئی، اسکور '+(bo.score??'—')+'/10۔ Entry '+fmt(bo.entry)+'، Stop Loss '+fmt(bo.stop)+'، TP1 '+fmt(bo.tp1)+'، بڑا Target '+fmt(bo.target)+'۔ TP1 پر آدھا منافع لے لیں، Stop Entry پر لے آئیں۔ دن میں زیادہ سے زیادہ 2 ٹریڈ، لیوریج زیادہ سے زیادہ 5x، رسک صرف 1 فیصد۔ یہ ضمانت نہیں۔',
+     'Breakout retest confirmed, score '+(bo.score??'—')+'/10. Entry '+fmt(bo.entry)+', Stop '+fmt(bo.stop)+', TP1 '+fmt(bo.tp1)+', Target '+fmt(bo.target)+'. Max 5x, 1% risk, no guarantee.')
+   :vT('Breakout Retest آیا ہے مگر صرف دیکھیں، انتظار کریں۔ یہ ٹریڈ پلان نہیں ہے۔','Breakout retest came, but watch only. This is not a trade plan.'));
  if(c.price&&c.support&&Math.abs(c.price/c.support-1)<=0.0025&&tr.stage!=='watch')
   autoAnnounce('near-support-'+lvl(c.support),
    vT('قیمت سپورٹ '+fmt(c.support)+' کے بہت قریب ہے۔ یہاں سے واپسی بھی ہو سکتی ہے اور ٹوٹ بھی سکتی ہے، کینڈل تصدیق دیکھیں۔','Price very near support '+fmt(c.support)+'. Watch candle confirmation.'));
