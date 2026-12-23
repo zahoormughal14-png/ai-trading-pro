@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<!-- AI Trading Pro version v2026.12.23-goldcard1 -->
+<!-- AI Trading Pro version v2026.12.23-goldcard2 -->
 <title>AI Trading Pro — Professional Market Workstation</title>
 <meta name="description" content="Educational crypto dashboard: SMC, liquidity, trap detection, indicators and Long/Short position boxes. No trade execution.">
 <style>
@@ -74,6 +74,14 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 .disclaimer{border-color:#6b5320;background:#211a0d;color:#f5dfae;line-height:1.75}footer{color:var(--muted);text-align:center;padding:22px 10px;font-size:13px;line-height:1.7}
 .collapse-head{width:100%;display:flex;justify-content:space-between;align-items:center;background:none;border:0;color:var(--text);padding:0;min-height:46px;text-align:left}.collapse-head h3{margin:0}
 .chart-card:fullscreen{height:100%;display:flex;flex-direction:column}.chart-card:fullscreen #chartWrap{flex:1;height:auto;min-height:0}
+.layout:fullscreen{width:100%;height:100%;background:var(--bg);padding:10px;overflow:hidden;align-items:stretch}
+.layout:fullscreen .left-controls,.layout:fullscreen .right-controls{max-height:100%;height:100%;overflow-y:auto;position:static}
+.layout:fullscreen .chart-area{display:flex;flex-direction:column;min-width:0;min-height:0;height:100%}
+.layout:fullscreen #chartCard{flex:1;display:flex;flex-direction:column;min-height:0}
+.layout:fullscreen #chartWrap{flex:1;height:auto;min-height:0}
+.layout:fullscreen #multiSection,.layout:fullscreen #momentumSection,.layout:fullscreen #trapSection,.layout:fullscreen #breakoutSection{display:none!important}
+@media(max-width:1100px){.layout:fullscreen{display:flex;flex-direction:row;gap:6px}.layout:fullscreen .left-controls{width:68px;flex:0 0 68px;order:1}.layout:fullscreen .chart-area{order:2;flex:1 1 0}.layout:fullscreen .right-controls{width:82px;flex:0 0 82px;order:3}}
+@media(max-width:1100px) and (min-width:701px){.layout:fullscreen .left-controls{width:150px;flex-basis:150px}.layout:fullscreen .right-controls{width:170px;flex-basis:170px}}
 @media(min-width:1281px){.wrap{max-width:1780px}.layout{grid-template-columns:300px minmax(0,1fr) 300px;gap:14px}#chartWrap{height:min(72vh,760px)}}
 @media(max-width:1280px) and (min-width:1101px){.layout{grid-template-columns:205px minmax(0,1fr) 205px;gap:9px}.h1-grid{grid-template-columns:1fr 1fr}.tool{font-size:12px;padding:8px}.tf-grid{grid-template-columns:repeat(3,1fr)}#chartWrap{height:min(62vh,620px);min-height:360px}.stats .stat strong{font-size:17px}}
 @media(max-width:1100px){html,body{overflow-x:hidden}.wrap{padding:9px;width:100%;display:flex;flex-wrap:wrap;column-gap:6px;align-items:stretch}
@@ -275,7 +283,7 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 <button class="btn" id="voiceSend" data-ur="بھیجیں" data-en="Send">بھیجیں</button></div>
 <p class="note" id="voiceMode"></p>
 </section>
-<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.23-goldcard1</small></footer>
+<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.23-goldcard2</small></footer>
 </div>
 <script>
 'use strict';
@@ -1956,7 +1964,7 @@ function initEvents(){
  $('liveChart').onclick=()=>{S.view.end=null;drawChart()};
  $('fullScreen').onclick=async()=>{try{
    if(document.fullscreenElement)await document.exitFullscreen();
-   else await $('chartCard').requestFullscreen();
+   else await document.querySelector('.layout').requestFullscreen();
    setTimeout(drawChart,350)}catch(e){$('chartCard').scrollIntoView({behavior:'smooth'})}};
  document.addEventListener('fullscreenchange',()=>setTimeout(drawChart,300));
  $('twoCharts').onclick=()=>showMulti(2);$('fourCharts').onclick=()=>showMulti(4);
