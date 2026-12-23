@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<!-- AI Trading Pro version v2026.12.23-plan7 -->
+<!-- AI Trading Pro version v2026.12.23-goldplan1 -->
 <title>AI Trading Pro — Professional Market Workstation</title>
 <meta name="description" content="Educational crypto dashboard: SMC, liquidity, trap detection, indicators and Long/Short position boxes. No trade execution.">
 <style>
@@ -248,7 +248,7 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 <div class="toggle-stack">
 <button class="btn full trap-toggle active" data-trap-toggle aria-pressed="true">🪤 ٹریپ آن</button>
 <button class="btn full momentum-toggle active" data-momentum-toggle aria-pressed="true">🧭 مومینٹم آن</button>
-<button class="btn full plan-toggle active" data-plan-toggle aria-pressed="true" title="BTC ٹریڈنگ پلان">📋 پلان آن</button>
+<button class="btn full plan-toggle active" data-plan-toggle aria-pressed="true" title="BTC ٹریڈنگ پلان">📋 BTC پلان آن</button>
 </div>
 </aside>
 </main>
@@ -274,7 +274,7 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 <button class="btn" id="voiceSend" data-ur="بھیجیں" data-en="Send">بھیجیں</button></div>
 <p class="note" id="voiceMode"></p>
 </section>
-<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.23-plan7</small></footer>
+<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.23-goldplan1</small></footer>
 </div>
 <script>
 'use strict';
@@ -504,7 +504,12 @@ const HI_MAP={
 'وجہ: آج کے 2 پلان پورے ہو گئے، صرف دیکھیں':'वजह: आज के 2 प्लान पूरे हो गए, सिर्फ़ देखें',
 'آج کے پلان':'आज के प्लान',
 'لیوریج زیادہ سے زیادہ 5x، ایک ٹریڈ پر رسک صرف 1%':'लीवरेज ज़्यादा से ज़्यादा 5x, एक ट्रेड पर रिस्क सिर्फ़ 1%',
-'BTC ٹریڈنگ پلان آن ہے: اسکور 7 یا زیادہ، بڑا لیول، 1H رجحان اور مومینٹم دونوں ساتھ':'BTC ट्रेडिंग प्लान ऑन है: स्कोर 7 या ज़्यादा, बड़ा लेवल, 1H रुझान और मोमेंटम दोनों साथ'
+'BTC ٹریڈنگ پلان آن ہے: اسکور 7 یا زیادہ، بڑا لیول، 1H رجحان اور مومینٹم دونوں ساتھ':'BTC ट्रेडिंग प्लान ऑन है: स्कोर 7 या ज़्यादा, बड़ा लेवल, 1H रुझान और मोमेंटम दोनों साथ',
+'📋 BTC پلان آن':'📋 BTC प्लान ऑन','📋 BTC پلان آف':'📋 BTC प्लान ऑफ़','📋 Gold پلان آن':'📋 Gold प्लान ऑन','📋 Gold پلان آف':'📋 Gold प्लान ऑफ़',
+'BTC ٹریڈنگ پلان':'BTC ट्रेडिंग प्लान','Gold ٹریڈنگ پلان':'Gold ट्रेडिंग प्लान','وجہ: اسکور 8 سے کم ہے':'वजह: स्कोर 8 से कम है','وجہ: اسکور 8 سے کم ہے، صرف دیکھیں':'वजह: स्कोर 8 से कम है, सिर्फ़ देखें',
+'BTC پلان: Trap یا Breakout Retest اسکور 7 یا زیادہ، بڑا لیول، 1H رجحان اور مومینٹم دونوں ساتھ':'BTC प्लान: Trap या Breakout Retest स्कोर 7 या ज़्यादा, बड़ा लेवल, 1H रुझान और मोमेंटम दोनों साथ',
+'Gold پلان: Breakout Retest اسکور 8 یا زیادہ پہلے، Trap اسکور 7 یا زیادہ صرف 1H رجحان اور مومینٹم ساتھ، اسکور 6 کبھی نہیں':'Gold प्लान: Breakout Retest स्कोर 8 या ज़्यादा पहले, Trap स्कोर 7 या ज़्यादा सिर्फ़ 1H रुझान और मोमेंटम साथ, स्कोर 6 कभी नहीं',
+'پلان آف ہے: اسکور 6 یا زیادہ پر پرانا طریقہ':'प्लान ऑफ़ है: स्कोर 6 या ज़्यादा पर पुराना तरीका','پلان: Trap یا Breakout Retest اسکور 7 یا زیادہ، بڑا لیول، 1H رجحان اور مومینٹم دونوں ساتھ':'प्लान: Trap या Breakout Retest स्कोर 7 या ज़्यादा, बड़ा लेवल, 1H रुझान और मोमेंटम दोनों साथ'
 };
 function hiText(txt){let out=String(txt==null?'':txt);
  Object.keys(HI_MAP).sort((a,b)=>b.length-a.length).forEach(k=>{out=out.split(k).join(HI_MAP[k])});
@@ -539,15 +544,25 @@ function setMomentumOn(on){
  paintMomentumToggle();
  if(S.momentumOn){loadTrap(true)}
  else{S.momentum=null;if(S.trap){S.trap.plan=strategyPlan(S.trap);if(S.trapOn)renderTrap()}}}
+function isGoldMarket(){return S.symbol==='XAUUSD'}
+function isBtcMarket(){return /BTC/.test(S.symbol||'')}
+function planMarketName(){return isGoldMarket()?'Gold':isBtcMarket()?'BTC':''}
+function planNameText(){const m=planMarketName();return t((m?m+' ':'')+'ٹریڈنگ پلان',(m?m+' ':'')+'Trading Plan')}
+function planRuleText(){
+ if(!S.planOn)return t('پلان آف ہے: اسکور 6 یا زیادہ پر پرانا طریقہ','Plan OFF: old way, score 6 or more');
+ if(isGoldMarket())return t('Gold پلان: Breakout Retest اسکور 8 یا زیادہ پہلے، Trap اسکور 7 یا زیادہ صرف 1H رجحان اور مومینٹم ساتھ، اسکور 6 کبھی نہیں','Gold plan: Breakout Retest score 8+ first, Trap score 7+ only with 1H trend and Momentum together, score 6 never');
+ if(isBtcMarket())return t('BTC پلان: Trap یا Breakout Retest اسکور 7 یا زیادہ، بڑا لیول، 1H رجحان اور مومینٹم دونوں ساتھ','BTC plan: Trap or Breakout Retest score 7+, major level, both 1H trend and Momentum together');
+ return t('پلان: Trap یا Breakout Retest اسکور 7 یا زیادہ، بڑا لیول، 1H رجحان اور مومینٹم دونوں ساتھ','Plan: Trap or Breakout Retest score 7+, major level, both 1H trend and Momentum together')}
 function paintPlanToggle(){
  document.querySelectorAll('[data-plan-toggle]').forEach(b=>{
-  b.textContent=S.planOn?t('📋 پلان آن','📋 Plan ON'):t('📋 پلان آف','📋 Plan OFF');
-  b.title=t('BTC ٹریڈنگ پلان','BTC Trading Plan');
+  const m=planMarketName();
+  b.textContent=S.planOn?t('📋 '+(m?m+' ':'')+'پلان آن','📋 '+(m?m+' ':'')+'Plan ON'):t('📋 '+(m?m+' ':'')+'پلان آف','📋 '+(m?m+' ':'')+'Plan OFF');
+  b.title=planNameText();
   b.classList.toggle('active',S.planOn);b.setAttribute('aria-pressed',S.planOn)})}
 function setPlanOn(on){
  S.planOn=!!on;try{localStorage.setItem('atpPlanOn',S.planOn?'1':'0')}catch(e){}
  paintPlanToggle();loadTrap(true)}
-function planThreshold(){return S.planOn?7:6}
+function planThreshold(kind){if(!S.planOn)return 6;return isGoldMarket()&&kind==='breakout'?8:7}
 function dailyPlanRegister(key){
  if(!S.planOn)return{count:0,allowed:true};
  const now=new Date(),date=now.getFullYear()+'-'+(now.getMonth()+1)+'-'+now.getDate();
@@ -896,7 +911,7 @@ function strategyPlan(tr){
  else if(tr.state==='srbounce')reasons.push('bounce');
  else if(tr.state==='wait')reasons.push(middle?'middle':'wait');
  else{
-  if((sc.total||0)<planThreshold())reasons.push('score');
+  if((sc.total||0)<planThreshold('trap'))reasons.push('score');
   if(tr.majorLevel===false)reasons.push('minor');
   if(sc.trendAgainst||(S.planOn&&!sc.trendAligned))reasons.push('trend');
   if(S.planOn?(!S.momentumOn||!S.momentum||S.momentum.dir!==tr.side):(S.momentumOn&&S.momentum&&tr.side&&S.momentum.dir!==tr.side))reasons.push('momentum');
@@ -904,17 +919,17 @@ function strategyPlan(tr){
  if(tr&&!tr.result&&tr.side&&isTrap){
   if((sc.trendAgainst||(S.planOn&&!sc.trendAligned))&&!reasons.includes('trend'))reasons.push('trend');
   if((S.planOn?(!S.momentumOn||!S.momentum||S.momentum.dir!==tr.side):(S.momentumOn&&S.momentum&&S.momentum.dir!==tr.side))&&!reasons.includes('momentum'))reasons.push('momentum')}
- let tradePlan=isTrap&&!tr.result&&(sc.total||0)>=planThreshold()&&tr.majorLevel!==false&&!reasons.includes('trend')&&!reasons.includes('momentum');
+ let tradePlan=isTrap&&!tr.result&&(sc.total||0)>=planThreshold('trap')&&tr.majorLevel!==false&&!reasons.includes('trend')&&!reasons.includes('momentum');
  let dailyCount=dailyPlanCount();
  if(tradePlan){const reg=dailyPlanRegister((S.symbol||'')+'|'+tr.side+'|'+Math.round((tr.level||0)/Math.max(1,(tr.level||1)*0.002)));dailyCount=reg.count;if(!reg.allowed){tradePlan=false;reasons.push('dailylimit')}}
  const against=reasons.includes('momentum')||reasons.includes('trend');
  const forming=tr&&tr.formingScore?tr.formingScore.total:null;
  const readyAtLevel=!!tr&&!tr.result&&(tr.stage==='watch'||tr.stage==='sweep')&&(forming==null||forming>=5.5);
- return{tradePlan,watchOnly:!tradePlan,reasons,against,planOn:!!S.planOn,threshold:planThreshold(),dailyCount,majorLevel:tr?tr.majorLevel!==false:false,forming,readyAtLevel,middle,
-  rule:'BTC Trading Plan '+(S.planOn?'ON':'OFF')+': trade plan only for a real Trap or Breakout Retest at a major level, score >='+(S.planOn?7:6)+(S.planOn?', with BOTH 1H trend and Momentum in the same direction':'')+'. Watch-only setups (score below threshold, S/R Bounce, minor level, momentum/trend against, middle, unconfirmed, daily limit reached) get NO bright chart box and must never be called a buy/sell signal. TP1: take half profit, move stop to entry, leave rest for big target. Max 2 trades/day, max 5x leverage, 1% risk per trade. Prepare entry at the level early; do not chase.'}}
+ return{tradePlan,watchOnly:!tradePlan,reasons,against,planOn:!!S.planOn,threshold:planThreshold('trap'),dailyCount,majorLevel:tr?tr.majorLevel!==false:false,forming,readyAtLevel,middle,
+  rule:(planMarketName()||'Trading')+' Trading Plan '+(S.planOn?'ON':'OFF')+': separate plans per market. BTC: Trap or Breakout Retest score >=7. Gold: Breakout Retest score >=8 first, Trap score >=7 only with BOTH 1H trend and Momentum together, score 6 never. Plan OFF: old score >=6 way. Trade plan only at a major level'+(S.planOn?', with BOTH 1H trend and Momentum in the same direction':'')+'. Watch-only setups (score below threshold, S/R Bounce, minor level, momentum/trend against, middle, unconfirmed, daily limit reached) get NO bright chart box and must never be called a buy/sell signal. TP1: take half profit, move stop to entry, leave rest for big target. Max 2 trades/day, max 5x leverage, 1% risk per trade. Prepare entry at the level early; do not chase.'}}
 function strategyReasonText(r){
  return r==='bounce'?t('وجہ: یہ S/R Bounce ہے، اصل Trap نہیں','Reason: S/R Bounce, not a real Trap'):
-  r==='score'?t('وجہ: اسکور '+planThreshold()+' سے کم ہے','Reason: score below '+planThreshold()):
+  r==='score'?t('وجہ: اسکور '+planThreshold('trap')+' سے کم ہے','Reason: score below '+planThreshold('trap')):
   r==='dailylimit'?t('وجہ: آج کے 2 پلان پورے ہو گئے، صرف دیکھیں','Reason: today\'s 2-plan limit is full — watch only'):
   r==='trend'?t('وجہ: بڑا 1H رجحان خلاف ہے','Reason: bigger 1H trend is against it'):
   r==='middle'?t('وجہ: قیمت درمیان میں ہے، لیول کے قریب نہیں','Reason: price is in the middle, not near a level'):
@@ -1063,19 +1078,19 @@ function detectBreakout(c,h1c){
  const stage=failed&&!retest?'failed':retest?'retest':'breakout';
  const momentumOk=S.planOn?(!!S.momentumOn&&!!S.momentum&&S.momentum.dir===bo.side):(!S.momentumOn||!S.momentum||S.momentum.dir===bo.side);
  const done=retest?closed.some(y=>y.time>retest.time&&(long?(y.low<=stop||y.high>=target):(y.high>=stop||y.low<=target))):false;
- let tradePlan=stage==='retest'&&!done&&total>=planThreshold()&&momentumOk&&!trendAgainst&&(!S.planOn||htfPts>0);
+ let tradePlan=stage==='retest'&&!done&&total>=planThreshold('breakout')&&momentumOk&&!trendAgainst&&(!S.planOn||htfPts>0);
  let dailyLimit=false,dailyCount=dailyPlanCount();
  if(tradePlan){const reg=dailyPlanRegister((S.symbol||'')+'|'+bo.side+'|'+Math.round(bo.level/Math.max(1,bo.level*0.002)));dailyCount=reg.count;if(!reg.allowed){tradePlan=false;dailyLimit=true}}
  return{stage,side:bo.side,level:bo.level,time:bo.time,retestTime:retest?retest.time:null,
   entry,stop,tp1,target,score:total,lines,price,atr,vr:bo.vr,touches:bo.touches,
-  momentumOk,trendAgainst,done,tradePlan,watchOnly:!tradePlan,dailyLimit,dailyCount,planOn:!!S.planOn,threshold:planThreshold()}}
+  momentumOk,trendAgainst,done,tradePlan,watchOnly:!tradePlan,dailyLimit,dailyCount,planOn:!!S.planOn,threshold:planThreshold('breakout')}}
 function renderBreakout(){
  const sec=$('breakoutSection');if(!sec)return;
  sec.style.display=S.trapOn?'':'none';if(!S.trapOn)return;
  const b=S.breakout,st=$('breakoutState'),plan=$('breakoutPlan'),lines=$('breakoutLines');
  if(!st||!plan)return;
  if(!b||b.stage==='none'){st.textContent=t('ابھی کوئی Breakout نہیں','No breakout yet');st.className='big-bias warn';
-  plan.textContent=t('بڑا لیول ٹوٹے گا تو یہاں الرٹ آئے گا۔ پیچھے نہ بھاگیں، Retest کا انتظار کریں۔','When a major level breaks, an alert will show here. Do not chase; wait for the retest.');
+  plan.textContent=t('بڑا لیول ٹوٹے گا تو یہاں الرٹ آئے گا۔ پیچھے نہ بھاگیں، Retest کا انتظار کریں۔','When a major level breaks, an alert will show here. Do not chase; wait for the retest.')+' '+planRuleText();
   if(lines)lines.innerHTML='';return}
  const sideTxt=b.side==='long'?'Long':'Short';
  const zone='Entry '+fmt(b.entry)+' · Stop '+fmt(b.stop)+' · TP1 '+fmt(b.tp1)+' · Target '+fmt(b.target);
@@ -1092,7 +1107,7 @@ function renderBreakout(){
   plan.textContent=(!b.momentumOk?t('وجہ: مومینٹم خلاف ہے، صرف دیکھیں','Reason: momentum is against it — watch only')
    :b.trendAgainst?t('وجہ: بڑا 1H رجحان خلاف ہے','Reason: bigger 1H trend is against it')
    :b.dailyLimit?t('وجہ: آج کے 2 پلان پورے ہو گئے، صرف دیکھیں','Reason: today\'s 2-plan limit is full — watch only')
-   :t('وجہ: اسکور '+planThreshold()+' سے کم ہے، صرف دیکھیں','Reason: score below '+planThreshold()+' — watch only'))+' · '+zone}
+   :t('وجہ: اسکور '+planThreshold('breakout')+' سے کم ہے، صرف دیکھیں','Reason: score below '+planThreshold('breakout')+' — watch only'))+' · '+zone}
  if(lines)lines.innerHTML=(b.lines||[]).map(l=>'<li>'+(l.ok?'✅':'✗')+' <b>'+esc(t(l.ur,l.en))+'</b> — '+l.pts+'/'+l.max+'</li>').join('');
  if(b.stage==='breakout'||b.stage==='retest')
   fireTrapAlert({stage:'breakout-'+b.stage,side:b.side,level:b.level},
@@ -1230,7 +1245,7 @@ function renderTrap(){
      ?t('⚠ تیاری: لیول پر تیار رہیں','⚠ Prepare: be ready at the level')+(pl.forming!=null?' · '+t('بننے والا اسکور ','Forming score ')+pl.forming+'/10':'')+' · Entry '+fmt(tr.entry)+' · Stop '+fmt(tr.stop)+(tr.tp1?' · TP1 '+fmt(tr.tp1):'')+' · Target '+fmt(tr.target)+' · '+t('پہلے سے Entry لیول پر تیار رکھیں','Prepare the Entry at the level in advance')
      :t('👀 صرف دیکھیں، انتظار کریں','👀 Watch only, wait')+' · '+pl.reasons.map(strategyReasonText).join(' · '))
   +'<br>'+esc(t('لیول پر تیار رہیں، قیمت نکلنے کے بعد پیچھا نہ کریں','Be ready at the level; do not chase after price leaves')+' · '+
-   t('ٹریڈ پلان صرف اسکور '+planThreshold()+' یا اوپر والے اصل Trap یا Breakout Retest پر','Trade plan only on a real Trap or Breakout Retest scoring '+planThreshold()+' or more')+' · '+
+   planRuleText()+' · '+
    t('دن میں زیادہ سے زیادہ 2 ٹریڈ','Max 2 trades per day')+(S.planOn?' · '+t('آج کے پلان','Today\'s plans')+' '+(pl.dailyCount||0)+'/2':'')+' · '+
    t('لیوریج زیادہ سے زیادہ 5x، ایک ٹریڈ پر رسک صرف 1%','Max 5x leverage, only 1% risk per trade')
   +(S.momentumOn&&S.momentum?'<br>'+esc('🧭 '+momentumPlanText(S.momentum)+' · '+t('مومینٹم اسکور','Momentum score')+' '+S.momentum.score):''))}
@@ -1822,7 +1837,7 @@ async function loadMarket(symbol,tf){
  if(S.symbol==='BRENT')S.symbol='BRENTUSD';
  if(!isExtra(S.symbol)&&!S.symbol.endsWith('USDT'))S.symbol+='USDT';
  S.trap=null;
- $('symbol').value=POPULAR.includes(S.symbol)?S.symbol:'BTCUSDT';
+ $('symbol').value=POPULAR.includes(S.symbol)?S.symbol:'BTCUSDT';paintPlanToggle();
  $('symbolSearch').value=S.symbol;
  document.querySelectorAll('.tf').forEach(b=>b.classList.toggle('active',b.dataset.tf===S.tf));
  const seq=++S.loadSeq;
@@ -2147,7 +2162,7 @@ function voiceContext(){
   breakout:(S.trapOn&&S.breakout)?{stage:S.breakout.stage,side:S.breakout.side||null,level:rnd(S.breakout.level),
    entry:rnd(S.breakout.entry),stop:rnd(S.breakout.stop),tp1:rnd(S.breakout.tp1),target:rnd(S.breakout.target),
    score:S.breakout.score??null,tradePlan:!!S.breakout.tradePlan,
-   rule:'Breakout is separate from Trap. Do not chase; wait for retest. Bright box/trade plan only after retest holds with 5m confirmation, score >='+(S.planOn?7:6)+(S.planOn?' and BOTH 1H trend and Momentum aligned':' and momentum matched')+'; otherwise watch only, never a buy/sell signal. Max 2 trades/day, max 5x, 1% risk.'}:null,
+   rule:'Breakout is separate from Trap. Do not chase; wait for retest. Bright box/trade plan only after retest holds with 5m confirmation, score >='+planThreshold('breakout')+' for this market (Gold Breakout Retest needs 8+, BTC needs 7+, Gold Trap needs 7+ with trend+momentum, score 6 never under Gold plan)'+(S.planOn?' and BOTH 1H trend and Momentum aligned':' and momentum matched')+'; otherwise watch only, never a buy/sell signal. Max 2 trades/day, max 5x, 1% risk.'}:null,
   position:{side:S.side,entry:rnd(pv.entry),stop:rnd(pv.stop),target:rnd(pv.target),tp1:rnd(pv.tp1)},
   capital:+S.capital||null,riskPct:+S.riskPct||null}}
 function voiceAddMsg(who,text){
@@ -2205,8 +2220,8 @@ function voicePlanText(c){
  const risk=Math.abs(entry-stop),rr=risk?Math.abs(target-entry)/risk:0;
  const cap=c.capital||100,rp=c.riskPct||1,maxLoss=cap*rp/100;
  const size=risk?maxLoss/risk:0;
- if(tr&&tr.strategy&&!tr.strategy.tradePlan)return vT('یہ صرف دیکھنے کے لیے ہے، ٹریڈ پلان نہیں۔ انتظار کریں۔ ٹریڈ پلان صرف اسکور '+planThreshold()+' یا اوپر والے اصل Trap یا Breakout Retest پر بنے گا۔ لیول پر تیار رہیں، قیمت نکلنے کے بعد پیچھا نہ کریں۔ دن میں زیادہ سے زیادہ 2 ٹریڈ، Gold پر زیادہ توجہ دیں، BTC پر کم۔',
-  'Watch only, not a trade plan. Wait. A trade plan needs a real Trap or Breakout Retest scoring '+planThreshold()+' or more, with Trap direction matching momentum. Be ready at the level; do not chase after price leaves. Max 2 trades per day; focus Gold more, BTC less.');
+ if(tr&&tr.strategy&&!tr.strategy.tradePlan)return vT('یہ صرف دیکھنے کے لیے ہے، ٹریڈ پلان نہیں۔ انتظار کریں۔ '+planRuleText()+'۔ ٹریڈ پلان صرف اسکور '+planThreshold('trap')+' یا اوپر والے اصل Trap پر، اور Breakout Retest اسکور '+planThreshold('breakout')+' یا اوپر پر بنے گا۔ لیول پر تیار رہیں، قیمت نکلنے کے بعد پیچھا نہ کریں۔ دن میں زیادہ سے زیادہ 2 ٹریڈ، Gold پر زیادہ توجہ دیں، BTC پر کم۔',
+  'Watch only, not a trade plan. Wait. '+planRuleText()+'. A trade plan needs a real Trap scoring '+planThreshold('trap')+' or more, or Breakout Retest scoring '+planThreshold('breakout')+' or more, with direction matching momentum. Be ready at the level; do not chase after price leaves. Max 2 trades per day; focus Gold more, BTC less.');
  const weakNote=' TP1 پر آدھا منافع لے لیں، Stop Entry پر لے آئیں، باقی بڑے Target کے لیے چھوڑ دیں۔ دن میں زیادہ سے زیادہ 2 ٹریڈ۔';
  return vT('تعلیمی پلان: '+(side==='long'?'ممکنہ Long':'ممکنہ Short')+'۔ Entry '+fmt(entry)+'، Stop Loss '+fmt(stop)+(tr&&tr.tp1?'، TP1 '+fmt(tr.tp1):'')+'، بڑا Target '+fmt(target)+weakNote+
   '۔ رسک اور منافع کا تناسب تقریباً 1:'+rr.toFixed(2)+' ہے۔ سرمایہ '+fmt(cap,0)+' USDT پر '+rp+' فیصد رسک یعنی زیادہ سے زیادہ نقصان '+fmt(maxLoss)+' USDT، پوزیشن تقریباً '+size.toFixed(6)+' BTC۔ لیوریج زیادہ سے زیادہ 5x رکھیں۔ یہ منافع کی ضمانت نہیں، تصدیق کے بغیر ٹریڈ نہ کھولیں۔',
@@ -2217,7 +2232,7 @@ function voiceAnalysisText(c){
  const rsiTxt=c.rsi==null?'—':c.rsi.toFixed(1);
  const rsiNote=c.rsi!=null&&c.rsi<35?'RSI نیچے ہے، یعنی زیادہ فروخت کے بعد واپسی آ سکتی ہے۔':c.rsi!=null&&c.rsi>65?'RSI اوپر ہے، یعنی زیادہ خریداری کے بعد تھکاوٹ آ سکتی ہے۔':'RSI درمیان میں ہے، کوئی انتہا نہیں۔';
  const trendTxt=c.bias==='bull'?'ممکنہ اوپر':c.bias==='bear'?'ممکنہ نیچے':'انتظار / رینج';
- const trapTxt=c.trapOn===false?'ٹریپ ٹریڈنگ بند ہے۔':(tr.strategy&&tr.strategy.watchOnly)?'صرف دیکھیں، انتظار کریں۔ یہ ٹریڈ پلان نہیں اور Buy یا Sell سگنل نہیں۔ اسکور '+(tr.score??'—')+'/10 ہے۔ بڑے Liquidity لیول پر اسکور '+planThreshold()+' یا اوپر والا اصل Trap آئے اور سمت مومینٹم سے ملے، تبھی پلان بنے گا۔':
+ const trapTxt=c.trapOn===false?'ٹریپ ٹریڈنگ بند ہے۔':(tr.strategy&&tr.strategy.watchOnly)?'صرف دیکھیں، انتظار کریں۔ یہ ٹریڈ پلان نہیں اور Buy یا Sell سگنل نہیں۔ اسکور '+(tr.score??'—')+'/10 ہے۔ بڑے Liquidity لیول پر اسکور '+planThreshold('trap')+' یا اوپر والا اصل Trap آئے اور سمت مومینٹم سے ملے، تبھی پلان بنے گا۔':
   tr.state==='beartrap'?'Bear Trap بنا ہے: قیمت نیچے Liquidity صاف کرکے واپس اوپر آئی، اس لیے Long طرف اشارہ ہے۔ اسکور '+(tr.score??'—')+'/10، Entry '+fmt(tr.entry)+'، Stop Loss '+fmt(tr.stop)+'، Target '+fmt(tr.target)+(tr.tp1?'، TP1 '+fmt(tr.tp1):'')+'۔':
   tr.state==='bulltrap'?'Bull Trap بنا ہے: قیمت اوپر Liquidity صاف کرکے واپس نیچے آئی، اس لیے Short طرف اشارہ ہے۔ اسکور '+(tr.score??'—')+'/10، Entry '+fmt(tr.entry)+'، Stop Loss '+fmt(tr.stop)+'، Target '+fmt(tr.target)+(tr.tp1?'، TP1 '+fmt(tr.tp1):'')+'۔':
   'ابھی تصدیق شدہ ٹریپ نہیں بنا، اس لیے انتظار بہتر ہے۔ ممکنہ لیول '+fmt(tr.level||tr.entry)+' ہے۔';
