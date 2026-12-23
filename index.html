@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<!-- AI Trading Pro version v2026.12.23-trapbtn1 -->
+<!-- AI Trading Pro version v2026.12.23-momentum1 -->
 <title>AI Trading Pro — Professional Market Workstation</title>
 <meta name="description" content="Educational crypto dashboard: SMC, liquidity, trap detection, indicators and Long/Short position boxes. No trade execution.">
 <style>
@@ -17,9 +17,9 @@ header{display:flex;gap:12px;align-items:center;justify-content:space-between;fl
 .pill.live{color:var(--green);border-color:#1d6b55}.pill.error{color:var(--red);border-color:#7a2c3b}.pill.loading{color:var(--amber)}
 select,input{background:#0a1626;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px 12px;min-height:46px}
 .btn{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 13px;min-height:46px;font-weight:750}
-.btn.trap-toggle.active{background:#0d5c46;border-color:var(--green);color:#eafff6;box-shadow:inset 0 0 0 1px #20c99788}
-.right-controls .trap-toggle{width:100%;white-space:normal;line-height:1.6;padding:12px 8px;font-size:15px;font-weight:800;border-radius:12px;position:sticky;bottom:6px;z-index:6;box-shadow:0 6px 18px #0009}
-@media(max-width:1100px){.right-controls .trap-toggle{font-size:11px!important;padding:9px 2px!important;min-height:56px!important}}
+.btn.trap-toggle.active,.btn.momentum-toggle.active{background:#0d5c46;border-color:var(--green);color:#eafff6;box-shadow:inset 0 0 0 1px #20c99788}
+.right-controls .trap-toggle,.right-controls .momentum-toggle{width:100%;margin-top:8px;white-space:normal;line-height:1.6;padding:12px 8px;font-size:15px;font-weight:800;border-radius:12px;position:sticky;bottom:6px;z-index:6;box-shadow:0 6px 18px #0009}
+@media(max-width:1100px){.right-controls .trap-toggle,.right-controls .momentum-toggle{font-size:11px!important;padding:9px 2px!important;min-height:56px!important}}
 .btn.active{background:#17456e;border-color:var(--blue);color:#fff;box-shadow:inset 0 0 0 1px #55b8ff66}
 .btn.green.active{background:#0d5c46;border-color:var(--green)}.btn.red.active{background:#6d2434;border-color:var(--red)}
 .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:10px}
@@ -205,6 +205,13 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 <div class="row" style="justify-content:space-between"><h3 style="margin:0" data-ur="ملٹی چارٹ" data-en="Multi-chart">ملٹی چارٹ</h3>
 <button class="btn" id="closeMulti" data-ur="بند کریں" data-en="Close">بند کریں</button></div>
 <p class="note" id="multiNote">—</p><div class="multi-grid" id="multiGrid"></div></section>
+<section class="card section" id="momentumSection" style="border-color:#1d6b55">
+<div class="row" style="justify-content:space-between"><h2 style="margin:4px 0" data-ur="🧭 مومینٹم سسٹم · آج کا پلان" data-en="🧭 Momentum System · Daily plan">🧭 مومینٹم سسٹم · آج کا پلان</h2></div>
+<div class="big-bias warn" id="momentumState">انتظار کریں</div>
+<div class="note" id="momentumPlan" style="font-weight:700;line-height:1.9">—</div>
+<ul class="score-lines" id="momentumLines"></ul>
+<p class="note" data-ur="ٹریڈ پلان صرف تب جب Trap کی سمت مومینٹم کی سمت سے ملے، ورنہ صرف دیکھیں اور انتظار کریں۔" data-en="A trade plan only when the Trap direction matches the momentum direction; otherwise watch and wait.">ٹریڈ پلان صرف تب جب Trap کی سمت مومینٹم کی سمت سے ملے، ورنہ صرف دیکھیں اور انتظار کریں۔</p>
+</section>
 <section class="card section" id="trapSection" style="border-color:#7a5a1d">
 <div class="row" style="justify-content:space-between"><h2 style="margin:4px 0" data-ur="🪤 ٹریپ سگنل سسٹم · 5m" data-en="🪤 Trap Signal System · 5m">🪤 ٹریپ سگنل سسٹم · 5m</h2>
 <div class="alert-row"><button class="btn" id="trapAlertBtn">🔔 الرٹ آن کریں</button><button class="btn" id="trapMuteBtn" title="آواز">🔊</button><button class="btn" id="trapRefresh" data-ur="ابھی چیک کریں" data-en="Check now">ابھی چیک کریں</button></div></div>
@@ -230,6 +237,7 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 <div id="indBody"><div class="tool-list" id="indicators"></div>
 <p class="note" data-ur="نام پر ٹک کریں تو پوری لائن سبز ہو جائے گی اور انڈیکیٹر آن ہوگا۔ دوبارہ ٹک کریں تو آف ہو جائے گا۔" data-en="Tap a name and the whole row turns green = on. Tap again to turn it off.">نام پر ٹک کریں تو پوری لائن سبز ہو جائے گی اور انڈیکیٹر آن ہوگا۔ دوبارہ ٹک کریں تو آف ہو جائے گا۔</p></div></section>
 <button class="btn full trap-toggle active" data-trap-toggle aria-pressed="true">🪤 ٹریپ ٹریڈنگ آن ہے</button>
+<button class="btn full momentum-toggle active" data-momentum-toggle aria-pressed="true">🧭 مومینٹم آن ہے</button>
 </aside>
 </main>
 <section class="card section" id="voiceSection" style="border-color:#1d6b55">
@@ -254,7 +262,7 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 <button class="btn" id="voiceSend" data-ur="بھیجیں" data-en="Send">بھیجیں</button></div>
 <p class="note" id="voiceMode"></p>
 </section>
-<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.23-trapbtn1</small></footer>
+<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.23-momentum1</small></footer>
 </div>
 <script>
 'use strict';
@@ -287,8 +295,9 @@ const OSC=['rsi','stoch','cci','adx','roc','atr','macd'];
 let S={symbol:'BTCUSDT',tf:'15m',candles:[],ticker:null,source:'—',lang:'ur',side:'long',
  smc:new Set(['fvg','ob','liquidity','sr','eq','sweep']),inds:new Set(['ema20','volume']),mark:null,drawings:[],pending:null,preview:null,selDraw:null,drawColor:'#f3bd55',drawWidth:2.5,undoStack:[],redoStack:[],
  view:{count:90,end:null},analysis:null,h1:null,trap:null,loadSeq:0,timers:[],posMode:'waiting',posSource:'trap',posTrapKey:null,
- pos:{entry:null,stop:null,target:null},capital:100,riskPct:1,trapOn:true};
+ pos:{entry:null,stop:null,target:null},capital:100,riskPct:1,trapOn:true,momentumOn:true,momentum:null};
 try{S.trapOn=localStorage.getItem('atpTrapOn')!=='0'}catch(e){}
+try{S.momentumOn=localStorage.getItem('atpMomentumOn')!=='0'}catch(e){}
 const fmt=(v,d)=>{v=+v;if(!Number.isFinite(v))return '—';if(d==null){const sd=typeof S!=='undefined'?symDec(S.symbol):null;d=sd!=null&&Math.abs(v)<1000?sd:Math.abs(v)>=1000?2:Math.abs(v)>=1?4:6}
  return v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})};
 const r2=v=>{v=+v;return Number.isFinite(v)?(Math.round(v*100)/100).toFixed(2):''};
@@ -444,7 +453,20 @@ const HI_MAP={
 'تیاری: لیول پر تیار رہیں':'तैयारी: लेवल पर तैयार रहें','بننے والا اسکور':'बनने वाला स्कोर',
 'لیول پر تیار ہے':'लेवल पर तैयार है','تصدیق صرف تیار پلان کو پکا یا ختم کرے گی':'पुष्टि सिर्फ़ तैयार प्लान को पक्का या ख़त्म करेगी',
 'ٹریڈ پلان صرف اسکور 7 یا اوپر والے اصل Trap پر':'ट्रेड प्लान सिर्फ़ स्कोर 7 या ऊपर वाले असली Trap पर',
-'صرف دیکھنے کے لیے ہے، ٹریڈ پلان نہیں':'सिर्फ़ देखने के लिए है, ट्रेड प्लान नहीं'
+'صرف دیکھنے کے لیے ہے، ٹریڈ پلان نہیں':'सिर्फ़ देखने के लिए है, ट्रेड प्लान नहीं',
+'🧭 مومینٹم آن ہے':'🧭 मोमेंटम ऑन है','🧭 مومینٹم آف ہے':'🧭 मोमेंटम ऑफ़ है',
+'🧭 مومینٹم سسٹم · آج کا پلان':'🧭 मोमेंटम सिस्टम · आज का प्लान',
+'ٹریڈ پلان صرف تب جب Trap کی سمت مومینٹم کی سمت سے ملے، ورنہ صرف دیکھیں اور انتظار کریں۔':'ट्रेड प्लान सिर्फ़ तब जब Trap की दिशा मोमेंटम की दिशा से मिले, वरना सिर्फ़ देखें और इंतज़ार करें।',
+'آج صرف Long دیکھیں':'आज सिर्फ़ Long देखें','آج صرف Short دیکھیں':'आज सिर्फ़ Short देखें','آج کوئی ٹریڈ نہیں، انتظار کریں':'आज कोई ट्रेड नहीं, इंतज़ार करें',
+'مومینٹم Long طرف ہے':'मोमेंटम Long तरफ़ है','مومینٹم Short طرف ہے':'मोमेंटम Short तरफ़ है','مومینٹم واضح نہیں':'मोमेंटम साफ़ नहीं है',
+'وجہ: مومینٹم خلاف ہے':'वजह: मोमेंटम ख़िलाफ़ है','مومینٹم اسکور':'मोमेंटम स्कोर',
+'روزانہ رجحان':'रोज़ का रुझान','4 گھنٹے کا رجحان':'4 घंटे का रुझान','1 گھنٹے کا رجحان':'1 घंटे का रुझान',
+'قیمت EMA سے اوپر':'कीमत EMA से ऊपर','قیمت EMA سے نیچے':'कीमत EMA से नीचे',
+'ڈھانچہ اوپر':'ढाँचा ऊपर','ڈھانچہ نیچے':'ढाँचा नीचे','ڈھانچہ رینج':'ढाँचा रेंज',
+'حجم مضبوط':'वॉल्यूम मज़बूत','حجم کمزور':'वॉल्यूम कमज़ोर',
+'قیمت سپورٹ کے قریب':'कीमत सपोर्ट के पास','قیمت رکاوٹ کے قریب':'कीमत रुकावट के पास',
+'دیکھنے والے لیول':'देखने वाले लेवल',
+'Trap سمت مومینٹم سے ملتی ہے':'Trap दिशा मोमेंटम से मिलती है','Trap سمت مومینٹم کے خلاف ہے':'Trap दिशा मोमेंटम के ख़िलाफ़ है'
 };
 function hiText(txt){let out=String(txt==null?'':txt);
  Object.keys(HI_MAP).sort((a,b)=>b.length-a.length).forEach(k=>{out=out.split(k).join(HI_MAP[k])});
@@ -468,6 +490,16 @@ function setTrapOn(on){
   trapAlertFired.clear();
   loadTrap(true);
  }}
+function paintMomentumToggle(){
+ document.querySelectorAll('[data-momentum-toggle]').forEach(b=>{
+  b.textContent=S.momentumOn?t('🧭 مومینٹم آن ہے','🧭 Momentum ON'):t('🧭 مومینٹم آف ہے','🧭 Momentum OFF');
+  b.classList.toggle('active',S.momentumOn);b.setAttribute('aria-pressed',S.momentumOn)});
+ const sec=$('momentumSection');if(sec)sec.style.display=S.momentumOn?'':'none'}
+function setMomentumOn(on){
+ S.momentumOn=!!on;try{localStorage.setItem('atpMomentumOn',S.momentumOn?'1':'0')}catch(e){}
+ paintMomentumToggle();
+ if(S.momentumOn){loadTrap(true)}
+ else{S.momentum=null;if(S.trap){S.trap.plan=strategyPlan(S.trap);if(S.trapOn)renderTrap()}}}
 function setStatus(kind,text){const p=$('statusPill');p.className='pill '+kind;p.textContent=text}
 function showChartMsg(show,title,text,retry){$('chartMsg').classList.toggle('show',!!show);
  if(title)$('chartMsgTitle').textContent=title;if(text)$('chartMsgText').textContent=text;
@@ -805,17 +837,19 @@ function strategyPlan(tr){
  else{
   if((sc.total||0)<7)reasons.push('score');
   if(sc.trendAgainst)reasons.push('trend');
+  if(S.momentumOn&&S.momentum&&tr.side&&S.momentum.dir!==tr.side)reasons.push('momentum');
  }
- const tradePlan=isTrap&&!tr.result&&(sc.total||0)>=7&&!sc.trendAgainst;
+ const tradePlan=isTrap&&!tr.result&&(sc.total||0)>=7&&!sc.trendAgainst&&!reasons.includes('momentum');
  const forming=tr&&tr.formingScore?tr.formingScore.total:null;
  const readyAtLevel=!!tr&&!tr.result&&(tr.stage==='watch'||tr.stage==='sweep')&&(forming==null||forming>=6.5);
  return{tradePlan,watchOnly:!tradePlan,reasons,forming,readyAtLevel,middle,
-  rule:'Trade plan only: real Trap, score >=7, with 1H trend, at a level. TP1: take half profit, move stop to entry, leave rest for big target. Max 2 trades/day. Focus Gold more, BTC less. Prepare entry at the level early; do not chase after price leaves.'}}
+  rule:'Trade plan only: real Trap, score >=7, with 1H trend, at a level, and Trap direction matching Momentum direction (daily plan: only Long / only Short / no trade). TP1: take half profit, move stop to entry, leave rest for big target. Max 2 trades/day. Focus Gold more, BTC less. Prepare entry at the level early; do not chase after price leaves.'}}
 function strategyReasonText(r){
  return r==='bounce'?t('وجہ: یہ S/R Bounce ہے، اصل Trap نہیں','Reason: S/R Bounce, not a real Trap'):
   r==='score'?t('وجہ: اسکور 7 سے کم ہے','Reason: score below 7'):
   r==='trend'?t('وجہ: بڑا 1H رجحان خلاف ہے','Reason: bigger 1H trend is against it'):
   r==='middle'?t('وجہ: قیمت درمیان میں ہے، لیول کے قریب نہیں','Reason: price is in the middle, not near a level'):
+  r==='momentum'?t('وجہ: مومینٹم خلاف ہے','Reason: momentum is against it'):
   r==='done'?t('وجہ: سگنل ختم ہو گیا','Reason: signal is over'):
   t('وجہ: ابھی تصدیق نہیں ہوئی','Reason: not confirmed yet')}
 function trapOutcome(c,tr){
@@ -829,9 +863,77 @@ function trapOutcome(c,tr){
  if(Math.floor(Date.now()/1000)-tr.time>2*3600)return'expired';
  if(tr.atr&&c.length&&Math.abs(c.at(-1).close-tr.entry)>tr.atr*2.5&&Math.floor(Date.now()/1000)-tr.time>1800)return'expired';
  return null}
+
+/* ---- Momentum system (2026-12-23): daily direction from 1D/4H/1H trend,
+   structure, RSI, volume, position vs support/resistance. ---- */
+function tfTrend(c,labelUr,labelEn,weight,lines){
+ if(!c||c.length<55)return 0;
+ const price=c.at(-1).close,e20=emaArr(closes(c),20).at(-1),e50=emaArr(closes(c),50).at(-1);
+ if(e20==null||e50==null)return 0;
+ const flat=Math.abs(price/e20-1)<0.001&&Math.abs(e20/e50-1)<0.001;
+ const dir=flat?0:price>e20&&e20>e50?1:price<e20&&e20<e50?-1:price>e20?0.5:price<e20?-0.5:0;
+ lines.push({ur:labelUr+' · '+(dir>0?'قیمت EMA سے اوپر':'قیمت EMA سے نیچے'),
+  en:labelEn+' · price '+(dir>0?'above EMA':'below EMA'),pts:Math.round(dir*weight*10)/10,ok:dir>0});
+ return dir*weight}
+function computeMomentum(c5,h1,h4,d1,trap){
+ const price=(trap&&trap.price)||(c5&&c5.length?c5.at(-1).close:null);
+ if(!price)return null;
+ const lines=[];let score=0;
+ score+=tfTrend(d1,'روزانہ رجحان','Daily trend',2,lines);
+ score+=tfTrend(h4,'4 گھنٹے کا رجحان','4H trend',1.5,lines);
+ score+=tfTrend(h1,'1 گھنٹے کا رجحان','1H trend',1,lines);
+ if(h1&&h1.length>30){
+  const sw=swings(h1.slice(-120),3,3);
+  const struct=sw.hi.length>1&&sw.lo.length>1?
+   (sw.hi.at(-1).price>sw.hi.at(-2).price&&sw.lo.at(-1).price>sw.lo.at(-2).price?1:
+    sw.hi.at(-1).price<sw.hi.at(-2).price&&sw.lo.at(-1).price<sw.lo.at(-2).price?-1:0):0;
+  score+=struct;
+  lines.push({ur:struct>0?'ڈھانچہ اوپر · HH·HL':struct<0?'ڈھانچہ نیچے · LH·LL':'ڈھانچہ رینج',
+   en:'Structure '+(struct>0?'HH·HL up':struct<0?'LH·LL down':'range'),pts:struct,ok:struct>0});
+  const rsi=rsiArr(h1).at(-1);
+  if(rsi!=null){const rp=rsi>55?1:rsi<45?-1:0;score+=rp;
+   lines.push({ur:'RSI '+rsi.toFixed(0),en:'RSI '+rsi.toFixed(0),pts:rp,ok:rp>0})}
+  const vols=h1.slice(-21,-1).map(x=>x.volume||0),avg=vols.length?vols.reduce((a,b)=>a+b,0)/vols.length:0;
+  const last=h1.at(-1);
+  if(avg>0&&last.volume>avg*1.2){const vp=last.close>=last.open?0.5:-0.5;score+=vp;
+   lines.push({ur:'حجم مضبوط',en:'Volume strong',pts:vp,ok:vp>0})}
+  else lines.push({ur:'حجم کمزور',en:'Volume weak',pts:0,ok:false});
+ }
+ const support=trap?trap.support:null,resistance=trap?trap.resistance:null;
+ if(support&&Math.abs(price/support-1)<=0.004){score+=0.5;
+  lines.push({ur:'قیمت سپورٹ کے قریب',en:'Price near support',pts:0.5,ok:true})}
+ if(resistance&&Math.abs(price/resistance-1)<=0.004){score-=0.5;
+  lines.push({ur:'قیمت رکاوٹ کے قریب',en:'Price near resistance',pts:-0.5,ok:false})}
+ score=Math.round(score*10)/10;
+ const dir=score>=2?'long':score<=-2?'short':'none';
+ return{dir,score,lines,price,support,resistance,
+  plan:dir==='long'?'only-long':dir==='short'?'only-short':'no-trade',symbol:S.symbol,at:new Date()}}
+function momentumPlanText(m){
+ return m.dir==='long'?t('آج صرف Long دیکھیں','Today look Long only'):
+  m.dir==='short'?t('آج صرف Short دیکھیں','Today look Short only'):
+  t('آج کوئی ٹریڈ نہیں، انتظار کریں','No trade today, wait')}
+function renderMomentum(){
+ paintMomentumToggle();
+ if(!S.momentumOn)return;
+ const m=S.momentum,st=$('momentumState'),plan=$('momentumPlan'),lines=$('momentumLines');
+ if(!st)return;
+ if(!m){st.textContent=t('انتظار کریں','Wait');st.className='big-bias warn';return}
+ st.textContent=(m.dir==='long'?'🟢 '+t('مومینٹم Long طرف ہے','Momentum is Long'):
+  m.dir==='short'?'🔴 '+t('مومینٹم Short طرف ہے','Momentum is Short'):
+  '🟡 '+t('مومینٹم واضح نہیں','Momentum is not clear'))+
+  ' · '+t('مومینٹم اسکور','Momentum score')+' '+m.score;
+ st.className='big-bias '+(m.dir==='long'?'positive':m.dir==='short'?'negative':'warn');
+ const trapSide=S.trap&&S.trap.side;
+ const matchTxt=trapSide?(m.dir===trapSide?t('Trap سمت مومینٹم سے ملتی ہے','Trap direction matches momentum')
+  :t('Trap سمت مومینٹم کے خلاف ہے','Trap direction is against momentum')):'';
+ if(plan)plan.textContent='📋 '+momentumPlanText(m)+' · '+t('دیکھنے والے لیول','Watch levels')+
+  ' Support '+fmt(m.support)+' · Resistance '+fmt(m.resistance)+(matchTxt?' · '+matchTxt:'');
+ if(lines)lines.innerHTML=m.lines.map(l=>'<li>'+(l.pts>0?'🟢':l.pts<0?'🔴':'🟡')+' <b>'+esc(t(l.ur,l.en))+'</b> — '+(l.pts>0?'+':'')+l.pts+'</li>').join('')}
 async function loadTrap(force){
- if(!S.trapOn)return null;
- try{const sym=S.symbol;const[r,h]=await Promise.all([getCandles(sym,'5m',600),getCandles(sym,'1h',240).catch(()=>null)]);
+ if(!S.trapOn&&!S.momentumOn)return null;
+ try{const sym=S.symbol;const[r,h,h4,d1]=await Promise.all([getCandles(sym,'5m',600),getCandles(sym,'1h',240).catch(()=>null),
+  S.momentumOn?getCandles(sym,'4h',240).catch(()=>null):Promise.resolve(null),
+  S.momentumOn?getCandles(sym,'1d',240).catch(()=>null):Promise.resolve(null)]);
   const trap=detectTrap(r.candles);trap.score=scoreTrap(r.candles,trap,h?h.candles:null);
   trap.result=trapOutcome(r.candles,trap);trap.targetInfo=targetInfo(trap);
   trap.distPts=Math.abs((trap.price||trap.level)-trap.level);
@@ -847,7 +949,8 @@ async function loadTrap(force){
     sweep:trap.side==='long'?Math.min(cur.low,trap.level):Math.max(cur.high,trap.level),time:cur.time,atr:trap.atr,support:trap.support,resistance:trap.resistance};
    trap.formingScore=scoreTrap([...r.candles,{...cur,time:cur.time+300}],fake,h?h.candles:null)}
   else trap.stage='idle';
-  trap.plan=strategyPlan(trap);trap.source=r.source;trap.checkedAt=new Date();trap.symbol=sym;if(sym!==S.symbol)return trap;S.trap=trap;renderTrap();return trap}
+  S.momentum=S.momentumOn?computeMomentum(r.candles,h?h.candles:null,h4?h4.candles:null,d1?d1.candles:null,trap):null;
+  trap.plan=strategyPlan(trap);trap.source=r.source;trap.checkedAt=new Date();trap.symbol=sym;if(sym!==S.symbol)return trap;S.trap=trap;renderMomentum();renderTrap();return trap}
  catch(e){$('trapState').textContent=t('ڈیٹا نہیں ملا — دوبارہ کوشش کریں','Data unavailable — retry');
   $('trapState').className='big-bias negative';return null}}
 try{localStorage.removeItem('atpTrapHistory')}catch(e){}
@@ -918,7 +1021,7 @@ function renderTrapAlert(tr,sc){
  if((tr.stage==='watch'||tr.stage==='sweep'||tr.stage==='confirm'))
   fireTrapAlert(tr,'AI Trading Pro — '+title,zone.replace(/<[^>]+>/g,''))}
 function renderTrap(){
- if(!S.trapOn){paintTrapToggle();return}
+ if(!S.trapOn){paintTrapToggle();renderMomentum();return}
  const tr=S.trap;if(!tr)return;
  const st=$('trapState');
  const sc=tr.score||{total:0,lines:[],verdict:'wait'};
@@ -951,7 +1054,8 @@ function renderTrap(){
      :t('👀 صرف دیکھیں، انتظار کریں','👀 Watch only, wait')+' · '+pl.reasons.map(strategyReasonText).join(' · '))
   +'<br>'+esc(t('لیول پر تیار رہیں، قیمت نکلنے کے بعد پیچھا نہ کریں','Be ready at the level; do not chase after price leaves')+' · '+
    t('ٹریڈ پلان صرف اسکور 7 یا اوپر والے اصل Trap پر','Trade plan only on a real Trap scoring 7 or more')+' · '+
-   t('دن میں زیادہ سے زیادہ 2 ٹریڈ','Max 2 trades per day')+' · '+t('Gold پر زیادہ توجہ دیں، BTC پر کم','Focus Gold more, BTC less'))}
+   t('دن میں زیادہ سے زیادہ 2 ٹریڈ','Max 2 trades per day')+' · '+t('Gold پر زیادہ توجہ دیں، BTC پر کم','Focus Gold more, BTC less')
+  +(S.momentumOn&&S.momentum?'<br>'+esc('🧭 '+momentumPlanText(S.momentum)+' · '+t('مومینٹم اسکور','Momentum score')+' '+S.momentum.score):''))}
  renderTrapAlert(tr,sc);
  if(scLines)scLines.innerHTML=(sc.lines||[]).map(l=>'<li>'+(l.ok?'✅':'✗')+' <b>'+esc(t(l.ur,l.en))+'</b> — '+l.pts+'/'+l.max+'</li>').join('');
  $('trapLevel').textContent=fmt(tr.level);
@@ -1575,7 +1679,7 @@ function applyLanguage(){
  if(window.paintAlertBtns)window.paintAlertBtns();
  if(typeof voiceSetLang==='function')voiceSetLang(S.lang);
  refreshToolStates();if(S.candles.length){renderAnalysis();updatePosition();drawChart()}
- paintTrapToggle();if(S.trapOn&&S.trap)renderTrap();
+ paintTrapToggle();paintMomentumToggle();if(S.momentumOn)renderMomentum();if(S.trapOn&&S.trap)renderTrap();
  setStatus(S.candles.length?'live':'loading',S.candles.length?'● LIVE':'● '+t('لوڈ ہو رہا ہے','Loading'))}
 function saveLayout(){localStorage.setItem('atpLayout',JSON.stringify({symbol:S.symbol,tf:S.tf,side:S.side,
  smc:[...S.smc],inds:[...S.inds],pos:positionValues(),posMode:S.posMode,posSource:S.posSource,posTrapKey:S.posTrapKey,capital:S.capital,riskPct:S.riskPct,lang:S.lang}))}
@@ -1623,7 +1727,8 @@ function initEvents(){
  $('twoCharts').onclick=()=>showMulti(2);$('fourCharts').onclick=()=>showMulti(4);
  $('closeMulti').onclick=()=>$('multiSection').style.display='none';
  document.querySelectorAll('[data-trap-toggle]').forEach(b=>b.onclick=()=>setTrapOn(!S.trapOn));
- paintTrapToggle();
+ document.querySelectorAll('[data-momentum-toggle]').forEach(b=>b.onclick=()=>setMomentumOn(!S.momentumOn));
+ paintTrapToggle();paintMomentumToggle();
  $('trapRefresh').onclick=()=>loadTrap(true);
  const ab=$('trapAlertBtn'),mb=$('trapMuteBtn');
  const paintAlertBtns=()=>{if(ab)ab.textContent=trapAlertOn()?t('🔔 الرٹ آن ہے','🔔 Alerts on'):t('🔔 الرٹ آن کریں','🔔 Turn alerts on');
@@ -1829,6 +1934,9 @@ function voiceContext(){
   eqh:a?a.eqh.map(rnd):null,eql:a?a.eql.map(rnd):null,sweep:a?a.sweep:null,sweepType:a?a.sweepType:null,
   recentCandles:recent,recentGreenCandles:green+' of last 8',
   volumeVsAverage20:avgVol&&last.volume?rnd(last.volume/avgVol):null,
+  momentumOn:!!S.momentumOn,momentum:(S.momentumOn&&S.momentum)?{direction:S.momentum.dir,score:S.momentum.score,dailyPlan:S.momentum.plan,
+   reasons:S.momentum.lines.map(x=>x.en+' '+x.pts),support:rnd(S.momentum.support),resistance:rnd(S.momentum.resistance),
+   rule:'Trade plan only if Trap direction matches momentum direction; otherwise watch/wait.'}:null,
   trapOn:!!S.trapOn,trap:(S.trapOn&&tr)?{timeframe:'5m',state:tr.state,side:tr.side||null,level:rnd(tr.level),sweep:rnd(tr.sweep??tr.sweepPrice),confirmClose:rnd(tr.confirmClose),
    support:rnd(tr.support),resistance:rnd(tr.resistance),entry:rnd(tr.entry),stop:rnd(tr.stop),target:rnd(tr.target),tp1:rnd(tr.tp1),
    nextLiquidity:rnd(tr.nextLiq),rr:rnd(tr.rr),result:tr.result||null,score:tr.score?tr.score.total:null,
@@ -1891,7 +1999,7 @@ function voicePlanText(c){
  const cap=c.capital||100,rp=c.riskPct||1,maxLoss=cap*rp/100;
  const size=risk?maxLoss/risk:0;
  if(tr&&tr.strategy&&!tr.strategy.tradePlan)return vT('یہ صرف دیکھنے کے لیے ہے، ٹریڈ پلان نہیں۔ انتظار کریں۔ ٹریڈ پلان صرف اسکور 7 یا اوپر والے اصل Trap پر بنے گا۔ لیول پر تیار رہیں، قیمت نکلنے کے بعد پیچھا نہ کریں۔ دن میں زیادہ سے زیادہ 2 ٹریڈ، Gold پر زیادہ توجہ دیں، BTC پر کم۔',
-  'Watch only, not a trade plan. Wait. A trade plan needs a real Trap scoring 7 or more. Be ready at the level; do not chase after price leaves. Max 2 trades per day; focus Gold more, BTC less.');
+  'Watch only, not a trade plan. Wait. A trade plan needs a real Trap scoring 7 or more, with Trap direction matching momentum. Be ready at the level; do not chase after price leaves. Max 2 trades per day; focus Gold more, BTC less.');
  const weakNote=' TP1 پر آدھا منافع لے لیں، Stop Entry پر لے آئیں، باقی بڑے Target کے لیے چھوڑ دیں۔ دن میں زیادہ سے زیادہ 2 ٹریڈ۔';
  return vT('تعلیمی پلان: '+(side==='long'?'ممکنہ Long':'ممکنہ Short')+'۔ Entry '+fmt(entry)+'، Stop Loss '+fmt(stop)+(tr&&tr.tp1?'، TP1 '+fmt(tr.tp1):'')+'، بڑا Target '+fmt(target)+weakNote+
   '۔ رسک اور منافع کا تناسب تقریباً 1:'+rr.toFixed(2)+' ہے۔ سرمایہ '+fmt(cap,0)+' USDT پر '+rp+' فیصد رسک یعنی زیادہ سے زیادہ نقصان '+fmt(maxLoss)+' USDT، پوزیشن تقریباً '+size.toFixed(6)+' BTC۔ لیوریج زیادہ سے زیادہ 5x رکھیں۔ یہ منافع کی ضمانت نہیں، تصدیق کے بغیر ٹریڈ نہ کھولیں۔',
@@ -1915,6 +2023,13 @@ async function voiceBuiltinAnswer(q){
   if(!items.length)return vT('خبریں ابھی نہیں مل رہیں۔ انٹرنیٹ چیک کرکے دوبارہ پوچھیں۔','News is unavailable right now. Check internet and ask again.');
   return vT('تازہ کرپٹو خبریں: ','Latest crypto news: ')+items.slice(0,3).map((i,n)=>(n+1)+'. '+i.title+' ('+i.source+')').join(' ')}
  if(has('کیوں','وجہ','رپورٹ','تجزیہ','ریورس','واپس','kyun','kyon','reverse','report','analysis','why','wajah','क्यों','रिपोर्ट','विश्लेषण','वापसी'))return voiceAnalysisText(c);
+ if(has('مومینٹم','momentum','मोमेंटम')){
+  const m=c.momentum;
+  if(!m)return vT('مومینٹم ابھی لوڈ ہو رہا ہے، یا مومینٹم بٹن بند ہے۔ انڈیکیٹرز کے نیچے والا مومینٹم بٹن آن کریں۔','Momentum is loading, or the Momentum button below the indicators is OFF.');
+  return vT('مومینٹم اسکور '+m.score+' ہے۔ '+(m.direction==='long'?'آج صرف Long دیکھیں۔':m.direction==='short'?'آج صرف Short دیکھیں۔':'آج کوئی ٹریڈ نہیں، انتظار کریں۔')+
+   ' ٹریڈ پلان صرف تب جب Trap کی سمت مومینٹم سے ملے، ورنہ صرف دیکھیں اور انتظار کریں۔',
+   'Momentum score '+m.score+'. '+(m.direction==='long'?'Today look Long only.':m.direction==='short'?'Today look Short only.':'No trade today, wait.')+
+   ' Trade plan only when Trap direction matches momentum; otherwise watch and wait.')}
  if(has('پلان','plan','ٹریڈ','trade','entry','انٹری','प्लान','ट्रेड','एंट्री'))return voicePlanText(c);
  if(has('ٹریپ','trap','سگنل','signal','ट्रैप','सिग्नल')){
   if(c.trapOn===false)return vT('ٹریپ ٹریڈنگ بند ہے، آن کرنے کے لیے انڈیکیٹرز کے نیچے والا بٹن دبائیں۔','Trap Trading is OFF. Press the Trap Trading button below the indicators to turn it on.');
