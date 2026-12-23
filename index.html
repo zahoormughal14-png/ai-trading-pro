@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<!-- AI Trading Pro version v2026.12.23-bigsignal1 -->
+<!-- AI Trading Pro version v2026.12.23-bigbtn1 -->
 <title>AI Trading Pro — Professional Market Workstation</title>
 <meta name="description" content="Educational crypto dashboard: SMC, liquidity, trap detection, indicators and Long/Short position boxes. No trade execution.">
 <style>
@@ -17,9 +17,11 @@ header{display:flex;gap:12px;align-items:center;justify-content:space-between;fl
 .pill.live{color:var(--green);border-color:#1d6b55}.pill.error{color:var(--red);border-color:#7a2c3b}.pill.loading{color:var(--amber)}
 select,input{background:#0a1626;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px 12px;min-height:46px}
 .btn{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 13px;min-height:46px;font-weight:750}
-.btn.trap-toggle.active,.btn.momentum-toggle.active{background:#0d5c46;border-color:var(--green);color:#eafff6;box-shadow:inset 0 0 0 1px #20c99788}
-.right-controls .trap-toggle,.right-controls .momentum-toggle{width:100%;margin-top:8px;white-space:normal;line-height:1.6;padding:12px 8px;font-size:15px;font-weight:800;border-radius:12px;position:sticky;bottom:6px;z-index:6;box-shadow:0 6px 18px #0009}
-@media(max-width:1100px){.right-controls .trap-toggle,.right-controls .momentum-toggle{font-size:11px!important;padding:9px 2px!important;min-height:56px!important}}
+.btn.trap-toggle,.btn.momentum-toggle{background:#26384d;border:2px solid #7d93ad;color:#fff}
+.btn.trap-toggle.active,.btn.momentum-toggle.active{background:#087a4f;border-color:#2ee59d;color:#fff;box-shadow:0 0 0 2px #2ee59d55,0 6px 18px #0009}
+.toggle-stack{position:sticky;bottom:6px;z-index:6;display:grid;grid-template-rows:64px 64px;gap:8px;margin-top:8px}
+.right-controls .trap-toggle,.right-controls .momentum-toggle{width:100%;height:64px;min-height:64px;margin:0;padding:4px 2px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;white-space:normal;overflow-wrap:break-word;line-height:1.35;font-size:17px;font-weight:900;border-radius:12px}
+@media(max-width:1100px){.toggle-stack{grid-template-rows:64px 64px}.right-controls .trap-toggle,.right-controls .momentum-toggle{height:64px!important;min-height:64px!important;font-size:15px!important;padding:4px 1px!important}}
 .btn.active{background:#17456e;border-color:var(--blue);color:#fff;box-shadow:inset 0 0 0 1px #55b8ff66}
 .btn.green.active{background:#0d5c46;border-color:var(--green)}.btn.red.active{background:#6d2434;border-color:var(--red)}
 .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:10px}
@@ -236,8 +238,10 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 <section class="card panel" id="indicatorsPanel"><button class="collapse-head" data-collapse="indBody"><h3 data-ur="اِنڈیکیٹرز" data-en="Indicators">اِنڈیکیٹرز</h3><span>▾</span></button>
 <div id="indBody"><div class="tool-list" id="indicators"></div>
 <p class="note" data-ur="نام پر ٹک کریں تو پوری لائن سبز ہو جائے گی اور انڈیکیٹر آن ہوگا۔ دوبارہ ٹک کریں تو آف ہو جائے گا۔" data-en="Tap a name and the whole row turns green = on. Tap again to turn it off.">نام پر ٹک کریں تو پوری لائن سبز ہو جائے گی اور انڈیکیٹر آن ہوگا۔ دوبارہ ٹک کریں تو آف ہو جائے گا۔</p></div></section>
-<button class="btn full trap-toggle active" data-trap-toggle aria-pressed="true">🪤 ٹریپ ٹریڈنگ آن ہے</button>
-<button class="btn full momentum-toggle active" data-momentum-toggle aria-pressed="true">🧭 مومینٹم آن ہے</button>
+<div class="toggle-stack">
+<button class="btn full trap-toggle active" data-trap-toggle aria-pressed="true">🪤 ٹریپ آن</button>
+<button class="btn full momentum-toggle active" data-momentum-toggle aria-pressed="true">🧭 مومینٹم آن</button>
+</div>
 </aside>
 </main>
 <section class="card section" id="voiceSection" style="border-color:#1d6b55">
@@ -262,7 +266,7 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 <button class="btn" id="voiceSend" data-ur="بھیجیں" data-en="Send">بھیجیں</button></div>
 <p class="note" id="voiceMode"></p>
 </section>
-<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.23-bigsignal1</small></footer>
+<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.23-bigbtn1</small></footer>
 </div>
 <script>
 'use strict';
@@ -326,7 +330,7 @@ const HI_MAP={
 'ٹول منتخب کریں، پھر چارٹ پر دو جگہ ٹیپ کریں۔ نشان منتخب کرکے گھسیٹ بھی سکتے ہیں':'टूल चुनें, फिर चार्ट पर दो जगह टैप करें। निशान चुनकर खींच भी सकते हैं',
 'ٹائم فریم':'टाइम फ्रेम','● لائیو':'● लाइव','چارٹ فِٹ کریں':'चार्ट फिट करें','⛶ فل اسکرین':'⛶ फुल स्क्रीन','ترتیب محفوظ':'सेटिंग सुरक्षित','ترتیب واپس':'सेटिंग वापस',
 'چارٹ گھسیٹیں · دو انگلیوں سے بڑا/چھوٹا کریں':'चार्ट खींचें · दो उंगलियों से बड़ा/छोटा करें','ملٹی چارٹ':'मल्टी चार्ट','بند کریں':'बंद करें',
-'🪤 ٹریپ سگنل سسٹم':'🪤 ट्रैप सिग्नल सिस्टम','🪤 ٹریپ ٹریڈنگ آن ہے':'🪤 ट्रैप ट्रेडिंग ऑन है','🪤 ٹریپ ٹریڈنگ آف ہے':'🪤 ट्रैप ट्रेडिंग ऑफ़ है','ٹریپ ٹریڈنگ بند ہے، آن کرنے کے لیے انڈیکیٹرز کے نیچے والا بٹن دبائیں':'ट्रैप ट्रेडिंग बंद है, ऑन करने के लिए इंडिकेटर्स के नीचे वाला बटन दबाएँ','ابھی چیک کریں':'अभी चेक करें',
+'🪤 ٹریپ آن':'🪤 ट्रैप ऑन','🪤 ٹریپ آف':'🪤 ट्रैप ऑफ़','🧭 مومینٹم آن':'🧭 मोमेंटम ऑन','🧭 مومینٹم آف':'🧭 मोमेंटम ऑफ़','🪤 ٹریپ سگنل سسٹم':'🪤 ट्रैप सिग्नल सिस्टम','🪤 ٹریپ ٹریڈنگ آن ہے':'🪤 ट्रैप ट्रेडिंग ऑन है','🪤 ٹریپ ٹریڈنگ آف ہے':'🪤 ट्रैप ट्रेडिंग ऑफ़ है','ٹریپ ٹریڈنگ بند ہے، آن کرنے کے لیے انڈیکیٹرز کے نیچے والا بٹن دبائیں':'ट्रैप ट्रेडिंग बंद है, ऑन करने के लिए इंडिकेटर्स के नीचे वाला बटन दबाएँ','ابھی چیک کریں':'अभी चेक करें',
 'یہ سسٹم منتخب مارکیٹ کی 5 منٹ کینڈلز دیکھتا ہے: پہلے Liquidity لیول، پھر Sweep، پھر واپسی (Reclaim/Reject) اور کینڈل بند ہونے کی تصدیق۔ یہ ممکنہ ٹریپ ہے، منافع کی ضمانت نہیں':
 'यह सिस्टम चुनी हुई मार्केट की 5 मिनट कैंडल देखता है: पहले Liquidity लेवल, फिर Sweep, फिर वापसी (Reclaim/Reject) और कैंडल बंद होने की पुष्टि। यह संभव ट्रैप है, मुनाफ़े की गारंटी नहीं',
 'Liquidity لیول':'Liquidity लेवल','تصدیق':'पुष्टि','زیادہ سے زیادہ 5x لیوریج · فی ٹریڈ 1% رسک':'ज़्यादा से ज़्यादा 5x लीवरेज · हर ट्रेड पर 1% रिस्क',
@@ -480,7 +484,7 @@ function hiText(txt){let out=String(txt==null?'':txt);
 function t(ur,en){return S.lang==='hi'?hiText(ur):S.lang==='ur'?ur:en}
 function paintTrapToggle(){
  document.querySelectorAll('[data-trap-toggle]').forEach(b=>{
-  b.textContent=S.trapOn?t('🪤 ٹریپ ٹریڈنگ آن ہے','🪤 Trap Trading ON'):t('🪤 ٹریپ ٹریڈنگ آف ہے','🪤 Trap Trading OFF');
+  b.textContent=S.trapOn?t('🪤 ٹریپ آن','🪤 Trap ON'):t('🪤 ٹریپ آف','🪤 Trap OFF');
   b.classList.toggle('active',S.trapOn);b.setAttribute('aria-pressed',S.trapOn)});
  const sec=$('trapSection');if(sec)sec.style.display=S.trapOn?'':'none';
  const chip=$('chartScoreChip');if(chip)chip.style.display=S.trapOn?'':'none'}
@@ -497,7 +501,7 @@ function setTrapOn(on){
  }}
 function paintMomentumToggle(){
  document.querySelectorAll('[data-momentum-toggle]').forEach(b=>{
-  b.textContent=S.momentumOn?t('🧭 مومینٹم آن ہے','🧭 Momentum ON'):t('🧭 مومینٹم آف ہے','🧭 Momentum OFF');
+  b.textContent=S.momentumOn?t('🧭 مومینٹم آن','🧭 Momentum ON'):t('🧭 مومینٹم آف','🧭 Momentum OFF');
   b.classList.toggle('active',S.momentumOn);b.setAttribute('aria-pressed',S.momentumOn)});
  const sec=$('momentumSection');if(sec)sec.style.display=S.momentumOn?'':'none'}
 function setMomentumOn(on){
