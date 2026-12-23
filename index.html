@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<!-- AI Trading Pro version v2026.12.23-axis1002 -->
+<!-- AI Trading Pro version v2026.12.23-nobtn1 -->
 <title>AI Trading Pro — Professional Market Workstation</title>
 <meta name="description" content="Educational crypto dashboard: SMC, liquidity, trap detection, indicators and Long/Short position boxes. No trade execution.">
 <style>
@@ -202,9 +202,8 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 <button class="btn" id="fitChart" data-ur="چارٹ فِٹ کریں" data-en="Fit Chart">چارٹ فِٹ کریں</button>
 <button class="btn" id="fullScreen" data-ur="⛶ فل اسکرین" data-en="⛶ Full Screen">⛶ فل اسکرین</button>
 <button class="btn" id="twoCharts">2 Charts</button><button class="btn" id="fourCharts">4 Charts</button>
-<button class="btn" id="exportPng">Export PNG</button><button class="btn" id="exportCsv">Export CSV</button>
-<button class="btn" id="saveLayout" data-ur="ترتیب محفوظ" data-en="Save Layout">ترتیب محفوظ</button>
-<button class="btn" id="restoreLayout" data-ur="ترتیب واپس" data-en="Restore Layout">ترتیب واپس</button></div>
+<button class="btn" id="exportPng">Export PNG</button>
+</div>
 <div id="chartWrap"><div id="chartScoreChip" class="wait">⭐ اسکور — انتظار کریں</div><canvas id="chart"></canvas>
 <div id="chartMsg"><div><div class="spinner" id="chartSpinner"></div><strong id="chartMsgTitle">مارکیٹ لوڈ ہو رہی ہے…</strong>
 <p class="note" id="chartMsgText">براہ کرم تھوڑا انتظار کریں۔</p></div></div></div>
@@ -287,7 +286,7 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 <button class="btn" id="voiceSend" data-ur="بھیجیں" data-en="Send">بھیجیں</button></div>
 <p class="note" id="voiceMode"></p>
 </section>
-<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.23-axis1002</small></footer>
+<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.23-nobtn1</small></footer>
 </div>
 <script>
 'use strict';
@@ -2007,14 +2006,8 @@ function initEvents(){
   if(sel){pushHistory();sel.width=S.drawWidth;saveDrawings();drawChart()}};
  $('clearDraw').onclick=()=>{if(!S.drawings.length)return;pushHistory();
   S.drawings=[];S.pending=null;S.preview=null;S.selDraw=null;saveDrawings();drawChart()};
- $('saveLayout').onclick=()=>{saveLayout();alert(t('ترتیب محفوظ ہو گئی۔','Layout saved.'))};
- $('restoreLayout').onclick=()=>{if(!restoreLayout())alert(t('محفوظ ترتیب نہیں ملی۔','No saved layout found.'))};
  $('exportPng').onclick=()=>{const a=document.createElement('a');a.download=S.symbol+'-'+S.tf+'.png';
   a.href=$('chart').toDataURL('image/png');a.click()};
- $('exportCsv').onclick=()=>{const csv='time,open,high,low,close,volume\n'+S.candles.map(c=>
-  [new Date(c.time*1000).toISOString(),c.open,c.high,c.low,c.close,c.volume].join(',')).join('\n');
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
-  a.download=S.symbol+'-'+S.tf+'.csv';a.click();URL.revokeObjectURL(a.href)};
  document.querySelectorAll('[data-collapse]').forEach(b=>b.onclick=()=>{
   const el=$(b.dataset.collapse);el.style.display=el.style.display==='none'?'block':'none'});
  // chart pan / zoom / marking (touch-first: tap-tap or drag)
