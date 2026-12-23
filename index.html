@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<!-- AI Trading Pro version v2026.12.23-noplanbtn2 -->
+<!-- AI Trading Pro version v2026.12.23-axisgap1 -->
 <title>AI Trading Pro — Professional Market Workstation</title>
 <meta name="description" content="Educational crypto dashboard: SMC, liquidity, trap detection, indicators and Long/Short position boxes. No trade execution.">
 <style>
@@ -249,6 +249,12 @@ label.field{margin:6px 0 3px}
 .wrap>#breakoutSection{order:21}.wrap>#trapSection{order:22}.wrap>#momentumSection{order:23}.wrap>#multiSection{order:24}
 #momentumLines,#trapMethodLines,#breakoutLines{columns:1!important;max-width:none!important}
 }
+/* axisgap1: price axis attached to right indicators, no big gap */
+.layout{gap:2px!important}
+#chartCard{border-right:0!important;border-top-right-radius:0!important;border-bottom-right-radius:0!important}
+.right-controls{margin-left:0!important}
+.right-controls>.panel:first-of-type{border-top-left-radius:0!important;border-bottom-left-radius:0!important}
+@media(max-width:1100px){.layout{gap:2px!important}}
 </style></head><body><div class="wrap">
 <header>
 <div><div class="brand">AI Trading <span>Pro</span></div><div class="sub" data-ur="تعلیمی مارکیٹ ڈیش بورڈ · SMC · Liquidity · Trap" data-en="Educational market dashboard · SMC · Liquidity · Trap">تعلیمی مارکیٹ ڈیش بورڈ · SMC · Liquidity · Trap</div></div>
@@ -385,7 +391,7 @@ label.field{margin:6px 0 3px}
 <button class="btn" id="voiceSend" data-ur="بھیجیں" data-en="Send">بھیجیں</button></div>
 <p class="note" id="voiceMode"></p>
 </section>
-<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.23-noplanbtn2</small></footer>
+<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.23-axisgap1</small></footer>
 </div>
 <script>
 'use strict';
@@ -1697,7 +1703,7 @@ function finishDrawing(p2){if(!S.pending||!p2)return;
 function drawChart(){
  const cv=$('chart');if(!cv||!S.candles.length)return;
  const{ctx,w,h}=fitCanvas(cv),vis=visibleCandles();if(!vis.length)return;
- const padR=80,padL=8,padT=16,padB=26,pw=w-padL-padR,ph=h-padT-padB;
+ const padL=8,padT=16,padB=26,ph=h-padT-padB;
  let hi=Math.max(...vis.map(x=>x.high)),lo=Math.min(...vis.map(x=>x.low));
  const overlays=overlaySeries();
  overlays.forEach(o=>vis.forEach(x=>{const v=o.arr[x.idx];
@@ -1707,6 +1713,9 @@ function drawChart(){
  if(_a0&&Number.isFinite(_px)){const _cand=[_a0.bsl,_a0.ssl,_a0.swingHigh,_a0.swingLow,...(_a0.eqh||[]),...(_a0.eql||[]),S.trap&&S.trap.level,S.trap&&S.trap.sweep];
   _cand.forEach(v=>{if(Number.isFinite(v)&&Math.abs(v/_px-1)<0.06){hi=Math.max(hi,v);lo=Math.min(lo,v)}})}
  const pad=(hi-lo)*0.08||hi*0.01;hi+=pad;lo-=pad;
+ const _ax0=niceTicks(lo,hi,ph);ctx.font='11px system-ui';
+ const _tickW=Math.max(ctx.measureText(fmtTick(hi,_ax0.step)).width,ctx.measureText(fmtTick(lo,_ax0.step)).width);
+ const padR=Math.max(48,Math.min(64,Math.ceil(_tickW)+16)),pw=w-padL-padR;
  const slots=Math.max(S.view.count,vis.length);
  const X=i=>padL+pw*(i+0.5)/slots,Y=p=>padT+ph*(hi-p)/(hi-lo);
  chartGeom={vis,slots,padL,padR,padT,padB,pw,ph,hi,lo,w,h,X,Y,
@@ -1716,7 +1725,7 @@ function drawChart(){
  const axis=niceTicks(lo,hi,ph);
  axis.ticks.forEach(p=>{const y=Y(p);
   /* gridlines removed per Zahoor; axis labels kept */
-  if(Math.round(p/axis.step)%axis.labelEvery===0){ctx.fillStyle='#91a7c2';ctx.fillText(fmtTick(p,axis.step),padL+pw+7,Math.max(padT+7,Math.min(y,padT+ph-7)))}})
+  if(Math.round(p/axis.step)%axis.labelEvery===0){ctx.fillStyle='#91a7c2';ctx.fillText(fmtTick(p,axis.step),padL+pw+5,Math.max(padT+7,Math.min(y,padT+ph-7)))}})
  const step=Math.ceil(vis.length/6);
  vis.forEach((x,i)=>{if(i%step)return;const d=new Date(x.time*1000);
   ctx.fillStyle='#7187a3';ctx.fillText(d.toLocaleDateString([],{day:'2-digit',month:'short'})+' '+
@@ -1846,7 +1855,7 @@ function drawChart(){
  // right axis numbers (drawn before chips so chips sit above them)
  ctx.fillStyle='rgba(10,20,34,.75)';ctx.fillRect(padL+pw+1,padT,padR-2,ph);
  axis.ticks.forEach(p=>{if(Math.round(p/axis.step)%axis.labelEvery!==0)return;ctx.fillStyle='#c7d6ea';
-  ctx.fillText(fmtTick(p,axis.step),padL+pw+7,Math.max(padT+7,Math.min(Y(p),padT+ph-7)))})
+  ctx.fillText(fmtTick(p,axis.step),padL+pw+5,Math.max(padT+7,Math.min(Y(p),padT+ph-7)))})
  // collect labels: Entry / Stop Loss / Target inside right edge, current price in axis
  const priceLabels=[];
  if(pos.entry&&pos.stop&&pos.target&&(S.posSource==='manual'||S.posMode==='confirmed'||S.posMode==='watchbox')){
@@ -1855,7 +1864,7 @@ function drawChart(){
   priceLabels.push({text:(S.posMode==='watchbox'?t('واچ Entry (آدھا رسک) ','Watch Entry (half risk) '):S.posMode==='waiting'?t('ممکنہ Entry ','Possible Entry '):S.posMode==='caution'?t('Entry (احتیاط) ','Entry (caution) '):'Entry ')+fmt(pos.entry),price:pos.entry,bg:S.posMode==='waiting'?'rgba(90,110,140,1)':S.posMode==='caution'?'rgba(190,125,0,1)':'rgba(0,105,205,1)',axis:false});
   priceLabels.push({text:'Stop Loss '+fmt(pos.stop),price:pos.stop,bg:'rgba(205,15,55,1)',axis:false})}
  if(Number.isFinite(curPrice))
-  priceLabels.push({text:fmt(curPrice),price:curPrice,bg:curUp?'#0d5c46':'#6d2434',axis:true});
+  priceLabels.push({text:Math.abs(curPrice)>=100?fmtInt(curPrice):fmt(curPrice),price:curPrice,bg:curUp?'#0d5c46':'#6d2434',axis:true});
  // place each chip centred on its price line; nudge apart only if they would overlap
  const chipH=27,minGap=29,topY=padT+chipH/2+1,botY=padT+ph-chipH/2-1;
  priceLabels.forEach(L=>{L.yRaw=Y(L.price);
@@ -1872,16 +1881,16 @@ function drawChart(){
   for(let i=1;i<sorted.length;i++)
    if(sorted[i].cy-sorted[i-1].cy<minGap)sorted[i].cy=sorted[i-1].cy+minGap}
  priceLabels.forEach(L=>{
-  ctx.font='bold 13px system-ui';const tw=ctx.measureText(L.text).width;
+  ctx.font=L.axis?'bold 11px system-ui':'bold 13px system-ui';const tw=ctx.measureText(L.text).width;
   let cx,cw;
-  if(L.axis){cx=padL+pw+3;cw=padR-6} /* axis close to indicators, chip inside chart */
+  if(L.axis){cx=padL+pw+2;cw=padR-4} /* axis close to indicators, chip inside chart */
   else{cw=tw+12;cx=padL+pw-cw-2}
   // leader tick from chip to the true price line when nudged or off-range
   const lineY=Math.max(padT+2,Math.min(L.yRaw,padT+ph-2));
   if(Math.abs(L.cy-lineY)>3){ctx.strokeStyle=L.bg;ctx.lineWidth=1.4;ctx.beginPath();
    ctx.moveTo(L.axis?padL+pw:cx+cw,lineY);ctx.lineTo(L.axis?cx:cx+cw,L.cy);ctx.stroke();ctx.lineWidth=1}
   ctx.fillStyle=L.bg;ctx.beginPath();ctx.roundRect(cx,L.cy-chipH/2,cw,chipH,6);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=1.4;ctx.stroke();ctx.lineWidth=1;
-  ctx.fillStyle='#ffffff';ctx.fillText(L.text,cx+6,L.cy);ctx.font='11px system-ui'});
+  ctx.fillStyle='#ffffff';ctx.fillText(L.text,cx+(L.axis?4:6),L.cy);ctx.font='11px system-ui'});
  if(S.cross&&chartGeom){const ci=vis.findIndex(v=>v.idx===S.cross.idx);
   if(ci>=0){ctx.strokeStyle='rgba(199,214,234,.55)';ctx.setLineDash([4,4]);
    ctx.beginPath();ctx.moveTo(X(ci),padT);ctx.lineTo(X(ci),padT+ph);ctx.stroke();
