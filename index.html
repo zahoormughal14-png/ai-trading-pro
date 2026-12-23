@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<!-- AI Trading Pro version v2026.12.23-bigbtn1 -->
+<!-- AI Trading Pro version v2026.12.23-score6 -->
 <title>AI Trading Pro — Professional Market Workstation</title>
 <meta name="description" content="Educational crypto dashboard: SMC, liquidity, trap detection, indicators and Long/Short position boxes. No trade execution.">
 <style>
@@ -266,7 +266,7 @@ label.field{display:block;color:var(--muted);font-size:12px;font-weight:800;marg
 <button class="btn" id="voiceSend" data-ur="بھیجیں" data-en="Send">بھیجیں</button></div>
 <p class="note" id="voiceMode"></p>
 </section>
-<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.23-bigbtn1</small></footer>
+<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.23-score6</small></footer>
 </div>
 <script>
 'use strict';
@@ -447,7 +447,7 @@ const HI_MAP={
 'AI خود بول کر رپورٹ دے گا، بٹن دبانے کی ضرورت نہیں':'AI खुद बोलकर रिपोर्ट देगा, बटन दबाने की ज़रूरत नहीं',
 'یہاں لکھیں':'यहाँ लिखें','یعنی':'यानी','مگر':'मगर','نہ':'न','کا':'का','کی':'की','کے':'के','کو':'को','میں':'में','سے':'से','پر':'पर','اور':'और','بھی':'भी','تو':'तो','اب':'अब','یہ':'यह','وہ':'वह','اس':'इस','ایک':'एक','صرف':'सिर्फ़','بہت':'बहुत','زیادہ':'ज़्यादा','کم':'कम','اچھا':'अच्छा','بہتر':'बेहतर','ضروری':'ज़रूरी','اصل':'असली','ممکن':'संभव','FVG کیا ہے؟':'FVG क्या है?',
 '✅ ٹریڈ پلان ہے':'✅ ट्रेड प्लान है','👀 صرف دیکھیں، انتظار کریں':'👀 सिर्फ़ देखें, इंतज़ार करें',
-'وجہ: اسکور 7 سے کم ہے':'वजह: स्कोर 7 से कम है','وجہ: یہ S/R Bounce ہے، اصل Trap نہیں':'वजह: यह S/R Bounce है, असली Trap नहीं',
+'وجہ: اسکور 6 سے کم ہے':'वजह: स्कोर 6 से कम है','وجہ: یہ S/R Bounce ہے، اصل Trap نہیں':'वजह: यह S/R Bounce है, असली Trap नहीं',
 'وجہ: بڑا 1H رجحان خلاف ہے':'वजह: बड़ा 1H रुझान ख़िलाफ़ है','وجہ: قیمت درمیان میں ہے، لیول کے قریب نہیں':'वजह: कीमत बीच में है, लेवल के पास नहीं',
 'وجہ: ابھی تصدیق نہیں ہوئی':'वजह: अभी पुष्टि नहीं हुई','وجہ: سگنل ختم ہو گیا':'वजह: सिग्नल ख़त्म हो गया',
 'TP1 پر آدھا منافع لے لیں، Stop Entry پر لے آئیں، باقی بڑے Target کے لیے چھوڑ دیں':'TP1 पर आधा मुनाफ़ा ले लें, Stop Entry पर ले आएँ, बाकी बड़े Target के लिए छोड़ दें',
@@ -456,7 +456,7 @@ const HI_MAP={
 'پہلے سے Entry لیول پر تیار رکھیں':'पहले से Entry लेवल पर तैयार रखें',
 'تیاری: لیول پر تیار رہیں':'तैयारी: लेवल पर तैयार रहें','بننے والا اسکور':'बनने वाला स्कोर',
 'لیول پر تیار ہے':'लेवल पर तैयार है','تصدیق صرف تیار پلان کو پکا یا ختم کرے گی':'पुष्टि सिर्फ़ तैयार प्लान को पक्का या ख़त्म करेगी',
-'ٹریڈ پلان صرف اسکور 7 یا اوپر والے اصل Trap پر':'ट्रेड प्लान सिर्फ़ स्कोर 7 या ऊपर वाले असली Trap पर',
+'ٹریڈ پلان صرف اسکور 6 یا اوپر والے اصل Trap پر':'ट्रेड प्लान सिर्फ़ स्कोर 6 या ऊपर वाले असली Trap पर',
 'صرف دیکھنے کے لیے ہے، ٹریڈ پلان نہیں':'सिर्फ़ देखने के लिए है, ट्रेड प्लान नहीं',
 '🧭 مومینٹم آن ہے':'🧭 मोमेंटम ऑन है','🧭 مومینٹم آف ہے':'🧭 मोमेंटम ऑफ़ है',
 '🧭 مومینٹم سسٹم · آج کا پلان':'🧭 मोमेंटम सिस्टम · आज का प्लान',
@@ -819,7 +819,7 @@ function scoreTrap(c,tr,h1c){
  const rOk=r==null?false:(long?r<65:r>35);
  add(rOk?1:0,1,'RSI ٹریڈ کے خلاف نہیں','RSI not against trade');
  total=Math.round(total*2)/2;
- return{total,lines,htf,trendAgainst,verdict:total>=8?'strong':total>=6.5?'caution':'weak'}}
+ return{total,lines,htf,trendAgainst,verdict:total>=8?'strong':total>=6?'caution':'weak'}}
 /* ---- Big final target info (no hiding): every confirmed signal shows,
    weak ones labelled weak/wait; final Target always >=1.75% (BTC ~800+). ---- */
 const BIG_TARGET_MIN_PCT=1.75;
@@ -830,7 +830,7 @@ function targetInfo(tr){
  const rr=risk&&target?Math.abs(target-entry)/risk:(tr&&tr.rr)||0;
  return{targetPct,rr,bigTarget:targetPct>=BIG_TARGET_MIN_PCT-1e-9,confirmed:!!tr&&tr.state!=='wait'}}
 /* ---- New strategy (2026-12-23): trade plan only for a real Trap with
-   score >=7, not against 1H trend, not in the middle. Everything else is
+   score >=6, not against 1H trend, not in the middle. Everything else is
    watch-only. Entry is PREPARED at the level early (prepare/sweep stage)
    so price does not leave before confirmation. ---- */
 function strategyPlan(tr){
@@ -844,7 +844,7 @@ function strategyPlan(tr){
  else if(tr.state==='srbounce')reasons.push('bounce');
  else if(tr.state==='wait')reasons.push(middle?'middle':'wait');
  else{
-  if((sc.total||0)<7)reasons.push('score');
+  if((sc.total||0)<6)reasons.push('score');
   if(tr.majorLevel===false)reasons.push('minor');
   if(sc.trendAgainst)reasons.push('trend');
   if(S.momentumOn&&S.momentum&&tr.side&&S.momentum.dir!==tr.side)reasons.push('momentum');
@@ -852,15 +852,15 @@ function strategyPlan(tr){
  if(tr&&!tr.result&&tr.side){
   if(sc.trendAgainst&&!reasons.includes('trend'))reasons.push('trend');
   if(S.momentumOn&&S.momentum&&S.momentum.dir!==tr.side&&!reasons.includes('momentum'))reasons.push('momentum')}
- const tradePlan=isTrap&&!tr.result&&(sc.total||0)>=7&&tr.majorLevel!==false&&!sc.trendAgainst&&!reasons.includes('momentum');
+ const tradePlan=isTrap&&!tr.result&&(sc.total||0)>=6&&tr.majorLevel!==false&&!sc.trendAgainst&&!reasons.includes('momentum');
  const against=reasons.includes('momentum')||reasons.includes('trend');
  const forming=tr&&tr.formingScore?tr.formingScore.total:null;
- const readyAtLevel=!!tr&&!tr.result&&(tr.stage==='watch'||tr.stage==='sweep')&&(forming==null||forming>=6.5);
+ const readyAtLevel=!!tr&&!tr.result&&(tr.stage==='watch'||tr.stage==='sweep')&&(forming==null||forming>=5.5);
  return{tradePlan,watchOnly:!tradePlan,reasons,against,majorLevel:tr?tr.majorLevel!==false:false,forming,readyAtLevel,middle,
-  rule:'Trade plan only: real Trap at a major liquidity level, score >=7, with 1H trend, and Trap direction matching Momentum direction (daily plan: only Long / only Short / no trade). Watch-only setups (weak score, S/R Bounce, minor level, momentum/trend against, middle, unconfirmed) get NO bright chart box and must never be called a buy/sell signal; only a thin dashed watch level line may show. TP1: take half profit, move stop to entry, leave rest for big target. Max 2 trades/day. Focus Gold more, BTC less. Prepare entry at the level early; do not chase after price leaves.'}}
+  rule:'Trade plan only: real Trap at a major liquidity level, score >=6, with 1H trend, and Trap direction matching Momentum direction (daily plan: only Long / only Short / no trade). Watch-only setups (weak score, S/R Bounce, minor level, momentum/trend against, middle, unconfirmed) get NO bright chart box and must never be called a buy/sell signal; only a thin dashed watch level line may show. TP1: take half profit, move stop to entry, leave rest for big target. Max 2 trades/day. Focus Gold more, BTC less. Prepare entry at the level early; do not chase after price leaves.'}}
 function strategyReasonText(r){
  return r==='bounce'?t('وجہ: یہ S/R Bounce ہے، اصل Trap نہیں','Reason: S/R Bounce, not a real Trap'):
-  r==='score'?t('وجہ: اسکور 7 سے کم ہے','Reason: score below 7'):
+  r==='score'?t('وجہ: اسکور 6 سے کم ہے','Reason: score below 6'):
   r==='trend'?t('وجہ: بڑا 1H رجحان خلاف ہے','Reason: bigger 1H trend is against it'):
   r==='middle'?t('وجہ: قیمت درمیان میں ہے، لیول کے قریب نہیں','Reason: price is in the middle, not near a level'):
   r==='momentum'?t('وجہ: مومینٹم خلاف ہے','Reason: momentum is against it'):
@@ -1017,13 +1017,13 @@ function renderTrapAlert(tr,sc){
   const fs=tr.formingScore?tr.formingScore.total:null;
   title=plA.against?t('👀 صرف دیکھیں، انتظار کریں','👀 Watch only, wait')+' · '+onlyOppositeText(tr.side)
    :t('⚠ تیاری: لیول پر تیار رہیں','⚠ Prepare: be ready at the level')+' · '+sideTxt+' · '+fmt(tr.level);
-  sub=(fs!=null?t('بننے والا اسکور ','Forming score ')+fs+'/10'+(fs>=6.5?' · '+t('لیول پر تیار ہے','ready at level'):'')+'<br>':'')+dist+'<br>'+zone+'<br>'+
+  sub=(fs!=null?t('بننے والا اسکور ','Forming score ')+fs+'/10'+(fs>=5.5?' · '+t('لیول پر تیار ہے','ready at level'):'')+'<br>':'')+dist+'<br>'+zone+'<br>'+
    t('پہلے سے Entry لیول پر تیار رکھیں','Prepare the Entry at the level in advance')+' · '+t('لیول پر تیار رہیں، قیمت نکلنے کے بعد پیچھا نہ کریں','Be ready at the level; do not chase after price leaves')+'<br>'+cd}
  else if(tr.stage==='sweep'){cls='sweep';
   const fs=tr.formingScore?tr.formingScore.total:null;
   title=plA.against?t('👀 صرف دیکھیں، انتظار کریں','👀 Watch only, wait')+' · '+onlyOppositeText(tr.side)
    :t('🟠 Sweep ہو گیا، کینڈل بند ہونے کا انتظار','🟠 Sweep done, waiting for candle close')+' · '+sideTxt;
-  sub=(fs!=null?t('بننے والا اسکور ','Forming score ')+fs+'/10'+(fs>=6.5?' · '+t('لیول پر تیار ہے','ready at level'):'')+'<br>':'')+zone+'<br>'+
+  sub=(fs!=null?t('بننے والا اسکور ','Forming score ')+fs+'/10'+(fs>=5.5?' · '+t('لیول پر تیار ہے','ready at level'):'')+'<br>':'')+zone+'<br>'+
    t('پہلے سے Entry لیول پر تیار رکھیں','Prepare the Entry at the level in advance')+' · '+t('تصدیق صرف تیار پلان کو پکا یا ختم کرے گی','Confirmation only confirms or cancels the prepared plan')+'<br>'+cd}
  else if(tr.stage==='confirm'){const pl=tr.plan||strategyPlan(tr);cls=pl.tradePlan?'strong':'weak';
   title=pl.tradePlan?t('✅ ٹریڈ پلان ہے','✅ Trade plan')+' · '+sideTxt+' · '+t('اسکور ','Score ')+sc.total+'/10'
@@ -1077,7 +1077,7 @@ function renderTrap(){
      ?t('⚠ تیاری: لیول پر تیار رہیں','⚠ Prepare: be ready at the level')+(pl.forming!=null?' · '+t('بننے والا اسکور ','Forming score ')+pl.forming+'/10':'')+' · Entry '+fmt(tr.entry)+' · Stop '+fmt(tr.stop)+(tr.tp1?' · TP1 '+fmt(tr.tp1):'')+' · Target '+fmt(tr.target)+' · '+t('پہلے سے Entry لیول پر تیار رکھیں','Prepare the Entry at the level in advance')
      :t('👀 صرف دیکھیں، انتظار کریں','👀 Watch only, wait')+' · '+pl.reasons.map(strategyReasonText).join(' · '))
   +'<br>'+esc(t('لیول پر تیار رہیں، قیمت نکلنے کے بعد پیچھا نہ کریں','Be ready at the level; do not chase after price leaves')+' · '+
-   t('ٹریڈ پلان صرف اسکور 7 یا اوپر والے اصل Trap پر','Trade plan only on a real Trap scoring 7 or more')+' · '+
+   t('ٹریڈ پلان صرف اسکور 6 یا اوپر والے اصل Trap پر','Trade plan only on a real Trap scoring 6 or more')+' · '+
    t('دن میں زیادہ سے زیادہ 2 ٹریڈ','Max 2 trades per day')+' · '+t('Gold پر زیادہ توجہ دیں، BTC پر کم','Focus Gold more, BTC less')
   +(S.momentumOn&&S.momentum?'<br>'+esc('🧭 '+momentumPlanText(S.momentum)+' · '+t('مومینٹم اسکور','Momentum score')+' '+S.momentum.score):''))}
  renderTrapAlert(tr,sc);
@@ -2032,8 +2032,8 @@ function voicePlanText(c){
  const risk=Math.abs(entry-stop),rr=risk?Math.abs(target-entry)/risk:0;
  const cap=c.capital||100,rp=c.riskPct||1,maxLoss=cap*rp/100;
  const size=risk?maxLoss/risk:0;
- if(tr&&tr.strategy&&!tr.strategy.tradePlan)return vT('یہ صرف دیکھنے کے لیے ہے، ٹریڈ پلان نہیں۔ انتظار کریں۔ ٹریڈ پلان صرف اسکور 7 یا اوپر والے اصل Trap پر بنے گا۔ لیول پر تیار رہیں، قیمت نکلنے کے بعد پیچھا نہ کریں۔ دن میں زیادہ سے زیادہ 2 ٹریڈ، Gold پر زیادہ توجہ دیں، BTC پر کم۔',
-  'Watch only, not a trade plan. Wait. A trade plan needs a real Trap scoring 7 or more, with Trap direction matching momentum. Be ready at the level; do not chase after price leaves. Max 2 trades per day; focus Gold more, BTC less.');
+ if(tr&&tr.strategy&&!tr.strategy.tradePlan)return vT('یہ صرف دیکھنے کے لیے ہے، ٹریڈ پلان نہیں۔ انتظار کریں۔ ٹریڈ پلان صرف اسکور 6 یا اوپر والے اصل Trap پر بنے گا۔ لیول پر تیار رہیں، قیمت نکلنے کے بعد پیچھا نہ کریں۔ دن میں زیادہ سے زیادہ 2 ٹریڈ، Gold پر زیادہ توجہ دیں، BTC پر کم۔',
+  'Watch only, not a trade plan. Wait. A trade plan needs a real Trap scoring 6 or more, with Trap direction matching momentum. Be ready at the level; do not chase after price leaves. Max 2 trades per day; focus Gold more, BTC less.');
  const weakNote=' TP1 پر آدھا منافع لے لیں، Stop Entry پر لے آئیں، باقی بڑے Target کے لیے چھوڑ دیں۔ دن میں زیادہ سے زیادہ 2 ٹریڈ۔';
  return vT('تعلیمی پلان: '+(side==='long'?'ممکنہ Long':'ممکنہ Short')+'۔ Entry '+fmt(entry)+'، Stop Loss '+fmt(stop)+(tr&&tr.tp1?'، TP1 '+fmt(tr.tp1):'')+'، بڑا Target '+fmt(target)+weakNote+
   '۔ رسک اور منافع کا تناسب تقریباً 1:'+rr.toFixed(2)+' ہے۔ سرمایہ '+fmt(cap,0)+' USDT پر '+rp+' فیصد رسک یعنی زیادہ سے زیادہ نقصان '+fmt(maxLoss)+' USDT، پوزیشن تقریباً '+size.toFixed(6)+' BTC۔ لیوریج زیادہ سے زیادہ 5x رکھیں۔ یہ منافع کی ضمانت نہیں، تصدیق کے بغیر ٹریڈ نہ کھولیں۔',
@@ -2044,7 +2044,7 @@ function voiceAnalysisText(c){
  const rsiTxt=c.rsi==null?'—':c.rsi.toFixed(1);
  const rsiNote=c.rsi!=null&&c.rsi<35?'RSI نیچے ہے، یعنی زیادہ فروخت کے بعد واپسی آ سکتی ہے۔':c.rsi!=null&&c.rsi>65?'RSI اوپر ہے، یعنی زیادہ خریداری کے بعد تھکاوٹ آ سکتی ہے۔':'RSI درمیان میں ہے، کوئی انتہا نہیں۔';
  const trendTxt=c.bias==='bull'?'ممکنہ اوپر':c.bias==='bear'?'ممکنہ نیچے':'انتظار / رینج';
- const trapTxt=c.trapOn===false?'ٹریپ ٹریڈنگ بند ہے۔':(tr.strategy&&tr.strategy.watchOnly)?'صرف دیکھیں، انتظار کریں۔ یہ ٹریڈ پلان نہیں اور Buy یا Sell سگنل نہیں۔ اسکور '+(tr.score??'—')+'/10 ہے۔ بڑے Liquidity لیول پر اسکور 7 یا اوپر والا اصل Trap آئے اور سمت مومینٹم سے ملے، تبھی پلان بنے گا۔':
+ const trapTxt=c.trapOn===false?'ٹریپ ٹریڈنگ بند ہے۔':(tr.strategy&&tr.strategy.watchOnly)?'صرف دیکھیں، انتظار کریں۔ یہ ٹریڈ پلان نہیں اور Buy یا Sell سگنل نہیں۔ اسکور '+(tr.score??'—')+'/10 ہے۔ بڑے Liquidity لیول پر اسکور 6 یا اوپر والا اصل Trap آئے اور سمت مومینٹم سے ملے، تبھی پلان بنے گا۔':
   tr.state==='beartrap'?'Bear Trap بنا ہے: قیمت نیچے Liquidity صاف کرکے واپس اوپر آئی، اس لیے Long طرف اشارہ ہے۔ اسکور '+(tr.score??'—')+'/10، Entry '+fmt(tr.entry)+'، Stop Loss '+fmt(tr.stop)+'، Target '+fmt(tr.target)+(tr.tp1?'، TP1 '+fmt(tr.tp1):'')+'۔':
   tr.state==='bulltrap'?'Bull Trap بنا ہے: قیمت اوپر Liquidity صاف کرکے واپس نیچے آئی، اس لیے Short طرف اشارہ ہے۔ اسکور '+(tr.score??'—')+'/10، Entry '+fmt(tr.entry)+'، Stop Loss '+fmt(tr.stop)+'، Target '+fmt(tr.target)+(tr.tp1?'، TP1 '+fmt(tr.tp1):'')+'۔':
   'ابھی تصدیق شدہ ٹریپ نہیں بنا، اس لیے انتظار بہتر ہے۔ ممکنہ لیول '+fmt(tr.level||tr.entry)+' ہے۔';
