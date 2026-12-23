@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<!-- AI Trading Pro version v2026.12.23-compact4 -->
+<!-- AI Trading Pro version v2026.12.23-reversal1 -->
 <title>AI Trading Pro — Professional Market Workstation</title>
 <meta name="description" content="Educational crypto dashboard: SMC, liquidity, trap detection, indicators and Long/Short position boxes. No trade execution.">
 <style>
@@ -362,7 +362,7 @@ label.field{margin:6px 0 3px}
 <button class="btn" id="voiceSend" data-ur="بھیجیں" data-en="Send">بھیجیں</button></div>
 <p class="note" id="voiceMode"></p>
 </section>
-<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.23-compact4</small></footer>
+<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.23-reversal1</small></footer>
 </div>
 <script>
 'use strict';
@@ -600,7 +600,8 @@ const HI_MAP={
 'BTC ٹریڈنگ پلان':'BTC ट्रेडिंग प्लान','Gold ٹریڈنگ پلان':'Gold ट्रेडिंग प्लान','وجہ: اسکور 8 سے کم ہے':'वजह: स्कोर 8 से कम है','وجہ: اسکور 8 سے کم ہے، صرف دیکھیں':'वजह: स्कोर 8 से कम है, सिर्फ़ देखें',
 'BTC پلان: Trap یا Breakout Retest اسکور 7 یا زیادہ، بڑا لیول، 1H رجحان اور مومینٹم دونوں ساتھ':'BTC प्लान: Trap या Breakout Retest स्कोर 7 या ज़्यादा, बड़ा लेवल, 1H रुझान और मोमेंटम दोनों साथ',
 'Gold پلان: Breakout Retest اسکور 8 یا زیادہ پہلے، Trap اسکور 7 یا زیادہ صرف 1H رجحان اور مومینٹم ساتھ، اسکور 6 کبھی نہیں':'Gold प्लान: Breakout Retest स्कोर 8 या ज़्यादा पहले, Trap स्कोर 7 या ज़्यादा सिर्फ़ 1H रुझान और मोमेंटम साथ, स्कोर 6 कभी नहीं',
-'پلان آف ہے: اسکور 6 یا زیادہ پر پرانا طریقہ':'प्लान ऑफ़ है: स्कोर 6 या ज़्यादा पर पुराना तरीका','💧 لیکویڈیٹی سویپ آن':'💧 Liquidity Sweep ऑन','💧 لیکویڈیٹی سویپ آف':'💧 Liquidity Sweep ऑफ़','وجہ: Gold Liquidity Sweep آف ہے، صرف دیکھیں':'वजह: Gold Liquidity Sweep ऑफ़ है, सिर्फ़ देखें','پلان: Trap یا Breakout Retest اسکور 7 یا زیادہ، بڑا لیول، 1H رجحان اور مومینٹم دونوں ساتھ':'प्लान: Trap या Breakout Retest स्कोर 7 या ज़्यादा, बड़ा लेवल, 1H रुझान और मोमेंटम दोनों साथ'
+'پلان آف ہے: اسکور 6 یا زیادہ پر پرانا طریقہ':'प्लान ऑफ़ है: स्कोर 6 या ज़्यादा पर पुराना तरीका','💧 لیکویڈیٹی سویپ آن':'💧 Liquidity Sweep ऑन','💧 لیکویڈیٹی سویپ آف':'💧 Liquidity Sweep ऑफ़','وجہ: Gold Liquidity Sweep آف ہے، صرف دیکھیں':'वजह: Gold Liquidity Sweep ऑफ़ है, सिर्फ़ देखें','پلان: Trap یا Breakout Retest اسکور 7 یا زیادہ، بڑا لیول، 1H رجحان اور مومینٹم دونوں ساتھ':'प्लान: Trap या Breakout Retest स्कोर 7 या ज़्यादा, बड़ा लेवल, 1H रुझान और मोमेंटम दोनों साथ',
+'واچ الرٹ':'वॉच अलर्ट','آدھا رسک':'आधा रिस्क','تیاری':'तैयारी','وجہ: یہ الٹے رجحان والا Reversal Trap ہے، پورا پلان نہیں، صرف آدھا رسک':'वजह: यह उल्टे रुझान वाला Reversal Trap है, पूरा प्लान नहीं, सिर्फ़ आधा रिस्क','واچ Entry (آدھا رسک)':'वॉच Entry (आधा रिस्क)'
 };
 function hiText(txt){let out=String(txt==null?'':txt);
  Object.keys(HI_MAP).sort((a,b)=>b.length-a.length).forEach(k=>{out=out.split(k).join(HI_MAP[k])});
@@ -862,6 +863,17 @@ function detectTrap(c){
  const supLevels=[...eql,...sw.lo.slice(-4).map(x=>x.price)].filter(v=>v<closed.at(-1).close*1.005);
  const resistance=resLevels.length?Math.min(...resLevels):Math.max(...look.map(x=>x.high));
  const support=supLevels.length?Math.max(...supLevels):Math.min(...look.map(x=>x.low));
+ const weakHigh=Math.max(...look.map(x=>x.high)),weakLow=Math.min(...look.map(x=>x.low));
+ const priorDay=closed.slice(-576,-288);
+ const priorDayHigh=priorDay.length>50?Math.max(...priorDay.map(x=>x.high)):weakHigh;
+ const priorDayLow=priorDay.length>50?Math.min(...priorDay.map(x=>x.low)):weakLow;
+ const annotate=b=>{const long=b.side==='long';b.weakHigh=weakHigh;b.weakLow=weakLow;b.priorDayHigh=priorDayHigh;b.priorDayLow=priorDayLow;
+  b.rangePos=weakHigh>weakLow?Math.round(((b.entry??b.level)-weakLow)/(weakHigh-weakLow)*1000)/10:50;
+  b.outerThird=long?b.rangePos<=33.4:b.rangePos>=66.6;
+  b.weakSweep=long?((b.sweep!=null&&b.sweep<=weakLow+atr*0.35)||b.level<=priorDayLow+atr*0.35||b.level<=weakLow+atr*1.2)
+                   :((b.sweep!=null&&b.sweep>=weakHigh-atr*0.35)||b.level>=priorDayHigh-atr*0.35||b.level>=weakHigh-atr*1.2);
+  b.nearWeak=long?b.level<=weakLow+atr*1.2||b.level<=priorDayLow+atr*0.5:b.level>=weakHigh-atr*1.2||b.level>=priorDayHigh-atr*0.5;
+  return b};
  // Next liquidity in trade direction: nearest EQL/EQH + swing + range extreme beyond entry
  const dedupe=a=>a.filter((v,i)=>i===0||Math.abs(v-a[i-1])>atr*0.15);
  const swAll=swings(closed,3,3),eqhAll=equalLevels(swAll.hi),eqlAll=equalLevels(swAll.lo);
@@ -913,7 +925,7 @@ function detectTrap(c){
    if(cand.length)break}
   return cand[0]||null})();
  const finish=b=>{if(Math.abs(b.entry-b.stop)<atr*0.65)b.stop=b.entry+(b.side==='long'?-atr*0.65:atr*0.65);b.support=support;b.resistance=resistance;b.atr=atr;b.price=c.at(-1).close;
-  Object.assign(b,bigTarget(b.side,b.entry,b.stop));return b};
+  Object.assign(b,bigTarget(b.side,b.entry,b.stop));return annotate(b)};
  if(bounce){
   // Prefer fresh bounce over a stale/far/finished trap; keep a fresh near trap
   const trapFresh=best&&(closed.at(-1).time-best.time)<=3600&&Math.abs(c.at(-1).close-best.entry)<=atr*1.5;
@@ -922,7 +934,7 @@ function detectTrap(c){
   best.support=support;best.resistance=resistance;best.atr=atr;best.price=c.at(-1).close;
   const sr=best.side==='long'?support:resistance;
   if(sr&&Math.abs(best.level-sr)<=atr*0.35)best.entry=(best.level+sr)/2+(best.side==='long'?atr*0.03:-atr*0.03);
-  Object.assign(best,bigTarget(best.side,best.entry,best.stop));
+  Object.assign(best,bigTarget(best.side,best.entry,best.stop));annotate(best);
   const age=closed.at(-1).time-best.time,far=Math.abs(c.at(-1).close-best.entry)>atr*2.5;
   const done=c.some(x=>x.time>best.time&&(best.side==='long'?(x.low<=best.stop||x.high>=best.target):(x.high>=best.stop||x.low<=best.target)));
   if(done||age>2*3600||(far&&age>1800))best=null; // stale/far/finished trap: hide it, fall to watch/bounce
@@ -936,8 +948,8 @@ function detectTrap(c){
  const level=side==='long'?support:resistance,entry=level,risk=atr*0.65;
  const stop=side==='long'?entry-risk:entry+risk;
  const{target,tp1,rr}=bigTarget(side,entry,stop);
- return{state:'wait',side,support,resistance,atr,nearRes,nearSup,sweptUp,sweptDn,price:cur.close,sweepPrice:sweptUp?cur.high:sweptDn?cur.low:null,
-  level,entry,stop,target,tp1,nextLiq:target,rr,lastClose:last.close}}
+ return annotate({state:'wait',side,support,resistance,atr,nearRes,nearSup,sweptUp,sweptDn,price:cur.close,sweep:sweptUp?cur.high:sweptDn?cur.low:null,sweepPrice:sweptUp?cur.high:sweptDn?cur.low:null,
+  level,entry,stop,target,tp1,nextLiq:target,rr,lastClose:last.close})}
 
 function scoreTrap(c,tr,h1c){
  const lines=[];let total=0;
@@ -990,7 +1002,7 @@ function scoreTrap(c,tr,h1c){
  const rOk=r==null?false:(long?r<65:r>35);
  add(rOk?1:0,1,'RSI ٹریڈ کے خلاف نہیں','RSI not against trade');
  total=Math.round(total*2)/2;
- return{total,lines,htf,trendAgainst,trendAligned,verdict:total>=8?'strong':total>=6?'caution':'weak'}}
+ return{total,lines,htf,trendAgainst,trendAligned,reclaimPts:lines[1]?lines[1].pts:0,touches,depth,verdict:total>=8?'strong':total>=6?'caution':'weak'}}
 /* ---- Big final target info (no hiding): every confirmed signal shows,
    weak ones labelled weak/wait; final Target always >=1.75% (BTC ~800+). ---- */
 const BIG_TARGET_MIN_PCT=1.75;
@@ -1028,10 +1040,16 @@ function strategyPlan(tr){
  let dailyCount=dailyPlanCount();
  if(tradePlan){const reg=dailyPlanRegister((S.symbol||'')+'|'+tr.side+'|'+Math.round((tr.level||0)/Math.max(1,(tr.level||1)*0.002)));dailyCount=reg.count;if(!reg.allowed){tradePlan=false;reasons.push('dailylimit')}}
  const against=reasons.includes('momentum')||reasons.includes('trend');
+ const strongReclaim=(sc.reclaimPts!=null?sc.reclaimPts:(sc.lines&&sc.lines[1]?sc.lines[1].pts:0))>=1.5;
+ const outerThird=tr?(tr.outerThird!=null?tr.outerThird:(tr.rangePos!=null?(tr.side==='long'?tr.rangePos<=33.4:tr.rangePos>=66.6):false)):false;
+ const weakSweep=tr?(tr.weakSweep!=null?tr.weakSweep:tr.majorLevel!==false):false;
+ const reversalWatch=isTrap&&!tr.result&&!tradePlan&&(sc.total||0)>=7&&strongReclaim&&outerThird&&weakSweep&&!reasons.includes('sweepoff');
+ const formingScore=tr&&tr.formingScore?tr.formingScore.total:null;
+ const reversalForming=!!tr&&tr.state==='wait'&&(tr.stage==='watch'||tr.stage==='sweep')&&outerThird&&(tr.nearWeak||weakSweep)&&(formingScore==null||formingScore>=5)&&!(isGoldMarket()&&!S.sweepOn);
  const forming=tr&&tr.formingScore?tr.formingScore.total:null;
  const readyAtLevel=!!tr&&!tr.result&&(tr.stage==='watch'||tr.stage==='sweep')&&(forming==null||forming>=5.5);
- return{tradePlan,watchOnly:!tradePlan,reasons,against,planOn:!!S.planOn,threshold:planThreshold('trap'),dailyCount,majorLevel:tr?tr.majorLevel!==false:false,forming,readyAtLevel,middle,
-  rule:(planMarketName()||'Trading')+' Trading Plan '+(S.planOn?'ON':'OFF')+': separate plans per market. BTC: Trap or Breakout Retest score >=7. Gold: Breakout Retest score >=8 first, Trap score >=7 only with BOTH 1H trend and Momentum together, score 6 never. Plan OFF: old score >=6 way. Trade plan only at a major level'+(S.planOn?', with BOTH 1H trend and Momentum in the same direction':'')+'. Watch-only setups (score below threshold, S/R Bounce, minor level, momentum/trend against, middle, unconfirmed, daily limit reached) get NO bright chart box and must never be called a buy/sell signal. TP1: take half profit, move stop to entry, leave rest for big target. Max 2 trades/day, max 5x leverage, 1% risk per trade. Prepare entry at the level early; do not chase.'}}
+ return{tradePlan,watchOnly:!tradePlan,reversalWatch,reversalForming,strongReclaim,outerThird,weakSweep,reasons,against,planOn:!!S.planOn,threshold:planThreshold('trap'),dailyCount,majorLevel:tr?tr.majorLevel!==false:false,forming,readyAtLevel,middle,
+  rule:(planMarketName()||'Trading')+' Trading Plan '+(S.planOn?'ON':'OFF')+': separate plans per market. BTC: Trap or Breakout Retest score >=7. Gold: Breakout Retest score >=8 first, Trap score >=7 only with BOTH 1H trend and Momentum together, score 6 never. Plan OFF: old score >=6 way. Trade plan only at a major level'+(S.planOn?', with BOTH 1H trend and Momentum in the same direction':'')+'. Reversal Trap watch exception: score >=7, strong reclaim/reject, outer-third range, sweep of prior-day/weak high-low even if trend/momentum against = watch alert, half risk, dashed box only, not a full plan. Other watch-only setups (score below threshold, S/R Bounce, minor level, momentum/trend against, middle, unconfirmed, daily limit reached) get NO bright chart box and must never be called a buy/sell signal. TP1: take half profit, move stop to entry, leave rest for big target. Max 2 trades/day, max 5x leverage, 1% risk per trade. Prepare entry at the level early; do not chase.'}}
 function strategyReasonText(r){
  return r==='bounce'?t('وجہ: یہ S/R Bounce ہے، اصل Trap نہیں','Reason: S/R Bounce, not a real Trap'):
   r==='score'?t('وجہ: اسکور '+planThreshold('trap')+' سے کم ہے','Reason: score below '+planThreshold('trap')):
@@ -1259,7 +1277,7 @@ function fireTrapAlert(tr,title,body){
  if(!S.trapOn)return;
  if(isGoldMarket()&&!S.sweepOn&&!String(tr.stage||'').startsWith('breakout'))return;
  const day=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Dubai'});
- const key=day+'-'+S.symbol+'-'+tr.stage+'-'+tr.side+'-'+tr.level.toFixed(symDec(S.symbol)??2);
+ const key=day+'-'+S.symbol+'-'+(tr.plan&&tr.plan.reversalWatch?'rev-':'')+(tr.plan&&tr.plan.reversalForming?'revform-':'')+tr.stage+'-'+tr.side+'-'+tr.level.toFixed(symDec(S.symbol)??2);
  if(trapAlertFired.has(key))return;trapAlertFired.add(key);
  const el=$('trapAlert');if(el){el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}
  if(!trapAlertOn())return;
@@ -1290,21 +1308,25 @@ function renderTrapAlert(tr,sc){
  const plA=tr.plan||strategyPlan(tr);
  if(tr.stage==='watch'){cls='watch';
   const fs=tr.formingScore?tr.formingScore.total:null;
-  title=plA.against?t('👀 صرف دیکھیں، انتظار کریں','👀 Watch only, wait')+' · '+onlyOppositeText(tr.side)
+  title=plA.reversalForming?t('👀 واچ الرٹ · Reversal Trap تیاری · آدھا رسک','👀 Watch alert · Reversal Trap preparing · half risk')+' · '+sideTxt+' · '+fmt(tr.level)
+   :plA.against?t('👀 صرف دیکھیں، انتظار کریں','👀 Watch only, wait')+' · '+onlyOppositeText(tr.side)
    :t('⚠ تیاری: لیول پر تیار رہیں','⚠ Prepare: be ready at the level')+' · '+sideTxt+' · '+fmt(tr.level);
   sub=(fs!=null?t('بننے والا اسکور ','Forming score ')+fs+'/10'+(fs>=5.5?' · '+t('لیول پر تیار ہے','ready at level'):'')+'<br>':'')+dist+'<br>'+zone+'<br>'+
    t('پہلے سے Entry لیول پر تیار رکھیں','Prepare the Entry at the level in advance')+' · '+t('لیول پر تیار رہیں، قیمت نکلنے کے بعد پیچھا نہ کریں','Be ready at the level; do not chase after price leaves')+'<br>'+cd}
  else if(tr.stage==='sweep'){cls='sweep';
   const fs=tr.formingScore?tr.formingScore.total:null;
-  title=plA.against?t('👀 صرف دیکھیں، انتظار کریں','👀 Watch only, wait')+' · '+onlyOppositeText(tr.side)
+  title=plA.reversalForming?t('👀 واچ الرٹ · Reversal Trap Sweep · آدھا رسک','👀 Watch alert · Reversal Trap sweep · half risk')+' · '+sideTxt+' · '+fmt(tr.level)
+   :plA.against?t('👀 صرف دیکھیں، انتظار کریں','👀 Watch only, wait')+' · '+onlyOppositeText(tr.side)
    :t('🟠 Sweep ہو گیا، کینڈل بند ہونے کا انتظار','🟠 Sweep done, waiting for candle close')+' · '+sideTxt;
   sub=(fs!=null?t('بننے والا اسکور ','Forming score ')+fs+'/10'+(fs>=5.5?' · '+t('لیول پر تیار ہے','ready at level'):'')+'<br>':'')+zone+'<br>'+
    t('پہلے سے Entry لیول پر تیار رکھیں','Prepare the Entry at the level in advance')+' · '+t('تصدیق صرف تیار پلان کو پکا یا ختم کرے گی','Confirmation only confirms or cancels the prepared plan')+'<br>'+cd}
  else if(tr.stage==='confirm'){const pl=tr.plan||strategyPlan(tr);cls=pl.tradePlan?'strong':'weak';
   title=pl.tradePlan?t('✅ ٹریڈ پلان ہے','✅ Trade plan')+' · '+sideTxt+' · '+t('اسکور ','Score ')+sc.total+'/10'
+   :pl.reversalWatch?t('👀 واچ الرٹ · Reversal Trap · آدھا رسک','👀 Watch alert · Reversal Trap · half risk')+' · '+sideTxt+' · '+t('اسکور ','Score ')+sc.total+'/10'
    :pl.against?t('👀 صرف دیکھیں، انتظار کریں','👀 Watch only, wait')+' · '+onlyOppositeText(tr.side)+' · '+t('اسکور ','Score ')+sc.total+'/10'
    :t('👀 صرف دیکھیں، انتظار کریں','👀 Watch only, wait')+' · '+sideTxt+' · '+t('اسکور ','Score ')+sc.total+'/10';
   sub=zone+'<br>'+(pl.tradePlan?t('TP1 پر آدھا منافع لے لیں، Stop Entry پر لے آئیں، باقی بڑے Target کے لیے چھوڑ دیں','At TP1 take half profit, move Stop to Entry, leave the rest for the big Target')
+   :pl.reversalWatch?t('وجہ: یہ الٹے رجحان والا Reversal Trap ہے، پورا پلان نہیں، صرف آدھا رسک','Reason: counter-trend Reversal Trap, not a full plan, half risk only')+' · '+t('TP1 پر آدھا منافع لے لیں، Stop Entry پر لے آئیں','At TP1 take half profit, move Stop to Entry')
    :pl.reasons.map(strategyReasonText).join(' · '))}
  else if(tr.stage==='done'){cls=tr.result==='tp'?'strong':'idle';
   title=(tr.result==='tp'?t('✅ TP لگ گیا — سگنل مکمل، اگلے کا انتظار کریں','✅ TP hit — signal complete, wait for next'):
@@ -1331,7 +1353,8 @@ function renderTrap(){
    :t('👀 صرف دیکھیں، انتظار کریں','👀 Watch only, wait')+' · '+(tr.side==='long'?t('S/R باؤنس · سپورٹ سے Long','S/R Bounce · Long from support'):t('S/R باؤنس · رکاوٹ سے Short','S/R Bounce · Short from resistance'))+' · '+t('صرف دیکھنے کے لیے ہے، ٹریڈ پلان نہیں','Watch only, not a trade plan');
   st.className='big-bias warn'}
  else{const pl0=tr.plan||strategyPlan(tr);
-  if(pl0.watchOnly&&pl0.against){st.textContent=t('👀 صرف دیکھیں، انتظار کریں','👀 Watch only, wait')+' · '+onlyOppositeText(tr.side);st.className='big-bias warn'}
+  if(pl0.reversalWatch){st.textContent=t('👀 واچ الرٹ · Reversal Trap · آدھا رسک','👀 Watch alert · Reversal Trap · half risk')+' · '+(tr.side==='long'?'Long':'Short')+' · '+t('اسکور ','Score ')+sc.total+'/10';st.className='big-bias warn'}
+  else if(pl0.watchOnly&&pl0.against){st.textContent=t('👀 صرف دیکھیں، انتظار کریں','👀 Watch only, wait')+' · '+onlyOppositeText(tr.side);st.className='big-bias warn'}
   else if(sc.verdict==='strong'){st.textContent=t('مضبوط ممکنہ ٹریپ · ','Strong possible trap · ')+(tr.state==='beartrap'?'Bear Trap · Long':'Bull Trap · Short');st.className='big-bias positive'}
   else if(sc.verdict==='caution'){st.textContent=t('درمیانہ ٹریپ، احتیاط · ','Medium trap, caution · ')+(tr.state==='beartrap'?'Bear Trap · Long':'Bull Trap · Short');st.className='big-bias warn'}
   else{st.textContent=t('کمزور ٹریپ، انتظار کریں · ','Weak trap, wait · ')+(tr.state==='beartrap'?'Bear Trap · Long':'Bull Trap · Short');st.className='big-bias negative'}}
@@ -1341,12 +1364,14 @@ function renderTrap(){
   :'⭐ '+t('اسکور ','Score ')+sc.total+'/10 · '+(sc.verdict==='strong'?t('مضبوط','Strong'):sc.verdict==='caution'?t('درمیانہ، احتیاط','Medium, caution'):t('کمزور، انتظار کریں','Weak, wait'));
  if(scEl)scEl.innerHTML='<span class="trap-score-badge '+scCls+'">'+scTxt+'</span>';
  const chip=$('chartScoreChip');if(chip){chip.className=tr.stage==='watch'||tr.stage==='sweep'?'caution':scCls;
-  chip.textContent=tr.stage==='done'?(tr.result==='tp'?t('✅ TP لگ گیا','✅ TP hit'):tr.result==='stop'?t('❌ Stop لگ گیا','❌ Stop hit'):t('⏳ سگنل ختم','⏳ Signal expired')):
+  chip.textContent=(tr.plan&&tr.plan.reversalWatch)?t('👀 واچ · Reversal Trap','👀 Watch · Reversal Trap')+' '+sc.total+'/10':(tr.plan&&tr.plan.reversalForming)?t('👀 واچ · Reversal تیاری','👀 Watch · Reversal preparing'):tr.stage==='done'?(tr.result==='tp'?t('✅ TP لگ گیا','✅ TP hit'):tr.result==='stop'?t('❌ Stop لگ گیا','❌ Stop hit'):t('⏳ سگنل ختم','⏳ Signal expired')):
    tr.stage==='watch'?t('⚠ تیاری · لیول قریب ہے','⚠ Watch · level near'):
    tr.stage==='sweep'?t('🟠 Sweep ہو گیا · انتظار','🟠 Sweep done · wait'):scTxt}
  const pl=tr.plan||strategyPlan(tr);tr.plan=pl;
  const planEl=$('trapPlan');
- if(planEl){planEl.innerHTML=esc(pl.tradePlan
+ if(planEl){planEl.innerHTML=esc(pl.reversalWatch
+   ?t('👀 واچ الرٹ · Reversal Trap · آدھا رسک','👀 Watch alert · Reversal Trap · half risk')+' · Entry '+fmt(tr.entry)+' · Stop '+fmt(tr.stop)+(tr.tp1?' · TP1 '+fmt(tr.tp1):'')+' · Target '+fmt(tr.target)+' · '+t('وجہ: یہ الٹے رجحان والا Reversal Trap ہے، پورا پلان نہیں، صرف آدھا رسک','Reason: counter-trend Reversal Trap, not a full plan, half risk only')
+   :pl.tradePlan
    ?t('✅ ٹریڈ پلان ہے','✅ Trade plan')+' · '+t('TP1 پر آدھا منافع لے لیں، Stop Entry پر لے آئیں، باقی بڑے Target کے لیے چھوڑ دیں','At TP1 take half profit, move Stop to Entry, leave the rest for the big Target')
    :(tr.stage==='watch'||tr.stage==='sweep')
      ?t('⚠ تیاری: لیول پر تیار رہیں','⚠ Prepare: be ready at the level')+(pl.forming!=null?' · '+t('بننے والا اسکور ','Forming score ')+pl.forming+'/10':'')+' · Entry '+fmt(tr.entry)+' · Stop '+fmt(tr.stop)+(tr.tp1?' · TP1 '+fmt(tr.tp1):'')+' · Target '+fmt(tr.target)+' · '+t('پہلے سے Entry لیول پر تیار رکھیں','Prepare the Entry at the level in advance')
@@ -1401,11 +1426,11 @@ function applyTrapBox(scroll=true,force=false){
   return true}
  if(tr.result||(tr.state==='wait'&&(tr.distPct||0)>0.6)){setPositionValues(null,null,null,null);updatePosition();drawChart();return false}
  const pl=tr.plan||strategyPlan(tr);tr.plan=pl;
- S.posSource='trap';S.posMode=pl.tradePlan?'confirmed':'waiting';
+ S.posSource='trap';S.posMode=pl.tradePlan?'confirmed':(pl.reversalWatch||pl.reversalForming)?'watchbox':'waiting';
  S.posTrapKey=tr.state+'-'+(tr.time||tr.level);
  setSide(tr.side,true);
- if(pl.tradePlan)setPositionValues(tr.entry,tr.stop,tr.target,tr.tp1);
- else setPositionValues(null,null,null,null); // watch-only: NO bright box on chart
+ if(pl.tradePlan||pl.reversalWatch||pl.reversalForming)setPositionValues(tr.entry,tr.stop,tr.target,tr.tp1);
+ else setPositionValues(null,null,null,null); // other watch-only: NO bright box on chart
  updatePosition();drawChart();
  if(scroll)$('chartCard').scrollIntoView({behavior:'smooth',block:'start'});
  return S.posMode==='confirmed'}
@@ -1637,17 +1662,17 @@ function drawChart(){
    window.__levelChips=window.__levelChips||[];
    window.__levelChips.push({y:by,text:'🚀 Breakout '+fmt(S.breakout.level),color:'#55b8ff'})}}
  // position box (TradingView style) — bright box ONLY for a real trade plan (or manual)
- if(pos.entry&&pos.stop&&pos.target&&(S.posSource==='manual'||S.posMode==='confirmed')){
+ if(pos.entry&&pos.stop&&pos.target&&(S.posSource==='manual'||S.posMode==='confirmed'||S.posMode==='watchbox')){
   const x1=padL+pw*0.10,x2=padL+pw; // long box toward next-liquidity target
   const yE=Y(pos.entry),yS=Y(pos.stop),yT=Y(pos.target);
-  const ba=S.posMode==='waiting'?'.22':S.posMode==='caution'?'.28':'.36';
+  const ba=S.posMode==='watchbox'?'.10':S.posMode==='waiting'?'.22':S.posMode==='caution'?'.28':'.36';
   ctx.fillStyle='rgba(255,45,85,'+ba+')';ctx.fillRect(x1,Math.min(yE,yS),x2-x1,Math.abs(yS-yE));
   ctx.fillStyle='rgba(0,230,160,'+ba+')';ctx.fillRect(x1,Math.min(yE,yT),x2-x1,Math.abs(yT-yE));
-  ctx.setLineDash([]);ctx.lineWidth=2.5;
+  ctx.setLineDash(S.posMode==='watchbox'?[7,5]:[]);ctx.lineWidth=S.posMode==='watchbox'?1.6:2.5;
   ctx.strokeStyle='#ff2d55';ctx.strokeRect(x1,Math.min(yE,yS),x2-x1,Math.abs(yS-yE));
   ctx.strokeStyle='#00e6a0';ctx.strokeRect(x1,Math.min(yE,yT),x2-x1,Math.abs(yT-yE));
   ctx.lineWidth=1;
-  ctx.strokeStyle='#38b6ff';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x1,yE);ctx.lineTo(x2,yE);ctx.stroke();ctx.lineWidth=1;
+  ctx.strokeStyle='#38b6ff';ctx.lineWidth=S.posMode==='watchbox'?1.8:3;ctx.beginPath();ctx.moveTo(x1,yE);ctx.lineTo(x2,yE);ctx.stroke();ctx.lineWidth=1;
   if(pos.tp1){const y1=Y(pos.tp1);ctx.strokeStyle='#00ffb0';ctx.lineWidth=2;ctx.setLineDash([6,4]);
    ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y1);ctx.stroke();ctx.setLineDash([]);ctx.lineWidth=1}
 }
@@ -1708,10 +1733,10 @@ function drawChart(){
   ctx.fillText(fmtTick(p,axis.step),padL+pw+7,Math.max(padT+7,Math.min(Y(p),padT+ph-7)))})
  // collect labels: Entry / Stop Loss / Target inside right edge, current price in axis
  const priceLabels=[];
- if(pos.entry&&pos.stop&&pos.target&&(S.posSource==='manual'||S.posMode==='confirmed')){
+ if(pos.entry&&pos.stop&&pos.target&&(S.posSource==='manual'||S.posMode==='confirmed'||S.posMode==='watchbox')){
   priceLabels.push({text:(pos.tp1?'TP2 ':'Target ')+fmt(pos.target),price:pos.target,bg:'rgba(0,150,95,1)',axis:false});
   if(pos.tp1)priceLabels.push({text:'TP1 '+fmt(pos.tp1),price:pos.tp1,bg:'rgba(0,170,110,.98)',axis:false});
-  priceLabels.push({text:(S.posMode==='waiting'?t('ممکنہ Entry ','Possible Entry '):S.posMode==='caution'?t('Entry (احتیاط) ','Entry (caution) '):'Entry ')+fmt(pos.entry),price:pos.entry,bg:S.posMode==='waiting'?'rgba(90,110,140,1)':S.posMode==='caution'?'rgba(190,125,0,1)':'rgba(0,105,205,1)',axis:false});
+  priceLabels.push({text:(S.posMode==='watchbox'?t('واچ Entry (آدھا رسک) ','Watch Entry (half risk) '):S.posMode==='waiting'?t('ممکنہ Entry ','Possible Entry '):S.posMode==='caution'?t('Entry (احتیاط) ','Entry (caution) '):'Entry ')+fmt(pos.entry),price:pos.entry,bg:S.posMode==='waiting'?'rgba(90,110,140,1)':S.posMode==='caution'?'rgba(190,125,0,1)':'rgba(0,105,205,1)',axis:false});
   priceLabels.push({text:'Stop Loss '+fmt(pos.stop),price:pos.stop,bg:'rgba(205,15,55,1)',axis:false})}
  if(Number.isFinite(curPrice))
   priceLabels.push({text:fmt(curPrice),price:curPrice,bg:curUp?'#0d5c46':'#6d2434',axis:true});
@@ -1860,9 +1885,9 @@ function autoPosition(){
 function updatePosition(){
  const{entry,stop,target}=positionValues(),vis=$('positionVisual');if(!vis)return;
  const stopZone='<div class="zone-stop">Stop Loss '+(stop?fmt(stop):'—')+'</div>';
- const entryZone='<div class="zone-entry">'+(S.posMode==='waiting'?t('ممکنہ Entry (کمزور/تصدیق باقی) ','Possible Entry (weak/unconfirmed) '):S.posMode==='caution'?t('Entry (احتیاط، اسکور 6-7) ','Entry (caution, score 6-7) '):'Entry ')+(entry?fmt(entry):'—')+'</div>';
- vis.classList.toggle('waiting',S.posMode==='waiting');
- const note=$('posModeNote');if(note)note.textContent=S.posMode==='waiting'?
+ const entryZone='<div class="zone-entry">'+(S.posMode==='watchbox'?t('واچ Entry (آدھا رسک) ','Watch Entry (half risk) '):S.posMode==='waiting'?t('ممکنہ Entry (کمزور/تصدیق باقی) ','Possible Entry (weak/unconfirmed) '):S.posMode==='caution'?t('Entry (احتیاط، اسکور 6-7) ','Entry (caution, score 6-7) '):'Entry ')+(entry?fmt(entry):'—')+'</div>';
+ vis.classList.toggle('waiting',S.posMode==='waiting'||S.posMode==='watchbox');
+ const note=$('posModeNote');if(note)note.textContent=S.posMode==='watchbox'?t('👀 واچ الرٹ · Reversal Trap · آدھا رسک — پورا ٹریڈ پلان نہیں، dashed باکس صرف دیکھنے کے لیے ہے۔','👀 Watch alert · Reversal Trap · half risk — not a full trade plan; dashed box is watch only.'):S.posMode==='waiting'?
   t('انتظار کریں — ممکنہ انٹری ٹریپ لیول پر ہے، موجودہ قیمت پر نہیں۔ Sweep، واپسی اور 5m کینڈل بند ہونے کے بعد ہی تصدیق ہوگی۔','Wait — possible entry is at the trap level, not current price. Confirmation needs sweep, return and a closed 5m candle.'):
   S.posMode==='caution'?t('درمیانہ اسکور (6-7) — احتیاط کریں، مضبوط انٹری صرف اسکور 8 یا زیادہ پر۔','Medium score (6-7) — caution; strong entry only at score 8+.'):
   S.posMode==='confirmed'?t('مضبوط ممکنہ ٹریپ (اسکور 8+) — Pinpoint Entry ٹریپ لیول سے ہے، قیمت کے پیچھے نہیں بھاگے گی۔','Strong possible trap (score 8+) — pinpoint entry at trap level; it will not chase price.'):
@@ -2260,7 +2285,7 @@ function voiceContext(){
   trapOn:!!S.trapOn,trap:(S.trapOn&&tr)?{timeframe:'5m',state:tr.state,side:tr.side||null,level:rnd(tr.level),sweep:rnd(tr.sweep??tr.sweepPrice),confirmClose:rnd(tr.confirmClose),
    support:rnd(tr.support),resistance:rnd(tr.resistance),entry:rnd(tr.entry),stop:rnd(tr.stop),target:rnd(tr.target),tp1:rnd(tr.tp1),
    nextLiquidity:rnd(tr.nextLiq),rr:rnd(tr.rr),result:tr.result||null,score:tr.score?tr.score.total:null,
-   scoreVerdict:tr.score?tr.score.verdict:null,targetInfo:tr.targetInfo?{bigTarget:tr.targetInfo.bigTarget,targetPct:Math.round(tr.targetInfo.targetPct*100)/100,rr:Math.round(tr.targetInfo.rr*100)/100,minTargetPct:1.75,note:'Final target always big (800+ BTC). Watch-only setups are NOT buy/sell signals and get no chart box; never present them as a signal.'}:null,tradePlanAllowed:!!(tr.plan&&tr.plan.tradePlan),strategy:tr.plan?{tradePlan:tr.plan.tradePlan,watchOnly:tr.plan.watchOnly,againstMomentumOrTrend:!!tr.plan.against,majorLevel:!!tr.plan.majorLevel,reasons:tr.plan.reasons,formingScore:tr.plan.forming,readyAtLevel:tr.plan.readyAtLevel,rule:tr.plan.rule}:null,scoreLines:tr.score?tr.score.lines.map(x=>x.ur+' '+x.pts+'/'+x.max):null,stage:tr.stage||null}:null,
+   scoreVerdict:tr.score?tr.score.verdict:null,targetInfo:tr.targetInfo?{bigTarget:tr.targetInfo.bigTarget,targetPct:Math.round(tr.targetInfo.targetPct*100)/100,rr:Math.round(tr.targetInfo.rr*100)/100,minTargetPct:1.75,note:'Final target always big (800+ BTC). Reversal Trap watch (score7+, strong reclaim, outer-third, weak/prior-day sweep) is half-risk watch with dashed box, not full plan. Other watch-only setups are NOT buy/sell signals and get no chart box.'}:null,tradePlanAllowed:!!(tr.plan&&tr.plan.tradePlan),strategy:tr.plan?{tradePlan:tr.plan.tradePlan,watchOnly:tr.plan.watchOnly,reversalWatch:!!tr.plan.reversalWatch,reversalForming:!!tr.plan.reversalForming,againstMomentumOrTrend:!!tr.plan.against,majorLevel:!!tr.plan.majorLevel,reasons:tr.plan.reasons,formingScore:tr.plan.forming,readyAtLevel:tr.plan.readyAtLevel,rule:tr.plan.rule}:null,scoreLines:tr.score?tr.score.lines.map(x=>x.ur+' '+x.pts+'/'+x.max):null,stage:tr.stage||null}:null,
   breakout:(S.trapOn&&S.breakout)?{stage:S.breakout.stage,side:S.breakout.side||null,level:rnd(S.breakout.level),
    entry:rnd(S.breakout.entry),stop:rnd(S.breakout.stop),tp1:rnd(S.breakout.tp1),target:rnd(S.breakout.target),
    score:S.breakout.score??null,tradePlan:!!S.breakout.tradePlan,
@@ -2334,7 +2359,7 @@ function voiceAnalysisText(c){
  const rsiTxt=c.rsi==null?'—':c.rsi.toFixed(1);
  const rsiNote=c.rsi!=null&&c.rsi<35?'RSI نیچے ہے، یعنی زیادہ فروخت کے بعد واپسی آ سکتی ہے۔':c.rsi!=null&&c.rsi>65?'RSI اوپر ہے، یعنی زیادہ خریداری کے بعد تھکاوٹ آ سکتی ہے۔':'RSI درمیان میں ہے، کوئی انتہا نہیں۔';
  const trendTxt=c.bias==='bull'?'ممکنہ اوپر':c.bias==='bear'?'ممکنہ نیچے':'انتظار / رینج';
- const trapTxt=c.trapOn===false?'ٹریپ ٹریڈنگ بند ہے۔':(tr.strategy&&tr.strategy.watchOnly)?'صرف دیکھیں، انتظار کریں۔ یہ ٹریڈ پلان نہیں اور Buy یا Sell سگنل نہیں۔ اسکور '+(tr.score??'—')+'/10 ہے۔ بڑے Liquidity لیول پر اسکور '+planThreshold('trap')+' یا اوپر والا اصل Trap آئے اور سمت مومینٹم سے ملے، تبھی پلان بنے گا۔':
+ const trapTxt=c.trapOn===false?'ٹریپ ٹریڈنگ بند ہے۔':(tr.strategy&&tr.strategy.reversalWatch)?'واچ الرٹ: Reversal Trap بنا ہے، آدھا رسک، پورا پلان نہیں۔ اسکور '+(tr.score??'—')+'/10، Entry '+fmt(tr.entry)+'، Stop '+fmt(tr.stop)+(tr.tp1?'، TP1 '+fmt(tr.tp1):'')+'، Target '+fmt(tr.target)+'۔':(tr.strategy&&tr.strategy.watchOnly)?'صرف دیکھیں، انتظار کریں۔ یہ ٹریڈ پلان نہیں اور Buy یا Sell سگنل نہیں۔ اسکور '+(tr.score??'—')+'/10 ہے۔ بڑے Liquidity لیول پر اسکور '+planThreshold('trap')+' یا اوپر والا اصل Trap آئے اور سمت مومینٹم سے ملے، تبھی پلان بنے گا۔':
   tr.state==='beartrap'?'Bear Trap بنا ہے: قیمت نیچے Liquidity صاف کرکے واپس اوپر آئی، اس لیے Long طرف اشارہ ہے۔ اسکور '+(tr.score??'—')+'/10، Entry '+fmt(tr.entry)+'، Stop Loss '+fmt(tr.stop)+'، Target '+fmt(tr.target)+(tr.tp1?'، TP1 '+fmt(tr.tp1):'')+'۔':
   tr.state==='bulltrap'?'Bull Trap بنا ہے: قیمت اوپر Liquidity صاف کرکے واپس نیچے آئی، اس لیے Short طرف اشارہ ہے۔ اسکور '+(tr.score??'—')+'/10، Entry '+fmt(tr.entry)+'، Stop Loss '+fmt(tr.stop)+'، Target '+fmt(tr.target)+(tr.tp1?'، TP1 '+fmt(tr.tp1):'')+'۔':
   'ابھی تصدیق شدہ ٹریپ نہیں بنا، اس لیے انتظار بہتر ہے۔ ممکنہ لیول '+fmt(tr.level||tr.entry)+' ہے۔';
@@ -2470,7 +2495,7 @@ function autoCheck(initial){
  const c=voiceContext();if(!c.price)return;
  const tr=c.trap||{},lvl=v=>v?Math.round(v/100)*100:0;
  if(initial){
-  const trapTxt=c.trapOn===false?'':(tr.strategy&&tr.strategy.watchOnly)?'صرف دیکھیں، انتظار کریں۔ یہ Buy یا Sell سگنل نہیں، ٹریڈ پلان نہیں۔':
+  const trapTxt=c.trapOn===false?'':(tr.strategy&&tr.strategy.reversalWatch)?'واچ الرٹ: Reversal Trap، آدھا رسک، پورا پلان نہیں۔ Entry '+fmt(tr.entry)+'، Stop '+fmt(tr.stop)+(tr.tp1?'، TP1 '+fmt(tr.tp1):'')+'، Target '+fmt(tr.target)+'۔':(tr.strategy&&tr.strategy.watchOnly)?'صرف دیکھیں، انتظار کریں۔ یہ Buy یا Sell سگنل نہیں، ٹریڈ پلان نہیں۔':
    tr.state==='beartrap'?'Bear Trap بنا ہے، اسکور '+(tr.score??'—')+'/10، Entry '+fmt(tr.entry)+'، Stop '+fmt(tr.stop)+'، Target '+fmt(tr.target)+'۔':
    tr.state==='bulltrap'?'Bull Trap بنا ہے، اسکور '+(tr.score??'—')+'/10، Entry '+fmt(tr.entry)+'، Stop '+fmt(tr.stop)+'، Target '+fmt(tr.target)+'۔':
    'ابھی تصدیق شدہ ٹریپ نہیں، انتظار کریں۔ دیکھنے والا لیول '+fmt(tr.level||tr.entry)+' ہے۔';
