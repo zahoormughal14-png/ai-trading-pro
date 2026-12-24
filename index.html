@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<!-- AI Trading Pro version v2026.12.24-trapbreakout1 -->
+<!-- AI Trading Pro version v2026.12.24-trapbreakout2 -->
 <title>AI Trading Pro — Professional Market Workstation</title>
 <meta name="description" content="Educational crypto dashboard: SMC, liquidity, trap detection, indicators and Long/Short position boxes. No trade execution.">
 <style>
@@ -391,7 +391,7 @@ label.field{margin:6px 0 3px}
 <button class="btn" id="voiceSend" data-ur="بھیجیں" data-en="Send">بھیجیں</button></div>
 <p class="note" id="voiceMode"></p>
 </section>
-<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.24-trapbreakout1</small></footer>
+<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.24-trapbreakout2</small></footer>
 </div>
 <script>
 'use strict';
@@ -703,10 +703,10 @@ function setSweepOn(on){
  if(!S.sweepOn&&S.posSource==='trap'){setPositionValues(null,null,null,null);updatePosition()}
  loadTrap(true)}
 function planEnabled(){return true} /* Plan button removed BTC+Gold; plan logic always on */
-/* TP1 minimum (Zahoor 2026-12-24): Gold TP1 >=10 pts, BTC TP1 >=150 pts.
-   Smaller TP1 = fees eat it: no website alert, no full plan, no bright box. */
-function tp1MinPts(){return isGoldMarket()?10:isBtcMarket()?150:0}
-function tp1TooSmall(entry,tp1){const m=tp1MinPts();return m>0&&entry!=null&&tp1!=null&&Math.abs(tp1-entry)<m}
+/* TP1 minimum removed (Zahoor 2026-12-24): Trap/Breakout plan, alert and
+   bright box show even when TP1 is small, so he can see the trade form. */
+function tp1MinPts(){return 0}
+function tp1TooSmall(entry,tp1){return false}
 function paintPlanToggle(){paintSweepToggle()}
 function setPlanOn(on){S.planOn=true;paintPlanToggle()}
 function dailyPlanRegister(key){
