@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<!-- AI Trading Pro version v2026.12.24-trapbreakout2 -->
+<!-- AI Trading Pro version v2026.12.24-smcoff1 -->
 <title>AI Trading Pro — Professional Market Workstation</title>
 <meta name="description" content="Educational crypto dashboard: SMC, liquidity, trap detection, indicators and Long/Short position boxes. No trade execution.">
 <style>
@@ -391,7 +391,7 @@ label.field{margin:6px 0 3px}
 <button class="btn" id="voiceSend" data-ur="بھیجیں" data-en="Send">بھیجیں</button></div>
 <p class="note" id="voiceMode"></p>
 </section>
-<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.24-trapbreakout2</small></footer>
+<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.24-smcoff1</small></footer>
 </div>
 <script>
 'use strict';
@@ -422,7 +422,7 @@ const DRAW_COLORS=['#f3bd55','#55b8ff','#20c997','#ff647c','#c792ff','#ffffff'];
 const INDS=[['ema9','EMA 9'],['ema20','EMA 20'],['ema50','EMA 50'],['ema200','EMA 200'],['sma20','SMA 20'],['sma50','SMA 50'],['wma','WMA 20'],['vwma','VWMA 20'],['hma','HMA 20'],['ichimoku','Ichimoku 9/26/52'],['supertrend','Supertrend 10/3'],['sar','Parabolic SAR'],['bb','Bollinger 20/2'],['keltner','Keltner 20'],['donchian','Donchian 20'],['volume','Volume'],['rsi','RSI 14'],['stoch','Stochastic 14/3/3'],['cci','CCI 20'],['adx','ADX 14'],['roc','ROC 12'],['atr','ATR 14'],['macd','MACD 12/26/9']];
 const OSC=['rsi','stoch','cci','adx','roc','atr','macd'];
 let S={symbol:'BTCUSDT',tf:'15m',candles:[],ticker:null,source:'—',lang:'ur',side:'long',
- smc:new Set(['fvg','ob','liquidity','sr','eq','sweep']),inds:new Set(['ema20','volume']),mark:null,drawings:[],pending:null,preview:null,selDraw:null,drawColor:'#f3bd55',drawWidth:2.5,undoStack:[],redoStack:[],
+ smc:new Set() /* SMC/Liquidity indicators OFF by default; tap name to turn on */,inds:new Set(['ema20','volume']),mark:null,drawings:[],pending:null,preview:null,selDraw:null,drawColor:'#f3bd55',drawWidth:2.5,undoStack:[],redoStack:[],
  view:{count:90,end:null},analysis:null,h1:null,trap:null,loadSeq:0,timers:[],posMode:'waiting',posSource:'trap',posTrapKey:null,
  pos:{entry:null,stop:null,target:null},capital:100,riskPct:1,trapOn:true,breakoutOn:true,sweepOn:true,momentumOn:true,planOn:true,momentum:null,breakout:null};
 try{S.trapOn=localStorage.getItem('atpTrapOn')!=='0'}catch(e){}
