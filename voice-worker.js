@@ -103,13 +103,40 @@ async function marketData(code, tf) {
     const before = [...candles].reverse().find(c => c.time <= cutoff);
     prev = before ? before.close : last;
   }
+  // Gold: GC=F futures trades above spot XAUUSD (TradingView). Measure the
+  // live premium against free spot quotes and shift candles to spot levels.
+  let spot = null, offset = 0;
+  if (code === "XAUUSD") {
+    try {
+      const r = await fetch("https://forex-data-feed.swissquote.com/public-quotes/bboquotes/instrument/XAU/USD", { headers: { "User-Agent": "Mozilla/5.0" } });
+      const d = await r.json();
+      const q = d?.[0]?.spreadProfilePrices?.[0];
+      if (q?.bid > 0 && q?.ask > 0) spot = (q.bid + q.ask) / 2;
+    } catch (e) {}
+    if (!spot) {
+      try {
+        const r = await fetch("https://api.gold-api.com/price/XAU");
+        const d = await r.json();
+        if (d?.price > 0) spot = d.price;
+      } catch (e) {}
+    }
+    if (spot) {
+      const off = last - spot;
+      if (Number.isFinite(off) && Math.abs(off) >= 2 && Math.abs(off) <= 60) {
+        offset = off;
+        const sh = v => +(v - off).toFixed(2);
+        candles = candles.map(c => ({ ...c, open: sh(c.open), high: sh(c.high), low: sh(c.low), close: sh(c.close) }));
+      } else spot = null;
+    }
+  }
   const dayCutoff = candles[candles.length - 1].time - 86400;
   const day = candles.filter(c => c.time >= dayCutoff);
   const dayCandles = day.length ? day : candles.slice(-96);
-  return { candles: candles.slice(-600), ticker: { last,
+  const shT = v => offset ? +(v - offset).toFixed(2) : v;
+  return { candles: candles.slice(-600), spot, offset: +offset.toFixed(2), ticker: { last: spot || last,
     change: prev ? (last / prev - 1) * 100 : 0,
-    high: m.regularMarketDayHigh || Math.max(...dayCandles.map(c => c.high)),
-    low: m.regularMarketDayLow || Math.min(...dayCandles.map(c => c.low)),
+    high: shT(m.regularMarketDayHigh || Math.max(...dayCandles.map(c => c.high))),
+    low: shT(m.regularMarketDayLow || Math.min(...dayCandles.map(c => c.low))),
     volume: dayCandles.reduce((a, c) => a + c.volume, 0) } };
 }
 
@@ -162,7 +189,7 @@ export default {
         const code = (url.searchParams.get("symbol") || "").toUpperCase();
         const tf = url.searchParams.get("tf") || "15m";
         const d = await marketData(code, tf);
-        return json({ ok: true, symbol: code, tf, candles: d.candles, ticker: d.ticker }, 200, origin);
+        return json({ ok: true, symbol: code, tf, candles: d.candles, ticker: d.ticker, spot: d.spot || null, offset: d.offset || 0 }, 200, origin);
       } catch (e) { return json({ ok: false, error: String(e && e.message || e) }, 502, origin); }
     }
     if (url.pathname === "/markets") {

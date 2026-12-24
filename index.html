@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<!-- AI Trading Pro version v2026.12.23-axisgap2 -->
+<!-- AI Trading Pro version v2026.12.24-goldspot1 -->
 <title>AI Trading Pro — Professional Market Workstation</title>
 <meta name="description" content="Educational crypto dashboard: SMC, liquidity, trap detection, indicators and Long/Short position boxes. No trade execution.">
 <style>
@@ -391,7 +391,7 @@ label.field{margin:6px 0 3px}
 <button class="btn" id="voiceSend" data-ur="بھیجیں" data-en="Send">بھیجیں</button></div>
 <p class="note" id="voiceMode"></p>
 </section>
-<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.23-axisgap2</small></footer>
+<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.24-goldspot1</small></footer>
 </div>
 <script>
 'use strict';
@@ -732,11 +732,20 @@ function cleanCandles(list){const map=new Map();
   c.high=Math.max(c.high,c.open,c.close);c.low=Math.min(c.low,c.open,c.close);
   if(c.low<=0)c.low=Math.min(c.open,c.close);map.set(c.time,c)});
  return[...map.values()].sort((a,b)=>a.time-b.time)}
+async function goldSpotPrice(){try{const d=await fetchJSON('https://api.gold-api.com/price/XAU',8000);const v=+d.price;return Number.isFinite(v)&&v>0?v:null}catch(e){return null}}
+async function spotCorrectGold(symbol,cs,ticker){if(symbol!=='XAUUSD'||!cs.length)return{candles:cs,ticker};
+ const spot=await goldSpotPrice();if(!spot)return{candles:cs,ticker};
+ const ref=(ticker&&+ticker.last)||cs[cs.length-1].close;const off=ref-spot;
+ if(!Number.isFinite(off)||Math.abs(off)<2||Math.abs(off)>60)return{candles:cs,ticker};
+ const sh=v=>+(v-off).toFixed(2);
+ return{candles:cs.map(c=>({...c,open:sh(c.open),high:sh(c.high),low:sh(c.low),close:sh(c.close)})),
+  ticker:ticker?{...ticker,last:spot,high:ticker.high?sh(+ticker.high):ticker.high,low:ticker.low?sh(+ticker.low):ticker.low}:ticker}}
 async function getCandles(symbol,tf,limit=500){
  if(isExtra(symbol)){const d=await fetchJSON(VOICE_API+'/market?symbol='+encodeURIComponent(symbol)+'&tf='+encodeURIComponent(tf),15000);
   if(!d.ok||!d.candles?.length)throw new Error(d.error||'no data');
   const cs=cleanCandles(d.candles);if(!cs.length)throw new Error('empty');
-  return{source:'',candles:cs.slice(-limit),ticker:d.ticker||null}}
+  const fixed=await spotCorrectGold(symbol,cs,d.ticker||null);
+  return{source:'',candles:fixed.candles.slice(-limit),ticker:fixed.ticker}}
  try{const d=await fetchJSON('https://data-api.binance.vision/api/v3/klines?symbol='+encodeURIComponent(symbol)+'&interval='+tf+'&limit='+limit);
   if(!Array.isArray(d)||!d.length)throw new Error('empty');
   const cs=cleanCandles(d.map(k=>({time:k[0]/1000,open:+k[1],high:+k[2],low:+k[3],close:+k[4],volume:+k[5]})));if(!cs.length)throw new Error('empty');return{source:'',candles:cs}}
@@ -745,7 +754,9 @@ async function getCandles(symbol,tf,limit=500){
   const cs=cleanCandles(d.data.map(k=>({time:+k[0]/1000,open:+k[1],high:+k[2],low:+k[3],close:+k[4],volume:+k[5]})));if(!cs.length)throw new Error('empty');return{source:'',candles:cs}}}
 async function getTicker(symbol){
  if(isExtra(symbol)){const d=await fetchJSON(VOICE_API+'/market?symbol='+encodeURIComponent(symbol)+'&tf=15m',15000);
-  if(!d.ok||!d.ticker)throw new Error('ticker unavailable');return{source:'',...d.ticker}}
+  if(!d.ok||!d.ticker)throw new Error('ticker unavailable');
+  if(symbol==='XAUUSD'){const spot=await goldSpotPrice();if(spot&&Math.abs(+d.ticker.last-spot)>=2&&Math.abs(+d.ticker.last-spot)<=60)return{source:'',...d.ticker,last:spot,high:d.ticker.high?+(+d.ticker.high-(+d.ticker.last-spot)).toFixed(2):d.ticker.high,low:d.ticker.low?+(+d.ticker.low-(+d.ticker.last-spot)).toFixed(2):d.ticker.low}}
+  return{source:'',...d.ticker}}
  try{const d=await fetchJSON('https://data-api.binance.vision/api/v3/ticker/24hr?symbol='+encodeURIComponent(symbol));
   return{source:'',last:+d.lastPrice,change:+d.priceChangePercent,high:+d.highPrice,low:+d.lowPrice,volume:+d.volume}}
  catch(e){const d=await fetchJSON('https://www.okx.com/api/v5/market/ticker?instId='+okxId(symbol));
@@ -753,7 +764,7 @@ async function getTicker(symbol){
   return{source:'',last:+x.last,change:(+x.last/+x.open24h-1)*100,high:+x.high24h,low:+x.low24h,volume:+x.vol24h}}}
 async function getMarketList(){
  const crypto=POPULAR.filter(x=>!isExtra(x));
- const extraP=fetchJSON(VOICE_API+'/markets',15000).then(d=>d.ok?d.rows:[]).catch(()=>[]);
+ const extraP=fetchJSON(VOICE_API+'/markets',15000).then(async d=>{const rows=d.ok?d.rows:[];const g=rows.find(r=>r.symbol==='XAUUSD');if(g){const spot=await goldSpotPrice();if(spot&&Math.abs(+g.last-spot)>=2&&Math.abs(+g.last-spot)<=60)g.last=spot}return rows}).catch(()=>[]);
  try{const q=encodeURIComponent(JSON.stringify(crypto));
   const d=await fetchJSON('https://data-api.binance.vision/api/v3/ticker/24hr?symbols='+q);
   const rows=d.map(x=>({symbol:x.symbol,last:+x.lastPrice,change:+x.priceChangePercent}));
