@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<!-- AI Trading Pro version v2026.12.29-timertf1 -->
+<!-- AI Trading Pro version v2026.12.29-fs1 -->
 <title>AI Trading Pro — Professional Market Workstation</title>
 <meta name="description" content="Educational crypto dashboard: SMC, liquidity, trap detection, indicators and Long/Short position boxes. No trade execution.">
 <style>
@@ -390,7 +390,7 @@ label.field{margin:6px 0 3px}
 <button class="btn" id="voiceSend" data-ur="بھیجیں" data-en="Send">بھیجیں</button></div>
 <p class="note" id="voiceMode"></p>
 </section>
-<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.29-timertf1</small></footer>
+<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.29-fs1</small></footer>
 </div>
 <script>
 'use strict';
@@ -2878,5 +2878,23 @@ place();window.addEventListener('resize',place);document.addEventListener('DOMCo
  }});
  load();setInterval(load,60000);
 })();
+</script>
+<!-- fs1: fullscreen chart only, below things hidden, one Tools button -->
+<style>
+#fsToolsBtn{display:none}
+.layout:fullscreen{position:relative;display:flex!important;flex-direction:row;padding:6px;gap:0}
+.layout:fullscreen #proData,.layout:fullscreen #voiceSection,.layout:fullscreen #multiSection,.layout:fullscreen #momentumSection,.layout:fullscreen #trapSection,.layout:fullscreen #breakoutSection,.layout:fullscreen .toolbar,.layout:fullscreen .legend,.layout:fullscreen #chartReadout,.layout:fullscreen #oscWrap{display:none!important}
+.layout:fullscreen .chart-area{display:flex!important;flex-direction:column;flex:1 1 auto;min-width:0;min-height:0;height:100%}
+.layout:fullscreen #chartCard{flex:1;display:flex;flex-direction:column;min-height:0;width:100%}
+.layout:fullscreen #chartWrap{flex:1;height:auto;min-height:0}
+.layout:fullscreen .left-controls,.layout:fullscreen .right-controls{display:none!important}
+.layout:fullscreen.fs-tools-open .left-controls{display:block!important;position:absolute;left:6px;top:52px;bottom:6px;width:176px;max-height:none;height:auto;overflow-y:auto;overflow-x:hidden;z-index:60;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:6px}
+.layout:fullscreen.fs-tools-open .right-controls{display:block!important;position:absolute;right:6px;top:52px;bottom:6px;width:176px;max-height:none;height:auto;overflow-y:auto;overflow-x:hidden;z-index:60;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:6px}
+.layout:fullscreen.fs-tools-open .tool{white-space:normal;overflow-wrap:normal;word-break:normal;font-size:12px!important;line-height:1.35}
+.layout:fullscreen #fsToolsBtn{display:inline-flex;position:absolute;top:10px;right:10px;z-index:70;align-items:center;justify-content:center;min-height:38px;padding:6px 14px;border-radius:999px;font-weight:900}
+.layout:fullscreen .chart-head{padding-right:120px}
+</style>
+<script>
+(function(){var layout=document.querySelector('.layout');if(!layout)return;var b=document.createElement('button');b.id='fsToolsBtn';b.className='btn';b.type='button';b.textContent='🧰 Tools';layout.appendChild(b);b.onclick=function(){layout.classList.toggle('fs-tools-open');b.textContent=layout.classList.contains('fs-tools-open')?'✕ Tools':'🧰 Tools';setTimeout(function(){if(window.drawChart)drawChart()},250)};document.addEventListener('fullscreenchange',function(){layout.classList.remove('fs-tools-open');b.textContent='🧰 Tools';setTimeout(function(){if(window.drawChart)drawChart()},350)});})();
 </script>
 </body></html>
