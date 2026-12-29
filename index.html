@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<!-- AI Trading Pro version v2026.12.29-indbox1 -->
+<!-- AI Trading Pro version v2026.12.29-nonews1 -->
 <title>AI Trading Pro — Professional Market Workstation</title>
 <meta name="description" content="Educational crypto dashboard: SMC, liquidity, trap detection, indicators and Long/Short position boxes. No trade execution.">
 <style>
@@ -386,13 +386,12 @@ label.field{margin:6px 0 3px}
 <button class="btn voice-chip" data-q="سپورٹ اور رکاوٹ بتاؤ" data-q-ur="سپورٹ اور رکاوٹ بتاؤ" data-q-en="Tell me support and resistance" data-q-hi="सपोर्ट और रुकावट बताओ">سپورٹ اور رکاوٹ بتاؤ</button>
 </div>
 <div class="row" style="margin:8px 0"><button class="btn active" id="autoVoiceBtn">🔊 آٹو وائس آن ہے</button><span class="note" id="autoVoiceNote">AI خود بول کر رپورٹ دے گا، بٹن دبانے کی ضرورت نہیں۔</span></div>
-<div id="autoVoiceBanner" style="display:none;background:#0d3b2a;border:2px solid #20c997;color:#eafff5;border-radius:14px;padding:12px 14px;margin:8px 0;font-size:17px;line-height:1.7" aria-live="polite"></div>
 <div id="voiceLog" class="voice-log" aria-live="polite"></div>
 <div class="row" style="margin-top:10px"><input id="voiceText" class="grow" placeholder="یہاں لکھیں… / Type here…" autocomplete="off">
 <button class="btn" id="voiceSend" data-ur="بھیجیں" data-en="Send">بھیجیں</button></div>
 <p class="note" id="voiceMode"></p>
 </section>
-<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.29-indbox1</small></footer>
+<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.29-nonews1</small></footer>
 </div>
 <script>
 'use strict';
@@ -2507,6 +2506,8 @@ function voiceContext(){
   position:{side:S.side,entry:rnd(pv.entry),stop:rnd(pv.stop),target:rnd(pv.target),tp1:rnd(pv.tp1)},
   capital:+S.capital||null,riskPct:+S.riskPct||null}}
 function voiceAddMsg(who,text){
+ /* Written news removed (Zahoor): news is spoken only, never written below. */
+ if(who==='bot'&&/^(تازہ خبر:|تازہ کرپٹو خبریں:|خبریں ابھی نہیں|Latest news:|Latest crypto news:|News is unavailable|ताज़ा ख़बर:|ताज़ा क्रिप्टो खबरें:|खबरें अभी नहीं)/.test(text))return null;
  const log=$('voiceLog'),d=document.createElement('div');
  d.className='voice-msg '+who;d.textContent=text;log.appendChild(d);
  while(log.children.length>30)log.removeChild(log.firstChild);
@@ -2677,9 +2678,9 @@ function voiceInit(){
   'Hello! Tap the mic and speak, or type below. Try: trap signal, news, trading plan.'))}
 
 /* ---- Auto voice announcements: default ON, no button press needed.
-   Browser may block sound until first tap anywhere; banner always shows,
-   and the pending announcement is spoken on that first tap. ---- */
-window.__onTrapOff=()=>{autoPending=null;const bn=$('autoVoiceBanner');if(bn)bn.style.display='none'};
+   Browser may block sound until first tap anywhere; announcements are
+   spoken only (no written banner/log), pending one speaks on first tap. ---- */
+window.__onTrapOff=()=>{autoPending=null};
 let autoVoiceOn=true;try{autoVoiceOn=localStorage.getItem('atpAutoVoice')!=='0'}catch(e){}
 let autoUnlocked=false,autoPending=null,autoStarted=false;
 const autoFired=new Map();const AUTO_COOLDOWN=12*60*1000;
@@ -2690,10 +2691,7 @@ function autoAnnounce(key,text,cooldown){
  const now=Date.now(),cd=cooldown||AUTO_COOLDOWN;
  if(autoFired.has(key)&&now-autoFired.get(key)<cd)return false;
  autoFired.set(key,now);
- const bn=$('autoVoiceBanner');
- if(bn){bn.textContent='🔊 '+text;bn.style.display='block';
-  clearTimeout(bn._t);bn._t=setTimeout(()=>{bn.style.display='none'},30000)}
- voiceAddMsg('bot',text);
+ /* Spoken only: no written banner or log entry for auto report/news. */
  if(!autoVoiceOn)return true;
  if(autoUnlocked){try{if(!speechSynthesis.speaking)voiceSpeak(text)}catch(e){}}
  else{autoPending=text;try{voiceSpeak(text)}catch(e){}/* attempt anyway; some browsers allow */}
