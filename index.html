@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<!-- AI Trading Pro version v2026.12.29-prodata1 -->
+<!-- AI Trading Pro version v2026.12.29-indbox1 -->
 <title>AI Trading Pro — Professional Market Workstation</title>
 <meta name="description" content="Educational crypto dashboard: SMC, liquidity, trap detection, indicators and Long/Short position boxes. No trade execution.">
 <style>
@@ -35,6 +35,7 @@ select,input{background:#0a1626;color:var(--text);border:1px solid var(--line);b
 .panel h3{margin:2px 0 11px}.panel h4{margin:18px 0 8px;color:var(--muted);font-size:12px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .tool-list{display:flex;flex-direction:column}
+.ind-group{color:#8ff5d2;font-size:11px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;padding:10px 6px 3px}
 .tool{width:100%;display:flex;align-items:center;justify-content:flex-start;gap:8px;text-align:left;background:transparent;color:var(--muted);border:1px solid transparent;border-bottom:1px solid #1c2e47;border-radius:8px;padding:7px 6px;min-height:40px;font-size:13px;font-weight:650;-webkit-tap-highlight-color:transparent;transition:background .15s,color .15s,border-color .15s}
 .tool:last-child{border-bottom-color:transparent}
 .tool span:first-child{overflow-wrap:anywhere;word-break:normal;line-height:1.25;min-width:0}
@@ -391,7 +392,7 @@ label.field{margin:6px 0 3px}
 <button class="btn" id="voiceSend" data-ur="بھیجیں" data-en="Send">بھیجیں</button></div>
 <p class="note" id="voiceMode"></p>
 </section>
-<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.29-prodata1</small></footer>
+<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.29-indbox1</small></footer>
 </div>
 <script>
 'use strict';
@@ -419,8 +420,11 @@ const SMC=[['fvg','FVG Boxes'],['ob','Order Blocks'],['sr','S/R Levels'],['bos',
 const MARKS=[['trend','Trend Line','ٹرینڈ لائن'],['ray','Ray','آگے بڑھتی لائن'],['hline','Horizontal Line','افقی لائن'],['rect','Rectangle / Zone','باکس / زون'],['fib','Fibonacci','Fibonacci'],['arrow','Arrow','تیر'],['text','Text','لکھائی'],['measure','Measure','ناپ'],['eraser','Eraser','مٹائیں']];
 const MARK_KEYS={trend:'T',ray:'Y',hline:'H',rect:'B',fib:'F',arrow:'A',text:'X',measure:'M',eraser:'E'};
 const DRAW_COLORS=['#f3bd55','#55b8ff','#20c997','#ff647c','#c792ff','#ffffff'];
-const INDS=[['ema9','EMA 9'],['ema20','EMA 20'],['ema50','EMA 50'],['ema200','EMA 200'],['sma20','SMA 20'],['sma50','SMA 50'],['wma','WMA 20'],['vwma','VWMA 20'],['hma','HMA 20'],['ichimoku','Ichimoku 9/26/52'],['supertrend','Supertrend 10/3'],['sar','Parabolic SAR'],['bb','Bollinger 20/2'],['keltner','Keltner 20'],['donchian','Donchian 20'],['volume','Volume'],['rsi','RSI 14'],['stoch','Stochastic 14/3/3'],['cci','CCI 20'],['adx','ADX 14'],['roc','ROC 12'],['atr','ATR 14'],['macd','MACD 12/26/9']];
-const OSC=['rsi','stoch','cci','adx','roc','atr','macd'];
+const INDS=[['__trend','Trend'],['ema9','EMA 9'],['ema20','EMA 20'],['ema50','EMA 50'],['ema200','EMA 200'],['sma20','SMA 20'],['sma50','SMA 50'],['wma','WMA 20'],['vwma','VWMA 20'],['hma','HMA 20'],['supertrend','Supertrend 10/3'],['ichimoku','Ichimoku 9/26/52'],['sar','Parabolic SAR'],['adx','ADX 14'],
+['__mom','Momentum'],['rsi','RSI 14'],['macd','MACD 12/26/9'],['stoch','Stochastic 14/3/3'],['stochrsi','Stochastic RSI'],['cci','CCI 20'],['williams','Williams %R 14'],['mfi','MFI 14'],['roc','ROC 12'],
+['__vol','Volatility'],['bb','Bollinger 20/2'],['atr','ATR 14'],['keltner','Keltner 20'],['donchian','Donchian 20'],
+['__volume','Volume'],['volume','Volume'],['vwap','VWAP'],['obv','OBV'],['volprofile','Volume Profile POC'],['cvd','CVD']];
+const OSC=['rsi','macd','stoch','stochrsi','cci','williams','mfi','roc','adx','atr','obv','cvd'];
 let S={symbol:'BTCUSDT',tf:'15m',candles:[],ticker:null,source:'—',lang:'ur',side:'long',
  smc:new Set() /* SMC/Liquidity indicators OFF by default; tap name to turn on */,inds:new Set(['ema20','volume']),mark:null,drawings:[],pending:null,preview:null,selDraw:null,drawColor:'#f3bd55',drawWidth:2.5,undoStack:[],redoStack:[],
  view:{count:90,end:null},analysis:null,h1:null,trap:null,loadSeq:0,timers:[],posMode:'waiting',posSource:'trap',posTrapKey:null,
@@ -857,6 +861,33 @@ function hmaArr(c,p=20){const cl=closes(c),half=Math.max(1,Math.round(p/2)),root
  const wHalf=wmaArr(cl,half),wFull=wmaArr(cl,p);
  const diff=cl.map((_,i)=>wHalf[i]!=null&&wFull[i]!=null?2*wHalf[i]-wFull[i]:null);
  return wmaArr(diff.map(v=>v??NaN),root).map((v,i)=>diff[i]==null||!Number.isFinite(v)?null:v)}
+function stochRsiArr(c,p=14){const r=rsiArr(c,p);const raw=r.map((v,i)=>{if(v==null||i<p)return null;
+ const s=r.slice(i-p+1,i+1);if(s.some(x=>x==null))return null;
+ const hi=Math.max(...s),lo=Math.min(...s);return hi===lo?50:(v-lo)/(hi-lo)*100});
+ const k=smaArr(raw.map(v=>v??NaN),3).map((v,i)=>raw[i]==null||!Number.isFinite(v)?null:v);
+ const d=smaArr(k.map(v=>v??NaN),3).map((v,i)=>k[i]==null||!Number.isFinite(v)?null:v);return{k,d}}
+function williamsArr(c,p=14){return c.map((x,i)=>{if(i<p-1)return null;const s=c.slice(i-p+1,i+1);
+ const hi=Math.max(...s.map(y=>y.high)),lo=Math.min(...s.map(y=>y.low));
+ return hi===lo?-50:(hi-x.close)/(hi-lo)*-100})}
+function mfiArr(c,p=14){const tp=c.map(x=>(x.high+x.low+x.close)/3);const out=Array(c.length).fill(null);
+ for(let i=p;i<c.length;i++){let pos=0,neg=0;
+  for(let j=i-p+1;j<=i;j++){const mf=tp[j]*c[j].volume;
+   if(tp[j]>tp[j-1])pos+=mf;else if(tp[j]<tp[j-1])neg+=mf}
+  out[i]=neg===0?100:100-100/(1+pos/neg)}return out}
+function vwapArr(c){let pv=0,vv=0,day=null;return c.map(x=>{
+ const d=new Date(x.time*1000).toISOString().slice(0,10);
+ if(d!==day){day=d;pv=0;vv=0}
+ const tp=(x.high+x.low+x.close)/3;pv+=tp*x.volume;vv+=x.volume;
+ return vv?pv/vv:x.close})}
+function obvArr(c){let o=0;return c.map((x,i)=>{if(i>0)o+=x.close>c[i-1].close?x.volume:x.close<c[i-1].close?-x.volume:0;return o})}
+function cvdArr(c){let o=0;return c.map(x=>{const range=Math.max(x.high-x.low,1e-9);
+ o+=x.volume*((x.close-x.low)-(x.high-x.close))/range;return o})}
+function volProfileArr(c,bins=24){if(!c.length)return[];
+ const hi=Math.max(...c.map(x=>x.high)),lo=Math.min(...c.map(x=>x.low)),step=(hi-lo)/bins||1;
+ const vol=Array(bins).fill(0);
+ c.forEach(x=>{const i=Math.min(bins-1,Math.max(0,Math.floor(((x.high+x.low+x.close)/3-lo)/step)));vol[i]+=x.volume});
+ const poc=lo+(vol.indexOf(Math.max(...vol))+0.5)*step;
+ return c.map(()=>poc)}
 /* ---- structure / SMC ---- */
 function swings(c,left=3,right=3){const hi=[],lo=[];
  for(let i=left;i<c.length-right;i++){const s=c.slice(i-left,i+right+1);
@@ -1623,8 +1654,8 @@ function overlaySeries(){const c=S.candles,cl=closes(c),out=[];
   ema50:['EMA 50',()=>emaArr(cl,50),'#c792ff'],ema200:['EMA 200',()=>emaArr(cl,200),'#ff9f68'],
   sma20:['SMA 20',()=>smaArr(cl,20),'#8de5b7'],sma50:['SMA 50',()=>smaArr(cl,50),'#6ee7ff'],
   wma:['WMA 20',()=>wmaArr(cl,20),'#ffd166'],vwma:['VWMA 20',()=>vwmaArr(c),'#a3e635'],
-  hma:['HMA 20',()=>hmaArr(c),'#f472b6'],supertrend:['Supertrend',()=>supertrendArr(c),'#20c997']};
- Object.keys(defs).forEach(k=>{if(S.inds.has(k)){const arr=cachedInd(k,defs[k][1]);add(k,defs[k][0],arr,defs[k][2]);
+  hma:['HMA 20',()=>hmaArr(c),'#f472b6'],vwap:['VWAP',()=>vwapArr(c),'#ffd166',2],volprofile:['Volume Profile POC',()=>volProfileArr(c),'#f472b6',2],supertrend:['Supertrend',()=>supertrendArr(c),'#20c997']};
+ Object.keys(defs).forEach(k=>{if(S.inds.has(k)){const arr=cachedInd(k,defs[k][1]);add(k,defs[k][0],arr,defs[k][2],defs[k][3]);
   if(k==='supertrend'&&arr.dirs)out[out.length-1].dirs=arr.dirs}});
  if(S.inds.has('bb')){const b=cachedInd('bb',()=>bbArr(c));
   add('bbU','BB Upper',b.upper,'#7dd3fc');add('bbM','BB Mid',b.mid,'#94a3b8');add('bbL','BB Lower',b.lower,'#7dd3fc')}
@@ -1958,6 +1989,19 @@ function drawOsc(){
   series=[{arr:a.adx,color:'#20c997',width:2},{arr:a.pdi,color:'#55b8ff'},{arr:a.mdi,color:'#ff647c'}];
   lo=0;guides=[25];
   label='ADX 14 · '+fmt(a.adx.at(-1),1)+' · +DI '+fmt(a.pdi.at(-1),1)+' · -DI '+fmt(a.mdi.at(-1),1)}
+ else if(key==='stochrsi'){const st=cachedInd('stochrsi',()=>stochRsiArr(c));
+  series=[{arr:st.k,color:'#55b8ff'},{arr:st.d,color:'#f3bd55'}];lo=0;hi=100;guides=[20,80];
+  label='Stochastic RSI · %K '+fmt(st.k.at(-1),1)+' · %D '+fmt(st.d.at(-1),1)}
+ else if(key==='williams'){const a=cachedInd('williams',()=>williamsArr(c));
+  series=[{arr:a,color:'#c792ff'}];lo=-100;hi=0;guides=[-20,-80];
+  label='Williams %R 14 · '+fmt(a.at(-1),1)}
+ else if(key==='mfi'){const a=cachedInd('mfi',()=>mfiArr(c));
+  series=[{arr:a,color:'#20c997'}];lo=0;hi=100;guides=[20,80];
+  label='MFI 14 · '+fmt(a.at(-1),1)}
+ else if(key==='obv'){const a=cachedInd('obv',()=>obvArr(c));
+  series=[{arr:a,color:'#6ee7ff'}];label='OBV · '+fmtInt(a.at(-1))}
+ else if(key==='cvd'){const a=cachedInd('cvd',()=>cvdArr(c));
+  series=[{arr:a,color:'#a3e635'}];label='CVD · '+fmtInt(a.at(-1))}
  else if(key==='roc'){const a=cachedInd('roc',()=>rocArr(c));series=[{arr:a,color:'#6ee7ff'}];
   label='ROC 12 · '+fmt(a.at(-1),2)+'%'}
  else if(key==='atr'){const a=cachedInd('atr',()=>atrArr(c));series=[{arr:a,color:'#ff9f68'}];lo=0;
@@ -1972,7 +2016,7 @@ function drawOsc(){
  if(!vals.length){$('oscLabel').textContent=label+' · '+t('ڈیٹا کم ہے','not enough data');return}
  if(lo==null)lo=Math.min(...vals,0);if(hi==null)hi=Math.max(...vals,0);
  if(key==='cci'){lo=Math.min(lo,-120);hi=Math.max(hi,120)}
- const padV=(hi-lo)*.12||1;if(key!=='rsi'&&key!=='stoch'){lo-=padV;hi+=padV}
+ const padV=(hi-lo)*.12||1;if(!['rsi','stoch','stochrsi','williams','mfi'].includes(key)){lo-=padV;hi+=padV}
  if(hi<=lo)hi=lo+1;
  $('oscLabel').textContent=label+(active.length>1?'  ('+active.map(k=>k.toUpperCase()).join(' + ')+' ON · '+t('آخری والا نظر آ رہا ہے','showing last')+')':'');
  const{ctx,w,h}=fitCanvas($('osc'));ctx.clearRect(0,0,w,h);ctx.fillStyle='#0a1422';ctx.fillRect(0,0,w,h);
@@ -2022,7 +2066,7 @@ function buildControls(){
  $('timeframes').innerHTML=TFS.map(tf=>'<button class="btn tf'+(tf===S.tf?' active':'')+'" data-tf="'+tf+'">'+(tf.endsWith('m')?tf:tf.toUpperCase())+'</button>').join('');
  const toolBtn=(setName,[k,label])=>'<button class="tool'+(S[setName].has(k)?' active':'')+'" data-set="'+setName+'" data-key="'+k+'" aria-pressed="'+S[setName].has(k)+'"><span>'+label+'</span><span class="tick">✓</span></button>';
  $('smcTools').innerHTML=SMC.map(x=>toolBtn('smc',x)).join('');
- $('indicators').innerHTML=INDS.map(x=>toolBtn('inds',x)).join('');
+ $('indicators').innerHTML=INDS.map(x=>x[0].startsWith('__')?'<div class="ind-group">'+x[1]+'</div>':toolBtn('inds',x)).join('');
  $('markTools').innerHTML=MARKS.map(([k,en,ur])=>'<button class="tool'+(S.mark===k?' active':'')+'" data-mark="'+k+'" title="'+en+' ('+MARK_KEYS[k]+')" aria-pressed="'+(S.mark===k)+'"><span>'+(S.lang==='hi'?hiText(ur)+' · '+en:S.lang==='ur'?ur+' · '+en:en)+'</span><span class="tick">✓</span></button>').join('');
  const dc=$('drawColors');if(dc)dc.innerHTML=DRAW_COLORS.map(c=>'<button class="swatch'+(S.drawColor===c?' active':'')+'" data-color="'+c+'" style="background:'+c+'" aria-label="colour"></button>').join('')}
 function refreshToolStates(){buildControls();bindDynamic()}
