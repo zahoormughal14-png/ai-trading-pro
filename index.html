@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<!-- AI Trading Pro version v2026.12.29-tfbox1 -->
+<!-- AI Trading Pro version v2026.12.29-voicetext1 -->
 <title>AI Trading Pro — Professional Market Workstation</title>
 <meta name="description" content="Educational crypto dashboard: SMC, liquidity, trap detection, indicators and Long/Short position boxes. No trade execution.">
 <style>
@@ -385,12 +385,13 @@ label.field{margin:6px 0 3px}
 <button class="btn voice-chip" data-q="سپورٹ اور رکاوٹ بتاؤ" data-q-ur="سپورٹ اور رکاوٹ بتاؤ" data-q-en="Tell me support and resistance" data-q-hi="सपोर्ट और रुकावट बताओ">سپورٹ اور رکاوٹ بتاؤ</button>
 </div>
 <div class="row" style="margin:8px 0"><button class="btn active" id="autoVoiceBtn">🔊 آٹو وائس آن ہے</button><span class="note" id="autoVoiceNote">AI خود بول کر رپورٹ دے گا، بٹن دبانے کی ضرورت نہیں۔</span></div>
-<div id="voiceLog" class="voice-log" aria-live="polite"></div>
+<div class="row" style="margin:8px 0"><button class="btn" id="voiceTextToggle" aria-expanded="false">👁 لکھا ہوا دکھائیں</button></div>
+<div id="voiceLog" class="voice-log" aria-live="polite" style="display:none"></div>
 <div class="row" style="margin-top:10px"><input id="voiceText" class="grow" placeholder="یہاں لکھیں… / Type here…" autocomplete="off">
 <button class="btn" id="voiceSend" data-ur="بھیجیں" data-en="Send">بھیجیں</button></div>
 <p class="note" id="voiceMode"></p>
 </section>
-<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.29-tfbox1</small></footer>
+<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.29-voicetext1</small></footer>
 </div>
 <script>
 'use strict';
@@ -2645,6 +2646,7 @@ function voiceSetLang(l){
  $('voiceLangEn').classList.toggle('active',l==='en');
  const _an=$('autoVoiceNote');if(_an)_an.textContent=vT('AI خود بول کر رپورٹ دے گا، بٹن دبانے کی ضرورت نہیں۔','AI speaks the report itself; no button press needed.');
  if(typeof autoPaint==='function')autoPaint();
+ if(typeof voiceTextPaint==='function')voiceTextPaint();
  $('voiceMode').textContent=VOICE_AI_ENDPOINT?
   vT('مکمل AI جُڑا ہوا ہے۔','Full AI is connected.'):
   vT('ابھی مفت والا طریقہ چل رہا ہے: قیمت، ٹریپ، لیول، خبریں اور پلان۔ مکمل AI بات چیت کے لیے مفت اکاؤنٹ جوڑیں گے۔',
@@ -2770,7 +2772,17 @@ function autoVoiceInit(){
   if(voiceContext().price){clearInterval(iv);autoCheck(true)}
   else if(tries>30)clearInterval(iv)},2000);
  setInterval(()=>autoCheck(false),20000)}
-voiceInit();autoVoiceInit();
+/* Written voice log hide/show (Zahoor): voice keeps speaking either way. */
+let voiceTextOn=false;try{voiceTextOn=localStorage.getItem('atpVoiceText')==='1'}catch(e){}
+function voiceTextPaint(){const b=$('voiceTextToggle'),log=$('voiceLog');if(!b||!log)return;
+ log.style.display=voiceTextOn?'flex':'none';
+ b.textContent=voiceTextOn?vT('🙈 لکھا ہوا چھپائیں','🙈 Hide text'):vT('👁 لکھا ہوا دکھائیں','👁 Show text');
+ b.classList.toggle('active',voiceTextOn);b.setAttribute('aria-expanded',voiceTextOn?'true':'false')}
+function voiceTextInit(){voiceTextPaint();const b=$('voiceTextToggle');if(!b)return;
+ b.onclick=()=>{voiceTextOn=!voiceTextOn;
+  try{localStorage.setItem('atpVoiceText',voiceTextOn?'1':'0')}catch(e){}
+  voiceTextPaint()}}
+voiceInit();autoVoiceInit();voiceTextInit();
 </script>
 
 <script>
