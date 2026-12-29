@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<!-- AI Trading Pro version v2026.12.24-smcoff1 -->
+<!-- AI Trading Pro version v2026.12.29-prodata1 -->
 <title>AI Trading Pro — Professional Market Workstation</title>
 <meta name="description" content="Educational crypto dashboard: SMC, liquidity, trap detection, indicators and Long/Short position boxes. No trade execution.">
 <style>
@@ -391,7 +391,7 @@ label.field{margin:6px 0 3px}
 <button class="btn" id="voiceSend" data-ur="بھیجیں" data-en="Send">بھیجیں</button></div>
 <p class="note" id="voiceMode"></p>
 </section>
-<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.24-smcoff1</small></footer>
+<footer>AI Trading Pro · Public market data · No account connection · No trade execution<br><small>v2026.12.29-prodata1</small></footer>
 </div>
 <script>
 'use strict';
@@ -2741,5 +2741,89 @@ if(mobile){if(el.parentNode!==wrap)wrap.insertBefore(el,foot||null)}
 else{if(el.parentNode!==chart)chart.appendChild(el)}});
 if(!mobile){['multiSection','breakoutSection','trapSection','momentumSection'].forEach(function(id){var el=document.getElementById(id);if(el)chart.appendChild(el)})}}
 place();window.addEventListener('resize',place);document.addEventListener('DOMContentLoaded',place);})();
+</script>
+
+<!-- prodata1: OI/Funding/LongShort/Liquidation estimate/CVD/VolumeProfile/Dual BTC+Gold -->
+<style>
+#proData{margin:8px 0;padding:10px;border:1px solid #2a3348;border-radius:12px;background:#101625;color:#e8edf7;font-size:14px}
+#proData h3{margin:2px 0 8px;font-size:16px}
+.pd-row{padding:7px 8px;border-radius:8px;cursor:pointer;user-select:none}
+.pd-row.on{background:#14532d;color:#fff}
+.pd-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.pd-box{background:#0b101d;border:1px solid #232c42;border-radius:10px;padding:8px;min-height:54px}
+.pd-box b{display:block;font-size:12px;opacity:.75}
+.pd-box span{font-size:17px;font-weight:700}
+#pdDual{display:none;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+#pdDual canvas{width:100%;height:150px;background:#0b101d;border:1px solid #232c42;border-radius:10px}
+@media(max-width:640px){.pd-grid{grid-template-columns:1fr 1fr}#pdDual{grid-template-columns:1fr}}
+</style>
+<script>
+(function(){
+ var host=document.getElementById('chartReadout'); if(!host) return;
+ var d=document.createElement('div'); d.id='proData';
+ d.innerHTML='<h3>📊 Pro Data · BTC Futures</h3>'
+ +'<div class="pd-row on" data-pd="deriv">✓ Open Interest · Funding · Long/Short</div>'
+ +'<div class="pd-row on" data-pd="liq">✓ Liquidation Levels (اندازہ / estimate)</div>'
+ +'<div class="pd-row on" data-pd="cvd">✓ CVD · Volume Profile</div>'
+ +'<div class="pd-row" data-pd="dual">BTC + Gold Dual Chart</div>'
+ +'<div class="pd-grid" id="pdDeriv"><div class="pd-box"><b>Open Interest</b><span id="pdOI">…</span></div>'
+ +'<div class="pd-box"><b>Funding Rate</b><span id="pdFund">…</span></div>'
+ +'<div class="pd-box"><b>Long %</b><span id="pdLong">…</span></div>'
+ +'<div class="pd-box"><b>Short %</b><span id="pdShort">…</span></div></div>'
+ +'<div class="pd-grid" id="pdLiq"></div>'
+ +'<div class="pd-grid" id="pdCvd"><div class="pd-box"><b>CVD (24h)</b><span id="pdCVDv">…</span></div>'
+ +'<div class="pd-box"><b>Volume Profile POC</b><span id="pdPOC">…</span></div></div>'
+ +'<div id="pdDual"><div><b>BTC/USD</b><canvas id="pdBtc" width="600" height="300"></canvas></div>'
+ +'<div><b>XAU/USD</b><canvas id="pdGold" width="600" height="300"></canvas></div></div>'
+ +'<div style="opacity:.7;font-size:12px;margin-top:6px">Liquidation levels are estimates from price/leverage bands, not exchange data. Testing only, no guarantee.</div>';
+ host.parentNode.insertBefore(d,host.nextSibling);
+ var F='https://www.okx.com';
+ function j(u){return fetch(u).then(function(r){return r.json()})}
+ function fmt(n){return Number(n).toLocaleString('en-US',{maximumFractionDigits:0})}
+ function load(){
+  j(F+'/api/v5/public/open-interest?instId=BTC-USDT-SWAP').then(function(x){pdOI.textContent=fmt(x.data[0].oiCcy)+' BTC'}).catch(function(){pdOI.textContent='—'});
+  j(F+'/api/v5/public/funding-rate?instId=BTC-USDT-SWAP').then(function(x){
+    pdFund.textContent=(x.data[0].fundingRate*100).toFixed(4)+'%';
+  }).catch(function(){pdFund.textContent='—'});
+  j(F+'/api/v5/market/ticker?instId=BTC-USDT-SWAP').then(function(x){
+    var price=+x.data[0].last, html='';
+    [10,25,50].forEach(function(l){html+='<div class="pd-box"><b>Liq. estimate '+l+'x Long / Short</b><span>'+fmt(price*(1-0.9/l))+' / '+fmt(price*(1+0.9/l))+'</span></div>'});
+    pdLiq.innerHTML=html;
+  }).catch(function(){});
+  j(F+'/api/v5/rubik/stat/contracts/long-short-account-ratio?ccy=BTC&period=5m').then(function(x){
+    var ratio=+x.data[0][1], lp=ratio/(1+ratio)*100;
+    pdLong.textContent=lp.toFixed(1)+'%';pdShort.textContent=(100-lp).toFixed(1)+'%';
+  }).catch(function(){});
+  j(F+'/api/v5/market/candles?instId=BTC-USDT-SWAP&bar=5m&limit=288').then(function(x){
+    var cvd=0,bins={};
+    x.data.forEach(function(c){var vol=+c[6],dir=(+c[4]>=+c[1])?1:-1;cvd+=dir*vol;
+      var mid=Math.round(((+c[2]+ +c[3])/2)/100)*100;bins[mid]=(bins[mid]||0)+vol});
+    pdCVDv.textContent=(cvd>=0?'+':'')+fmt(cvd)+' BTC';
+    var poc=Object.keys(bins).sort(function(a,b){return bins[b]-bins[a]})[0];
+    pdPOC.textContent=fmt(poc);
+  }).catch(function(){});
+ }
+ function draw(id,pts){var c=document.getElementById(id),x=c.getContext('2d');x.clearRect(0,0,600,300);
+  var mn=Math.min.apply(null,pts),mx=Math.max.apply(null,pts);
+  x.strokeStyle='#22c55e';x.lineWidth=3;x.beginPath();
+  pts.forEach(function(v,i){var px=i/(pts.length-1)*580+10,py=280-(v-mn)/(mx-mn||1)*260;i?x.lineTo(px,py):x.moveTo(px,py)});
+  x.stroke();x.fillStyle='#e8edf7';x.font='24px sans-serif';x.fillText(fmt(pts[pts.length-1]),12,30);}
+ function dual(){
+  j('https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=300').then(function(k){
+    k.sort(function(a,b){return a[0]-b[0]});draw('pdBtc',k.slice(-72).map(function(c){return c[4]}))}).catch(function(){});
+  j('https://ai-trading-pro.zahoor-mughal14.workers.dev/market?symbol=XAUUSD&tf=5m').then(function(x){
+    draw('pdGold',x.candles.filter(function(c){return c.volume>0}).slice(-72).map(function(c){return c.close}))}).catch(function(){});
+ }
+ d.querySelectorAll('.pd-row').forEach(function(r){r.onclick=function(){
+   r.classList.toggle('on');var on=r.classList.contains('on');
+   r.textContent=(on?'✓ ':'')+r.textContent.replace(/^✓ /,'');
+   var k=r.dataset.pd;
+   if(k==='deriv')pdDeriv.style.display=on?'grid':'none';
+   if(k==='liq')pdLiq.style.display=on?'grid':'none';
+   if(k==='cvd')pdCvd.style.display=on?'grid':'none';
+   if(k==='dual'){pdDual.style.display=on?'grid':'none';if(on)dual()}
+ }});
+ load();setInterval(load,60000);
+})();
 </script>
 </body></html>
